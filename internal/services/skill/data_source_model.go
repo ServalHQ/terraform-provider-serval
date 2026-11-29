@@ -1,6 +1,6 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-package guidance
+package skill
 
 import (
 	"context"
@@ -11,11 +11,11 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-type GuidanceDataDataSourceEnvelope struct {
-	Data GuidanceDataSourceModel `json:"data,computed"`
+type SkillDataDataSourceEnvelope struct {
+	Data SkillDataSourceModel `json:"data,computed"`
 }
 
-type GuidanceDataSourceModel struct {
+type SkillDataSourceModel struct {
 	ID                    types.String                      `tfsdk:"id" path:"id,computed_optional"`
 	Content               types.String                      `tfsdk:"content" json:"content,computed"`
 	Description           types.String                      `tfsdk:"description" json:"description,computed"`
@@ -24,10 +24,10 @@ type GuidanceDataSourceModel struct {
 	Name                  types.String                      `tfsdk:"name" json:"name,computed"`
 	ShouldAlwaysUse       types.Bool                        `tfsdk:"should_always_use" json:"shouldAlwaysUse,computed"`
 	TeamID                types.String                      `tfsdk:"team_id" json:"teamId,computed"`
-	FindOneBy             *GuidanceFindOneByDataSourceModel `tfsdk:"find_one_by"`
+	FindOneBy             *SkillFindOneByDataSourceModel `tfsdk:"find_one_by"`
 }
 
-func (m *GuidanceDataSourceModel) toListParams(_ context.Context) (params serval.GuidanceListParams, diags diag.Diagnostics) {
+func (m *SkillDataSourceModel) toListParams(_ context.Context) (params serval.GuidanceListParams, diags diag.Diagnostics) {
 	params = serval.GuidanceListParams{}
 
 	if !m.FindOneBy.TeamID.IsNull() {
@@ -37,6 +37,6 @@ func (m *GuidanceDataSourceModel) toListParams(_ context.Context) (params serval
 	return
 }
 
-type GuidanceFindOneByDataSourceModel struct {
+type SkillFindOneByDataSourceModel struct {
 	TeamID types.String `tfsdk:"team_id" query:"teamId,optional"`
 }

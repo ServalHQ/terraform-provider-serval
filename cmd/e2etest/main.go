@@ -106,7 +106,7 @@ func main() {
 			nameKey  string
 		}{
 			{"/v2/workflows?pageSize=1&teamId=" + teamID, export.ResourceTypeWorkflow, "name"},
-			{"/v2/skills?pageSize=1&teamId=" + teamID, export.ResourceTypeGuidance, "name"},
+			{"/v2/skills?pageSize=1&teamId=" + teamID, export.ResourceTypeSkill, "name"},
 			{"/v2/access-policies?pageSize=1&teamId=" + teamID, export.ResourceTypeAccessPolicy, "name"},
 			{"/v2/app-instances?pageSize=1&teamId=" + teamID, export.ResourceTypeAppInstance, "name"},
 			{"/v2/app-resources?pageSize=1&teamId=" + teamID, export.ResourceTypeAppResource, "name"},

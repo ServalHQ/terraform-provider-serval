@@ -1,4 +1,4 @@
-package guidance
+package skill
 
 import (
 	"context"

@@ -1,6 +1,6 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-package guidance
+package skill
 
 import (
 	"context"
@@ -18,24 +18,24 @@ import (
 )
 
 // Ensure provider defined types fully satisfy framework interfaces.
-var _ resource.ResourceWithConfigure = (*GuidanceResource)(nil)
-var _ resource.ResourceWithModifyPlan = (*GuidanceResource)(nil)
-var _ resource.ResourceWithImportState = (*GuidanceResource)(nil)
+var _ resource.ResourceWithConfigure = (*SkillResource)(nil)
+var _ resource.ResourceWithModifyPlan = (*SkillResource)(nil)
+var _ resource.ResourceWithImportState = (*SkillResource)(nil)
 
 func NewResource() resource.Resource {
-	return &GuidanceResource{}
+	return &SkillResource{}
 }
 
-// GuidanceResource defines the resource implementation.
-type GuidanceResource struct {
+// SkillResource defines the resource implementation.
+type SkillResource struct {
 	client *serval.Client
 }
 
-func (r *GuidanceResource) Metadata(ctx context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
-	resp.TypeName = req.ProviderTypeName + "_guidance"
+func (r *SkillResource) Metadata(ctx context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
+	resp.TypeName = req.ProviderTypeName + "_skill"
 }
 
-func (r *GuidanceResource) Configure(ctx context.Context, req resource.ConfigureRequest, resp *resource.ConfigureResponse) {
+func (r *SkillResource) Configure(ctx context.Context, req resource.ConfigureRequest, resp *resource.ConfigureResponse) {
 	if req.ProviderData == nil {
 		return
 	}
@@ -54,8 +54,8 @@ func (r *GuidanceResource) Configure(ctx context.Context, req resource.Configure
 	r.client = client
 }
 
-func (r *GuidanceResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
-	var data *GuidanceModel
+func (r *SkillResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
+	var data *SkillModel
 
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &data)...)
 
@@ -69,7 +69,7 @@ func (r *GuidanceResource) Create(ctx context.Context, req resource.CreateReques
 		return
 	}
 	res := new(http.Response)
-	env := GuidanceDataEnvelope{*data}
+	env := SkillDataEnvelope{*data}
 	_, err = r.client.Guidances.New(
 		ctx,
 		serval.GuidanceNewParams{},
@@ -92,8 +92,8 @@ func (r *GuidanceResource) Create(ctx context.Context, req resource.CreateReques
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
 
-func (r *GuidanceResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
-	var data *GuidanceModel
+func (r *SkillResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
+	var data *SkillModel
 
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &data)...)
 
@@ -101,7 +101,7 @@ func (r *GuidanceResource) Update(ctx context.Context, req resource.UpdateReques
 		return
 	}
 
-	var state *GuidanceModel
+	var state *SkillModel
 
 	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
 
@@ -115,7 +115,7 @@ func (r *GuidanceResource) Update(ctx context.Context, req resource.UpdateReques
 		return
 	}
 	res := new(http.Response)
-	env := GuidanceDataEnvelope{*data}
+	env := SkillDataEnvelope{*data}
 	_, err = r.client.Guidances.Update(
 		ctx,
 		data.ID.ValueString(),
@@ -139,8 +139,8 @@ func (r *GuidanceResource) Update(ctx context.Context, req resource.UpdateReques
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
 
-func (r *GuidanceResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
-	var data *GuidanceModel
+func (r *SkillResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
+	var data *SkillModel
 
 	resp.Diagnostics.Append(req.State.Get(ctx, &data)...)
 
@@ -153,7 +153,7 @@ func (r *GuidanceResource) Read(ctx context.Context, req resource.ReadRequest, r
 	} else if ok { resp.Diagnostics.Append(resp.State.Set(ctx, item)...); return }
 
 	res := new(http.Response)
-	env := GuidanceDataEnvelope{*data}
+	env := SkillDataEnvelope{*data}
 	_, err := r.client.Guidances.Get(
 		ctx,
 		data.ID.ValueString(),
@@ -180,8 +180,8 @@ func (r *GuidanceResource) Read(ctx context.Context, req resource.ReadRequest, r
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
 
-func (r *GuidanceResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
-	var data *GuidanceModel
+func (r *SkillResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
+	var data *SkillModel
 
 	resp.Diagnostics.Append(req.State.Get(ctx, &data)...)
 
@@ -202,8 +202,8 @@ func (r *GuidanceResource) Delete(ctx context.Context, req resource.DeleteReques
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
 
-func (r *GuidanceResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
-	var data = new(GuidanceModel)
+func (r *SkillResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+	var data = new(SkillModel)
 
 	path := ""
 	diags := importpath.ParseImportID(
@@ -223,7 +223,7 @@ func (r *GuidanceResource) ImportState(ctx context.Context, req resource.ImportS
 	} else if ok { resp.Diagnostics.Append(resp.State.Set(ctx, item)...); return }
 
 	res := new(http.Response)
-	env := GuidanceDataEnvelope{*data}
+	env := SkillDataEnvelope{*data}
 	_, err := r.client.Guidances.Get(
 		ctx,
 		path,
@@ -245,6 +245,6 @@ func (r *GuidanceResource) ImportState(ctx context.Context, req resource.ImportS
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
 
-func (r *GuidanceResource) ModifyPlan(_ context.Context, _ resource.ModifyPlanRequest, _ *resource.ModifyPlanResponse) {
+func (r *SkillResource) ModifyPlan(_ context.Context, _ resource.ModifyPlanRequest, _ *resource.ModifyPlanResponse) {
 
 }

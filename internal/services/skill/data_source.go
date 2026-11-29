@@ -1,6 +1,6 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-package guidance
+package skill
 
 import (
 	"context"
@@ -15,21 +15,21 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 )
 
-type GuidanceDataSource struct {
+type SkillDataSource struct {
 	client *serval.Client
 }
 
-var _ datasource.DataSourceWithConfigure = (*GuidanceDataSource)(nil)
+var _ datasource.DataSourceWithConfigure = (*SkillDataSource)(nil)
 
-func NewGuidanceDataSource() datasource.DataSource {
-	return &GuidanceDataSource{}
+func NewSkillDataSource() datasource.DataSource {
+	return &SkillDataSource{}
 }
 
-func (d *GuidanceDataSource) Metadata(ctx context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
-	resp.TypeName = req.ProviderTypeName + "_guidance"
+func (d *SkillDataSource) Metadata(ctx context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
+	resp.TypeName = req.ProviderTypeName + "_skill"
 }
 
-func (d *GuidanceDataSource) Configure(ctx context.Context, req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) {
+func (d *SkillDataSource) Configure(ctx context.Context, req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) {
 	if req.ProviderData == nil {
 		return
 	}
@@ -48,8 +48,8 @@ func (d *GuidanceDataSource) Configure(ctx context.Context, req datasource.Confi
 	d.client = client
 }
 
-func (d *GuidanceDataSource) Read(ctx context.Context, req datasource.ReadRequest, resp *datasource.ReadResponse) {
-	var data *GuidanceDataSourceModel
+func (d *SkillDataSource) Read(ctx context.Context, req datasource.ReadRequest, resp *datasource.ReadResponse) {
+	var data *SkillDataSourceModel
 
 	resp.Diagnostics.Append(req.Config.Get(ctx, &data)...)
 
@@ -64,7 +64,7 @@ func (d *GuidanceDataSource) Read(ctx context.Context, req datasource.ReadReques
 			return
 		}
 
-		env := GuidancesDataListDataSourceEnvelope{}
+		env := SkillsDataListDataSourceEnvelope{}
 		page, err := d.client.Guidances.List(ctx, params)
 		if err != nil {
 			resp.Diagnostics.AddError("failed to make http request", err.Error())
@@ -88,7 +88,7 @@ func (d *GuidanceDataSource) Read(ctx context.Context, req datasource.ReadReques
 	}
 
 	res := new(http.Response)
-	env := GuidanceDataDataSourceEnvelope{*data}
+	env := SkillDataDataSourceEnvelope{*data}
 	_, err := d.client.Guidances.Get(
 		ctx,
 		data.ID.ValueString(),

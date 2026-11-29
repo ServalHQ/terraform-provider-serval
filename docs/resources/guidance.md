@@ -3,12 +3,12 @@
 page_title: "serval_guidance Resource - Serval"
 subcategory: ""
 description: |-
-  
+  Deprecated: serval_guidance is deprecated. Use serval_skill instead: rename the resource block and add moved { from = serval_guidance.<name>  to = serval_skill.<name> } so Terraform keeps the existing skill.
 ---
 
 # serval_guidance (Resource)
 
-
+**Deprecated:** serval_guidance is deprecated. Use serval_skill instead: rename the resource block and add `moved { from = serval_guidance.<name>  to = serval_skill.<name> }` so Terraform keeps the existing skill.
 
 ## Example Usage
 
@@ -28,20 +28,20 @@ resource "serval_guidance" "example_guidance" {
 
 ### Required
 
-- `content` (String) The content of the guidance.
-- `name` (String) The name of the guidance.
+- `content` (String) The content of the skill.
+- `name` (String) The name of the skill.
 - `team_id` (String) The ID of the team.
 
 ### Optional
 
-- `description` (String) A description of the guidance.
-- `is_published` (Boolean) Whether to publish the guidance after creation (optional).
-- `should_always_use` (Boolean) Whether this guidance should always be used (optional, defaults to false).
+- `description` (String) A description of the skill.
+- `is_published` (Boolean) Whether to publish the skill after creation (optional).
+- `should_always_use` (Boolean) Whether this skill should always be used (optional, defaults to false).
 
 ### Read-Only
 
-- `has_unpublished_changes` (Boolean) Whether there are unpublished changes to the guidance (computed by server).
-- `id` (String) The ID of the guidance.
+- `has_unpublished_changes` (Boolean) Whether there are unpublished changes to the skill (computed by server).
+- `id` (String) The ID of the skill.
 
 ## Import
 

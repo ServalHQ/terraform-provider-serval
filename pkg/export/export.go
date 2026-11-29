@@ -39,11 +39,13 @@ var SupportedResourceTypes = directgen.SupportedResourceTypes
 
 // Resource type constants re-exported from internal/directgen.
 const (
-	ResourceTypeUser                          = directgen.ResourceTypeUser
-	ResourceTypeGroup                         = directgen.ResourceTypeGroup
-	ResourceTypeTeam                          = directgen.ResourceTypeTeam
-	ResourceTypeWorkflow                      = directgen.ResourceTypeWorkflow
-	ResourceTypeWorkflowApprovalProcedure     = directgen.ResourceTypeWorkflowApprovalProcedure
+	ResourceTypeUser                      = directgen.ResourceTypeUser
+	ResourceTypeGroup                     = directgen.ResourceTypeGroup
+	ResourceTypeTeam                      = directgen.ResourceTypeTeam
+	ResourceTypeWorkflow                  = directgen.ResourceTypeWorkflow
+	ResourceTypeWorkflowApprovalProcedure = directgen.ResourceTypeWorkflowApprovalProcedure
+	ResourceTypeSkill                     = directgen.ResourceTypeSkill
+	// Deprecated: serval_guidance is the old name of serval_skill. Use ResourceTypeSkill.
 	ResourceTypeGuidance                      = directgen.ResourceTypeGuidance
 	ResourceTypeAccessPolicy                  = directgen.ResourceTypeAccessPolicy
 	ResourceTypeAccessPolicyApprovalProcedure = directgen.ResourceTypeAccessPolicyApprovalProcedure
