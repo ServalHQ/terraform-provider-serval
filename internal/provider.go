@@ -134,6 +134,7 @@ func (p *ServalProvider) Configure(ctx context.Context, req provider.ConfigureRe
 	client := serval.NewClient(
 		opts...,
 	)
+	guidance.UseSkillsEndpoint(&client)
 
 	// Extract team IDs from prefetch_for_teams list attribute
 	var teamIDs []string
