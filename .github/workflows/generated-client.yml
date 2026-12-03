@@ -34,6 +34,8 @@ jobs:
         run: ./scripts/generate-client --check
       - name: Test API client
         run: go test -mod=readonly ./internal/apiclient/...
+      - name: Check transport concurrency
+        run: go test -mod=readonly -race ./internal/apiclient
       - name: Test snapshot verification
         working-directory: tools/oapi-codegen
         run: go test -mod=readonly ./verify
