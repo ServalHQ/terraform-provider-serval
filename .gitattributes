@@ -1,2 +1,3 @@
-internal/apiclient/**/client.gen.go linguist-generated=true
-spec/*.yaml linguist-generated=true
+internal/apiclient/**/client.gen.go text eol=lf linguist-generated=true
+spec/*.yaml text eol=lf linguist-generated=true
+scripts/generate-client text eol=lf
