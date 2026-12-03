@@ -1,0 +1,10 @@
+package: papi
+generate:
+  models: true
+  client: true
+output-options:
+  nullable-type: true
+  skip-prune: true
+  overlay:
+    path: compatibility.yaml
+    strict: true

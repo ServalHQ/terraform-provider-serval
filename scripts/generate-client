@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+check=false
+if [[ "${1:-}" == "--check" && "$#" == 1 ]]; then
+  check=true
+elif [[ "$#" != 0 ]]; then
+  echo "Usage: $0 [--check]" >&2
+  exit 2
+fi
+
+repository_root="$(cd "$(dirname "$0")/.." && pwd)"
+temporary_directory="$(mktemp -d)"
+trap 'rm -rf "$temporary_directory"' EXIT
+export GOWORK=off
+export GOTOOLCHAIN=go1.26.1
+export GOFLAGS="${GOFLAGS:-} -mod=readonly"
+
+cd "$repository_root/tools/oapi-codegen"
+go run -mod=readonly ./verify "$repository_root" spec/openapi.yaml spec/auth-openapi.yaml
+go tool oapi-codegen -config papi.yaml -o "$temporary_directory/papi.go" ../../spec/openapi.yaml
+go tool oapi-codegen -config auth.yaml -o "$temporary_directory/auth.go" ../../spec/auth-openapi.yaml
+
+for package in papi auth; do
+  target="$repository_root/internal/apiclient/$package/client.gen.go"
+  if "$check"; then
+    if ! cmp -s "$temporary_directory/$package.go" "$target"; then
+      echo "Generated client is stale: $target. Run ./scripts/generate-client." >&2
+      exit 1
+    fi
+  else
+    mkdir -p "$(dirname "$target")"
+    cp "$temporary_directory/$package.go" "$target"
+  fi
+done

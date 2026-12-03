@@ -1,0 +1,20 @@
+overlay: 1.0.0
+info:
+  title: Go client representation mappings
+  version: 1.0.0
+actions:
+  - target: "$.components.schemas['svhelp.publicapi.HelpAgentFormValue.List']"
+    update:
+      x-go-name: SvhelpPublicapiHelpAgentFormValueListVariant
+  - target: "$.components.schemas['svhelp.publicapi.HelpAgentFormValue.Rows']"
+    update:
+      x-go-name: SvhelpPublicapiHelpAgentFormValueRowsVariant
+  - target: "$..[?(@.type[?(@ == 'integer')] && @.type[?(@ == 'string')])]"
+    update:
+      x-go-type: json.RawMessage
+  - target: "$..[?(@.in && @.name && @.schema.type[?(@ == 'integer')] && @.schema.type[?(@ == 'string')])].schema"
+    update:
+      x-go-type: string
+  - target: "$.components.schemas['google.protobuf.Duration']"
+    update:
+      x-go-type: string

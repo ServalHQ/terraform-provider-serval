@@ -9,7 +9,7 @@ $ ./scripts/build
 
 This will install all the required dependencies and build the Provider binary into the root directory.
 
-You can also [install go 1.22+ manually](https://go.dev/doc/install).
+Install [Go 1.26.1](https://go.dev/doc/install), the version used by the generated-client checks.
 
 ## Running the Provider locally
 
@@ -48,6 +48,50 @@ To enable the running of acceptance tests, use the `TF_ACC` environment variable
 ```sh
 $ TF_ACC=1 ./scripts/test
 ```
+
+## Generating the API client
+
+The internal REST client is generated from the checked-in public API snapshots in
+`spec/openapi.yaml` and `spec/auth-openapi.yaml`. `spec/provenance.json` records
+their source revision and hashes. Regeneration needs no private monorepo checkout
+or Serval credentials.
+
+From the repository root, run:
+
+```sh
+./scripts/generate-client
+./scripts/generate-client --check
+go test -mod=readonly ./internal/apiclient/...
+```
+
+The generator and its configuration are pinned under `tools/oapi-codegen/`.
+Generation uses oapi-codegen v2.9.0; the generated client uses runtime v1.9.1 and
+nullable v1.2.0. The compatibility rules in `tools/oapi-codegen/compatibility.yaml`
+handle Go naming collisions and protobuf JSON representations, including preserving
+exact JSON numeric bytes with `encoding/json.RawMessage`. Integer-or-string URL
+parameters use strings for HTTP parameter serialization. These rules are applied
+during generation; the source snapshots stay unchanged.
+
+`json.RawMessage` preserves both large numbers and quoted numeric values,
+including inside nullable fields. `any` can lose integer precision, while
+`json.Number` does not preserve whether the value was quoted. The standard type
+avoids a custom numeric codec; it preserves JSON without validating integer
+range or coercing values for Terraform. The generator's native overlay support
+applies the mappings without a separate schema transformation implementation.
+
+Edit the snapshots and provenance, generation configuration, or compatibility
+rules when those inputs change. Regenerate and commit the resulting
+`internal/apiclient/papi/client.gen.go` and
+`internal/apiclient/auth/client.gen.go`; do not edit generated files by hand.
+`--check` fails when the checked-in output differs from regeneration. The
+Generated API Client workflow runs this check and the client tests on pushes and
+pull requests using only public inputs.
+
+The client tests use local HTTP fixtures to exercise request construction,
+response decoding, and JSON representation. They do not verify live API CRUD or
+Terraform lifecycle behavior. These generated packages are not yet wired into
+Terraform resources or data sources; the provider continues to use its existing
+SDK and authentication path.
 
 ## Formatting
 
