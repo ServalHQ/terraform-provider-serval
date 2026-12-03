@@ -1,0 +1,2 @@
+internal/apiclient/**/client.gen.go linguist-generated=true
+spec/*.yaml linguist-generated=true

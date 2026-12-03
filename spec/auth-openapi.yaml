@@ -1,0 +1,347 @@
+openapi: 3.1.0
+info:
+  title: API Spec
+  version: 1.0.0
+  description: OpenAPI documentation for the API Spec
+servers:
+  - url: https://public.api.serval.com
+    description: US region (default)
+  - url: https://public.eu1.serval.com
+    description: EU region
+    # Uncomment when running mint dev locally
+    # - url: http://localhost:9009
+    #   description: API Spec (Local)
+security:
+  - bearerAuth: []
+paths:
+  /v2/auth/token:
+    post:
+      security:
+        - basicAuth: []
+      tags:
+        - Auth API
+      summary: Create Token
+      description: |
+        Create a token for use across the API.
+
+        To obtain your Client ID and Client Secret, visit the [API Settings page](https://app.serval.com/admin/settings) in your Serval dashboard.
+
+        ## Authentication
+
+        This endpoint uses HTTP Basic Authentication where:
+        - **Username**: Your Client ID
+        - **Password**: Your Client Secret
+
+        The Authorization header should contain `Basic <base64-encoded-credentials>`, where the credentials are `client_id:client_secret` encoded in base64.
+
+        ## Example Request
+
+        ```bash
+        curl -X POST https://public.api.serval.com/v2/auth/token \
+          -H "Content-Type: application/x-www-form-urlencoded" \
+          -u "your-client-id:your-client-secret" \
+          -d "grant_type=client_credentials"
+        ```
+
+        Or with explicit Basic auth header:
+
+        ```bash
+        # First, base64 encode your credentials: client_id:client_secret
+        # For example, if client_id=abc123 and client_secret=secret456
+        # echo -n "abc123:secret456" | base64
+        # Result: YWJjMTIzOnNlY3JldDQ1Ng==
+
+        curl -X POST https://public.api.serval.com/v2/auth/token \
+          -H "Content-Type: application/x-www-form-urlencoded" \
+          -H "Authorization: Basic YWJjMTIzOnNlY3JldDQ1Ng==" \
+          -d "grant_type=client_credentials"
+        ```
+
+        ## Using the Access Token
+
+        Once you receive the access token, use it in subsequent API requests:
+
+        ```bash
+        curl -X GET https://public.api.serval.com/v2/workflows \
+          -H "Authorization: Bearer your-access-token"
+        ```
+
+        ## Scoped keys
+
+        If your Client ID/Secret pair comes from a scoped API key, the resulting access token is
+        restricted to that key's scopes. This endpoint's request/response shape is unchanged —
+        scoping only affects which requests the token is later authorized to make.
+      operationId: svauth.public.PublicAPIService.CreateToken
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                grant_type:
+                  type: string
+                  title: grant_type
+                  enum:
+                    - client_credentials
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "401":
+          description: |
+            The Client ID / Client Secret pair was not recognised, or the key is deactivated or
+            expired. The body is a `connect.error` with `code: unauthenticated`.
+          headers:
+            WWW-Authenticate:
+              schema:
+                type: string
+              description: Always `Basic realm="serval"`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "429":
+          description: |
+            More than 60 token requests per minute from one IP address. Wait for the number of
+            seconds in the `Retry-After` header before retrying, and cache access tokens for their
+            `expires_in` lifetime rather than requesting a new one per API call.
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+              description: Seconds to wait before retrying.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    enum:
+                      - slow_down
+                  error_description:
+                    type: string
+        "503":
+          description: |
+            The token service is temporarily unavailable. The body is a `connect.error` with
+            `code: unavailable`; retry after a short delay.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  access_token:
+                    type: string
+                    title: access_token
+                    description: The access token.
+                  token_type:
+                    type: string
+                    title: token_type
+                    description: The type of token.
+                  expires_in:
+                    type: integer
+                    title: expires_in
+                    description: The number of seconds until the token expires.
+      x-serval-authorization:
+        version: 1
+        cases:
+          - label: Exchange public-key credentials
+            resource: credentials
+            organizationKey:
+              supported: true
+              permissionSets:
+                - []
+            teamKey:
+              supported: true
+              permissionSets:
+                - []
+            oauth: false
+            anonymous: false
+            condition: Use HTTP Basic with client ID and secret and grant_type=client_credentials.
+      x-mint:
+        content: |
+          ## Authentication and permissions
+
+          > **Token requirements:** **Organization-scoped API key** or **Workspace-scoped API key**.
+          >
+          > Send the key's client ID and secret using HTTP Basic to obtain a token. User-based OAuth tokens are not accepted here.
+
+          | Credential | Access requirements |
+          | --- | --- |
+          | Organization-scoped API key | Supported; no permission bundle required |
+          | Workspace-scoped API key | Supported; no permission bundle required |
+          | User-based token (OAuth) | Unsupported |
+
+          Permissions joined by **+** are all required; **or** separates alternatives. Full-access keys still cannot call endpoints marked unsupported. Workspace keys must allow every workspace checked by the request. OAuth access depends on the user’s roles and resource access.
+
+          - **Exchange public-key credentials:** Use HTTP Basic with client ID and secret and grant_type=client_credentials.
+  /v2/auth/revoke:
+    post:
+      security: []
+      tags:
+        - Auth API
+      summary: Revoke Leaked Key
+      description: |
+        Revoke an API key by submitting its secret. Use this when you find a Serval API key
+        secret somewhere it shouldn't be, such as a public repository, a log file, or a chat
+        message. No authentication is required, so anyone who finds a leaked secret can take it out
+        of service immediately.
+
+        Serval API key secrets start with `svl_secret_` and end in a checksum, so a secret scanner
+        can match them with the pattern `svl_secret_(pk|wk|mk)_[0-9A-Za-z]{49}`.
+
+        Revoking a key stops it from creating new access tokens and ends the sessions of tokens it
+        already created. Revocation can't be undone. To keep using the API, create a new key from
+        the [API Settings page](https://app.serval.com/admin/settings).
+
+        ## Example Request
+
+        ```bash
+        curl -X POST https://public.api.serval.com/v2/auth/revoke \
+          -H "Content-Type: application/x-www-form-urlencoded" \
+          -d "secret=svl_secret_pk_..."
+        ```
+
+        ## Response
+
+        The response is `200 OK` with an empty body whether the secret matched a live key, a key
+        that was already revoked, or nothing at all. The endpoint deliberately doesn't reveal
+        whether a secret was valid.
+      operationId: svauth.public.PublicAPIService.RevokeLeakedKey
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required:
+                - secret
+              properties:
+                secret:
+                  type: string
+                  title: secret
+                  description: The API key secret to revoke.
+      responses:
+        "200":
+          description: |
+            The request was processed. If the secret matched a key, that key is now revoked. The
+            body is empty.
+        "400":
+          description: |
+            The `secret` field is missing. The body is a `connect.error` with `code: invalid_argument`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "429":
+          description: |
+            More than 5 revoke requests per minute from one IP address. Wait for the number of
+            seconds in the `Retry-After` header before retrying.
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+              description: Seconds to wait before retrying.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    enum:
+                      - slow_down
+                  error_description:
+                    type: string
+        "503":
+          description: |
+            The revocation service is temporarily unavailable. The body is a `connect.error` with
+            `code: unavailable`; retry after a short delay.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+      x-serval-authorization:
+        version: 1
+        cases:
+          - label: Revoke a leaked key
+            resource: none
+            organizationKey:
+              supported: false
+              permissionSets: []
+            teamKey:
+              supported: false
+              permissionSets: []
+            oauth: false
+            anonymous: true
+            condition: No caller authentication. Submit the leaked secret; revocation is irreversible.
+      x-mint:
+        content: |+
+          ## Authentication and permissions
+
+          > **Token requirements: No caller token required.**
+
+components:
+  schemas:
+    connect.error:
+      type: object
+      properties:
+        code:
+          type: string
+          examples:
+            - not_found
+          enum:
+            - canceled
+            - unknown
+            - invalid_argument
+            - deadline_exceeded
+            - not_found
+            - already_exists
+            - permission_denied
+            - resource_exhausted
+            - failed_precondition
+            - aborted
+            - out_of_range
+            - unimplemented
+            - internal
+            - unavailable
+            - data_loss
+            - unauthenticated
+          description: The status code, which should be an enum value of [google.rpc.Code][google.rpc.Code].
+        message:
+          type: string
+          description: A developer-facing error message, which should be in English. Any user-facing error message should be localized and sent in the [google.rpc.Status.details][google.rpc.Status.details] field, or localized by the client.
+        detail:
+          $ref: '#/components/schemas/google.protobuf.Any'
+      title: Connect Error
+      additionalProperties: true
+      description: 'Error type returned by Connect: https://connectrpc.com/docs/go/errors/#http-representation'
+    google.protobuf.Any:
+      type: object
+      properties:
+        type:
+          type: string
+        value:
+          type: string
+          format: binary
+        debug:
+          type: object
+          additionalProperties: true
+      additionalProperties: true
+      description: Contains an arbitrary serialized message along with a @type that describes the type of the serialized message.
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+    basicAuth:
+      type: http
+      scheme: basic
