@@ -93,6 +93,48 @@ Terraform lifecycle behavior. These generated packages are not yet wired into
 Terraform resources or data sources; the provider continues to use its existing
 SDK and authentication path.
 
+## Shared API transport
+
+`internal/apiclient.New` constructs the generated PAPI client from resolved
+settings. Provider configuration remains responsible for HCL/environment
+precedence; the factory does not read environment variables. A configured bearer
+token takes precedence over client ID/secret. Otherwise, the generated auth
+operation exchanges Basic credentials for a token, cached separately for each
+client and refreshed ten seconds before expiry. Concurrent callers share an
+exchange, and both exchanges and waiting callers respect cancellation.
+
+The default base URL is `https://public.api.serval.com/`; custom URLs preserve
+their path prefix. Requests use a configurable provider User-Agent and a
+60-second default timeout covering token exchange, retry waits and response
+reading. Redirects are returned to callers without being followed, and credentials
+are restricted to the configured origin.
+
+GET/HEAD requests retry at most twice on transient transport failures or HTTP
+408/429/500/502/503/504. The existing `go-retryablehttp` dependency supplies
+backoff, cancellation and response cleanup. Backoff starts at 500 ms and is
+capped at ten seconds. Its `Retry-After` handling for 429/503 takes precedence;
+when that delay exceeds the cap or remaining request deadline, the final
+response is returned immediately. Mutations, token exchanges, and 401/403
+responses are never retried automatically.
+
+Generated `WithResponse` operations still decode final HTTP responses, including
+errors. Callers can use `CheckResponse(response.HTTPResponse)` for a status-only
+error, then inspect typed response fields when needed. Transport/authentication
+errors omit raw URLs, credentials and bodies; `errors.Is`/`errors.As` retain
+the underlying error for classification. Avoid logging request/response bodies
+or unwrapped causes, which can contain sensitive data.
+
+The factory is additive until generated resource/data-source callbacks adopt
+it. Existing provider callbacks keep their SDK, authentication and retry path.
+No resource routing or pagination is implemented in this package.
+
+```sh
+go test -mod=readonly -race ./internal/apiclient
+```
+
+These tests use local HTTP servers and synthetic credentials to verify token
+caching, concurrency, cancellation, retry boundaries and real generated calls.
+
 ## Formatting
 
 This library uses the standard gofmt code formatter:
