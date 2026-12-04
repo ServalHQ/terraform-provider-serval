@@ -1,0 +1,457 @@
+version: 1
+spec: spec/openapi.yaml
+
+resources:
+  app_instance:
+    identity: {attribute: id, import: [id]}
+    fields:
+      teamId: {name: workspace_id, requires_replace: true}
+      tagIds: {exclude: true}
+      customServiceId: {requires_replace: true}
+      service: {requires_replace: true}
+    operations:
+      create:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateAppInstance
+        response: {status: "200", path: [data]}
+      read:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.GetAppInstance
+        response: {status: "200", path: [data]}
+      update:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateAppInstance
+        response: {status: "200", path: [data]}
+      delete:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteAppInstance
+
+  app_resource:
+    identity: {attribute: id, import: [id]}
+    fields:
+      tagIds: {exclude: true}
+      appInstanceId: {requires_replace: true}
+    operations:
+      create:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateAppResource
+        response: {status: "200", path: [data]}
+      read:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.GetAppResource
+        response: {status: "200", path: [data], root_fields: {owners: [owners]}}
+      update:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateAppResource
+        inputs:
+          - in: body
+            path: [owners, owners]
+            attribute: owners
+        response: {status: "200", path: [data]}
+      delete:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteAppResource
+
+  app_resource_role:
+    identity: {attribute: id, import: [id]}
+    fields:
+      tagIds: {exclude: true}
+      resourceId: {requires_replace: true}
+      scopedId: {requires_replace: true}
+      externalData: {mode: computed}
+    operations:
+      create:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateAppResourceRole
+        response: {status: "200", path: [data]}
+      read:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.GetAppResourceRole
+        response: {status: "200", path: [data], root_fields: {owners: [owners]}}
+      update:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateAppResourceRole
+        inputs:
+          - in: body
+            path: [owners, owners]
+            attribute: owners
+        response: {status: "200", path: [data]}
+      delete:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteAppResourceRole
+
+  access_policy:
+    identity: {attribute: id, import: [id]}
+    fields:
+      teamId: {name: workspace_id, requires_replace: true}
+      approvalProcedure: {exclude: true}
+    operations:
+      create:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateAccessPolicy
+        response: {status: "200", path: [data]}
+      read:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.GetAccessPolicy
+        response: {status: "200", path: [data]}
+      update:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateAccessPolicy
+        response: {status: "200", path: [data]}
+      delete:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteAccessPolicy
+
+  approval_procedure:
+    identity: {attribute: id, import: [id]}
+    fields:
+      teamId: {name: workspace_id, requires_replace: true}
+      scopedId: {requires_replace: true}
+    operations:
+      create:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateApprovalProcedure
+        response: {status: "200", path: [data]}
+      read:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.GetApprovalProcedure
+        response: {status: "200", path: [data]}
+      update:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateApprovalProcedure
+        response: {status: "200", path: [data]}
+      delete:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteApprovalProcedure
+
+  workflow:
+    identity: {attribute: id, import: [id]}
+    fields:
+      teamId: {name: workspace_id, requires_replace: true}
+      tagIds: {exclude: true}
+      isPublished: {exclude: true}
+      hasUnpublishedChanges: {exclude: true}
+      folderId: {exclude: true}
+      approvalProcedureId: {mode: computed}
+    operations:
+      create:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateWorkflow
+        inputs:
+          - in: body
+            path: [isPublished]
+            constant: true
+        response: {status: "200", path: [data]}
+      read:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.GetWorkflow
+        response: {status: "200", path: [data]}
+      update:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateWorkflow
+        inputs:
+          - in: body
+            path: [isPublished]
+            constant: true
+        response: {status: "200", path: [data]}
+      delete:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteWorkflow
+
+  form:
+    identity: {attribute: id, import: [id]}
+    fields:
+      teamId: {name: workspace_id, requires_replace: true}
+      isPublished: {exclude: true}
+      hasUnpublishedChanges: {exclude: true}
+      folderId: {exclude: true}
+      scopedId: {requires_replace: true}
+      isEnabled: {mode: computed}
+    operations:
+      create:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateForm
+        inputs:
+          - in: body
+            path: [isPublished]
+            constant: true
+        response: {status: "200", path: [data]}
+      read:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.GetForm
+        response: {status: "200", path: [data]}
+      update:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateForm
+        inputs:
+          - in: body
+            path: [isPublished]
+            constant: true
+        response: {status: "200", path: [data]}
+      delete:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteForm
+
+  skill:
+    identity: {attribute: id, import: [id]}
+    fields:
+      teamId: {name: workspace_id, requires_replace: true}
+      isPublished: {exclude: true}
+      hasUnpublishedChanges: {exclude: true}
+      folderId: {exclude: true}
+      skillType: {mode: computed}
+    operations:
+      create:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateSkill
+        inputs:
+          - in: body
+            path: [isPublished]
+            constant: true
+        response: {status: "200", path: [data]}
+      read:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.GetSkill
+        response: {status: "200", path: [data]}
+      update:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateSkill
+        inputs:
+          - in: body
+            path: [isPublished]
+            constant: true
+        response: {status: "200", path: [data]}
+      delete:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteSkill
+
+  custom_service:
+    identity: {attribute: id, import: [id]}
+    fields:
+      teamId: {name: workspace_id, requires_replace: true}
+      domain: {mode: required}
+    operations:
+      create:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateCustomService
+        inputs:
+          - in: body
+            path: [domain]
+            attribute: domain
+            presence: {omitted: error, "null": reject, empty: reject}
+        response: {status: "200", path: [data]}
+      read:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.GetCustomService
+        response: {status: "200", path: [data]}
+      update:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateCustomService
+        inputs:
+          - in: body
+            path: [domain]
+            attribute: domain
+            presence: {omitted: error, "null": reject, empty: reject}
+        response: {status: "200", path: [data]}
+      delete:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteCustomService
+
+  workspace:
+    identity: {attribute: id, import: [id]}
+    fields:
+      branchedFromTeamId: {name: branched_from_workspace_id}
+    operations:
+      create:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateTeam
+        response: {status: "200", path: [data]}
+      read:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.GetTeam
+        response: {status: "200", path: [data]}
+      update:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateTeam
+        response: {status: "200", path: [data]}
+      delete:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteTeam
+
+  group:
+    identity: {attribute: id, import: [id]}
+    fields:
+      userIds: {mode: optional_computed, collection: set}
+      managerTeamIds: {name: manager_workspace_ids}
+      configurationTeamId: {name: configuration_workspace_id}
+      managerTeamId: {exclude: true}
+      teamId: {exclude: true}
+      access: {exclude: true}
+    operations:
+      create:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateGroup
+        inputs:
+          - in: body
+            path: [members, userIds]
+            attribute: user_ids
+            presence: {omitted: omit, "null": reject, empty: send}
+        response: {status: "200", path: [data]}
+      read:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.GetGroup
+        response: {status: "200", path: [data]}
+      update:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateGroup
+        inputs:
+          - in: body
+            path: [members, userIds]
+            attribute: user_ids
+            presence: {omitted: omit, "null": reject, empty: send}
+        response: {status: "200", path: [data]}
+      delete:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteGroup
+
+  access_profile:
+    identity: {attribute: id, import: [id]}
+    fields:
+      teamId: {name: workspace_id, requires_replace: true}
+      grants: {exclude: true}
+      isTeamDefault: {name: is_workspace_default}
+      matchingCriteria: {mode: required}
+    operations:
+      create:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateAccessProfile
+        response: {status: "200", path: [data]}
+      read:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.GetAccessProfile
+        response: {status: "200", path: [data]}
+      update:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateAccessProfile
+        inputs:
+          - in: body
+            path: [replaceMatchingCriteria]
+            constant: true
+        response: {status: "200", path: [data]}
+      delete:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteAccessProfile
+
+  access_profile_grant:
+    identity: {attribute: id, import: [id]}
+    fields:
+      accessProfileId: {requires_replace: true}
+      workflowId: {requires_replace: true}
+      appResourceRoleId: {requires_replace: true}
+      formId: {requires_replace: true}
+      skillId: {requires_replace: true}
+      tracksTeamDefaultAccessProfile: {name: tracks_workspace_default_access_profile}
+    constraints:
+      - {exactly_one_of: [workflow_id, app_resource_role_id, form_id, skill_id]}
+    operations:
+      create:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateAccessProfileGrant
+        response: {status: "200", path: [data]}
+      read:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.GetAccessProfileGrant
+        response: {status: "200", path: [data]}
+      delete:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteAccessProfileGrant
+
+data_sources:
+  app_instance:
+    lookup: {mode: id, attribute: id}
+    fields:
+      teamId: {name: workspace_id}
+      tagIds: {exclude: true}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.GetAppInstance
+      response: {status: "200", path: [data]}
+
+  app_resource:
+    lookup: {mode: id, attribute: id}
+    fields:
+      tagIds: {exclude: true}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.GetAppResource
+      response: {status: "200", path: [data], root_fields: {owners: [owners]}}
+
+  app_resource_role:
+    lookup: {mode: id, attribute: id}
+    fields:
+      tagIds: {exclude: true}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.GetAppResourceRole
+      response: {status: "200", path: [data], root_fields: {owners: [owners]}}
+
+  access_policy:
+    lookup: {mode: id, attribute: id}
+    fields:
+      teamId: {name: workspace_id}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.GetAccessPolicy
+      response: {status: "200", path: [data]}
+
+  approval_procedure:
+    lookup: {mode: id, attribute: id}
+    fields:
+      teamId: {name: workspace_id}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.GetApprovalProcedure
+      response: {status: "200", path: [data]}
+
+  workflow:
+    lookup: {mode: id, attribute: id}
+    fields:
+      teamId: {name: workspace_id}
+      isPublished: {exclude: true}
+      hasUnpublishedChanges: {exclude: true}
+      folderId: {exclude: true}
+      tagIds: {exclude: true}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.GetWorkflow
+      response: {status: "200", path: [data]}
+
+  form:
+    lookup: {mode: id, attribute: id}
+    fields:
+      teamId: {name: workspace_id}
+      isPublished: {exclude: true}
+      hasUnpublishedChanges: {exclude: true}
+      folderId: {exclude: true}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.GetForm
+      response: {status: "200", path: [data]}
+
+  skill:
+    lookup: {mode: id, attribute: id}
+    fields:
+      teamId: {name: workspace_id}
+      isPublished: {exclude: true}
+      hasUnpublishedChanges: {exclude: true}
+      folderId: {exclude: true}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.GetSkill
+      response: {status: "200", path: [data]}
+
+  custom_service:
+    lookup: {mode: id, attribute: id}
+    fields:
+      teamId: {name: workspace_id}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.GetCustomService
+      response: {status: "200", path: [data]}
+
+  workspace:
+    lookup: {mode: id, attribute: id}
+    fields:
+      branchedFromTeamId: {name: branched_from_workspace_id}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.GetTeam
+      response: {status: "200", path: [data]}
+
+  group:
+    lookup: {mode: id, attribute: id}
+    fields:
+      managerTeamIds: {name: manager_workspace_ids}
+      configurationTeamId: {name: configuration_workspace_id}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.GetGroup
+      response: {status: "200", path: [data]}
+
+  access_profile:
+    lookup: {mode: id, attribute: id}
+    fields:
+      teamId: {name: workspace_id}
+      isTeamDefault: {name: is_workspace_default}
+      grants: {exclude: true}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.GetAccessProfile
+      response: {status: "200", path: [data]}
+
+  access_profile_grant:
+    lookup: {mode: id, attribute: id}
+    fields:
+      tracksTeamDefaultAccessProfile: {name: tracks_workspace_default_access_profile}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.GetAccessProfileGrant
+      response: {status: "200", path: [data]}
+
+  user:
+    lookup: {mode: id, attribute: id}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.GetUser
+      response: {status: "200", path: [data]}
+
+  access_request:
+    lookup: {mode: id, attribute: id}
+    fields:
+      teamId: {name: workspace_id}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.GetAccessRequest
+      response: {status: "200", path: [data]}
+
+  workflow_run:
+    lookup: {mode: id, attribute: id}
+    fields:
+      teamId: {name: workspace_id}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.GetWorkflowRun
+      response: {status: "200", path: [data]}

@@ -1,0 +1,186 @@
+# Terraform catalog compiler
+
+The root `terraform.yaml` selects Terraform resources and data sources and binds
+them to the checked-in `spec/openapi.yaml`. The compiler infers fields and emits
+validated descriptions for Terraform generation. It does not call Serval or
+change the running provider's resource registration and callbacks.
+
+## Validate and inspect
+
+```sh
+go run -mod=readonly ./cmd/catalog validate
+go run -mod=readonly ./cmd/catalog inspect --json
+go test -mod=readonly ./internal/catalog/... ./cmd/catalog/...
+```
+
+Both commands accept `-catalog path/to/terraform.yaml` and an optional
+`-spec path/to/openapi.yaml`. The catalog's spec path is relative to its file;
+a CLI override is relative to the working directory. Diagnostics identify the
+catalog location and return a nonzero exit status. Inspection is deterministic
+for the same inputs and is a diagnostic view, not another authored catalog.
+
+## Inputs and library reuse
+
+`yaml.v3` decodes strict, single-document YAML and rejects unknown settings and
+duplicate keys. The small source-location index supplies catalog diagnostics;
+anchors, aliases and merge keys are outside the catalog syntax.
+
+`kin-openapi`, also used by the pinned oapi-codegen tool, loads and resolves the
+OpenAPI document, validates its structure and parameter serialization, and
+validates constants/defaults/clear values. OpenAPI 3.1 values use its JSON Schema
+2020 validation. External file and URL references are disabled: public builds
+consume only the pinned local inputs.
+
+Compiled bindings retain the library's `openapi3.Schema` objects. Inspection
+uses the library's JSON serialization; there is no second API constraint model.
+The compiler adds Terraform names, shapes, field modes and operation bindings.
+It does not import oapi-codegen's Go-specific schema-generation internals.
+
+## Catalog structure
+
+```yaml
+version: 1
+spec: spec/openapi.yaml
+resources:
+  custom_service:
+    identity: {attribute: id, import: [id]}
+    fields:
+      teamId: {name: workspace_id, requires_replace: true}
+      domain: {mode: required}
+    operations:
+      create:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateCustomService
+        response: {status: "200", path: [data]}
+      read:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.GetCustomService
+        response: {status: "200", path: [data]}
+      update:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateCustomService
+        response: {status: "200", path: [data]}
+      delete:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteCustomService
+```
+
+Resource selection is explicit. Field inclusion is inferred from the selected
+read and request schemas; `fields` contains overrides, not an exhaustive list.
+A new API field therefore appears in inspection/generated changes and must be
+reviewed when updating the snapshot. Excluded fields do not appear in the
+Terraform schema or inferred request/response bindings.
+
+| Setting | Responsibility |
+| --- | --- |
+| `identity.attribute` / `identity.import` | Canonical string ID; currently import by that single ID |
+| `fields` | Overrides keyed by exact API property name, or an explicitly mapped field |
+| `operations` | Exact create/read/update/delete operation IDs and response views |
+| `constraints` | Cross-field Terraform rules, currently `exactly_one_of` |
+| `data_sources` | Independent known-ID read contracts |
+
+There is no `scope` or `export` setting. Required API parameters are represented
+by operation inputs, and the compiler checks which identifiers import needs.
+PAPI owns authorization. Export discovery, exclusions and dependency handling
+remain in the monorepo exporter; provider schemas/codecs describe how selected
+objects are represented.
+
+## Field inference and overrides
+
+Names default to snake case. Fields accepted by create/update become
+configurable; required create inputs default to required, other writable fields
+to optional, and response-only fields to computed. A response's `readOnly`
+annotation does not override a separate writable request field. Data sources
+infer required read inputs and computed outputs.
+
+| Field override | Meaning |
+| --- | --- |
+| `name` | Terraform name, such as `teamId` to `workspace_id` |
+| `exclude: true` | Omit this field; cannot be combined with field behavior |
+| `mode` | Override required, optional, computed or optional_computed behavior |
+| `requires_replace: true` | A configuration change replaces the resource |
+| `collection: list` / `set` | Terraform ordering semantics; arrays default to lists |
+| `sensitive: true` | Terraform sensitivity metadata, not encryption or inspection redaction |
+| `default` | Typed default for optional_computed fields, validated against API inputs |
+
+A configurable field without an update mapping must explicitly require
+replacement. A configurable field also needs a create mapping and a readback
+mapping. Unknown overrides, name collisions, excluded required inputs and
+incompatible field shapes fail compilation. Cross-field constraints reference
+Terraform names; generating their Terraform validators follows in PR 4.
+
+## Operation overrides
+
+The compiler infers matching top-level body properties and required URL/query
+parameters. Explicit `inputs` override those mappings. A nested body mapping
+suppresses the overlapping automatic wrapper mapping. Constants supply fixed
+API options without exposing another configurable attribute.
+
+```yaml
+inputs:
+  - in: body
+    path: [members, userIds]
+    attribute: user_ids
+    presence: {omitted: omit, "null": reject, empty: send}
+```
+
+This group binding uses the existing API's nested membership update; it does
+not introduce provider-side group reconciliation. Omission must omit the
+wrapper; an explicit empty membership produces `members: {userIds: []}`.
+
+`response.path` selects the object whose properties are inferred. Optional
+`response.fields` overrides individual paths relative to that object.
+`response.root_fields` adds attributes located elsewhere in the full response:
+
+```yaml
+response:
+  status: "200"
+  path: [data]
+  root_fields:
+    owners: [owners]
+```
+
+Paths are arrays of exact JSON property names, not expressions. API request
+schemas remain attached to operations, including cross-field compositions;
+per-field mappings are not a substitute for validating complete requests.
+
+## Presence and readback
+
+Inferred input presence omits optional inputs, requires required inputs, rejects
+JSON null, and sends explicit empty values. URL path parameters reject empty
+values. Explicit policies can change `omitted` (`omit`/`error`), `"null"`
+(`reject`/`send`/`clear`), and `empty` (`send`/`reject`). A clear policy requires
+an API-valid `clear_value`; schema validation cannot prove that the server
+interprets it as clearing. False and zero are values, not absence.
+
+These are wire policies. Terraform normally represents both omitted optional
+configuration and explicit HCL null as null. The later shared runtime must
+translate configuration, plan and state consistently, including whether removing
+a configured value clears it or relinquishes management. `optional_computed`
+alone does not establish that behavior. The compiler does not implement
+unknown-value handling, defaults at plan time or lifecycle readback.
+
+## Data sources and schema projections
+
+Known-ID sources declare `lookup: {mode: id, attribute: id}` and a `read`
+operation. Required additional parameters are inferred without a scope label.
+Inputs may retain their parameter type when the response does not echo them.
+All other output fields are computed. No matching managed resource is required.
+List/Search, pagination, exact matching and waiting are future shared extensions.
+
+Primitive, object, array and map projections retain their API schemas. Field
+discovery can traverse composed object views without merging API validation
+constraints. Heterogeneous variants and canonical recursive references use a
+dynamic Terraform projection, retaining the original schema and references.
+Unresolved references, inline cycles, ambiguous property definitions and
+unsupported advanced schemas fail explicitly. The next generator must implement
+and test dynamic conversions, as well as differing nested read/write views.
+
+## Coverage and remaining work
+
+The catalog includes 13 managed resources and 16 known-ID data sources. See
+[catalog coverage](catalog-coverage.md) for the exact inventory, deliberate field
+choices and API prerequisites. Tags, folder/placement resources, workspace
+memberships and approval delegations remain deferred.
+
+Compilation proves structural consistency with the pinned contract. It does
+not prove deployed API behavior, safe adoption, publication semantics, state
+migration or a clean Terraform plan. Generated Terraform code, shared callbacks,
+live lifecycle tests and export migration follow in separate PRs. Existing
+provider behavior is unchanged.
