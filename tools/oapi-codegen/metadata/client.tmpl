@@ -1,0 +1,36 @@
+func main() {
+    data := manifest{Version: 1, Operations: []operation{
+        {{- range .}}
+        {{$op := . -}}
+        {{$variant := .GenericClientVariant -}}
+        {{$paramsType := printf "%sParams" .OperationId -}}
+        {
+            OperationID: {{printf "%q" .SpecOperationId}},
+            Method: {{printf "%q" .Method}},
+            Path: {{printf "%q" .Path}},
+            GoMethod: {{printf "%q" (printf "%s%s" .OperationId $variant.Suffix)}},
+            HasBody: {{.HasBody}},
+            {{range .TypeDefinitions}}{{if eq .TypeName $paramsType -}}
+            ParamsType: {{printf "%q" .TypeName}},
+            {{end}}{{end -}}
+            PathParameters: []pathParameter{
+                {{- range .PathParams}}
+                {Name: {{printf "%q" .ParamName}}, GoName: {{printf "%q" .GoVariableName}}, GoType: {{printf "%q" .TypeDef}}},
+                {{- end}}
+            },
+            Parameters: []parameter{
+                {{- range .Params}}
+                {{$param := . -}}
+                {{range $op.TypeDefinitions}}{{if eq .TypeName $paramsType -}}
+                {{range .Schema.Properties}}{{if and (eq .JsonFieldName $param.ParamName) (eq .GoFieldName $param.GoName) -}}
+                {In: {{printf "%q" $param.In}}, Name: {{printf "%q" $param.ParamName}}, GoName: {{printf "%q" .GoFieldName}}, GoType: {{printf "%q" .GoTypeDef}}, Required: {{$param.Required}}},
+                {{end}}{{end}}{{end}}{{end -}}
+                {{end -}}
+            },
+        },
+        {{- end}}
+    }}
+    if err := json.NewEncoder(os.Stdout).Encode(data); err != nil {
+        panic(err)
+    }
+}

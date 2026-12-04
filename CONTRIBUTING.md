@@ -135,6 +135,16 @@ go test -mod=readonly -race ./internal/apiclient
 These tests use local HTTP servers and synthetic credentials to verify token
 caching, concurrency, cancellation, retry boundaries and real generated calls.
 
+## Generating Terraform code
+
+Run `./scripts/generate-terraform` after changing `terraform.yaml`, its pinned
+OpenAPI input, or the Terraform generator. Commit the generated output alongside
+the inputs. `./scripts/generate-terraform --check` detects drift without writing;
+`--capabilities` reports support across the full catalog. The initial generated
+artifacts cover custom service and user-by-ID, alongside the existing provider.
+See [Terraform code generation](docs/terraform-generation.md) for the input/output
+contract, shared-library reuse and tests.
+
 ## Formatting
 
 This library uses the standard gofmt code formatter:

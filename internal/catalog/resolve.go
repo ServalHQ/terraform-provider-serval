@@ -8,6 +8,10 @@ import (
 	"github.com/getkin/kin-openapi/openapi3"
 )
 
+func EffectiveSchema(schema *openapi3.Schema) (*openapi3.Schema, error) {
+	return effectiveSchema(schema, map[*openapi3.Schema]bool{})
+}
+
 // Unwrapping is only for Terraform shape selection; API validation uses the original schema.
 func effectiveSchema(schema *openapi3.Schema, active map[*openapi3.Schema]bool) (*openapi3.Schema, error) {
 	if schema == nil {
@@ -62,6 +66,12 @@ func effectiveSchema(schema *openapi3.Schema, active map[*openapi3.Schema]bool) 
 	copy.Nullable = copy.Nullable || nullable
 	copy.ReadOnly = copy.ReadOnly || schema.ReadOnly
 	copy.WriteOnly = copy.WriteOnly || schema.WriteOnly
+	if schema.Description != "" {
+		copy.Description = schema.Description
+	}
+	if schema.Format != "" {
+		copy.Format = schema.Format
+	}
 	return &copy, nil
 }
 

@@ -1,0 +1,36 @@
+package main
+
+import (
+    "encoding/json"
+    "os"
+)
+
+type manifest struct {
+    Version int `json:"version"`
+    Operations []operation `json:"operations"`
+}
+
+type operation struct {
+    OperationID string `json:"operation_id"`
+    Method string `json:"method"`
+    Path string `json:"path"`
+    GoMethod string `json:"go_method"`
+    HasBody bool `json:"has_body"`
+    ParamsType string `json:"params_type"`
+    PathParameters []pathParameter `json:"path_parameters"`
+    Parameters []parameter `json:"parameters"`
+}
+
+type pathParameter struct {
+    Name string `json:"name"`
+    GoName string `json:"go_name"`
+    GoType string `json:"go_type"`
+}
+
+type parameter struct {
+    In string `json:"in"`
+    Name string `json:"name"`
+    GoName string `json:"go_name"`
+    GoType string `json:"go_type"`
+    Required bool `json:"required"`
+}

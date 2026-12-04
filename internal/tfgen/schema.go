@@ -1,0 +1,634 @@
+package tfgen
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"go/format"
+	"go/token"
+	"sort"
+	"strconv"
+	"strings"
+	"unicode"
+
+	"github.com/ServalHQ/terraform-provider-serval/internal/apijson"
+	"github.com/ServalHQ/terraform-provider-serval/internal/catalog"
+	typehelpers "github.com/ServalHQ/terraform-provider-serval/internal/types"
+	"github.com/getkin/kin-openapi/openapi3"
+	datasourceschema "github.com/hashicorp/terraform-plugin-framework/datasource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
+	resourceschema "github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/types"
+)
+
+const frameworkImport = "github.com/hashicorp/terraform-plugin-framework/"
+const customfieldImport = "github.com/ServalHQ/terraform-provider-serval/internal/customfield"
+const typeHelpersImport = "github.com/ServalHQ/terraform-provider-serval/internal/types"
+
+func TerraformName(name string) string { return catalog.TerraformName(name) }
+
+func GoName(name string) string {
+	initialisms := map[string]string{"id": "ID", "ids": "IDs", "api": "API", "http": "HTTP", "https": "HTTPS", "url": "URL", "uri": "URI", "json": "JSON", "uuid": "UUID", "ip": "IP", "sql": "SQL", "tls": "TLS"}
+	parts := strings.FieldsFunc(TerraformName(name), func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) })
+	for i, part := range parts {
+		if value, ok := initialisms[part]; ok {
+			parts[i] = value
+		} else {
+			runes := []rune(part)
+			runes[0] = unicode.ToUpper(runes[0])
+			parts[i] = string(runes)
+		}
+	}
+	name = strings.Join(parts, "")
+	if name != "" && unicode.IsDigit([]rune(name)[0]) {
+		name = "Field" + name
+	}
+	return name
+}
+
+type schemaRenderer struct {
+	dataSource    bool
+	modelImports  map[string]bool
+	schemaImports map[string]bool
+	models        map[string]string
+	active        map[*catalog.TerraformType]bool
+}
+
+type renderedType struct {
+	model       string
+	typeExpr    string
+	attribute   string
+	parts       []string
+	category    string
+	objectModel string
+	children    string
+	element     *renderedType
+	properties  []renderedProperty
+}
+
+type renderedProperty struct {
+	name     string
+	typeInfo renderedType
+}
+
+type writeShapes struct {
+	create []*catalog.TerraformType
+	update []*catalog.TerraformType
+	known  bool
+}
+
+func RenderSchemas(name string, dataSource bool, attributes []catalog.CompiledAttribute, constraints []catalog.Constraint, operations ...catalog.CompiledOperation) ([]byte, []byte, error) {
+	if !token.IsIdentifier(name) || token.Lookup(name).IsKeyword() {
+		return nil, nil, fmt.Errorf("invalid generated package name %q", name)
+	}
+	r := &schemaRenderer{dataSource: dataSource, modelImports: map[string]bool{}, schemaImports: map[string]bool{}, models: map[string]string{}, active: map[*catalog.TerraformType]bool{}}
+	schemaPath := "resource"
+	if dataSource {
+		schemaPath = "datasource"
+	}
+	r.schemaImports[frameworkImport+schemaPath+"/schema"] = true
+	r.schemaImports[frameworkImport+schemaPath] = true
+	r.schemaImports[frameworkImport+"attr"] = true
+	r.schemaImports["context"] = true
+	attributes = append([]catalog.CompiledAttribute(nil), attributes...)
+	sort.Slice(attributes, func(i, j int) bool { return attributes[i].Name < attributes[j].Name })
+	var model, schema strings.Builder
+	model.WriteString("type Model struct {\n")
+	schema.WriteString("func Schema(ctx context.Context) schema.Schema {\nreturn schema.Schema{Attributes: map[string]schema.Attribute{\n")
+	seen := map[string]string{}
+	for _, attribute := range attributes {
+		field := GoName(attribute.Name)
+		if err := uniqueField(seen, field, attribute.Name); err != nil {
+			return nil, nil, err
+		}
+		writes := writeShapes{known: len(operations) != 0}
+		for _, operation := range operations {
+			for _, input := range operation.Inputs {
+				if input.Attribute != attribute.Name {
+					continue
+				}
+				if operation.Role == "create" {
+					writes.create = append(writes.create, input.Type)
+				} else if operation.Role == "update" {
+					writes.update = append(writes.update, input.Type)
+				}
+			}
+		}
+		typeInfo, err := r.renderType(attribute.Type, "Model"+field, attribute.Name, attribute.Mode == "computed", attribute.Collection, writes)
+		if err != nil {
+			return nil, nil, err
+		}
+		fmt.Fprintf(&model, "%s %s `tfsdk:%q json:%q`\n", field, typeInfo.model, attribute.Name, attribute.Name)
+		definition, err := r.renderAttribute(attribute, typeInfo, attribute.Name)
+		if err != nil {
+			return nil, nil, err
+		}
+		fmt.Fprintf(&schema, "%q: %s,\n", attribute.Name, definition)
+	}
+	if err := validateAttributeNames(dataSource, attributes, false); err != nil {
+		return nil, nil, err
+	}
+	model.WriteString("}\n")
+	schema.WriteString("}}\n}\nfunc Attributes(ctx context.Context) map[string]attr.Type {\nresult := make(map[string]attr.Type)\nfor name, attribute := range Schema(ctx).Attributes { result[name] = attribute.GetType() }\nreturn result\n}\n")
+	validators, err := r.renderConstraints(schemaPath, attributes, constraints)
+	if err != nil {
+		return nil, nil, err
+	}
+	schema.WriteString(validators)
+	for _, key := range sortedModelNames(r.models) {
+		model.WriteString(r.models[key])
+	}
+	modelSource, err := renderSource(name, r.modelImports, model.String())
+	if err != nil {
+		return nil, nil, err
+	}
+	schemaSource, err := renderSource(name, r.schemaImports, schema.String())
+	if err != nil {
+		return nil, nil, err
+	}
+	return modelSource, schemaSource, nil
+}
+
+func validateAttributeNames(dataSource bool, attributes []catalog.CompiledAttribute, nested bool) error {
+	var diagnostics diag.Diagnostics
+	if dataSource {
+		schema := datasourceschema.Schema{Attributes: map[string]datasourceschema.Attribute{}}
+		for _, attribute := range attributes {
+			schema.Attributes[attribute.Name] = datasourceschema.StringAttribute{Computed: true}
+		}
+		if nested {
+			schema.Attributes = map[string]datasourceschema.Attribute{"object": datasourceschema.SingleNestedAttribute{Computed: true, Attributes: schema.Attributes}}
+		}
+		diagnostics = schema.ValidateImplementation(context.Background())
+	} else {
+		schema := resourceschema.Schema{Attributes: map[string]resourceschema.Attribute{}}
+		for _, attribute := range attributes {
+			schema.Attributes[attribute.Name] = resourceschema.StringAttribute{Computed: true}
+		}
+		if nested {
+			schema.Attributes = map[string]resourceschema.Attribute{"object": resourceschema.SingleNestedAttribute{Computed: true, Attributes: schema.Attributes}}
+		}
+		diagnostics = schema.ValidateImplementation(context.Background())
+	}
+	if !diagnostics.HasError() {
+		return nil
+	}
+	var errors []string
+	for _, diagnostic := range diagnostics.Errors() {
+		errors = append(errors, diagnostic.Summary()+": "+diagnostic.Detail())
+	}
+	sort.Strings(errors)
+	return fmt.Errorf("invalid Terraform attribute names: %s", strings.Join(errors, "; "))
+}
+
+func uniqueField(seen map[string]string, field, original string) error {
+	if field == "" || !token.IsIdentifier(field) {
+		return fmt.Errorf("%s: cannot generate a Go field name", original)
+	}
+	if previous, exists := seen[field]; exists {
+		return fmt.Errorf("%s: Go field name collides with %q", original, previous)
+	}
+	seen[field] = original
+	return nil
+}
+
+func (r *schemaRenderer) renderType(t *catalog.TerraformType, modelName, path string, computed bool, collection string, writes writeShapes) (renderedType, error) {
+	if t == nil {
+		return renderedType{}, fmt.Errorf("%s: missing Terraform type", path)
+	}
+	if r.active[t] || t.Kind == "dynamic" {
+		return renderedType{}, fmt.Errorf("%s: dynamic or recursive schema requires an explicit supported projection", path)
+	}
+	r.active[t] = true
+	defer delete(r.active, t)
+	primitives := map[string]string{"string": "String", "boolean": "Bool", "integer": "Int64", "number": "Number"}
+	if primitive, ok := primitives[t.Kind]; ok {
+		r.modelImports[frameworkImport+"types"] = true
+		return renderedType{model: "types." + primitive, typeExpr: "types." + primitive + "Type", attribute: primitive + "Attribute", category: primitive}, nil
+	}
+	if t.Kind == "object" && t.AdditionalProperties == nil {
+		r.modelImports[customfieldImport] = true
+		r.schemaImports[customfieldImport] = true
+		var model, children strings.Builder
+		fmt.Fprintf(&model, "type %s struct {\n", modelName)
+		children.WriteString("map[string]schema.Attribute{\n")
+		seen := map[string]string{}
+		var renderedProperties []renderedProperty
+		var nestedAttributes []catalog.CompiledAttribute
+		properties := append([]catalog.Property(nil), t.Properties...)
+		sort.Slice(properties, func(i, j int) bool { return properties[i].Name < properties[j].Name })
+		for _, property := range properties {
+			field, tfName := GoName(property.Name), TerraformName(property.Name)
+			nestedAttributes = append(nestedAttributes, catalog.CompiledAttribute{Name: tfName})
+			if err := uniqueField(seen, field, path+"."+property.Name); err != nil {
+				return renderedType{}, err
+			}
+			childWrites, required, err := writes.property(property.Name)
+			if err != nil {
+				return renderedType{}, fmt.Errorf("%s.%s: %w", path, tfName, err)
+			}
+			mode := "optional"
+			if computed || writes.known && len(childWrites.create)+len(childWrites.update) == 0 {
+				mode = "computed"
+			} else if writes.known && required {
+				mode = "required"
+			} else if !writes.known {
+				propertySchema, err := effectiveTypeSchema(property.Type)
+				if err != nil {
+					return renderedType{}, fmt.Errorf("%s.%s: %w", path, tfName, err)
+				}
+				if propertySchema != nil && propertySchema.ReadOnly {
+					mode = "computed"
+				} else if property.Required {
+					mode = "required"
+				}
+			}
+			nested, err := r.renderType(property.Type, modelName+field, path+"."+tfName, mode == "computed", "", childWrites)
+			if err != nil {
+				return renderedType{}, err
+			}
+			fmt.Fprintf(&model, "%s %s `tfsdk:%q json:%q`\n", field, nested.model, tfName, property.Name)
+			renderedProperties = append(renderedProperties, renderedProperty{name: property.Name, typeInfo: nested})
+			definition, err := r.renderAttribute(catalog.CompiledAttribute{Name: tfName, Mode: mode, Type: property.Type}, nested, path+"."+tfName)
+			if err != nil {
+				return renderedType{}, err
+			}
+			fmt.Fprintf(&children, "%q: %s,\n", tfName, definition)
+		}
+		if err := validateAttributeNames(r.dataSource, nestedAttributes, true); err != nil {
+			return renderedType{}, fmt.Errorf("%s: %w", path, err)
+		}
+		model.WriteString("}\n")
+		children.WriteString("}")
+		if _, exists := r.models[modelName]; exists {
+			return renderedType{}, fmt.Errorf("%s: nested model name %s is ambiguous", path, modelName)
+		}
+		r.models[modelName] = model.String()
+		typeExpr := fmt.Sprintf("customfield.NewNestedObjectType[%s](ctx)", modelName)
+		return renderedType{model: "customfield.NestedObject[" + modelName + "]", typeExpr: typeExpr, attribute: "SingleNestedAttribute", category: "Object", objectModel: modelName, children: children.String(), properties: renderedProperties, parts: []string{"Attributes: " + children.String(), "CustomType: " + typeExpr}}, nil
+	}
+	var element *catalog.TerraformType
+	category := "List"
+	switch t.Kind {
+	case "array":
+		element = t.Items
+		if collection == "set" {
+			category = "Set"
+		} else if collection != "" && collection != "list" {
+			return renderedType{}, fmt.Errorf("%s: unsupported collection %q", path, collection)
+		}
+	case "object":
+		if len(t.Properties) != 0 {
+			return renderedType{}, fmt.Errorf("%s: mixed fixed properties and additional properties require an explicit supported projection", path)
+		}
+		element, category = t.AdditionalProperties, "Map"
+	default:
+		return renderedType{}, fmt.Errorf("%s: unsupported Terraform kind %q", path, t.Kind)
+	}
+	child, err := r.renderType(element, modelName+"Item", path+"[]", computed, "", writes.element(category == "Map"))
+	if err != nil {
+		return renderedType{}, err
+	}
+	r.modelImports[customfieldImport] = true
+	r.schemaImports[customfieldImport] = true
+	typeExpr := fmt.Sprintf("customfield.New%sType[%s](ctx)", category, child.model)
+	result := renderedType{model: fmt.Sprintf("customfield.%s[%s]", category, child.model), typeExpr: typeExpr, attribute: category + "Attribute", category: category, element: &child, parts: []string{"ElementType: " + child.typeExpr, "CustomType: " + typeExpr}}
+	if strings.Contains(child.typeExpr, "types.") || strings.Contains(child.model, "types.") {
+		r.schemaImports[frameworkImport+"types"] = true
+	}
+	if child.objectModel != "" {
+		result.attribute = category + "NestedAttribute"
+		result.parts = []string{"NestedObject: schema.NestedAttributeObject{Attributes: " + child.children + ", CustomType: " + child.typeExpr + "}", "CustomType: " + typeExpr}
+	}
+	return result, nil
+}
+
+func (w writeShapes) property(name string) (writeShapes, bool, error) {
+	child := writeShapes{known: w.known}
+	required := false
+	for _, shape := range w.create {
+		if shape == nil {
+			continue
+		}
+		for _, property := range shape.Properties {
+			if property.Name == name {
+				metadata, err := effectiveTypeSchema(property.Type)
+				if err != nil {
+					return child, false, err
+				}
+				if metadata != nil && metadata.ReadOnly {
+					continue
+				}
+				child.create = append(child.create, property.Type)
+				required = required || property.Required
+			}
+		}
+	}
+	for _, shape := range w.update {
+		if shape == nil {
+			continue
+		}
+		for _, property := range shape.Properties {
+			if property.Name == name {
+				metadata, err := effectiveTypeSchema(property.Type)
+				if err != nil {
+					return child, false, err
+				}
+				if metadata != nil && metadata.ReadOnly {
+					continue
+				}
+				child.update = append(child.update, property.Type)
+			}
+		}
+	}
+	return child, required, nil
+}
+
+func effectiveTypeSchema(value *catalog.TerraformType) (*openapi3.Schema, error) {
+	if value == nil || value.Schema == nil {
+		return nil, nil
+	}
+	return catalog.EffectiveSchema(value.Schema)
+}
+
+func (w writeShapes) element(isMap bool) writeShapes {
+	child := writeShapes{known: w.known}
+	for i, shapes := range [][]*catalog.TerraformType{w.create, w.update} {
+		for _, shape := range shapes {
+			if shape == nil {
+				continue
+			}
+			element := shape.Items
+			if isMap {
+				element = shape.AdditionalProperties
+			}
+			if i == 0 {
+				child.create = append(child.create, element)
+			} else {
+				child.update = append(child.update, element)
+			}
+		}
+	}
+	return child
+}
+
+func (r *schemaRenderer) renderAttribute(attribute catalog.CompiledAttribute, t renderedType, path string) (string, error) {
+	metadata, err := effectiveTypeSchema(attribute.Type)
+	if err != nil {
+		return "", fmt.Errorf("%s: %w", path, err)
+	}
+	parts := append([]string(nil), t.parts...)
+	switch attribute.Mode {
+	case "required":
+		parts = append(parts, "Required: true")
+	case "optional":
+		parts = append(parts, "Optional: true")
+	case "computed":
+		parts = append(parts, "Computed: true")
+	case "optional_computed":
+		parts = append(parts, "Optional: true", "Computed: true")
+	default:
+		return "", fmt.Errorf("%s: unsupported attribute mode %q", path, attribute.Mode)
+	}
+	if attribute.Sensitive {
+		parts = append(parts, "Sensitive: true")
+	}
+	if metadata != nil && metadata.Description != "" {
+		parts = append(parts, "MarkdownDescription: "+strconv.Quote(metadata.Description))
+	}
+	if t.category == "Int64" && metadata != nil && metadata.Format == "int32" {
+		r.schemaImports["github.com/hashicorp/terraform-plugin-framework-validators/int64validator"] = true
+		r.schemaImports[frameworkImport+"schema/validator"] = true
+		parts = append(parts, "Validators: []validator.Int64{int64validator.Between(-2147483648, 2147483647)}")
+	}
+	if attribute.RequiresReplace {
+		if r.dataSource || attribute.Mode == "computed" {
+			return "", fmt.Errorf("%s: replacement requires a configurable resource attribute", path)
+		}
+		modifier := strings.ToLower(t.category) + "planmodifier"
+		r.schemaImports[frameworkImport+"resource/schema/planmodifier"] = true
+		r.schemaImports[frameworkImport+"resource/schema/"+modifier] = true
+		parts = append(parts, fmt.Sprintf("PlanModifiers: []planmodifier.%s{%s.RequiresReplace()}", t.category, modifier))
+	}
+	if len(attribute.Default) != 0 {
+		if r.dataSource || attribute.Mode != "optional_computed" {
+			return "", fmt.Errorf("%s: defaults require an optional computed resource attribute", path)
+		}
+		value, err := r.renderDefault(attribute.Default, t, path)
+		if err != nil {
+			return "", err
+		}
+		parts = append(parts, "Default: "+value)
+	}
+	return "schema." + t.attribute + "{" + strings.Join(parts, ",\n") + "}", nil
+}
+
+func (r *schemaRenderer) renderDefault(raw json.RawMessage, t renderedType, path string) (string, error) {
+	var value any
+	decoder := json.NewDecoder(bytes.NewReader(raw))
+	decoder.UseNumber()
+	if err := decoder.Decode(&value); err != nil {
+		return "", fmt.Errorf("%s: invalid compiled default: %w", path, err)
+	}
+	defaultPackage := strings.ToLower(t.category) + "default"
+	r.schemaImports[frameworkImport+"resource/schema/"+defaultPackage] = true
+	switch t.category {
+	case "String":
+		text, ok := value.(string)
+		if ok {
+			return "stringdefault.StaticString(" + strconv.Quote(text) + ")", nil
+		}
+	case "Bool":
+		boolean, ok := value.(bool)
+		if ok {
+			return fmt.Sprintf("booldefault.StaticBool(%t)", boolean), nil
+		}
+	case "Int64":
+		number, ok := value.(json.Number)
+		if ok {
+			integer, err := integerLiteral(number)
+			if err == nil {
+				return fmt.Sprintf("int64default.StaticInt64(%d)", integer), nil
+			}
+		}
+	case "Number":
+		if number, ok := value.(json.Number); ok {
+			expression, err := r.numberLiteral(number.String())
+			if err == nil {
+				return "numberdefault.StaticBigFloat(" + expression + ")", nil
+			}
+		}
+	case "Object", "List", "Set", "Map":
+		expression, err := r.defaultValue(value, t, path)
+		if err != nil {
+			return "", err
+		}
+		return defaultPackage + ".StaticValue(" + expression + "." + t.category + "Value)", nil
+	}
+	return "", fmt.Errorf("%s: %s default requires an explicit supported projection", path, t.category)
+}
+
+func (r *schemaRenderer) numberLiteral(value string) (string, error) {
+	if _, err := typehelpers.NewNumberValueFromString(value); err != nil {
+		return "", err
+	}
+	r.schemaImports[typeHelpersImport] = true
+	return fmt.Sprintf("typehelpers.NewNumberValueFromStringUnsafe(%q).ValueBigFloat()", value), nil
+}
+
+func (r *schemaRenderer) defaultValue(value any, t renderedType, path string) (string, error) {
+	if t.category == "String" || t.category == "Bool" || t.category == "Int64" || t.category == "Number" {
+		r.schemaImports[frameworkImport+"types"] = true
+	}
+	if value == nil {
+		switch t.category {
+		case "String", "Bool", "Int64", "Number":
+			return "types." + t.category + "Null()", nil
+		case "Object":
+			return "customfield.NullObject[" + t.objectModel + "](ctx)", nil
+		default:
+			return "customfield.Null" + t.category + "[" + t.element.model + "](ctx)", nil
+		}
+	}
+	switch t.category {
+	case "String":
+		if v, ok := value.(string); ok {
+			return "types.StringValue(" + strconv.Quote(v) + ")", nil
+		}
+	case "Bool":
+		if v, ok := value.(bool); ok {
+			return fmt.Sprintf("types.BoolValue(%t)", v), nil
+		}
+	case "Int64":
+		if v, ok := value.(json.Number); ok {
+			if n, err := integerLiteral(v); err == nil {
+				return fmt.Sprintf("types.Int64Value(%d)", n), nil
+			}
+		}
+	case "Number":
+		if v, ok := value.(json.Number); ok {
+			expression, err := r.numberLiteral(v.String())
+			if err == nil {
+				return "types.NumberValue(" + expression + ")", nil
+			}
+		}
+	case "Object":
+		if object, ok := value.(map[string]any); ok {
+			var fields []string
+			known := map[string]bool{}
+			for _, property := range t.properties {
+				known[property.name] = true
+				v, exists := object[property.name]
+				if !exists {
+					continue
+				}
+				expression, err := r.defaultValue(v, property.typeInfo, path+"."+property.name)
+				if err != nil {
+					return "", err
+				}
+				fields = append(fields, GoName(property.name)+": "+expression)
+			}
+			for name := range object {
+				if !known[name] {
+					return "", fmt.Errorf("%s: default contains unknown property %q", path, name)
+				}
+			}
+			return "customfield.NewObjectMust(ctx, &" + t.objectModel + "{" + strings.Join(fields, ",") + "})", nil
+		}
+	case "List", "Set":
+		if items, ok := value.([]any); ok {
+			r.schemaImports[frameworkImport+"attr"] = true
+			var values []string
+			for i, v := range items {
+				expression, err := r.defaultValue(v, *t.element, fmt.Sprintf("%s[%d]", path, i))
+				if err != nil {
+					return "", err
+				}
+				values = append(values, expression)
+			}
+			return "customfield.New" + t.category + "Must[" + t.element.model + "](ctx, []attr.Value{" + strings.Join(values, ",") + "})", nil
+		}
+	case "Map":
+		if entries, ok := value.(map[string]any); ok {
+			var values []string
+			for _, key := range sortedModelNames(entries) {
+				expression, err := r.defaultValue(entries[key], *t.element, path+"["+strconv.Quote(key)+"]")
+				if err != nil {
+					return "", err
+				}
+				values = append(values, strconv.Quote(key)+": "+expression)
+			}
+			return "customfield.NewMapMust[" + t.element.model + "](ctx, map[string]" + t.element.model + "{" + strings.Join(values, ",") + "})", nil
+		}
+	}
+	return "", fmt.Errorf("%s: default cannot be represented as %s", path, t.category)
+}
+
+func integerLiteral(number json.Number) (int64, error) {
+	var value types.Int64
+	if err := apijson.DecodeValue(json.RawMessage(number.String()), &value); err != nil {
+		return 0, err
+	}
+	return value.ValueInt64(), nil
+}
+
+func (r *schemaRenderer) renderConstraints(kind string, attributes []catalog.CompiledAttribute, constraints []catalog.Constraint) (string, error) {
+	var code strings.Builder
+	fmt.Fprintf(&code, "func ConfigValidators(ctx context.Context) []%s.ConfigValidator { return []%s.ConfigValidator{\n", kind, kind)
+	if len(constraints) != 0 {
+		r.schemaImports["github.com/hashicorp/terraform-plugin-framework-validators/"+kind+"validator"] = true
+		r.schemaImports[frameworkImport+"path"] = true
+	}
+	known := map[string]bool{}
+	for _, attribute := range attributes {
+		known[attribute.Name] = attribute.Mode != "computed"
+	}
+	for _, constraint := range constraints {
+		if len(constraint.ExactlyOneOf) < 2 {
+			return "", fmt.Errorf("exactly_one_of requires at least two attributes")
+		}
+		var expressions []string
+		seen := map[string]bool{}
+		for _, name := range constraint.ExactlyOneOf {
+			if !known[name] || seen[name] {
+				return "", fmt.Errorf("exactly_one_of references an unavailable or duplicate configurable attribute %q", name)
+			}
+			seen[name] = true
+			expressions = append(expressions, "path.MatchRoot("+strconv.Quote(name)+")")
+		}
+		fmt.Fprintf(&code, "%svalidator.ExactlyOneOf(%s),\n", kind, strings.Join(expressions, ","))
+	}
+	code.WriteString("}}\n")
+	return code.String(), nil
+}
+
+func renderSource(name string, imports map[string]bool, body string) ([]byte, error) {
+	var source strings.Builder
+	source.WriteString("package " + name + "\n\n")
+	if len(imports) != 0 {
+		source.WriteString("import (\n")
+		for _, path := range sortedModelNames(imports) {
+			if path == typeHelpersImport {
+				fmt.Fprint(&source, "typehelpers ")
+			}
+			fmt.Fprintf(&source, "%q\n", path)
+		}
+		source.WriteString(")\n")
+	}
+	source.WriteString(body)
+	formatted, err := format.Source([]byte(source.String()))
+	if err != nil {
+		return nil, fmt.Errorf("format generated %s source: %w", name, err)
+	}
+	return formatted, nil
+}
+
+func sortedModelNames[T any](values map[string]T) []string {
+	keys := make([]string, 0, len(values))
+	for key := range values {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
+	return keys
+}

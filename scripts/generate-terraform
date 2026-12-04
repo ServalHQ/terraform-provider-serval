@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+mode="${1:-}"
+if [[ "$#" -gt 1 || ( -n "$mode" && "$mode" != "--check" && "$mode" != "--capabilities" ) ]]; then
+  echo "Usage: $0 [--check|--capabilities]" >&2
+  exit 2
+fi
+
+repository_root="$(cd "$(dirname "$0")/.." && pwd)"
+temporary_directory="$(mktemp -d)"
+trap 'rm -rf "$temporary_directory"' EXIT
+export GOWORK=off
+export GOTOOLCHAIN=go1.26.1
+export GOFLAGS="${GOFLAGS:-} -mod=readonly"
+
+cd "$repository_root/tools/oapi-codegen"
+go run -mod=readonly ./verify "$repository_root" spec/openapi.yaml spec/auth-openapi.yaml
+go tool oapi-codegen -config metadata.yaml -o "$temporary_directory/operations.go" ../../spec/openapi.yaml
+go run -mod=readonly "$temporary_directory/operations.go" > "$temporary_directory/operations.json"
+
+cd "$repository_root"
+arguments=(-catalog terraform.yaml -operations "$temporary_directory/operations.json")
+if [[ "$mode" == "--capabilities" ]]; then
+  arguments+=(-capabilities)
+else
+  arguments+=(-resources custom_service -data-sources user -output internal/generatedtf)
+  if [[ "$mode" == "--check" ]]; then
+    arguments+=(-check)
+  fi
+fi
+go run -mod=readonly ./cmd/tfgen "${arguments[@]}"

@@ -1,0 +1,124 @@
+# Terraform code generation
+
+`terraform.yaml` and the pinned public OpenAPI snapshot define the successor
+provider's schemas and API bindings. `internal/catalog` validates those inputs;
+`internal/tfgen` turns its compiled descriptions into Go source. Resource behavior
+belongs in the catalog. There are no handwritten resource or endpoint branches
+in either generator or the conversion helpers.
+
+```sh
+./scripts/generate-terraform
+./scripts/generate-terraform --check
+./scripts/generate-terraform --capabilities
+```
+
+The script works from any directory. It verifies snapshot provenance, uses the
+pinned oapi-codegen tool to emit operation metadata, and invokes `cmd/tfgen`.
+Public builds need no monorepo checkout, API credentials or running services.
+
+## Inputs and output
+
+The compiler remains responsible for YAML parsing, OpenAPI resolution, field
+inference and mapping validation, using yaml.v3 and kin-openapi. The generator
+consumes `catalog.CompileFile`; it does not parse the API a second time.
+
+oapi-codegen's supported user templates emit a temporary manifest containing
+the original operation ID, generated Go method, ordered path arguments and
+parameter struct fields. The same compatibility overlay and naming settings
+are used for the client and manifest. Terraform bindings use those exact symbols;
+there is no copied SDK naming algorithm or generated-source parser. Tool tests
+compile calls for every pinned operation against the generated client.
+
+Each selected entry produces three files:
+
+| File | Contents |
+| --- | --- |
+| `model.gen.go` | Framework value types and nested models with Terraform/API field names |
+| `schema.gen.go` | Resource or data-source schema, defaults, sensitivity, replacement modifiers and configuration validators |
+| `bindings.gen.go` | Separate operation calls and response conversions using catalog mappings |
+
+Output lives under `internal/generatedtf/resources/<name>/` and
+`internal/generatedtf/datasources/<name>/`. Do not edit generated files. Generation
+renders every selected entry before writing, removes stale generated output, and
+refuses to overwrite handwritten files. Check mode performs no writes and catches
+missing, modified and extra generated files.
+
+The current script selects the `custom_service` resource and `user` known-ID data
+source. This selects generated artifacts, not published provider registration.
+The full catalog still compiles on every run. `--capabilities` reports structural
+generation support for every entry; it does not establish backend behavior or
+release readiness. The CLI supports other explicit selections with `-resources`
+and `-data-sources`, using the same generator.
+
+## Conversion and reuse
+
+Schemas use Terraform Plugin Framework types, validators, defaults and plan
+modifiers. Nested models reuse `internal/customfield`. Nested configurable fields
+are determined from the create/update schemas; response-only fields are computed.
+Lists retain ordering, and sets are used only when the catalog requests them.
+Framework numbers avoid float64 intermediates; int32 inputs receive the existing
+Framework range validator.
+
+Bindings call the existing oapi-codegen operations through `papi.ClientInterface`.
+JSON writes use generated `WithBody` methods, which retain the client's URL and
+parameter serialization and the shared transport's authentication, cancellation
+and retry policy. No new HTTP client is implemented.
+
+`internal/apijson` provides catalog-aware entry points on the existing encoder and
+decoder. Generated mappings select writable children and build request wrappers.
+Encoding preserves false, zero and empty values, rejects unknown writable values,
+and obeys explicit omission/null/clear policies. Decoding rejects malformed typed
+values and preserves numeric precision. These entry points use separate cache
+modes; the existing provider's update/null behavior is not changed.
+
+Nested optional null children are omitted; arbitrary per-child clear policies
+are not implemented. Generated response models use the existing typed
+`customfield` collections rather than a parallel collection decoder.
+
+Generated operation functions accept an optional `presence map[string]bool`.
+Without an override, a Terraform null means omitted. An explicit `true` means
+the field is present, so null follows its catalog null policy; `false` omits it
+subject to the required-input policy. Terraform itself does not distinguish
+omitted optional HCL from explicit HCL null. The later lifecycle runtime must
+derive removal/ownership intent from configuration, plan and state; the converter
+does not infer that a removed field should be cleared.
+
+`DecodeRead` and other response converters return API-derived models, retaining
+input-only identifiers that are not mapped from the response. They require the
+configured object view and reset missing response fields to null. They do not
+classify HTTP status, merge API values into Terraform state, or establish
+optional-field ownership. Those decisions belong to the lifecycle runtime.
+
+## Supported shapes and boundaries
+
+Generation supports static scalar, object, list, set and map shapes. Dynamic
+variants, recursive schemas, and objects mixing declared fields with arbitrary
+additional properties fail with an entry/field diagnostic. No JSON-string or
+dynamic fallback silently changes the HCL contract. Role provisioning variants
+and recursive approval procedures need the later complex-shape implementation.
+
+Existing provider registration, callbacks and export consumers remain in place.
+The next slice will connect generated artifacts to lifecycle callbacks, import,
+state upgrades and documentation, then run live Terraform CRUD/no-change-plan
+acceptance. Publication, skill and grant API prerequisites remain tracked in
+`catalog-coverage.md`.
+
+## Verification
+
+The generation workflow checks reproducibility, the operation manifest, generated
+compilation and conversion race tests. Tests compile synthetic generated models
+and validate their Framework schemas, exercise configuration validation and
+replacement planning through the Framework protocol, and call the real generated
+client against local HTTP fixtures. They include nested writable projections,
+presence, unknown values, exact numbers and malformed responses. These tests do
+not substitute for live Terraform lifecycle acceptance.
+
+```sh
+go test -mod=readonly -race ./internal/tfgen/... ./internal/apijson/... ./cmd/tfgen/...
+go test -mod=readonly ./...
+go build -mod=readonly ./...
+./scripts/generate-client --check
+```
+
+The metadata package is in a separate tool module; run its tests from
+`tools/oapi-codegen` with `go test -mod=readonly ./metadata`.
