@@ -1,0 +1,46 @@
+name: Terraform Generation
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check generated Terraform code
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@4b73464bb391d4059bd26b0524d20df3927bd417 # v6.3.0
+        with:
+          go-version: '1.26.1'
+          cache-dependency-path: |
+            go.sum
+            tools/oapi-codegen/go.sum
+      - name: Check formatting
+        run: |
+          unformatted="$(gofmt -l internal/tfgen internal/generatedtf internal/apijson cmd/tfgen tools/oapi-codegen/metadata)"
+          if [ -n "$unformatted" ]; then
+            echo "$unformatted"
+            exit 1
+          fi
+      - name: Verify operation metadata against generated SDK
+        working-directory: tools/oapi-codegen
+        run: go test -mod=readonly ./metadata
+      - name: Check generated Terraform files
+        run: ./scripts/generate-terraform --check
+      - name: Test generation, Framework behavior and conversions
+        run: go test -mod=readonly -race ./internal/tfgen/... ./internal/apijson/... ./cmd/tfgen/...
+      - name: Build generated packages
+        run: go build -mod=readonly ./internal/generatedtf/...

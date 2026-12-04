@@ -17,6 +17,10 @@ func attributeName(name string) string {
 	return strings.ToLower(wordBoundary.ReplaceAllString(name, `${1}_${2}`))
 }
 
+func TerraformName(name string) string {
+	return attributeName(name)
+}
+
 type inferredField struct {
 	apiName    string
 	definition Attribute
