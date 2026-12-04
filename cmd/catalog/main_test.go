@@ -84,7 +84,7 @@ func TestRunPinnedCatalog(t *testing.T) {
 		if err := json.Unmarshal(result["data_sources"], &dataSources); err != nil {
 			t.Fatal(err)
 		}
-		if len(resources) != 3 || len(dataSources) != 1 {
+		if len(resources) != 13 || len(dataSources) != 16 {
 			t.Fatalf("compiled %d resources and %d data sources", len(resources), len(dataSources))
 		}
 		if previous != "" && previous != stdout.String() {

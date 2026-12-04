@@ -17,8 +17,7 @@ spec: spec.yaml
 data_sources:
   thing:
     lookup: {mode: id, attribute: id}
-    scope: {kind: organization}
-    attributes:
+    fields:
       id: {mode: required}
       name: {mode: computed}
     read:
@@ -94,13 +93,13 @@ func TestParseRejectsDocumentAndKeyAmbiguity(t *testing.T) {
 }
 
 func TestParseReportsNestedSourceLocation(t *testing.T) {
-	_, err := Parse("source.yaml", []byte("version: 1\nresources:\n  thing:\n    attributes: &fields {}\n"))
+	_, err := Parse("source.yaml", []byte("version: 1\nresources:\n  thing:\n    fields: &fields {}\n"))
 	var diagnostics Diagnostics
 	if !errors.As(err, &diagnostics) || len(diagnostics) != 1 {
 		t.Fatalf("expected one located diagnostic, got %v", err)
 	}
 	location := diagnostics[0].Location
-	if location.Filename != "source.yaml" || location.Path != "resources.thing.attributes" || location.Line != 4 || location.Column < 1 {
+	if location.Filename != "source.yaml" || location.Path != "resources.thing.fields" || location.Line != 4 || location.Column < 1 {
 		t.Fatalf("unexpected source location: %+v", location)
 	}
 }
@@ -133,7 +132,7 @@ func TestCompileFileReportsCatalogLocation(t *testing.T) {
 	}
 	for _, diagnostic := range diagnostics {
 		if diagnostic.Path == "data_sources.thing.read.operation_id" {
-			if diagnostic.Filename != filename || diagnostic.Line != 11 || diagnostic.Column < 1 {
+			if diagnostic.Filename != filename || diagnostic.Line != 10 || diagnostic.Column < 1 {
 				t.Fatalf("incorrect operation source location: %+v", diagnostic)
 			}
 			return

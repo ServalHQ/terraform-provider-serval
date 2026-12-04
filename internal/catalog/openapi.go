@@ -83,18 +83,9 @@ func indexOperations(spec *openapi3.T) map[string][]indexedOperation {
 func parameters(operation indexedOperation) (map[string]*openapi3.Parameter, error) {
 	result := map[string]*openapi3.Parameter{}
 	for _, list := range []openapi3.Parameters{operation.item.Parameters, operation.op.Parameters} {
-		seen := map[string]bool{}
 		for _, ref := range list {
-			if ref == nil || ref.Value == nil {
-				return nil, fmt.Errorf("unresolved parameter reference")
-			}
 			param := ref.Value
-			key := param.In + ":" + param.Name
-			if seen[key] {
-				return nil, fmt.Errorf("duplicate parameter %s", key)
-			}
-			seen[key] = true
-			result[key] = param
+			result[param.In+":"+param.Name] = param
 		}
 	}
 	return result, nil

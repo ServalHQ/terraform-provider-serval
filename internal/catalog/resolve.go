@@ -8,6 +8,7 @@ import (
 	"github.com/getkin/kin-openapi/openapi3"
 )
 
+// Unwrapping is only for Terraform shape selection; API validation uses the original schema.
 func effectiveSchema(schema *openapi3.Schema, active map[*openapi3.Schema]bool) (*openapi3.Schema, error) {
 	if schema == nil {
 		return nil, fmt.Errorf("unresolved schema reference")
@@ -17,56 +18,41 @@ func effectiveSchema(schema *openapi3.Schema, active map[*openapi3.Schema]bool) 
 	}
 	active[schema] = true
 	defer delete(active, schema)
-	if schema.Not != nil || schema.If != nil || schema.Then != nil || schema.Else != nil || schema.DynamicRef != "" || schema.DynamicAnchor != "" || len(schema.PatternProperties) > 0 || len(schema.PrefixItems) > 0 || schema.Contains != nil || len(schema.DependentSchemas) > 0 || len(schema.DependentRequired) > 0 || schema.PropertyNames != nil || schema.UnevaluatedItems.Has != nil || schema.UnevaluatedItems.Schema != nil || schema.UnevaluatedProperties.Has != nil || schema.UnevaluatedProperties.Schema != nil || schema.Always != nil || schema.ContentSchema != nil || schema.Discriminator != nil {
+	if schema.Not != nil || schema.If != nil || schema.Then != nil || schema.Else != nil || schema.DynamicRef != "" || schema.DynamicAnchor != "" || len(schema.PatternProperties) > 0 || len(schema.PrefixItems) > 0 || schema.Contains != nil || len(schema.DependentSchemas) > 0 || len(schema.DependentRequired) > 0 || schema.PropertyNames != nil || schema.UnevaluatedItems.Has != nil || schema.UnevaluatedItems.Schema != nil || schema.UnevaluatedProperties.Has != nil || schema.UnevaluatedProperties.Schema != nil || schema.Always != nil || schema.ContentSchema != nil {
 		return nil, fmt.Errorf("conditional, dynamic, tuple, dependent, and other advanced schemas are not supported")
-	}
-	compositions := 0
-	for _, refs := range []openapi3.SchemaRefs{schema.OneOf, schema.AnyOf, schema.AllOf} {
-		if len(refs) > 0 {
-			compositions++
-		}
-	}
-	if compositions == 0 {
-		return schema, nil
-	}
-	if compositions > 1 || compositionSiblings(schema) {
-		return nil, fmt.Errorf("composition with intersecting constraints is not supported")
 	}
 	var target *openapi3.Schema
 	nullable := schema.Nullable
-	if len(schema.AllOf) > 0 {
-		if len(schema.AllOf) != 1 || schema.AllOf[0] == nil {
-			return nil, fmt.Errorf("only single-schema allOf wrappers are supported")
+	if len(schema.AllOf) == 1 && len(schema.OneOf)+len(schema.AnyOf) == 0 && !compositionSiblings(schema) {
+		if schema.AllOf[0] == nil {
+			return nil, fmt.Errorf("unresolved composition schema")
 		}
 		target = schema.AllOf[0].Value
-	} else {
+	} else if len(schema.AllOf) == 0 && !compositionSiblings(schema) {
 		union := schema.OneOf
 		if len(union) == 0 {
 			union = schema.AnyOf
 		}
-		if len(union) != 2 {
-			return nil, fmt.Errorf("only a nullable single-type union is supported")
-		}
-		for _, ref := range union {
-			if ref == nil || ref.Value == nil {
-				return nil, fmt.Errorf("unresolved union schema")
-			}
-			if ref.Value.Type.Is(openapi3.TypeNull) {
-				plain := *ref.Value
-				plain.Type = nil
-				if compositionSiblings(&plain) || len(plain.OneOf)+len(plain.AnyOf)+len(plain.AllOf) > 0 {
-					return nil, fmt.Errorf("constrained null union alternatives are not supported")
+		if len(union) == 2 && (len(schema.OneOf) == 0 || len(schema.AnyOf) == 0) {
+			for _, ref := range union {
+				if ref == nil || ref.Value == nil {
+					return nil, fmt.Errorf("unresolved union schema")
 				}
-				nullable = true
-			} else if target == nil {
-				target = ref.Value
-			} else {
-				return nil, fmt.Errorf("unions with multiple non-null alternatives are not supported")
+				if ref.Value.Type.Is(openapi3.TypeNull) {
+					nullable = true
+				} else if target == nil {
+					target = ref.Value
+				} else {
+					return schema, nil
+				}
+			}
+			if !nullable {
+				target = nil
 			}
 		}
-		if target == nil || !nullable {
-			return nil, fmt.Errorf("only a nullable single-type union is supported")
-		}
+	}
+	if target == nil {
+		return schema, nil
 	}
 	resolved, err := effectiveSchema(target, active)
 	if err != nil {
@@ -80,19 +66,24 @@ func effectiveSchema(schema *openapi3.Schema, active map[*openapi3.Schema]bool) 
 }
 
 func compositionSiblings(s *openapi3.Schema) bool {
-	return s.Type != nil || s.Format != "" || len(s.Enum) > 0 || s.Const != nil || len(s.Properties) > 0 || len(s.Required) > 0 || s.Items != nil || s.AdditionalProperties.Has != nil || s.AdditionalProperties.Schema != nil || s.Min != nil || s.Max != nil || s.MultipleOf != nil || s.ExclusiveMin.IsSet() || s.ExclusiveMax.IsSet() || s.MinLength > 0 || s.MaxLength != nil || s.Pattern != "" || s.MinItems > 0 || s.MaxItems != nil || s.UniqueItems || s.MinProps > 0 || s.MaxProps != nil
+	return s.Type != nil || len(s.Properties) > 0 || len(s.Required) > 0 || s.Items != nil || s.AdditionalProperties.Has != nil || s.AdditionalProperties.Schema != nil
 }
 
 func schemaKind(schema *openapi3.Schema) (string, bool, error) {
+	if schema == nil {
+		return "", false, fmt.Errorf("unresolved schema reference")
+	}
 	kind := ""
-	nullable := schema.Nullable
+	nullable := schema.PermitsNull()
+	if len(schema.OneOf)+len(schema.AnyOf)+len(schema.AllOf) > 0 {
+		return "dynamic", nullable, nil
+	}
 	for _, candidate := range schema.Type.Slice() {
 		if candidate == openapi3.TypeNull {
-			nullable = true
 			continue
 		}
 		if kind != "" && kind != candidate {
-			return "", false, fmt.Errorf("multiple non-null types are not supported")
+			return "dynamic", nullable, nil
 		}
 		kind = candidate
 	}
@@ -107,7 +98,11 @@ func schemaKind(schema *openapi3.Schema) (string, bool, error) {
 	}
 }
 
-func apiType(schema *openapi3.Schema, active map[*openapi3.Schema]bool) (*APIType, error) {
+func projectTerraformType(schema *openapi3.Schema, active map[*openapi3.Schema]bool) (*TerraformType, error) {
+	return projectType(schema, active, map[string]bool{})
+}
+
+func projectType(schema *openapi3.Schema, active map[*openapi3.Schema]bool, refs map[string]bool) (*TerraformType, error) {
 	if active[schema] {
 		return nil, fmt.Errorf("recursive field schemas are not supported")
 	}
@@ -117,49 +112,199 @@ func apiType(schema *openapi3.Schema, active map[*openapi3.Schema]bool) (*APITyp
 	if err != nil {
 		return nil, err
 	}
-	kind, nullable, err := schemaKind(resolved)
+	kind, _, err := schemaKind(resolved)
 	if err != nil {
 		return nil, err
 	}
-	result := &APIType{Kind: kind, Nullable: nullable, Format: resolved.Format, ReadOnly: resolved.ReadOnly, WriteOnly: resolved.WriteOnly, Constraints: schemaConstraints(resolved)}
-	if len(resolved.Enum) > 0 {
-		result.Enum, err = json.Marshal(resolved.Enum)
-		if err != nil {
-			return nil, err
+	result := &TerraformType{Kind: kind, Schema: schema}
+	if kind == "dynamic" {
+		for _, alternatives := range []openapi3.SchemaRefs{schema.OneOf, schema.AnyOf, schema.AllOf} {
+			for _, ref := range alternatives {
+				if ref == nil || ref.Value == nil {
+					return nil, fmt.Errorf("unresolved composition schema")
+				}
+				if ref.Value.Type.Is(openapi3.TypeNull) {
+					continue
+				}
+				if _, err := projectTypeRef(ref, active, refs); err != nil {
+					return nil, err
+				}
+			}
 		}
 	}
 	if kind == openapi3.TypeArray {
 		if resolved.Items == nil {
 			return nil, fmt.Errorf("array items must have a schema")
 		}
-		result.Items, err = apiType(resolved.Items.Value, active)
+		result.Items, err = projectTypeRef(resolved.Items, active, refs)
 		if err != nil {
 			return nil, err
 		}
 	}
-	if kind == openapi3.TypeObject {
-		result.AllowsAdditionalProperties = resolved.AdditionalProperties.Has == nil || *resolved.AdditionalProperties.Has
+	if kind == openapi3.TypeObject || kind == "dynamic" {
 		for _, name := range sortedKeys(resolved.Properties) {
 			ref := resolved.Properties[name]
 			if ref == nil {
 				return nil, fmt.Errorf("unresolved property %q", name)
 			}
-			typeInfo, err := apiType(ref.Value, active)
+			typeInfo, err := projectTypeRef(ref, active, refs)
 			if err != nil {
 				return nil, fmt.Errorf("property %q: %w", name, err)
 			}
 			result.Properties = append(result.Properties, Property{Name: name, Required: slices.Contains(resolved.Required, name), Type: typeInfo})
 		}
 		if resolved.AdditionalProperties.Schema != nil {
-			result.AdditionalProperties, err = apiType(resolved.AdditionalProperties.Schema.Value, active)
+			result.AdditionalProperties, err = projectTypeRef(resolved.AdditionalProperties.Schema, active, refs)
 			if err != nil {
 				return nil, err
 			}
 		} else if resolved.AdditionalProperties.Has != nil && *resolved.AdditionalProperties.Has {
-			return nil, fmt.Errorf("untyped additionalProperties are not supported")
+			result.Kind = "dynamic"
 		}
 	}
 	return result, nil
+}
+
+func projectTypeRef(ref *openapi3.SchemaRef, active map[*openapi3.Schema]bool, refs map[string]bool) (*TerraformType, error) {
+	if ref == nil || ref.Value == nil {
+		return nil, fmt.Errorf("unresolved schema reference")
+	}
+	// Recursive component references require a dynamic Terraform value; inline cycles cannot be serialized.
+	if ref.Ref != "" && (refs[ref.Ref] || active[ref.Value]) {
+		return &TerraformType{Kind: "dynamic", Schema: ref.Value}, nil
+	}
+	if ref.Ref != "" {
+		refs[ref.Ref] = true
+		defer delete(refs, ref.Ref)
+	}
+	return projectType(ref.Value, active, refs)
+}
+
+func objectProperties(schema *openapi3.Schema) (openapi3.Schemas, []string, error) {
+	if !hasObjectShape(schema, map[*openapi3.Schema]bool{}) {
+		return nil, nil, fmt.Errorf("an object schema is required")
+	}
+	return collectObjectProperties(schema, map[*openapi3.Schema]bool{})
+}
+
+func hasObjectShape(schema *openapi3.Schema, active map[*openapi3.Schema]bool) bool {
+	if schema == nil || active[schema] {
+		return false
+	}
+	active[schema] = true
+	defer delete(active, schema)
+	if schema.Type != nil {
+		object := false
+		for _, kind := range schema.Type.Slice() {
+			if kind != openapi3.TypeObject && kind != openapi3.TypeNull {
+				return false
+			}
+			object = object || kind == openapi3.TypeObject
+		}
+		return object
+	}
+	if len(schema.Properties) > 0 || schema.AdditionalProperties.Schema != nil || schema.AdditionalProperties.Has != nil {
+		return true
+	}
+	for _, ref := range schema.AllOf {
+		if ref != nil && hasObjectShape(ref.Value, active) {
+			return true
+		}
+	}
+	for _, alternatives := range []openapi3.SchemaRefs{schema.OneOf, schema.AnyOf} {
+		if len(alternatives) == 0 {
+			continue
+		}
+		object := false
+		for _, ref := range alternatives {
+			if ref == nil || ref.Value == nil {
+				return false
+			}
+			if ref.Value.Type.Is(openapi3.TypeNull) {
+				continue
+			}
+			if !hasObjectShape(ref.Value, active) {
+				return false
+			}
+			object = true
+		}
+		if object {
+			return true
+		}
+	}
+	return false
+}
+
+// This indexes possible fields, not a merged validation schema. Variant requirements remain in Schema.
+func collectObjectProperties(schema *openapi3.Schema, active map[*openapi3.Schema]bool) (openapi3.Schemas, []string, error) {
+	if schema == nil {
+		return nil, nil, fmt.Errorf("unresolved schema reference")
+	}
+	if active[schema] {
+		return nil, nil, fmt.Errorf("recursive object composition is not supported")
+	}
+	active[schema] = true
+	defer delete(active, schema)
+	resolved, err := effectiveSchema(schema, map[*openapi3.Schema]bool{})
+	if err != nil {
+		return nil, nil, err
+	}
+	properties := openapi3.Schemas{}
+	required := slices.Clone(resolved.Required)
+	add := func(fields openapi3.Schemas) error {
+		for _, name := range sortedKeys(fields) {
+			ref := fields[name]
+			if ref == nil || ref.Value == nil {
+				return fmt.Errorf("unresolved property %q", name)
+			}
+			if old, exists := properties[name]; exists && old.Value != ref.Value {
+				a, aerr := json.Marshal(old)
+				b, berr := json.Marshal(ref)
+				if aerr != nil || berr != nil || string(a) != string(b) {
+					return fmt.Errorf("property %q has ambiguous composition schemas", name)
+				}
+			}
+			if resolved.ReadOnly || resolved.WriteOnly {
+				copy := *ref.Value
+				copy.ReadOnly = copy.ReadOnly || resolved.ReadOnly
+				copy.WriteOnly = copy.WriteOnly || resolved.WriteOnly
+				ref = &openapi3.SchemaRef{Value: &copy}
+			}
+			properties[name] = ref
+		}
+		return nil
+	}
+	if err := add(resolved.Properties); err != nil {
+		return nil, nil, err
+	}
+	for group, refs := range []openapi3.SchemaRefs{resolved.AllOf, resolved.OneOf, resolved.AnyOf} {
+		var commonRequired []string
+		for i, ref := range refs {
+			if ref == nil || ref.Value == nil {
+				return nil, nil, fmt.Errorf("unresolved composition schema")
+			}
+			fields, childRequired, err := collectObjectProperties(ref.Value, active)
+			if err != nil {
+				return nil, nil, err
+			}
+			if err := add(fields); err != nil {
+				return nil, nil, err
+			}
+			if i == 0 {
+				commonRequired = slices.Clone(childRequired)
+			} else {
+				commonRequired = slices.DeleteFunc(commonRequired, func(name string) bool { return !slices.Contains(childRequired, name) })
+			}
+			if group == 0 {
+				required = append(required, childRequired...)
+			}
+		}
+		if len(refs) > 0 {
+			required = append(required, commonRequired...)
+		}
+	}
+	slices.Sort(required)
+	return properties, slices.Compact(required), nil
 }
 
 func fieldSchema(root *openapi3.Schema, path []string) (*openapi3.Schema, []PathStep, error) {
@@ -178,16 +323,20 @@ func fieldSchema(root *openapi3.Schema, path []string) (*openapi3.Schema, []Path
 		if err != nil {
 			return nil, nil, err
 		}
-		if kind != openapi3.TypeObject {
+		if kind != openapi3.TypeObject && kind != "dynamic" {
 			return nil, nil, fmt.Errorf("cannot traverse %s at %q", kind, name)
 		}
 		readOnly = readOnly || parent.ReadOnly
 		writeOnly = writeOnly || parent.WriteOnly
-		property, exists := parent.Properties[name]
-		if !exists || property == nil || property.Value == nil {
+		properties, required, err := objectProperties(parent)
+		if err != nil {
+			return nil, nil, err
+		}
+		property, exists := properties[name]
+		if !exists {
 			return nil, nil, fmt.Errorf("field %q does not exist", name)
 		}
-		steps = append(steps, PathStep{Name: name, Required: slices.Contains(parent.Required, name), Nullable: nullable})
+		steps = append(steps, PathStep{Name: name, Required: slices.Contains(required, name), Nullable: nullable})
 		current = property.Value
 	}
 	if current == nil {
@@ -199,82 +348,89 @@ func fieldSchema(root *openapi3.Schema, path []string) (*openapi3.Schema, []Path
 	return &copy, steps, nil
 }
 
-func schemaConstraints(schema *openapi3.Schema) map[string]json.RawMessage {
-	values := map[string]any{}
-	if schema.Min != nil {
-		values["minimum"] = schema.Min
+func compatibleTypes(a, b *TerraformType) bool {
+	if a == nil || b == nil {
+		return false
 	}
-	if schema.Max != nil {
-		values["maximum"] = schema.Max
+	if a.Kind == "dynamic" || b.Kind == "dynamic" {
+		return true
 	}
-	if schema.ExclusiveMin.IsSet() {
-		values["exclusiveMinimum"] = schema.ExclusiveMin
-	}
-	if schema.ExclusiveMax.IsSet() {
-		values["exclusiveMaximum"] = schema.ExclusiveMax
-	}
-	if schema.MultipleOf != nil {
-		values["multipleOf"] = schema.MultipleOf
-	}
-	if schema.MinLength > 0 {
-		values["minLength"] = schema.MinLength
-	}
-	if schema.MaxLength != nil {
-		values["maxLength"] = schema.MaxLength
-	}
-	if schema.Pattern != "" {
-		values["pattern"] = schema.Pattern
-	}
-	if schema.MinItems > 0 {
-		values["minItems"] = schema.MinItems
-	}
-	if schema.MaxItems != nil {
-		values["maxItems"] = schema.MaxItems
-	}
-	if schema.UniqueItems {
-		values["uniqueItems"] = schema.UniqueItems
-	}
-	if schema.MinProps > 0 {
-		values["minProperties"] = schema.MinProps
-	}
-	if schema.MaxProps != nil {
-		values["maxProperties"] = schema.MaxProps
-	}
-	if schema.Const != nil {
-		values["const"] = schema.Const
-	}
-	result := map[string]json.RawMessage{}
-	for key, value := range values {
-		data, err := json.Marshal(value)
-		if err == nil {
-			result[key] = data
-		}
-	}
-	return result
-}
-
-func compatibleTypes(a, b *APIType) bool {
-	if a == nil || b == nil || a.Kind != b.Kind || a.Format != b.Format {
+	if a.Kind != b.Kind {
 		return false
 	}
 	if a.Kind == openapi3.TypeArray {
 		return compatibleTypes(a.Items, b.Items)
 	}
 	if a.Kind == openapi3.TypeObject {
-		if len(a.Properties) != len(b.Properties) {
-			return false
-		}
-		for i, p := range a.Properties {
-			if p.Name != b.Properties[i].Name || !compatibleTypes(p.Type, b.Properties[i].Type) {
-				return false
+		shared := false
+		for _, p := range a.Properties {
+			for _, q := range b.Properties {
+				if p.Name == q.Name {
+					shared = true
+					if !compatibleTypes(p.Type, q.Type) {
+						return false
+					}
+				}
 			}
 		}
-		if (a.AdditionalProperties == nil) != (b.AdditionalProperties == nil) {
+		if len(a.Properties) > 0 && len(b.Properties) > 0 && !shared {
 			return false
 		}
-		if a.AdditionalProperties != nil && !compatibleTypes(a.AdditionalProperties, b.AdditionalProperties) {
+		if a.AdditionalProperties != nil && b.AdditionalProperties != nil && !compatibleTypes(a.AdditionalProperties, b.AdditionalProperties) {
 			return false
 		}
 	}
 	return true
+}
+
+// Only Terraform field shapes are combined; each binding retains its own API validation schema.
+func mergeTerraformTypes(a, b *TerraformType) (*TerraformType, error) {
+	if !compatibleTypes(a, b) {
+		return nil, fmt.Errorf("incompatible Terraform field shapes")
+	}
+	result := *a
+	if a.Kind == "dynamic" || b.Kind == "dynamic" {
+		result.Kind = "dynamic"
+		result.Items, result.Properties, result.AdditionalProperties = nil, nil, nil
+		return &result, nil
+	}
+	if a.Kind == openapi3.TypeArray {
+		items, err := mergeTerraformTypes(a.Items, b.Items)
+		if err != nil {
+			return nil, err
+		}
+		result.Items = items
+	}
+	if a.Kind == openapi3.TypeObject {
+		properties := map[string]Property{}
+		for _, field := range a.Properties {
+			properties[field.Name] = field
+		}
+		for _, field := range b.Properties {
+			if prior, exists := properties[field.Name]; exists {
+				typeInfo, err := mergeTerraformTypes(prior.Type, field.Type)
+				if err != nil {
+					return nil, err
+				}
+				prior.Type = typeInfo
+				properties[field.Name] = prior
+			} else {
+				properties[field.Name] = field
+			}
+		}
+		result.Properties = make([]Property, 0, len(properties))
+		for _, name := range sortedKeys(properties) {
+			result.Properties = append(result.Properties, properties[name])
+		}
+		if a.AdditionalProperties != nil && b.AdditionalProperties != nil {
+			additional, err := mergeTerraformTypes(a.AdditionalProperties, b.AdditionalProperties)
+			if err != nil {
+				return nil, err
+			}
+			result.AdditionalProperties = additional
+		} else if b.AdditionalProperties != nil {
+			result.AdditionalProperties = b.AdditionalProperties
+		}
+	}
+	return &result, nil
 }

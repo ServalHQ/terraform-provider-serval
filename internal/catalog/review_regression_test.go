@@ -13,8 +13,7 @@ spec: spec.yaml
 resources:
   thing:
     identity: {attribute: id, import: [id]}
-    scope: {kind: organization}
-    attributes:
+    fields:
       id: {mode: computed}
       name: {mode: required, requires_replace: true}
     operations:
@@ -110,11 +109,10 @@ func reviewFixture(t *testing.T) (*Definition, *openapi3.T) {
 	return definition, spec
 }
 
-func TestRejectImportMissingReadScope(t *testing.T) {
+func TestRejectImportMissingRequiredReadInput(t *testing.T) {
 	definition, spec := reviewFixture(t)
 	thing := definition.Resources["thing"]
-	thing.Attributes["workspace_id"] = Attribute{Mode: "required", RequiresReplace: true}
-	thing.Scope = Scope{Kind: "workspace", Attribute: "workspace_id"}
+	thing.Attributes["workspace"] = Attribute{Name: "workspace_id", Mode: "required", RequiresReplace: true}
 	thing.Operations.Read.Inputs = append(thing.Operations.Read.Inputs, Input{
 		In: "query", Name: "workspace", Attribute: "workspace_id",
 		Presence: &Presence{Omitted: "error", Null: "reject", Empty: "reject"},
@@ -137,13 +135,16 @@ func TestRejectImportMissingReadScope(t *testing.T) {
 	}
 }
 
-func TestRejectMissingRequiredCreateInput(t *testing.T) {
+func TestRejectExcludedRequiredCreateInput(t *testing.T) {
 	definition, spec := reviewFixture(t)
 	thing := definition.Resources["thing"]
 	thing.Operations.Create.Inputs = nil
+	thing.Attributes["name"] = Attribute{Exclude: true}
+	delete(thing.Operations.Create.Response.Fields, "name")
+	delete(thing.Operations.Read.Response.Fields, "name")
 	definition.Resources["thing"] = thing
 	if _, err := Compile(context.Background(), definition, spec); err == nil {
-		t.Fatal("accepted required request name without a binding")
+		t.Fatal("accepted exclusion of a required request field")
 	}
 }
 
@@ -210,7 +211,7 @@ func TestRejectDefaultContradictingEmptyPolicy(t *testing.T) {
 	}
 }
 
-func TestKnownIDScopeNotEchoed(t *testing.T) {
+func TestKnownIDAdditionalInputNotEchoed(t *testing.T) {
 	definition, spec := reviewFixture(t)
 	read := *definition.Resources["thing"].Operations.Read
 	read.Inputs = append(read.Inputs, Input{
@@ -222,11 +223,10 @@ func TestKnownIDScopeNotEchoed(t *testing.T) {
 	definition.DataSources = map[string]DataSource{
 		"thing": {
 			Lookup: Lookup{Mode: "id", Attribute: "id"},
-			Scope:  Scope{Kind: "workspace", Attribute: "workspace_id"},
 			Attributes: map[string]Attribute{
-				"id":           {Mode: "required"},
-				"workspace_id": {Mode: "required"},
-				"name":         {Mode: "computed"},
+				"id":        {Mode: "required"},
+				"workspace": {Name: "workspace_id", Mode: "required"},
+				"name":      {Mode: "computed"},
 			},
 			Read: read,
 		},
@@ -245,8 +245,10 @@ func TestKnownIDScopeNotEchoed(t *testing.T) {
 			t.Fatalf("missing input-derived type for %s: %#v", attribute.Name, attribute.Type)
 		}
 	}
-	if len(compiled.DataSources[0].Read.Response.Fields) != 1 {
-		t.Fatal("compiler invented response mappings for input-only attributes")
+	for _, field := range compiled.DataSources[0].Read.Response.Fields {
+		if field.Attribute == "workspace_id" {
+			t.Fatal("compiler invented a response mapping for an input-only attribute")
+		}
 	}
 }
 
@@ -284,7 +286,7 @@ func TestRejectConstantForbiddenByOpenAPI31Const(t *testing.T) {
 	}
 }
 
-func TestRejectConflictingNullableCompositions(t *testing.T) {
+func TestRetainIntersectingNullableCompositionConstraints(t *testing.T) {
 	schema := &openapi3.Schema{
 		OneOf: openapi3.SchemaRefs{
 			{Value: openapi3.NewStringSchema()},
@@ -295,22 +297,36 @@ func TestRejectConflictingNullableCompositions(t *testing.T) {
 			{Value: &openapi3.Schema{Type: &openapi3.Types{openapi3.TypeNull}}},
 		},
 	}
-	if _, err := apiType(schema, map[*openapi3.Schema]bool{}); err == nil {
-		t.Fatal("accepted incompatible oneOf and anyOf intersections as one nullable type")
+	compiled, err := projectTerraformType(schema, map[*openapi3.Schema]bool{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc := &openapi3.T{OpenAPI: "3.1.0"}
+	for _, invalid := range []any{"text", 1} {
+		if err := doc.ValidateSchemaJSON(compiled.Schema, invalid, openapi3.EnableJSONSchema2020()); err == nil {
+			t.Fatalf("lost intersecting constraint for %#v", invalid)
+		}
+	}
+	if err := doc.ValidateSchemaJSON(compiled.Schema, nil, openapi3.EnableJSONSchema2020()); err != nil {
+		t.Fatalf("lost valid intersection at null: %v", err)
 	}
 }
 
-func TestRejectClosedObjectAllOfPropertyExpansion(t *testing.T) {
+func TestRetainClosedObjectAllOfConstraints(t *testing.T) {
 	closed := false
 	base := openapi3.NewObjectSchema().WithProperty("name", openapi3.NewStringSchema())
 	base.AdditionalProperties.Has = &closed
 	extension := openapi3.NewObjectSchema().WithProperty("id", openapi3.NewStringSchema())
 	schema := &openapi3.Schema{AllOf: openapi3.SchemaRefs{{Value: base}, {Value: extension}}}
 	doc := &openapi3.T{OpenAPI: "3.1.0"}
-	if err := doc.ValidateSchemaJSON(schema, map[string]any{"name": "example", "id": "example"}); err == nil {
+	if err := doc.ValidateSchemaJSON(schema, map[string]any{"name": "example", "id": "example"}, openapi3.EnableJSONSchema2020()); err == nil {
 		t.Fatal("invalid test fixture: the closed base must prohibit extension.id")
 	}
-	if _, err := apiType(schema, map[*openapi3.Schema]bool{}); err == nil {
-		t.Fatal("flattened a closed allOf base into an object that incorrectly allows extension.id")
+	compiled, err := projectTerraformType(schema, map[*openapi3.Schema]bool{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := doc.ValidateSchemaJSON(compiled.Schema, map[string]any{"name": "example", "id": "example"}, openapi3.EnableJSONSchema2020()); err == nil {
+		t.Fatal("projection lost the closed allOf base constraint")
 	}
 }

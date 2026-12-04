@@ -12,17 +12,19 @@ type Definition struct {
 }
 
 type Resource struct {
-	Identity   Identity             `yaml:"identity"`
-	Scope      Scope                `yaml:"scope"`
-	Export     Export               `yaml:"export"`
-	Attributes map[string]Attribute `yaml:"attributes"`
-	Operations Operations           `yaml:"operations"`
+	Identity    Identity             `yaml:"identity"`
+	Attributes  map[string]Attribute `yaml:"fields,omitempty"`
+	Operations  Operations           `yaml:"operations"`
+	Constraints []Constraint         `yaml:"constraints,omitempty"`
+}
+
+type Constraint struct {
+	ExactlyOneOf []string `yaml:"exactly_one_of" json:"exactly_one_of"`
 }
 
 type DataSource struct {
 	Lookup     Lookup               `yaml:"lookup"`
-	Scope      Scope                `yaml:"scope"`
-	Attributes map[string]Attribute `yaml:"attributes"`
+	Attributes map[string]Attribute `yaml:"fields,omitempty"`
 	Read       Operation            `yaml:"read"`
 }
 
@@ -31,21 +33,14 @@ type Identity struct {
 	Import    []string `yaml:"import" json:"import"`
 }
 
-type Scope struct {
-	Kind      string `yaml:"kind" json:"kind"`
-	Attribute string `yaml:"attribute,omitempty" json:"attribute,omitempty"`
-}
-
-type Export struct {
-	Enabled bool `yaml:"enabled" json:"enabled"`
-}
-
 type Lookup struct {
 	Mode      string `yaml:"mode" json:"mode"`
 	Attribute string `yaml:"attribute" json:"attribute"`
 }
 
 type Attribute struct {
+	Name            string    `yaml:"name,omitempty"`
+	Exclude         bool      `yaml:"exclude,omitempty"`
 	Mode            string    `yaml:"mode"`
 	RequiresReplace bool      `yaml:"requires_replace,omitempty"`
 	Sensitive       bool      `yaml:"sensitive,omitempty"`
@@ -83,7 +78,8 @@ type Presence struct {
 }
 
 type Response struct {
-	Status string              `yaml:"status"`
-	Path   []string            `yaml:"path,omitempty"`
-	Fields map[string][]string `yaml:"fields"`
+	Status     string              `yaml:"status"`
+	Path       []string            `yaml:"path,omitempty"`
+	Fields     map[string][]string `yaml:"fields"`
+	RootFields map[string][]string `yaml:"root_fields,omitempty"`
 }

@@ -47,11 +47,11 @@ func Compile(ctx context.Context, definition *Definition, spec *openapi3.T) (*Ca
 		}
 		resource := definition.Resources[name]
 		path := "resources." + name
+		resource = c.inferResource(path, resource)
 		if !identifier.MatchString(name) {
 			c.error(path, "invalid resource name")
 		}
 		c.validateAttributes(path, resource.Attributes, false)
-		c.validateScope(path, resource.Scope, resource.Attributes)
 		identity, exists := resource.Attributes[resource.Identity.Attribute]
 		if !exists || identity.Mode != "computed" {
 			c.error(path+".identity.attribute", "identity must name a computed attribute")
@@ -59,7 +59,7 @@ func Compile(ctx context.Context, definition *Definition, spec *openapi3.T) (*Ca
 		if len(resource.Identity.Import) != 1 || resource.Identity.Import[0] != resource.Identity.Attribute {
 			c.error(path+".identity.import", "v1 supports only a single identity attribute as the import ID")
 		}
-		compiled := CompiledResource{Name: name, Identity: resource.Identity, Scope: resource.Scope, Export: resource.Export, Operations: []CompiledOperation{}}
+		compiled := CompiledResource{Name: name, Identity: resource.Identity, Constraints: resource.Constraints, Operations: []CompiledOperation{}}
 		roles := []struct {
 			name      string
 			operation *Operation
@@ -76,6 +76,7 @@ func Compile(ctx context.Context, definition *Definition, spec *openapi3.T) (*Ca
 		}
 		compiled.Attributes = c.attributes(path, resource.Attributes, compiled.Operations, false)
 		c.validateLifecycle(path, resource, compiled)
+		c.validateConstraints(path, resource)
 		result.Resources = append(result.Resources, compiled)
 	}
 	for _, name := range sortedKeys(definition.DataSources) {
@@ -84,11 +85,11 @@ func Compile(ctx context.Context, definition *Definition, spec *openapi3.T) (*Ca
 		}
 		source := definition.DataSources[name]
 		path := "data_sources." + name
+		source = c.inferDataSource(path, source)
 		if !identifier.MatchString(name) {
 			c.error(path, "invalid data-source name")
 		}
 		c.validateAttributes(path, source.Attributes, true)
-		c.validateScope(path, source.Scope, source.Attributes)
 		if source.Lookup.Mode != "id" {
 			c.error(path+".lookup.mode", "only known-ID lookup mode is supported")
 		}
@@ -97,8 +98,8 @@ func Compile(ctx context.Context, definition *Definition, spec *openapi3.T) (*Ca
 			c.error(path+".lookup.attribute", "known-ID lookup must name a required attribute")
 		}
 		for attribute, config := range source.Attributes {
-			if attribute != source.Lookup.Attribute && config.Mode != "computed" && (attribute != source.Scope.Attribute || config.Mode != "required") {
-				c.error(path+".attributes."+attribute, "known-ID data sources support only required lookup/scope inputs and computed outputs")
+			if config.Mode != "computed" && config.Mode != "required" {
+				c.error(path+".fields."+attribute, "known-ID data sources support only required inputs and computed outputs")
 			}
 		}
 		operation := c.operation(path+".read", "read", source.Read, source.Attributes)
@@ -107,14 +108,14 @@ func Compile(ctx context.Context, definition *Definition, spec *openapi3.T) (*Ca
 			if input.Attribute == source.Lookup.Attribute && input.Required {
 				found = true
 			}
-			if input.Attribute != "" && input.Attribute != source.Lookup.Attribute && (input.Attribute != source.Scope.Attribute || source.Attributes[input.Attribute].Mode != "required") {
-				c.error(path+".read.inputs", "known-ID reads may only use the lookup attribute, a required scope attribute, or constants")
+			if input.Attribute != "" && source.Attributes[input.Attribute].Mode != "required" {
+				c.error(path+".read.inputs", "known-ID reads may only use required inputs or constants")
 			}
 		}
 		if !found {
 			c.error(path+".lookup.attribute", "lookup attribute must supply a required read parameter")
 		}
-		compiled := CompiledDataSource{Name: name, Lookup: source.Lookup, Scope: source.Scope, Read: operation}
+		compiled := CompiledDataSource{Name: name, Lookup: source.Lookup, Read: operation}
 		compiled.Attributes = c.attributes(path, source.Attributes, []CompiledOperation{operation}, true)
 		for _, attribute := range compiled.Attributes {
 			if attribute.Name == source.Lookup.Attribute && attribute.Type != nil && attribute.Type.Kind != "string" {
@@ -150,11 +151,11 @@ func sortedKeys[T any](values map[string]T) []string {
 
 func (c *compiler) validateAttributes(path string, attributes map[string]Attribute, dataSource bool) {
 	if len(attributes) == 0 {
-		c.error(path+".attributes", "at least one attribute is required")
+		c.error(path+".fields", "at least one attribute is required")
 	}
 	for _, name := range sortedKeys(attributes) {
 		attribute := attributes[name]
-		location := path + ".attributes." + name
+		location := path + ".fields." + name
 		if !identifier.MatchString(name) {
 			c.error(location, "invalid attribute name")
 		}
@@ -170,21 +171,6 @@ func (c *compiler) validateAttributes(path string, attributes map[string]Attribu
 		if attribute.Default.Kind != 0 && attribute.Mode != "optional_computed" {
 			c.error(location+".default", "defaults require optional_computed mode")
 		}
-	}
-}
-
-func (c *compiler) validateScope(path string, scope Scope, attributes map[string]Attribute) {
-	switch scope.Kind {
-	case "organization":
-		if scope.Attribute != "" {
-			c.error(path+".scope.attribute", "organization scope must not name an attribute")
-		}
-	case "workspace", "parent":
-		if _, exists := attributes[scope.Attribute]; !exists {
-			c.error(path+".scope.attribute", "scope must name an existing attribute")
-		}
-	default:
-		c.error(path+".scope.kind", "scope must be organization, workspace, or parent")
 	}
 }
 
@@ -213,6 +199,7 @@ func (c *compiler) operation(path, role string, definition Operation, attributes
 		} else {
 			result.RequestBodyRequired = operation.op.RequestBody.Value.Required
 			body, err = jsonSchema(operation.op.RequestBody.Value.Content)
+			result.RequestSchema = body
 			if err != nil {
 				c.error(path+".operation_id", "request body: %s", err)
 			}
@@ -267,28 +254,23 @@ func (c *compiler) operation(path, role string, definition Operation, attributes
 			used[key] = true
 			target = parameter.Schema.Value
 			compiled.Required = parameter.Required
-			compiled.Style = parameter.Style
-			if compiled.Style == "" {
-				if input.In == "path" {
-					compiled.Style = "simple"
-				} else {
-					compiled.Style = "form"
-				}
+			serialization, serializationErr := parameter.SerializationMethod()
+			if serializationErr != nil {
+				c.error(location, "parameter serialization: %s", serializationErr)
+				continue
 			}
-			compiled.Explode = compiled.Style == "form"
-			if parameter.Explode != nil {
-				compiled.Explode = *parameter.Explode
-			}
+			compiled.Style, compiled.Explode = serialization.Style, serialization.Explode
 		default:
 			c.error(location+".in", "only body, path, and query input locations are supported")
 			continue
 		}
-		compiled.Type, err = apiType(target, map[*openapi3.Schema]bool{})
+		compiled.Type, err = projectTerraformType(target, map[*openapi3.Schema]bool{})
 		if err != nil {
 			c.error(location, "%s", err)
 			continue
 		}
-		if input.In == "body" && compiled.Type.ReadOnly {
+		view, _ := effectiveSchema(target, map[*openapi3.Schema]bool{})
+		if input.In == "body" && view != nil && view.ReadOnly {
 			c.error(location, "cannot write a read-only API field")
 		}
 		if (input.Attribute != "") == (input.Constant.Kind != 0) {
@@ -384,32 +366,45 @@ func (c *compiler) operation(path, role string, definition Operation, attributes
 	if resolved.WriteOnly {
 		c.error(path+".response.path", "cannot read a write-only API envelope")
 	}
-	kind, nullable, err := schemaKind(resolved)
-	if err != nil || kind != "object" {
+	_, _, err = objectProperties(envelope)
+	if err != nil {
 		c.error(path+".response.path", "response envelope must be an object")
 		return result
 	}
-	result.Response = &CompiledResponse{Status: response.Status, Path: response.Path, Type: &APIType{Kind: kind, Nullable: nullable}, Fields: []CompiledField{}}
-	for _, attribute := range sortedKeys(response.Fields) {
-		location := path + ".response.fields." + attribute
-		if _, exists := attributes[attribute]; !exists {
-			c.error(location, "unknown attribute %q", attribute)
-			continue
+	result.Response = &CompiledResponse{Status: response.Status, Path: response.Path, Type: &TerraformType{Kind: "object", Schema: envelope}, Fields: []CompiledField{}}
+	for _, mapping := range []struct {
+		fields   map[string][]string
+		root     *openapi3.Schema
+		fromRoot bool
+		key      string
+	}{{response.Fields, envelope, false, "fields"}, {response.RootFields, root, true, "root_fields"}} {
+		for _, attribute := range sortedKeys(mapping.fields) {
+			location := path + ".response." + mapping.key + "." + attribute
+			if mapping.fromRoot {
+				if _, duplicate := response.Fields[attribute]; duplicate {
+					c.error(location, "attribute is mapped more than once in the response")
+				}
+			}
+			if _, exists := attributes[attribute]; !exists {
+				c.error(location, "unknown attribute %q", attribute)
+				continue
+			}
+			field, steps, err := fieldSchema(mapping.root, mapping.fields[attribute])
+			if err != nil {
+				c.error(location, "%s", err)
+				continue
+			}
+			typeInfo, err := projectTerraformType(field, map[*openapi3.Schema]bool{})
+			if err != nil {
+				c.error(location, "%s", err)
+				continue
+			}
+			view, _ := effectiveSchema(field, map[*openapi3.Schema]bool{})
+			if view != nil && view.WriteOnly {
+				c.error(location, "cannot read a write-only API field")
+			}
+			result.Response.Fields = append(result.Response.Fields, CompiledField{Attribute: attribute, FromRoot: mapping.fromRoot, Path: mapping.fields[attribute], Type: typeInfo, Ancestors: steps})
 		}
-		field, steps, err := fieldSchema(envelope, response.Fields[attribute])
-		if err != nil {
-			c.error(location, "%s", err)
-			continue
-		}
-		typeInfo, err := apiType(field, map[*openapi3.Schema]bool{})
-		if err != nil {
-			c.error(location, "%s", err)
-			continue
-		}
-		if typeInfo.WriteOnly {
-			c.error(location, "cannot read a write-only API field")
-		}
-		result.Response.Fields = append(result.Response.Fields, CompiledField{Attribute: attribute, Path: response.Fields[attribute], Type: typeInfo, Ancestors: steps})
 	}
 	return result
 }
@@ -460,7 +455,7 @@ func (c *compiler) validateValue(schema *openapi3.Schema, value any) error {
 	return c.spec.ValidateSchemaJSON(schema, value, options...)
 }
 
-func (c *compiler) presence(path string, definition *Presence, kind *APIType, schema *openapi3.Schema, required bool) *CompiledPresence {
+func (c *compiler) presence(path string, definition *Presence, kind *TerraformType, schema *openapi3.Schema, required bool) *CompiledPresence {
 	if definition == nil {
 		c.error(path+".presence", "attribute inputs require explicit omitted, null, and empty behavior")
 		return nil
@@ -475,9 +470,7 @@ func (c *compiler) presence(path string, definition *Presence, kind *APIType, sc
 	switch definition.Null {
 	case "reject":
 	case "send":
-		if !kind.Nullable {
-			c.error(path+".presence.null", "null cannot be sent to a non-nullable API field")
-		} else if err := c.validateValue(schema, nil); err != nil {
+		if err := c.validateValue(schema, nil); err != nil {
 			c.error(path+".presence.null", "null does not satisfy the API schema: %s", err)
 		}
 	case "clear":
@@ -499,7 +492,7 @@ func (c *compiler) presence(path string, definition *Presence, kind *APIType, sc
 }
 
 func (c *compiler) attributes(path string, definitions map[string]Attribute, operations []CompiledOperation, allowInputOnly bool) []CompiledAttribute {
-	types := map[string]*APIType{}
+	types := map[string]*TerraformType{}
 	for _, operation := range operations {
 		if operation.Role == "read" && operation.Response != nil {
 			for _, field := range operation.Response.Fields {
@@ -521,7 +514,7 @@ func (c *compiler) attributes(path string, definitions map[string]Attribute, ope
 	result := make([]CompiledAttribute, 0, len(definitions))
 	for _, name := range sortedKeys(definitions) {
 		definition := definitions[name]
-		location := path + ".attributes." + name
+		location := path + ".fields." + name
 		kind := types[name]
 		if kind == nil {
 			c.error(location, "attribute has no resolved read response mapping")
@@ -542,8 +535,12 @@ func (c *compiler) attributes(path string, definitions map[string]Attribute, ope
 		}
 		for _, operation := range operations {
 			for _, input := range operation.Inputs {
-				if input.Attribute == name && kind != nil && !compatibleTypes(kind, input.Type) {
-					c.error(location, "read type is incompatible with %s input mapping", operation.Role)
+				if input.Attribute == name && kind != nil {
+					if merged, err := mergeTerraformTypes(compiled.Type, input.Type); err != nil {
+						c.error(location, "read type is incompatible with %s input mapping", operation.Role)
+					} else {
+						compiled.Type = merged
+					}
 				}
 			}
 			if operation.Response != nil {
@@ -581,10 +578,10 @@ func (c *compiler) validateLifecycle(path string, definition Resource, compiled 
 			}
 		}
 		if !create {
-			c.error(path+".attributes."+attribute.Name, "configurable resource attribute must have a create input mapping")
+			c.error(path+".fields."+attribute.Name, "configurable resource attribute must have a create input mapping")
 		}
 		if !attribute.RequiresReplace && !update {
-			c.error(path+".attributes."+attribute.Name, "attribute without an update mapping must require replacement")
+			c.error(path+".fields."+attribute.Name, "attribute without an update mapping must require replacement")
 		}
 	}
 	for _, operation := range compiled.Operations {
@@ -616,6 +613,37 @@ func (c *compiler) validateLifecycle(path string, definition Resource, compiled 
 	}
 }
 
+func (c *compiler) validateConstraints(path string, definition Resource) {
+	for index, constraint := range definition.Constraints {
+		location := fmt.Sprintf("%s.constraints[%d].exactly_one_of", path, index)
+		if len(constraint.ExactlyOneOf) < 2 {
+			c.error(location, "exactly_one_of needs at least two configurable fields")
+		}
+		seen := map[string]bool{}
+		guaranteed := 0
+		for _, name := range constraint.ExactlyOneOf {
+			attribute, exists := definition.Attributes[name]
+			if !exists || attribute.Mode == "computed" {
+				c.error(location, "unknown or computed-only field %q", name)
+			}
+			if seen[name] {
+				c.error(location, "duplicate field %q", name)
+			}
+			seen[name] = true
+			var defaultValue any
+			if attribute.Default.Kind != 0 {
+				_ = attribute.Default.Decode(&defaultValue)
+			}
+			if attribute.Mode == "required" || defaultValue != nil {
+				guaranteed++
+			}
+		}
+		if guaranteed > 1 {
+			c.error(location, "exactly_one_of cannot contain multiple required or defaulted fields")
+		}
+	}
+}
+
 func pathPrefix(prefix, path []string) bool {
 	return len(prefix) <= len(path) && slices.Equal(prefix, path[:len(prefix)])
 }
@@ -628,8 +656,8 @@ func (c *compiler) requiredBody(path string, schema *openapi3.Schema, inputs []I
 		}
 	}
 	if len(body) == 0 {
-		resolved, err := effectiveSchema(schema, map[*openapi3.Schema]bool{})
-		if err == nil && len(resolved.Required) > 0 {
+		_, required, err := objectProperties(schema)
+		if err == nil && len(required) > 0 {
 			c.error(path+".inputs", "required request body fields are not mapped")
 		}
 		return
@@ -657,17 +685,17 @@ func (c *compiler) requiredBody(path string, schema *openapi3.Schema, inputs []I
 			}
 			return
 		}
-		resolved, err := effectiveSchema(current, map[*openapi3.Schema]bool{})
+		properties, requiredFields, err := objectProperties(current)
 		if err != nil {
 			c.error(path+".inputs", "%s", err)
 			return
 		}
-		for _, name := range sortedKeys(resolved.Properties) {
-			ref := resolved.Properties[name]
+		for _, name := range sortedKeys(properties) {
+			ref := properties[name]
 			if ref == nil || ref.Value == nil {
 				continue
 			}
-			visit(ref.Value, append(slices.Clone(prefix), name), slices.Contains(resolved.Required, name))
+			visit(ref.Value, append(slices.Clone(prefix), name), slices.Contains(requiredFields, name))
 		}
 	}
 	visit(schema, nil, true)

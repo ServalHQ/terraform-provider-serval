@@ -1,6 +1,10 @@
 package catalog
 
-import "encoding/json"
+import (
+	"encoding/json"
+
+	"github.com/getkin/kin-openapi/openapi3"
+)
 
 type Catalog struct {
 	Version     int                  `json:"version"`
@@ -10,18 +14,16 @@ type Catalog struct {
 }
 
 type CompiledResource struct {
-	Name       string              `json:"name"`
-	Identity   Identity            `json:"identity"`
-	Scope      Scope               `json:"scope"`
-	Export     Export              `json:"export"`
-	Attributes []CompiledAttribute `json:"attributes"`
-	Operations []CompiledOperation `json:"operations"`
+	Name        string              `json:"name"`
+	Identity    Identity            `json:"identity"`
+	Attributes  []CompiledAttribute `json:"attributes"`
+	Operations  []CompiledOperation `json:"operations"`
+	Constraints []Constraint        `json:"constraints,omitempty"`
 }
 
 type CompiledDataSource struct {
 	Name       string              `json:"name"`
 	Lookup     Lookup              `json:"lookup"`
-	Scope      Scope               `json:"scope"`
 	Attributes []CompiledAttribute `json:"attributes"`
 	Read       CompiledOperation   `json:"read"`
 }
@@ -33,7 +35,7 @@ type CompiledAttribute struct {
 	Sensitive       bool            `json:"sensitive,omitempty"`
 	Collection      string          `json:"collection,omitempty"`
 	Default         json.RawMessage `json:"default,omitempty"`
-	Type            *APIType        `json:"type"`
+	Type            *TerraformType  `json:"type"`
 }
 
 type CompiledOperation struct {
@@ -44,6 +46,7 @@ type CompiledOperation struct {
 	Inputs              []CompiledInput   `json:"inputs"`
 	Response            *CompiledResponse `json:"response,omitempty"`
 	RequestBodyRequired bool              `json:"request_body_required,omitempty"`
+	RequestSchema       *openapi3.Schema  `json:"request_schema,omitempty"`
 }
 
 type CompiledInput struct {
@@ -54,7 +57,7 @@ type CompiledInput struct {
 	Constant  json.RawMessage   `json:"constant,omitempty"`
 	Presence  *CompiledPresence `json:"presence,omitempty"`
 	Required  bool              `json:"required"`
-	Type      *APIType          `json:"type"`
+	Type      *TerraformType    `json:"type"`
 	Ancestors []PathStep        `json:"ancestors,omitempty"`
 	Style     string            `json:"style,omitempty"`
 	Explode   bool              `json:"explode,omitempty"`
@@ -70,15 +73,16 @@ type CompiledPresence struct {
 type CompiledResponse struct {
 	Status string          `json:"status"`
 	Path   []string        `json:"path"`
-	Type   *APIType        `json:"type"`
+	Type   *TerraformType  `json:"type"`
 	Fields []CompiledField `json:"fields"`
 }
 
 type CompiledField struct {
-	Attribute string     `json:"attribute"`
-	Path      []string   `json:"path"`
-	Type      *APIType   `json:"type"`
-	Ancestors []PathStep `json:"ancestors,omitempty"`
+	Attribute string         `json:"attribute"`
+	FromRoot  bool           `json:"from_root,omitempty"`
+	Path      []string       `json:"path"`
+	Type      *TerraformType `json:"type"`
+	Ancestors []PathStep     `json:"ancestors,omitempty"`
 }
 
 type PathStep struct {
@@ -87,22 +91,16 @@ type PathStep struct {
 	Nullable bool   `json:"nullable"`
 }
 
-type APIType struct {
-	Kind                       string                     `json:"kind"`
-	Nullable                   bool                       `json:"nullable,omitempty"`
-	Format                     string                     `json:"format,omitempty"`
-	ReadOnly                   bool                       `json:"read_only,omitempty"`
-	WriteOnly                  bool                       `json:"write_only,omitempty"`
-	Enum                       json.RawMessage            `json:"enum,omitempty"`
-	Items                      *APIType                   `json:"items,omitempty"`
-	Properties                 []Property                 `json:"properties,omitempty"`
-	AdditionalProperties       *APIType                   `json:"additional_properties,omitempty"`
-	AllowsAdditionalProperties bool                       `json:"allows_additional_properties,omitempty"`
-	Constraints                map[string]json.RawMessage `json:"constraints,omitempty"`
+type TerraformType struct {
+	Kind                 string           `json:"kind"`
+	Schema               *openapi3.Schema `json:"schema"`
+	Items                *TerraformType   `json:"items,omitempty"`
+	Properties           []Property       `json:"properties,omitempty"`
+	AdditionalProperties *TerraformType   `json:"additional_properties,omitempty"`
 }
 
 type Property struct {
-	Name     string   `json:"name"`
-	Required bool     `json:"required"`
-	Type     *APIType `json:"type"`
+	Name     string         `json:"name"`
+	Required bool           `json:"required"`
+	Type     *TerraformType `json:"type"`
 }

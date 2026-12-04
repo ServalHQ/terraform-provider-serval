@@ -9,7 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-func TestCustomServiceCatalogPreservesExistingSchemaModes(t *testing.T) {
+func TestCustomServiceCatalogPreservesExistingFieldsAndCorrectsDomainRequirement(t *testing.T) {
 	ctx := context.Background()
 	compiled, err := CompileFile(ctx, "../../terraform.yaml", Options{})
 	if err != nil {
@@ -23,19 +23,31 @@ func TestCustomServiceCatalogPreservesExistingSchemaModes(t *testing.T) {
 			continue
 		}
 		aliases := map[string]string{"id": "id", "workspace_id": "team_id", "name": "name", "domain": "domain"}
+		seen := make(map[string]bool)
 		for _, attribute := range resource.Attributes {
-			legacy, exists := existing.Attributes[aliases[attribute.Name]]
+			legacyName, exists := aliases[attribute.Name]
 			if !exists {
-				t.Fatalf("unrecognized compatibility attribute %s", attribute.Name)
+				continue
 			}
+			seen[attribute.Name] = true
+			legacy := existing.Attributes[legacyName]
 			if !legacy.GetType().Equal(types.StringType) || attribute.Type.Kind != "string" {
 				t.Fatalf("type mismatch for %s", attribute.Name)
 			}
-			if (attribute.Mode == "required") != legacy.IsRequired() || (attribute.Mode == "computed") != legacy.IsComputed() || (attribute.Mode == "optional") != legacy.IsOptional() {
+			if attribute.Name == "domain" {
+				if attribute.Mode != "required" {
+					t.Fatal("domain must match the API's nonempty create requirement")
+				}
+			} else if (attribute.Mode == "required") != legacy.IsRequired() || (attribute.Mode == "computed") != legacy.IsComputed() || (attribute.Mode == "optional") != legacy.IsOptional() {
 				t.Fatalf("mode mismatch for %s", attribute.Name)
 			}
 			if attribute.Name == "workspace_id" && !attribute.RequiresReplace {
 				t.Fatal("workspace changes must still replace the resource")
+			}
+		}
+		for name := range aliases {
+			if !seen[name] {
+				t.Errorf("missing existing field %s", name)
 			}
 		}
 		return

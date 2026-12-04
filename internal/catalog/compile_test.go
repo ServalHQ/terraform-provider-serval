@@ -17,9 +17,7 @@ spec: spec.yaml
 resources:
   example:
     identity: {attribute: id, import: [id]}
-    scope: {kind: organization}
-    export: {enabled: false}
-    attributes:
+    fields:
       id: {mode: computed}
       name: {mode: required, requires_replace: true}
     operations:
@@ -171,7 +169,9 @@ func TestCompileRejectsInvalidBindings(t *testing.T) {
 			d.Resources["example"].Operations.Create.Inputs[0].Path = []string{"missing"}
 		},
 		"parameter": func(d *Definition, _ *openapi3.T) { d.Resources["example"].Operations.Read.Inputs[0].Name = "missing" },
-		"presence":  func(d *Definition, _ *openapi3.T) { d.Resources["example"].Operations.Create.Inputs[0].Presence = nil },
+		"presence": func(d *Definition, _ *openapi3.T) {
+			d.Resources["example"].Operations.Create.Inputs[0].Presence = &Presence{Omitted: "invalid", Null: "reject", Empty: "send"}
+		},
 		"required omission": func(d *Definition, _ *openapi3.T) {
 			d.Resources["example"].Operations.Create.Inputs[0].Presence.Omitted = "omit"
 		},
@@ -313,9 +313,11 @@ func TestNestedRequiredCoverage(t *testing.T) {
 	parent := openapi3.NewObjectSchema().WithProperty("first", openapi3.NewStringSchema()).WithProperty("second", openapi3.NewStringSchema())
 	parent.Required = []string{"first", "second"}
 	body.Properties["details"] = openapi3.NewSchemaRef("", parent)
+	d.Resources["example"].Attributes["details"] = Attribute{Exclude: true}
 	if _, err := Compile(context.Background(), d, s); err != nil {
 		t.Fatalf("unmaterialized optional parent must not require children: %v", err)
 	}
+	delete(d.Resources["example"].Attributes, "details")
 	create := d.Resources["example"].Operations.Create
 	create.Inputs = append(create.Inputs, Input{In: "body", Path: []string{"details", "first"}, Constant: literal(t, "present")})
 	if _, err := Compile(context.Background(), d, s); err == nil {
@@ -331,11 +333,11 @@ func TestShapeMetadataAndUnsupportedShapes(t *testing.T) {
 	schema := openapi3.NewArraySchema().WithItems(openapi3.NewStringSchema().WithEnum("a", "b"))
 	schema.MinItems = 1
 	schema.UniqueItems = true
-	kind, err := apiType(schema, map[*openapi3.Schema]bool{})
+	kind, err := projectTerraformType(schema, map[*openapi3.Schema]bool{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if kind.Kind != "array" || string(kind.Items.Enum) != `["a","b"]` || string(kind.Constraints["uniqueItems"]) != "true" || string(kind.Constraints["minItems"]) != "1" {
+	if kind.Kind != "array" || !slices.Equal(kind.Items.Schema.Enum, []any{"a", "b"}) || !kind.Schema.UniqueItems || kind.Schema.MinItems != 1 {
 		t.Fatalf("constraints lost: %#v", kind)
 	}
 	for name, modify := range map[string]func(*openapi3.Schema){
@@ -348,7 +350,7 @@ func TestShapeMetadataAndUnsupportedShapes(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			s := openapi3.NewArraySchema().WithItems(openapi3.NewStringSchema())
 			modify(s)
-			if _, err := apiType(s, map[*openapi3.Schema]bool{}); err == nil {
+			if _, err := projectTerraformType(s, map[*openapi3.Schema]bool{}); err == nil {
 				t.Fatal("unsupported shape accepted")
 			}
 		})
