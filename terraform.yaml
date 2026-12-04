@@ -1,0 +1,272 @@
+version: 1
+spec: spec/openapi.yaml
+
+resources:
+  custom_service:
+    identity:
+      attribute: id
+      import: [id]
+    scope:
+      kind: workspace
+      attribute: workspace_id
+    export:
+      enabled: false
+    attributes:
+      id:
+        mode: computed
+      workspace_id:
+        mode: required
+        requires_replace: true
+      name:
+        mode: required
+      domain:
+        mode: optional
+    operations:
+      create:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateCustomService
+        inputs:
+          - in: body
+            path: [teamId]
+            attribute: workspace_id
+            presence: {omitted: error, "null": reject, empty: reject}
+          - in: body
+            path: [name]
+            attribute: name
+            presence: {omitted: error, "null": reject, empty: reject}
+          - in: body
+            path: [domain]
+            attribute: domain
+            presence: {omitted: omit, "null": reject, empty: send}
+        response:
+          status: "200"
+          path: [data]
+          fields:
+            id: [id]
+            workspace_id: [teamId]
+            name: [name]
+            domain: [domain]
+      read:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.GetCustomService
+        inputs:
+          - in: path
+            name: id
+            attribute: id
+            presence: {omitted: error, "null": reject, empty: reject}
+        response:
+          status: "200"
+          path: [data]
+          fields:
+            id: [id]
+            workspace_id: [teamId]
+            name: [name]
+            domain: [domain]
+      update:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateCustomService
+        inputs:
+          - in: path
+            name: id
+            attribute: id
+            presence: {omitted: error, "null": reject, empty: reject}
+          - in: body
+            path: [name]
+            attribute: name
+            presence: {omitted: error, "null": reject, empty: reject}
+          - in: body
+            path: [domain]
+            attribute: domain
+            presence: {omitted: omit, "null": reject, empty: send}
+        response:
+          status: "200"
+          path: [data]
+          fields:
+            id: [id]
+            workspace_id: [teamId]
+            name: [name]
+            domain: [domain]
+      delete:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteCustomService
+        inputs:
+          - in: path
+            name: id
+            attribute: id
+            presence: {omitted: error, "null": reject, empty: reject}
+
+  access_profile_grant:
+    identity:
+      attribute: id
+      import: [id]
+    scope:
+      kind: parent
+      attribute: access_profile_id
+    export:
+      enabled: false
+    attributes:
+      id:
+        mode: computed
+      access_profile_id:
+        mode: required
+        requires_replace: true
+      app_resource_role_id:
+        mode: required
+        requires_replace: true
+    operations:
+      create:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateAccessProfileGrant
+        inputs:
+          - in: body
+            path: [accessProfileId]
+            attribute: access_profile_id
+            presence: {omitted: error, "null": reject, empty: reject}
+          - in: body
+            path: [appResourceRoleId]
+            attribute: app_resource_role_id
+            presence: {omitted: error, "null": reject, empty: reject}
+        response:
+          status: "200"
+          path: [data]
+          fields:
+            id: [id]
+            access_profile_id: [accessProfileId]
+            app_resource_role_id: [appResourceRoleId]
+      read:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.GetAccessProfileGrant
+        inputs:
+          - in: path
+            name: id
+            attribute: id
+            presence: {omitted: error, "null": reject, empty: reject}
+        response:
+          status: "200"
+          path: [data]
+          fields:
+            id: [id]
+            access_profile_id: [accessProfileId]
+            app_resource_role_id: [appResourceRoleId]
+      delete:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteAccessProfileGrant
+        inputs:
+          - in: path
+            name: id
+            attribute: id
+            presence: {omitted: error, "null": reject, empty: reject}
+
+  group:
+    identity:
+      attribute: id
+      import: [id]
+    scope:
+      kind: organization
+    export:
+      enabled: false
+    attributes:
+      id:
+        mode: computed
+      name:
+        mode: required
+      user_ids:
+        mode: optional
+        collection: list
+      organization_id:
+        mode: computed
+      externally_managed:
+        mode: computed
+    operations:
+      create:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateGroup
+        inputs:
+          - in: body
+            path: [name]
+            attribute: name
+            presence: {omitted: error, "null": reject, empty: reject}
+          - in: body
+            path: [members, userIds]
+            attribute: user_ids
+            presence: {omitted: omit, "null": reject, empty: send}
+        response:
+          status: "200"
+          path: [data]
+          fields:
+            id: [id]
+            name: [name]
+            user_ids: [userIds]
+            organization_id: [organizationId]
+            externally_managed: [externallyManaged]
+      read:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.GetGroup
+        inputs:
+          - in: path
+            name: id
+            attribute: id
+            presence: {omitted: error, "null": reject, empty: reject}
+        response:
+          status: "200"
+          path: [data]
+          fields:
+            id: [id]
+            name: [name]
+            user_ids: [userIds]
+            organization_id: [organizationId]
+            externally_managed: [externallyManaged]
+      update:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateGroup
+        inputs:
+          - in: path
+            name: id
+            attribute: id
+            presence: {omitted: error, "null": reject, empty: reject}
+          - in: body
+            path: [name]
+            attribute: name
+            presence: {omitted: error, "null": reject, empty: reject}
+          - in: body
+            path: [members, userIds]
+            attribute: user_ids
+            presence: {omitted: omit, "null": reject, empty: send}
+        response:
+          status: "200"
+          path: [data]
+          fields:
+            id: [id]
+            name: [name]
+            user_ids: [userIds]
+            organization_id: [organizationId]
+            externally_managed: [externallyManaged]
+      delete:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteGroup
+        inputs:
+          - in: path
+            name: id
+            attribute: id
+            presence: {omitted: error, "null": reject, empty: reject}
+
+data_sources:
+  user:
+    lookup:
+      mode: id
+      attribute: id
+    scope:
+      kind: organization
+    attributes:
+      id:
+        mode: required
+      email:
+        mode: computed
+      first_name:
+        mode: computed
+      last_name:
+        mode: computed
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.GetUser
+      inputs:
+        - in: path
+          name: id
+          attribute: id
+          presence: {omitted: error, "null": reject, empty: reject}
+      response:
+        status: "200"
+        path: [data]
+        fields:
+          id: [id]
+          email: [email]
+          first_name: [firstName]
+          last_name: [lastName]

@@ -1,0 +1,674 @@
+package catalog
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"regexp"
+	"slices"
+	"sort"
+	"strings"
+
+	"github.com/getkin/kin-openapi/openapi3"
+	"gopkg.in/yaml.v3"
+)
+
+var identifier = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
+
+type compiler struct {
+	definition *Definition
+	spec       *openapi3.T
+	operations map[string][]indexedOperation
+	errors     Diagnostics
+}
+
+func Compile(ctx context.Context, definition *Definition, spec *openapi3.T) (*Catalog, error) {
+	if definition == nil || spec == nil {
+		return nil, fmt.Errorf("catalog definition and OpenAPI document are required")
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if err := spec.Validate(ctx, openapi3.DisableExamplesValidation()); err != nil {
+		return nil, fmt.Errorf("invalid OpenAPI document: %w", err)
+	}
+	c := &compiler{definition: definition, spec: spec, operations: indexOperations(spec)}
+	if definition.Version != 1 {
+		c.error("version", "unsupported catalog version %d; expected 1", definition.Version)
+	}
+	if len(definition.Resources)+len(definition.DataSources) == 0 {
+		c.error("", "catalog must declare a resource or data source")
+	}
+	result := &Catalog{Version: definition.Version, Spec: definition.Spec, Resources: []CompiledResource{}, DataSources: []CompiledDataSource{}}
+	for _, name := range sortedKeys(definition.Resources) {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		resource := definition.Resources[name]
+		path := "resources." + name
+		if !identifier.MatchString(name) {
+			c.error(path, "invalid resource name")
+		}
+		c.validateAttributes(path, resource.Attributes, false)
+		c.validateScope(path, resource.Scope, resource.Attributes)
+		identity, exists := resource.Attributes[resource.Identity.Attribute]
+		if !exists || identity.Mode != "computed" {
+			c.error(path+".identity.attribute", "identity must name a computed attribute")
+		}
+		if len(resource.Identity.Import) != 1 || resource.Identity.Import[0] != resource.Identity.Attribute {
+			c.error(path+".identity.import", "v1 supports only a single identity attribute as the import ID")
+		}
+		compiled := CompiledResource{Name: name, Identity: resource.Identity, Scope: resource.Scope, Export: resource.Export, Operations: []CompiledOperation{}}
+		roles := []struct {
+			name      string
+			operation *Operation
+		}{{"create", resource.Operations.Create}, {"read", resource.Operations.Read}, {"update", resource.Operations.Update}, {"delete", resource.Operations.Delete}}
+		for _, role := range roles {
+			if role.operation == nil {
+				if role.name != "update" {
+					c.error(path+".operations."+role.name, "operation is required")
+				}
+				continue
+			}
+			op := c.operation(path+".operations."+role.name, role.name, *role.operation, resource.Attributes)
+			compiled.Operations = append(compiled.Operations, op)
+		}
+		compiled.Attributes = c.attributes(path, resource.Attributes, compiled.Operations, false)
+		c.validateLifecycle(path, resource, compiled)
+		result.Resources = append(result.Resources, compiled)
+	}
+	for _, name := range sortedKeys(definition.DataSources) {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		source := definition.DataSources[name]
+		path := "data_sources." + name
+		if !identifier.MatchString(name) {
+			c.error(path, "invalid data-source name")
+		}
+		c.validateAttributes(path, source.Attributes, true)
+		c.validateScope(path, source.Scope, source.Attributes)
+		if source.Lookup.Mode != "id" {
+			c.error(path+".lookup.mode", "only known-ID lookup mode is supported")
+		}
+		lookup, exists := source.Attributes[source.Lookup.Attribute]
+		if !exists || lookup.Mode != "required" {
+			c.error(path+".lookup.attribute", "known-ID lookup must name a required attribute")
+		}
+		for attribute, config := range source.Attributes {
+			if attribute != source.Lookup.Attribute && config.Mode != "computed" && (attribute != source.Scope.Attribute || config.Mode != "required") {
+				c.error(path+".attributes."+attribute, "known-ID data sources support only required lookup/scope inputs and computed outputs")
+			}
+		}
+		operation := c.operation(path+".read", "read", source.Read, source.Attributes)
+		found := false
+		for _, input := range operation.Inputs {
+			if input.Attribute == source.Lookup.Attribute && input.Required {
+				found = true
+			}
+			if input.Attribute != "" && input.Attribute != source.Lookup.Attribute && (input.Attribute != source.Scope.Attribute || source.Attributes[input.Attribute].Mode != "required") {
+				c.error(path+".read.inputs", "known-ID reads may only use the lookup attribute, a required scope attribute, or constants")
+			}
+		}
+		if !found {
+			c.error(path+".lookup.attribute", "lookup attribute must supply a required read parameter")
+		}
+		compiled := CompiledDataSource{Name: name, Lookup: source.Lookup, Scope: source.Scope, Read: operation}
+		compiled.Attributes = c.attributes(path, source.Attributes, []CompiledOperation{operation}, true)
+		for _, attribute := range compiled.Attributes {
+			if attribute.Name == source.Lookup.Attribute && attribute.Type != nil && attribute.Type.Kind != "string" {
+				c.error(path+".lookup.attribute", "v1 known-ID lookups require a string attribute")
+			}
+		}
+		result.DataSources = append(result.DataSources, compiled)
+	}
+	if len(c.errors) > 0 {
+		sort.SliceStable(c.errors, func(i, j int) bool {
+			if c.errors[i].Path == c.errors[j].Path {
+				return c.errors[i].Message < c.errors[j].Message
+			}
+			return c.errors[i].Path < c.errors[j].Path
+		})
+		return nil, c.errors
+	}
+	return result, nil
+}
+
+func (c *compiler) error(path, format string, args ...any) {
+	c.errors = append(c.errors, Diagnostic{Location: c.definition.location(path), Message: fmt.Sprintf(format, args...)})
+}
+
+func sortedKeys[T any](values map[string]T) []string {
+	keys := make([]string, 0, len(values))
+	for key := range values {
+		keys = append(keys, key)
+	}
+	slices.Sort(keys)
+	return keys
+}
+
+func (c *compiler) validateAttributes(path string, attributes map[string]Attribute, dataSource bool) {
+	if len(attributes) == 0 {
+		c.error(path+".attributes", "at least one attribute is required")
+	}
+	for _, name := range sortedKeys(attributes) {
+		attribute := attributes[name]
+		location := path + ".attributes." + name
+		if !identifier.MatchString(name) {
+			c.error(location, "invalid attribute name")
+		}
+		if !slices.Contains([]string{"required", "optional", "computed", "optional_computed"}, attribute.Mode) {
+			c.error(location+".mode", "mode must be required, optional, computed, or optional_computed")
+		}
+		if attribute.RequiresReplace && (attribute.Mode == "computed" || dataSource) {
+			c.error(location+".requires_replace", "replacement applies only to configurable resource attributes")
+		}
+		if attribute.Collection != "" && attribute.Collection != "list" && attribute.Collection != "set" {
+			c.error(location+".collection", "collection must be list or set")
+		}
+		if attribute.Default.Kind != 0 && attribute.Mode != "optional_computed" {
+			c.error(location+".default", "defaults require optional_computed mode")
+		}
+	}
+}
+
+func (c *compiler) validateScope(path string, scope Scope, attributes map[string]Attribute) {
+	switch scope.Kind {
+	case "organization":
+		if scope.Attribute != "" {
+			c.error(path+".scope.attribute", "organization scope must not name an attribute")
+		}
+	case "workspace", "parent":
+		if _, exists := attributes[scope.Attribute]; !exists {
+			c.error(path+".scope.attribute", "scope must name an existing attribute")
+		}
+	default:
+		c.error(path+".scope.kind", "scope must be organization, workspace, or parent")
+	}
+}
+
+func (c *compiler) operation(path, role string, definition Operation, attributes map[string]Attribute) CompiledOperation {
+	result := CompiledOperation{Role: role, OperationID: definition.OperationID, Inputs: []CompiledInput{}}
+	matches := c.operations[definition.OperationID]
+	if len(matches) != 1 {
+		c.error(path+".operation_id", "operation ID %q resolves to %d operations; expected exactly one", definition.OperationID, len(matches))
+		return result
+	}
+	operation := matches[0]
+	result.Method, result.Path = operation.method, operation.path
+	allowed := map[string][]string{"create": {"POST"}, "read": {"GET"}, "update": {"PUT", "PATCH", "POST"}, "delete": {"DELETE"}}
+	if !slices.Contains(allowed[role], operation.method) {
+		c.error(path+".operation_id", "%s operation cannot use HTTP %s", role, operation.method)
+	}
+	params, err := parameters(operation)
+	if err != nil {
+		c.error(path+".operation_id", "%s", err)
+		return result
+	}
+	var body *openapi3.Schema
+	if operation.op.RequestBody != nil {
+		if operation.op.RequestBody.Value == nil {
+			c.error(path+".operation_id", "unresolved request body")
+		} else {
+			result.RequestBodyRequired = operation.op.RequestBody.Value.Required
+			body, err = jsonSchema(operation.op.RequestBody.Value.Content)
+			if err != nil {
+				c.error(path+".operation_id", "request body: %s", err)
+			}
+		}
+	}
+	used := map[string]bool{}
+	for index, input := range definition.Inputs {
+		location := fmt.Sprintf("%s.inputs[%d]", path, index)
+		compiled := CompiledInput{In: input.In, Name: input.Name, Path: input.Path, Attribute: input.Attribute}
+		var target *openapi3.Schema
+		switch input.In {
+		case "body":
+			if input.Name != "" || input.Path == nil {
+				c.error(location, "body inputs require path and must not have name")
+				continue
+			}
+			if body == nil {
+				c.error(location, "operation has no supported JSON body")
+				continue
+			}
+			target, compiled.Ancestors, err = fieldSchema(body, input.Path)
+			if err != nil {
+				c.error(location+".path", "%s", err)
+				continue
+			}
+			compiled.Required = len(compiled.Ancestors) == 0
+			if len(compiled.Ancestors) > 0 {
+				compiled.Required = true
+				for _, step := range compiled.Ancestors {
+					compiled.Required = compiled.Required && step.Required
+				}
+			}
+			for priorIndex, previous := range definition.Inputs[:index] {
+				if previous.In == "body" && (pathPrefix(previous.Path, input.Path) || pathPrefix(input.Path, previous.Path)) {
+					c.error(location+".path", "body path overlaps inputs[%d]", priorIndex)
+				}
+			}
+		case "path", "query":
+			if input.Name == "" || input.Path != nil {
+				c.error(location, "parameter inputs require name and must not have path")
+				continue
+			}
+			key := input.In + ":" + input.Name
+			parameter := params[key]
+			if parameter == nil || parameter.Schema == nil || parameter.Schema.Value == nil {
+				c.error(location+".name", "parameter %s does not exist or has no supported schema", key)
+				continue
+			}
+			if used[key] {
+				c.error(location, "parameter %s is mapped more than once", key)
+			}
+			used[key] = true
+			target = parameter.Schema.Value
+			compiled.Required = parameter.Required
+			compiled.Style = parameter.Style
+			if compiled.Style == "" {
+				if input.In == "path" {
+					compiled.Style = "simple"
+				} else {
+					compiled.Style = "form"
+				}
+			}
+			compiled.Explode = compiled.Style == "form"
+			if parameter.Explode != nil {
+				compiled.Explode = *parameter.Explode
+			}
+		default:
+			c.error(location+".in", "only body, path, and query input locations are supported")
+			continue
+		}
+		compiled.Type, err = apiType(target, map[*openapi3.Schema]bool{})
+		if err != nil {
+			c.error(location, "%s", err)
+			continue
+		}
+		if input.In == "body" && compiled.Type.ReadOnly {
+			c.error(location, "cannot write a read-only API field")
+		}
+		if (input.Attribute != "") == (input.Constant.Kind != 0) {
+			c.error(location, "exactly one of attribute or constant is required")
+			continue
+		}
+		if input.Constant.Kind != 0 {
+			if input.Presence != nil {
+				c.error(location+".presence", "constant inputs must not declare presence behavior")
+			}
+			compiled.Constant = c.constant(location+".constant", input.Constant, target)
+		} else {
+			attribute, exists := attributes[input.Attribute]
+			if !exists {
+				c.error(location+".attribute", "unknown attribute %q", input.Attribute)
+			}
+			if role == "create" && attribute.Mode == "computed" {
+				c.error(location+".attribute", "create cannot consume a computed attribute")
+			}
+			if compiled.Required && (attribute.Mode == "optional" || attribute.Mode == "optional_computed") && attribute.Default.Kind == 0 {
+				c.error(location+".attribute", "required API input needs a required attribute or a validated default")
+			}
+			if input.In == "body" && attribute.Mode == "computed" {
+				c.error(location+".attribute", "request bodies cannot consume computed-only attributes")
+			}
+			compiled.Presence = c.presence(location, input.Presence, compiled.Type, target, compiled.Required)
+			if attribute.Default.Kind != 0 {
+				c.constant(location+".attribute.default", attribute.Default, target)
+				if input.Presence != nil {
+					var value any
+					if attribute.Default.Decode(&value) == nil {
+						if value == nil && input.Presence.Null == "reject" {
+							c.error(location+".attribute.default", "default null conflicts with null: reject")
+						}
+						if emptyValue(value) && input.Presence.Empty == "reject" {
+							c.error(location+".attribute.default", "empty default conflicts with empty: reject")
+						}
+					}
+				}
+			}
+		}
+		result.Inputs = append(result.Inputs, compiled)
+	}
+	for _, key := range sortedKeys(params) {
+		if params[key].Required && !used[key] {
+			c.error(path+".inputs", "required parameter %s is not mapped", key)
+		}
+	}
+	if body != nil {
+		if result.RequestBodyRequired {
+			mapped := false
+			for _, input := range definition.Inputs {
+				if input.In == "body" {
+					mapped = true
+				}
+			}
+			if !mapped {
+				c.error(path+".inputs", "required request body needs an explicit mapping, including an empty-object constant if applicable")
+			}
+		}
+		c.requiredBody(path, body, definition.Inputs, attributes)
+	}
+	if definition.Response == nil {
+		if role != "delete" {
+			c.error(path+".response", "a response mapping is required")
+		}
+		return result
+	}
+	response := definition.Response
+	if len(response.Status) != 3 || response.Status[0] != '2' || response.Status[1] < '0' || response.Status[1] > '9' || response.Status[2] < '0' || response.Status[2] > '9' {
+		c.error(path+".response.status", "response status must be an explicit 2xx status")
+		return result
+	}
+	if operation.op.Responses == nil || operation.op.Responses.Value(response.Status) == nil || operation.op.Responses.Value(response.Status).Value == nil {
+		c.error(path+".response.status", "response status %s does not exist", response.Status)
+		return result
+	}
+	root, err := jsonSchema(operation.op.Responses.Value(response.Status).Value.Content)
+	if err != nil {
+		c.error(path+".response", "%s", err)
+		return result
+	}
+	envelope, _, err := fieldSchema(root, response.Path)
+	if err != nil {
+		c.error(path+".response.path", "%s", err)
+		return result
+	}
+	resolved, err := effectiveSchema(envelope, map[*openapi3.Schema]bool{})
+	if err != nil {
+		c.error(path+".response.path", "%s", err)
+		return result
+	}
+	if resolved.WriteOnly {
+		c.error(path+".response.path", "cannot read a write-only API envelope")
+	}
+	kind, nullable, err := schemaKind(resolved)
+	if err != nil || kind != "object" {
+		c.error(path+".response.path", "response envelope must be an object")
+		return result
+	}
+	result.Response = &CompiledResponse{Status: response.Status, Path: response.Path, Type: &APIType{Kind: kind, Nullable: nullable}, Fields: []CompiledField{}}
+	for _, attribute := range sortedKeys(response.Fields) {
+		location := path + ".response.fields." + attribute
+		if _, exists := attributes[attribute]; !exists {
+			c.error(location, "unknown attribute %q", attribute)
+			continue
+		}
+		field, steps, err := fieldSchema(envelope, response.Fields[attribute])
+		if err != nil {
+			c.error(location, "%s", err)
+			continue
+		}
+		typeInfo, err := apiType(field, map[*openapi3.Schema]bool{})
+		if err != nil {
+			c.error(location, "%s", err)
+			continue
+		}
+		if typeInfo.WriteOnly {
+			c.error(location, "cannot read a write-only API field")
+		}
+		result.Response.Fields = append(result.Response.Fields, CompiledField{Attribute: attribute, Path: response.Fields[attribute], Type: typeInfo, Ancestors: steps})
+	}
+	return result
+}
+
+func emptyValue(value any) bool {
+	switch value := value.(type) {
+	case string:
+		return value == ""
+	case []any:
+		return len(value) == 0
+	case map[string]any:
+		return len(value) == 0
+	case map[any]any:
+		return len(value) == 0
+	}
+	return false
+}
+
+func (c *compiler) constant(path string, node yaml.Node, schema *openapi3.Schema) json.RawMessage {
+	var value any
+	if err := node.Decode(&value); err != nil {
+		c.error(path, "invalid constant: %s", err)
+		return nil
+	}
+	data, err := json.Marshal(value)
+	if err != nil {
+		c.error(path, "constant must be a JSON value: %s", err)
+		return nil
+	}
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.UseNumber()
+	if err := decoder.Decode(&value); err != nil {
+		c.error(path, "invalid JSON constant: %s", err)
+		return nil
+	}
+	if err := c.validateValue(schema, value); err != nil {
+		c.error(path, "constant does not match the API schema: %s", err)
+		return nil
+	}
+	return data
+}
+
+func (c *compiler) validateValue(schema *openapi3.Schema, value any) error {
+	var options []openapi3.SchemaValidationOption
+	if c.spec.IsOpenAPI31OrLater() {
+		options = append(options, openapi3.EnableJSONSchema2020())
+	}
+	return c.spec.ValidateSchemaJSON(schema, value, options...)
+}
+
+func (c *compiler) presence(path string, definition *Presence, kind *APIType, schema *openapi3.Schema, required bool) *CompiledPresence {
+	if definition == nil {
+		c.error(path+".presence", "attribute inputs require explicit omitted, null, and empty behavior")
+		return nil
+	}
+	result := &CompiledPresence{Omitted: definition.Omitted, Null: definition.Null, Empty: definition.Empty}
+	if definition.Omitted != "omit" && definition.Omitted != "error" {
+		c.error(path+".presence.omitted", "omitted must be omit or error")
+	}
+	if required && definition.Omitted != "error" {
+		c.error(path+".presence.omitted", "required API inputs must error when omitted")
+	}
+	switch definition.Null {
+	case "reject":
+	case "send":
+		if !kind.Nullable {
+			c.error(path+".presence.null", "null cannot be sent to a non-nullable API field")
+		} else if err := c.validateValue(schema, nil); err != nil {
+			c.error(path+".presence.null", "null does not satisfy the API schema: %s", err)
+		}
+	case "clear":
+		if definition.ClearValue.Kind == 0 {
+			c.error(path+".presence.clear_value", "clear requires an explicit clear_value")
+		} else {
+			result.ClearValue = c.constant(path+".presence.clear_value", definition.ClearValue, schema)
+		}
+	default:
+		c.error(path+".presence.null", "null must be reject, send, or clear")
+	}
+	if definition.Null != "clear" && definition.ClearValue.Kind != 0 {
+		c.error(path+".presence.clear_value", "clear_value requires null: clear")
+	}
+	if definition.Empty != "send" && definition.Empty != "reject" {
+		c.error(path+".presence.empty", "empty must be send or reject")
+	}
+	return result
+}
+
+func (c *compiler) attributes(path string, definitions map[string]Attribute, operations []CompiledOperation, allowInputOnly bool) []CompiledAttribute {
+	types := map[string]*APIType{}
+	for _, operation := range operations {
+		if operation.Role == "read" && operation.Response != nil {
+			for _, field := range operation.Response.Fields {
+				types[field.Attribute] = field.Type
+			}
+		}
+	}
+	if allowInputOnly {
+		for _, operation := range operations {
+			if operation.Role == "read" {
+				for _, input := range operation.Inputs {
+					if input.Attribute != "" && definitions[input.Attribute].Mode == "required" && types[input.Attribute] == nil {
+						types[input.Attribute] = input.Type
+					}
+				}
+			}
+		}
+	}
+	result := make([]CompiledAttribute, 0, len(definitions))
+	for _, name := range sortedKeys(definitions) {
+		definition := definitions[name]
+		location := path + ".attributes." + name
+		kind := types[name]
+		if kind == nil {
+			c.error(location, "attribute has no resolved read response mapping")
+		}
+		if definition.Collection != "" && kind != nil && kind.Kind != "array" {
+			c.error(location+".collection", "collection applies only to array attributes")
+		}
+		collection := definition.Collection
+		if kind != nil && kind.Kind == "array" && collection == "" {
+			collection = "list"
+		}
+		compiled := CompiledAttribute{Name: name, Mode: definition.Mode, RequiresReplace: definition.RequiresReplace, Sensitive: definition.Sensitive, Collection: collection, Type: kind}
+		if definition.Default.Kind != 0 {
+			var value any
+			if err := definition.Default.Decode(&value); err == nil {
+				compiled.Default, _ = json.Marshal(value)
+			}
+		}
+		for _, operation := range operations {
+			for _, input := range operation.Inputs {
+				if input.Attribute == name && kind != nil && !compatibleTypes(kind, input.Type) {
+					c.error(location, "read type is incompatible with %s input mapping", operation.Role)
+				}
+			}
+			if operation.Response != nil {
+				for _, field := range operation.Response.Fields {
+					if field.Attribute == name && kind != nil && !compatibleTypes(kind, field.Type) {
+						c.error(location, "read type is incompatible with %s response mapping", operation.Role)
+					}
+				}
+			}
+		}
+		result = append(result, compiled)
+	}
+	return result
+}
+
+func (c *compiler) validateLifecycle(path string, definition Resource, compiled CompiledResource) {
+	for _, attribute := range compiled.Attributes {
+		if attribute.Name == definition.Identity.Attribute && attribute.Type != nil && attribute.Type.Kind != "string" {
+			c.error(path+".identity.attribute", "v1 identities require a string attribute")
+		}
+		if attribute.Mode == "computed" {
+			continue
+		}
+		create, update := false, false
+		for _, operation := range compiled.Operations {
+			for _, input := range operation.Inputs {
+				if input.Attribute == attribute.Name {
+					if operation.Role == "create" {
+						create = true
+					}
+					if operation.Role == "update" {
+						update = true
+					}
+				}
+			}
+		}
+		if !create {
+			c.error(path+".attributes."+attribute.Name, "configurable resource attribute must have a create input mapping")
+		}
+		if !attribute.RequiresReplace && !update {
+			c.error(path+".attributes."+attribute.Name, "attribute without an update mapping must require replacement")
+		}
+	}
+	for _, operation := range compiled.Operations {
+		if operation.Role == "create" && operation.Response != nil {
+			found := false
+			for _, field := range operation.Response.Fields {
+				if field.Attribute == definition.Identity.Attribute {
+					found = true
+				}
+			}
+			if !found {
+				c.error(path+".operations.create.response", "create response must return the identity attribute")
+			}
+		}
+		if operation.Role == "read" || operation.Role == "update" || operation.Role == "delete" {
+			found := false
+			for _, input := range operation.Inputs {
+				if input.Attribute == definition.Identity.Attribute && input.Required {
+					found = true
+				}
+				if operation.Role == "read" && (input.Required || (input.Presence != nil && input.Presence.Omitted == "error")) && input.Attribute != "" && !slices.Contains(definition.Identity.Import, input.Attribute) && definition.Attributes[input.Attribute].Default.Kind == 0 {
+					c.error(path+".identity.import", "required read input %q is unavailable during import", input.Attribute)
+				}
+			}
+			if !found {
+				c.error(path+".operations."+operation.Role+".inputs", "%s must bind the identity to a required parameter", operation.Role)
+			}
+		}
+	}
+}
+
+func pathPrefix(prefix, path []string) bool {
+	return len(prefix) <= len(path) && slices.Equal(prefix, path[:len(prefix)])
+}
+
+func (c *compiler) requiredBody(path string, schema *openapi3.Schema, inputs []Input, attributes map[string]Attribute) {
+	body := []Input{}
+	for _, input := range inputs {
+		if input.In == "body" {
+			body = append(body, input)
+		}
+	}
+	if len(body) == 0 {
+		resolved, err := effectiveSchema(schema, map[*openapi3.Schema]bool{})
+		if err == nil && len(resolved.Required) > 0 {
+			c.error(path+".inputs", "required request body fields are not mapped")
+		}
+		return
+	}
+	var visit func(*openapi3.Schema, []string, bool)
+	visit = func(current *openapi3.Schema, prefix []string, required bool) {
+		for _, input := range body {
+			if slices.Equal(input.Path, prefix) {
+				if required && input.Constant.Kind == 0 && (input.Presence == nil || input.Presence.Omitted != "error") {
+					c.error(path+".inputs", "required body path %s must be guaranteed", strings.Join(prefix, "."))
+				}
+				return
+			}
+		}
+		materialized := false
+		for _, input := range body {
+			if pathPrefix(prefix, input.Path) {
+				materialized = true
+				break
+			}
+		}
+		if !materialized {
+			if required {
+				c.error(path+".inputs", "required body path %s is not mapped", strings.Join(prefix, "."))
+			}
+			return
+		}
+		resolved, err := effectiveSchema(current, map[*openapi3.Schema]bool{})
+		if err != nil {
+			c.error(path+".inputs", "%s", err)
+			return
+		}
+		for _, name := range sortedKeys(resolved.Properties) {
+			ref := resolved.Properties[name]
+			if ref == nil || ref.Value == nil {
+				continue
+			}
+			visit(ref.Value, append(slices.Clone(prefix), name), slices.Contains(resolved.Required, name))
+		}
+	}
+	visit(schema, nil, true)
+}

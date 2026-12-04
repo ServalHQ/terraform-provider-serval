@@ -1,0 +1,89 @@
+package catalog
+
+import "gopkg.in/yaml.v3"
+
+type Definition struct {
+	Version     int                   `yaml:"version"`
+	Spec        string                `yaml:"spec"`
+	Resources   map[string]Resource   `yaml:"resources"`
+	DataSources map[string]DataSource `yaml:"data_sources"`
+	filename    string
+	locations   map[string]Location
+}
+
+type Resource struct {
+	Identity   Identity             `yaml:"identity"`
+	Scope      Scope                `yaml:"scope"`
+	Export     Export               `yaml:"export"`
+	Attributes map[string]Attribute `yaml:"attributes"`
+	Operations Operations           `yaml:"operations"`
+}
+
+type DataSource struct {
+	Lookup     Lookup               `yaml:"lookup"`
+	Scope      Scope                `yaml:"scope"`
+	Attributes map[string]Attribute `yaml:"attributes"`
+	Read       Operation            `yaml:"read"`
+}
+
+type Identity struct {
+	Attribute string   `yaml:"attribute" json:"attribute"`
+	Import    []string `yaml:"import" json:"import"`
+}
+
+type Scope struct {
+	Kind      string `yaml:"kind" json:"kind"`
+	Attribute string `yaml:"attribute,omitempty" json:"attribute,omitempty"`
+}
+
+type Export struct {
+	Enabled bool `yaml:"enabled" json:"enabled"`
+}
+
+type Lookup struct {
+	Mode      string `yaml:"mode" json:"mode"`
+	Attribute string `yaml:"attribute" json:"attribute"`
+}
+
+type Attribute struct {
+	Mode            string    `yaml:"mode"`
+	RequiresReplace bool      `yaml:"requires_replace,omitempty"`
+	Sensitive       bool      `yaml:"sensitive,omitempty"`
+	Collection      string    `yaml:"collection,omitempty"`
+	Default         yaml.Node `yaml:"default,omitempty"`
+}
+
+type Operations struct {
+	Create *Operation `yaml:"create"`
+	Read   *Operation `yaml:"read"`
+	Update *Operation `yaml:"update,omitempty"`
+	Delete *Operation `yaml:"delete"`
+}
+
+type Operation struct {
+	OperationID string    `yaml:"operation_id"`
+	Inputs      []Input   `yaml:"inputs,omitempty"`
+	Response    *Response `yaml:"response,omitempty"`
+}
+
+type Input struct {
+	In        string    `yaml:"in"`
+	Name      string    `yaml:"name,omitempty"`
+	Path      []string  `yaml:"path,omitempty"`
+	Attribute string    `yaml:"attribute,omitempty"`
+	Constant  yaml.Node `yaml:"constant,omitempty"`
+	Presence  *Presence `yaml:"presence,omitempty"`
+}
+
+type Presence struct {
+	Omitted    string    `yaml:"omitted" json:"omitted"`
+	Null       string    `yaml:"null" json:"null"`
+	Empty      string    `yaml:"empty" json:"empty"`
+	ClearValue yaml.Node `yaml:"clear_value,omitempty" json:"-"`
+}
+
+type Response struct {
+	Status string              `yaml:"status"`
+	Path   []string            `yaml:"path,omitempty"`
+	Fields map[string][]string `yaml:"fields"`
+}

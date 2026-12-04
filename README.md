@@ -45,6 +45,10 @@ Initialize your project by running `terraform init` in the directory.
 Additional examples can be found in the [./examples](./examples) folder within this repository, and you can
 refer to the full documentation on [the Terraform Registry](https://registry.terraform.io/providers/ServalHQ/serval/latest/docs).
 
+Provider contributors can validate the successor's API mappings with the
+[Terraform catalog compiler](docs/catalog.md). Its initial catalog is development
+metadata; it does not change the resources available in the released provider.
+
 ### Provider Options
 
 When you initialize the provider, the following options are supported. It is recommended to use environment variables for sensitive values like access tokens.
