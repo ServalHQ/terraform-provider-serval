@@ -21,7 +21,7 @@ import (
 	"github.com/ServalHQ/terraform-provider-serval/internal/services/approval_delegation"
 	"github.com/ServalHQ/terraform-provider-serval/internal/services/custom_service"
 	"github.com/ServalHQ/terraform-provider-serval/internal/services/group"
-	"github.com/ServalHQ/terraform-provider-serval/internal/services/guidance"
+	"github.com/ServalHQ/terraform-provider-serval/internal/services/skill"
 	"github.com/ServalHQ/terraform-provider-serval/internal/services/tag"
 	"github.com/ServalHQ/terraform-provider-serval/internal/services/team"
 	"github.com/ServalHQ/terraform-provider-serval/internal/services/team_user"
@@ -134,6 +134,7 @@ func (p *ServalProvider) Configure(ctx context.Context, req provider.ConfigureRe
 	client := serval.NewClient(
 		opts...,
 	)
+	skill.UseSkillsEndpoint(&client)
 
 	// Extract team IDs from prefetch_for_teams list attribute
 	var teamIDs []string
@@ -200,7 +201,7 @@ func (p *ServalProvider) Configure(ctx context.Context, req provider.ConfigureRe
 			{"groups", func() (int, error) { return group.Prefetch(ctx, &client) }, func() int { return group.Cache.Len() }},
 			{"teams", func() (int, error) { return team.Prefetch(ctx, &client) }, func() int { return team.Cache.Len() }},
 			{"workflows", func() (int, error) { return workflow.Prefetch(ctx, &client, teamIDs) }, func() int { return workflow.Cache.Len() }},
-			{"guidances", func() (int, error) { return guidance.Prefetch(ctx, &client, teamIDs) }, func() int { return guidance.Cache.Len() }},
+			{"skills", func() (int, error) { return skill.Prefetch(ctx, &client, teamIDs) }, func() int { return skill.Cache.Len() }},
 			{"access_policies", func() (int, error) { return access_policy.Prefetch(ctx, &client, teamIDs) }, func() int { return access_policy.Cache.Len() }},
 			{"app_instances", func() (int, error) { return app_instance.Prefetch(ctx, &client, teamIDs) }, func() int { return app_instance.Cache.Len() }},
 			{"custom_services", func() (int, error) { return custom_service.Prefetch(ctx, &client, teamIDs) }, func() int { return custom_service.Cache.Len() }},
@@ -271,7 +272,8 @@ func (p *ServalProvider) Resources(ctx context.Context) []func() resource.Resour
 	return []func() resource.Resource{
 		access_policy.NewResource,
 		access_policy_approval_procedure.NewResource,
-		guidance.NewResource,
+		skill.NewResource,
+		skill.NewLegacyGuidanceResource,
 		workflow.NewResource,
 		workflow_approval_procedure.NewResource,
 		app_instance.NewResource,
@@ -292,8 +294,10 @@ func (p *ServalProvider) DataSources(ctx context.Context) []func() datasource.Da
 		access_policy.NewAccessPolicyDataSource,
 		access_policy.NewAccessPoliciesDataSource,
 		access_policy_approval_procedure.NewAccessPolicyApprovalProcedureDataSource,
-		guidance.NewGuidanceDataSource,
-		guidance.NewGuidancesDataSource,
+		skill.NewSkillDataSource,
+		skill.NewLegacyGuidanceDataSource,
+		skill.NewSkillsDataSource,
+		skill.NewLegacyGuidancesDataSource,
 		workflow.NewWorkflowDataSource,
 		workflow.NewWorkflowsDataSource,
 		workflow_approval_procedure.NewWorkflowApprovalProcedureDataSource,

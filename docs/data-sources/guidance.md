@@ -3,12 +3,12 @@
 page_title: "serval_guidance Data Source - Serval"
 subcategory: ""
 description: |-
-  
+  Deprecated: data.serval_guidance is deprecated. Use data.serval_skill instead; it takes the same arguments.
 ---
 
 # serval_guidance (Data Source)
 
-
+**Deprecated:** data.serval_guidance is deprecated. Use data.serval_skill instead; it takes the same arguments.
 
 ## Example Usage
 
@@ -24,17 +24,17 @@ data "serval_guidance" "example_guidance" {
 ### Optional
 
 - `find_one_by` (Attributes) (see [below for nested schema](#nestedatt--find_one_by))
-- `id` (String) The ID of the guidance.
+- `id` (String) The ID of the skill.
 
 ### Read-Only
 
-- `content` (String) The content of the guidance.
-- `description` (String) A description of the guidance.
-- `has_unpublished_changes` (Boolean) Whether there are unpublished changes to the guidance (computed by server).
-- `is_published` (Boolean) Whether the guidance is published. Set to true to publish the guidance.
-- `name` (String) The name of the guidance.
-- `should_always_use` (Boolean) Whether this guidance should always be used (skipping LLM selection).
-- `team_id` (String) The ID of the team that the guidance belongs to.
+- `content` (String) The content of the skill.
+- `description` (String) A description of the skill.
+- `has_unpublished_changes` (Boolean) Whether there are unpublished changes to the skill (computed by server).
+- `is_published` (Boolean) Whether the skill is published. Set to true to publish the skill.
+- `name` (String) The name of the skill.
+- `should_always_use` (Boolean) Whether this skill should always be used (skipping LLM selection).
+- `team_id` (String) The ID of the team that the skill belongs to.
 
 <a id="nestedatt--find_one_by"></a>
 ### Nested Schema for `find_one_by`

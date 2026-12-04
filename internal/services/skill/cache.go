@@ -1,4 +1,4 @@
-package guidance
+package skill
 
 import (
 	"context"
@@ -14,10 +14,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 )
 
-var Cache *cache.Store[GuidanceModel]
+var Cache *cache.Store[SkillModel]
 
 func Prefetch(ctx context.Context, client *serval.Client, teamIDs []string) (int, error) {
-	Cache = cache.NewStore[GuidanceModel]()
+	Cache = cache.NewStore[SkillModel]()
 	apiCalls := 0
 	for _, teamID := range teamIDs {
 		var pageToken *string
@@ -37,7 +37,7 @@ func Prefetch(ctx context.Context, client *serval.Client, teamIDs []string) (int
 			apiCalls++
 			if err != nil {
 				if cache.IsServerError(err) {
-					tflog.Warn(ctx, fmt.Sprintf("prefetch: skipping guidances for team %s due to server error: %s", teamID, err))
+					tflog.Warn(ctx, fmt.Sprintf("prefetch: skipping skills for team %s due to server error: %s", teamID, err))
 					break
 				}
 				return apiCalls, err
@@ -48,7 +48,7 @@ func Prefetch(ctx context.Context, client *serval.Client, teamIDs []string) (int
 				return apiCalls, err
 			}
 			var page struct {
-				Data          []GuidanceModel `json:"data"`
+				Data          []SkillModel `json:"data"`
 				NextPageToken *string         `json:"nextPageToken,omitempty"`
 			}
 			if err := apijson.Unmarshal(bytes, &page); err != nil {
@@ -67,6 +67,6 @@ func Prefetch(ctx context.Context, client *serval.Client, teamIDs []string) (int
 	return apiCalls, nil
 }
 
-func TryRead(id string) (*GuidanceModel, bool, error) {
+func TryRead(id string) (*SkillModel, bool, error) {
 	return cache.TryRead(Cache, id)
 }

@@ -165,6 +165,28 @@
     },
     {
       "mode": "managed",
+      "type": "serval_skill",
+      "name": "onboarding_guide",
+      "provider": "provider[\"registry.opentofu.org/servalhq/serval\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "content": "# Welcome\nThis is the onboarding guide.",
+            "description": "New employee onboarding",
+            "has_unpublished_changes": false,
+            "id": "guid-abc-123",
+            "is_published": true,
+            "name": "Onboarding Guide",
+            "should_always_use": false,
+            "team_id": "team-abc-123"
+          },
+          "sensitive_attributes": []
+        }
+      ]
+    },
+    {
+      "mode": "managed",
       "type": "serval_team",
       "name": "platform_engineering",
       "provider": "provider[\"registry.opentofu.org/servalhq/serval\"]",
