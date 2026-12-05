@@ -12,7 +12,7 @@ import (
 	"github.com/ServalHQ/terraform-provider-serval/internal/services/app_resource_role"
 	"github.com/ServalHQ/terraform-provider-serval/internal/services/custom_service"
 	"github.com/ServalHQ/terraform-provider-serval/internal/services/group"
-	"github.com/ServalHQ/terraform-provider-serval/internal/services/guidance"
+	"github.com/ServalHQ/terraform-provider-serval/internal/services/skill"
 	"github.com/ServalHQ/terraform-provider-serval/internal/services/tag"
 	"github.com/ServalHQ/terraform-provider-serval/internal/services/team"
 	"github.com/ServalHQ/terraform-provider-serval/internal/services/team_user"
@@ -24,11 +24,13 @@ import (
 
 // Resource type constants matching the Serval Terraform provider.
 const (
-	ResourceTypeUser                          = "serval_user"
-	ResourceTypeGroup                         = "serval_group"
-	ResourceTypeTeam                          = "serval_team"
-	ResourceTypeWorkflow                      = "serval_workflow"
-	ResourceTypeWorkflowApprovalProcedure     = "serval_workflow_approval_procedure"
+	ResourceTypeUser                      = "serval_user"
+	ResourceTypeGroup                     = "serval_group"
+	ResourceTypeTeam                      = "serval_team"
+	ResourceTypeWorkflow                  = "serval_workflow"
+	ResourceTypeWorkflowApprovalProcedure = "serval_workflow_approval_procedure"
+	ResourceTypeSkill                     = "serval_skill"
+	// Deprecated: serval_guidance is the old name of serval_skill. Use ResourceTypeSkill.
 	ResourceTypeGuidance                      = "serval_guidance"
 	ResourceTypeAccessPolicy                  = "serval_access_policy"
 	ResourceTypeAccessPolicyApprovalProcedure = "serval_access_policy_approval_procedure"
@@ -94,11 +96,17 @@ var resourceRegistry = map[string]ResourceRegistryEntry{
 		SchemaVersion: defaultSchemaVersion,
 		SchemaFunc:    workflow_approval_procedure.ResourceSchema,
 	},
-	ResourceTypeGuidance: {
-		Constructor:   func() any { return &guidance.GuidanceDataEnvelope{} },
-		Extractor:     func(e any) any { return e.(*guidance.GuidanceDataEnvelope).Data },
+	ResourceTypeSkill: {
+		Constructor:   func() any { return &skill.SkillDataEnvelope{} },
+		Extractor:     func(e any) any { return e.(*skill.SkillDataEnvelope).Data },
 		SchemaVersion: defaultSchemaVersion,
-		SchemaFunc:    guidance.ResourceSchema,
+		SchemaFunc:    skill.ResourceSchema,
+	},
+	ResourceTypeGuidance: {
+		Constructor:   func() any { return &skill.SkillDataEnvelope{} },
+		Extractor:     func(e any) any { return e.(*skill.SkillDataEnvelope).Data },
+		SchemaVersion: defaultSchemaVersion,
+		SchemaFunc:    skill.ResourceSchema,
 	},
 	ResourceTypeAccessPolicy: {
 		Constructor:   func() any { return &access_policy.AccessPolicyDataEnvelope{} },

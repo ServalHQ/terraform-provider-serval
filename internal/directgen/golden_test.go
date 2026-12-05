@@ -130,6 +130,27 @@ func allResourceTests() []resourceTestCase {
 			},
 		},
 		{
+			ResourceType: ResourceTypeSkill,
+			ResourceName: "onboarding_guide",
+			FixtureFile:  "testdata/skill.json",
+			ExpectedStateAttrs: map[string]interface{}{
+				"id":      "guid-abc-123",
+				"team_id": "team-abc-123",
+				"name":    "Onboarding Guide",
+				"content": "# Welcome\nThis is the onboarding guide.",
+			},
+			ExpectedHCLContains: []string{
+				`resource "serval_skill" "onboarding_guide"`,
+				`team_id = "team-abc-123"`,
+				`name = "Onboarding Guide"`,
+				"content =",
+			},
+			ExpectedHCLExcludes: []string{
+				`id = "guid-abc-123"`,
+				"has_unpublished_changes",
+			},
+		},
+		{
 			ResourceType: ResourceTypeGuidance,
 			ResourceName: "onboarding_guide",
 			FixtureFile:  "testdata/guidance.json",

@@ -1,6 +1,6 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-package guidance
+package skill
 
 import (
 	"context"
@@ -13,21 +13,21 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 )
 
-type GuidancesDataSource struct {
+type SkillsDataSource struct {
 	client *serval.Client
 }
 
-var _ datasource.DataSourceWithConfigure = (*GuidancesDataSource)(nil)
+var _ datasource.DataSourceWithConfigure = (*SkillsDataSource)(nil)
 
-func NewGuidancesDataSource() datasource.DataSource {
-	return &GuidancesDataSource{}
+func NewSkillsDataSource() datasource.DataSource {
+	return &SkillsDataSource{}
 }
 
-func (d *GuidancesDataSource) Metadata(ctx context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
-	resp.TypeName = req.ProviderTypeName + "_guidances"
+func (d *SkillsDataSource) Metadata(ctx context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
+	resp.TypeName = req.ProviderTypeName + "_skills"
 }
 
-func (d *GuidancesDataSource) Configure(ctx context.Context, req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) {
+func (d *SkillsDataSource) Configure(ctx context.Context, req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) {
 	if req.ProviderData == nil {
 		return
 	}
@@ -46,8 +46,8 @@ func (d *GuidancesDataSource) Configure(ctx context.Context, req datasource.Conf
 	d.client = client
 }
 
-func (d *GuidancesDataSource) Read(ctx context.Context, req datasource.ReadRequest, resp *datasource.ReadResponse) {
-	var data *GuidancesDataSourceModel
+func (d *SkillsDataSource) Read(ctx context.Context, req datasource.ReadRequest, resp *datasource.ReadResponse) {
+	var data *SkillsDataSourceModel
 
 	resp.Diagnostics.Append(req.Config.Get(ctx, &data)...)
 
@@ -61,7 +61,7 @@ func (d *GuidancesDataSource) Read(ctx context.Context, req datasource.ReadReque
 		return
 	}
 
-	env := GuidancesDataListDataSourceEnvelope{}
+	env := SkillsDataListDataSourceEnvelope{}
 	maxItems := int(data.MaxItems.ValueInt64())
 	acc := []attr.Value{}
 	if maxItems <= 0 {
@@ -92,7 +92,7 @@ func (d *GuidancesDataSource) Read(ctx context.Context, req datasource.ReadReque
 	}
 
 	acc = acc[:min(len(acc), maxItems)]
-	result, diags := customfield.NewObjectListFromAttributes[GuidancesItemsDataSourceModel](ctx, acc)
+	result, diags := customfield.NewObjectListFromAttributes[SkillsItemsDataSourceModel](ctx, acc)
 	resp.Diagnostics.Append(diags...)
 	data.Items = result
 

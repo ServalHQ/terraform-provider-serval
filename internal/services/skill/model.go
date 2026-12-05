@@ -1,17 +1,17 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-package guidance
+package skill
 
 import (
 	"github.com/ServalHQ/terraform-provider-serval/internal/apijson"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-type GuidanceDataEnvelope struct {
-	Data GuidanceModel `json:"data"`
+type SkillDataEnvelope struct {
+	Data SkillModel `json:"data"`
 }
 
-type GuidanceModel struct {
+type SkillModel struct {
 	ID                    types.String `tfsdk:"id" json:"id,computed"`
 	TeamID                types.String `tfsdk:"team_id" json:"teamId,required"`
 	Content               types.String `tfsdk:"content" json:"content,required"`
@@ -22,10 +22,10 @@ type GuidanceModel struct {
 	HasUnpublishedChanges types.Bool   `tfsdk:"has_unpublished_changes" json:"hasUnpublishedChanges,computed"`
 }
 
-func (m GuidanceModel) MarshalJSON() (data []byte, err error) {
+func (m SkillModel) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(m)
 }
 
-func (m GuidanceModel) MarshalJSONForUpdate(state GuidanceModel) (data []byte, err error) {
+func (m SkillModel) MarshalJSONForUpdate(state SkillModel) (data []byte, err error) {
 	return apijson.MarshalForUpdate(m, state)
 }

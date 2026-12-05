@@ -1,19 +1,19 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-package guidance_test
+package skill_test
 
 import (
 	"context"
 	"testing"
 
-	"github.com/ServalHQ/terraform-provider-serval/internal/services/guidance"
+	"github.com/ServalHQ/terraform-provider-serval/internal/services/skill"
 	"github.com/ServalHQ/terraform-provider-serval/internal/test_helpers"
 )
 
-func TestGuidanceDataSourceModelSchemaParity(t *testing.T) {
+func TestSkillDataSourceModelSchemaParity(t *testing.T) {
 	t.Parallel()
-	model := (*guidance.GuidanceDataSourceModel)(nil)
-	schema := guidance.DataSourceSchema(context.TODO())
+	model := (*skill.SkillDataSourceModel)(nil)
+	schema := skill.DataSourceSchema(context.TODO())
 	errs := test_helpers.ValidateDataSourceModelSchemaIntegrity(model, schema)
 	errs.Report(t)
 }

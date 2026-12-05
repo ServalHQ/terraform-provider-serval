@@ -34,7 +34,7 @@ func main() {
 		{export.ResourceTypeGroup, "engineering_admins", "group.json"},
 		{export.ResourceTypeTeam, "platform_engineering", "team.json"},
 		{export.ResourceTypeWorkflow, "deploy_to_prod", "workflow.json"},
-		{export.ResourceTypeGuidance, "onboarding_guide", "guidance.json"},
+		{export.ResourceTypeSkill, "onboarding_guide", "skill.json"},
 		{export.ResourceTypeAccessPolicy, "standard_jit_access", "access_policy.json"},
 		{export.ResourceTypeAppInstance, "okta_production", "app_instance.json"},
 		{export.ResourceTypeAppResource, "github_organization", "app_resource.json"},

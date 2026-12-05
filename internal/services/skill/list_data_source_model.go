@@ -1,6 +1,6 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-package guidance
+package skill
 
 import (
 	"context"
@@ -12,17 +12,17 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-type GuidancesDataListDataSourceEnvelope struct {
-	Data customfield.NestedObjectList[GuidancesItemsDataSourceModel] `json:"data,computed"`
+type SkillsDataListDataSourceEnvelope struct {
+	Data customfield.NestedObjectList[SkillsItemsDataSourceModel] `json:"data,computed"`
 }
 
-type GuidancesDataSourceModel struct {
+type SkillsDataSourceModel struct {
 	TeamID   types.String                                                `tfsdk:"team_id" query:"teamId,optional"`
 	MaxItems types.Int64                                                 `tfsdk:"max_items"`
-	Items    customfield.NestedObjectList[GuidancesItemsDataSourceModel] `tfsdk:"items"`
+	Items    customfield.NestedObjectList[SkillsItemsDataSourceModel] `tfsdk:"items"`
 }
 
-func (m *GuidancesDataSourceModel) toListParams(_ context.Context) (params serval.GuidanceListParams, diags diag.Diagnostics) {
+func (m *SkillsDataSourceModel) toListParams(_ context.Context) (params serval.GuidanceListParams, diags diag.Diagnostics) {
 	params = serval.GuidanceListParams{}
 
 	if !m.TeamID.IsNull() {
@@ -32,7 +32,7 @@ func (m *GuidancesDataSourceModel) toListParams(_ context.Context) (params serva
 	return
 }
 
-type GuidancesItemsDataSourceModel struct {
+type SkillsItemsDataSourceModel struct {
 	ID                    types.String `tfsdk:"id" json:"id,computed"`
 	Content               types.String `tfsdk:"content" json:"content,computed"`
 	Description           types.String `tfsdk:"description" json:"description,computed"`
