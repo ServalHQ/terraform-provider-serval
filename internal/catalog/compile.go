@@ -59,7 +59,7 @@ func Compile(ctx context.Context, definition *Definition, spec *openapi3.T) (*Ca
 		if len(resource.Identity.Import) != 1 || resource.Identity.Import[0] != resource.Identity.Attribute {
 			c.error(path+".identity.import", "v1 supports only a single identity attribute as the import ID")
 		}
-		compiled := CompiledResource{Name: name, Identity: resource.Identity, Constraints: resource.Constraints, Operations: []CompiledOperation{}}
+		compiled := CompiledResource{Name: name, SchemaVersion: resource.SchemaVersion, StateUpgrades: c.stateUpgrades(path, resource), Identity: resource.Identity, Constraints: resource.Constraints, Operations: []CompiledOperation{}}
 		roles := []struct {
 			name      string
 			operation *Operation

@@ -43,10 +43,15 @@ version: 1
 spec: spec/openapi.yaml
 resources:
   custom_service:
+    schema_version: 1
+    state_upgrades:
+      - from_version: 0
+        renames: {team_id: workspace_id}
     identity: {attribute: id, import: [id]}
     fields:
       teamId: {name: workspace_id, requires_replace: true}
       domain: {mode: required}
+      scopedId: {mode: optional_computed}
     operations:
       create:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateCustomService
@@ -70,6 +75,7 @@ Terraform schema or inferred request/response bindings.
 | Setting | Responsibility |
 | --- | --- |
 | `identity.attribute` / `identity.import` | Canonical string ID; currently import by that single ID |
+| `schema_version` / `state_upgrades` | Terraform state version and declarative upgrades from previous versions |
 | `fields` | Overrides keyed by exact API property name, or an explicitly mapped field |
 | `operations` | Exact create/read/update/delete operation IDs and response views |
 | `constraints` | Cross-field Terraform rules, currently `exactly_one_of` |
@@ -80,6 +86,21 @@ by operation inputs, and the compiler checks which identifiers import needs.
 PAPI owns authorization. Export discovery, exclusions and dependency handling
 remain in the monorepo exporter; provider schemas/codecs describe how selected
 objects are represented.
+
+## State upgrades
+
+`schema_version` defaults to zero. A higher version requires one direct upgrade
+from each earlier version to the current schema. Each `state_upgrades` entry
+declares `from_version` and an optional `renames` mapping of old root Terraform
+attribute names to current names. Empty mappings allow schema additions without
+renames. The compiler rejects duplicate versions, missing version coverage,
+unknown targets, colliding renames and changes to the identity attribute.
+
+The generated upgrader preserves existing values, renames declared attributes
+and initializes newly added attributes to null. Framework validates the result
+against the current state type. An upgrade does not call PAPI or rewrite HCL:
+customers must update renamed configuration arguments separately. Type changes,
+field removal and value transformations are outside this initial contract.
 
 ## Field inference and overrides
 
@@ -103,7 +124,7 @@ A configurable field without an update mapping must explicitly require
 replacement. A configurable field also needs a create mapping and a readback
 mapping. Unknown overrides, name collisions, excluded required inputs and
 incompatible field shapes fail compilation. Cross-field constraints reference
-Terraform names; generating their Terraform validators follows in PR 4.
+Terraform names and generate Framework validators.
 
 ## Operation overrides
 

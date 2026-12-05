@@ -48,11 +48,13 @@ func GoName(name string) string {
 }
 
 type schemaRenderer struct {
-	dataSource    bool
-	modelImports  map[string]bool
-	schemaImports map[string]bool
-	models        map[string]string
-	active        map[*catalog.TerraformType]bool
+	dataSource          bool
+	identity            string
+	identityDescription string
+	modelImports        map[string]bool
+	schemaImports       map[string]bool
+	models              map[string]string
+	active              map[*catalog.TerraformType]bool
 }
 
 type renderedType struct {
@@ -79,10 +81,33 @@ type writeShapes struct {
 }
 
 func RenderSchemas(name string, dataSource bool, attributes []catalog.CompiledAttribute, constraints []catalog.Constraint, operations ...catalog.CompiledOperation) ([]byte, []byte, error) {
+	return renderSchemas(name, dataSource, "", attributes, constraints, operations...)
+}
+
+func renderSchemas(name string, dataSource bool, identity string, attributes []catalog.CompiledAttribute, constraints []catalog.Constraint, operations ...catalog.CompiledOperation) ([]byte, []byte, error) {
 	if !token.IsIdentifier(name) || token.Lookup(name).IsKeyword() {
 		return nil, nil, fmt.Errorf("invalid generated package name %q", name)
 	}
 	r := &schemaRenderer{dataSource: dataSource, modelImports: map[string]bool{}, schemaImports: map[string]bool{}, models: map[string]string{}, active: map[*catalog.TerraformType]bool{}}
+	r.identity = identity
+	r.identityDescription = "The ID of the object."
+	for _, operation := range operations {
+		if operation.Role != "read" {
+			continue
+		}
+		for _, input := range operation.Inputs {
+			if input.Attribute != identity {
+				continue
+			}
+			metadata, err := effectiveTypeSchema(input.Type)
+			if err != nil {
+				return nil, nil, err
+			}
+			if metadata != nil && metadata.Description != "" {
+				r.identityDescription = metadata.Description
+			}
+		}
+	}
 	schemaPath := "resource"
 	if dataSource {
 		schemaPath = "datasource"
@@ -396,6 +421,9 @@ func (r *schemaRenderer) renderAttribute(attribute catalog.CompiledAttribute, t 
 	}
 	if metadata != nil && metadata.Description != "" {
 		parts = append(parts, "MarkdownDescription: "+strconv.Quote(metadata.Description))
+	} else if path == r.identity {
+		// tfplugindocs otherwise labels an undocumented top-level ID as read-only.
+		parts = append(parts, "MarkdownDescription: "+strconv.Quote(r.identityDescription))
 	}
 	if t.category == "Int64" && metadata != nil && metadata.Format == "int32" {
 		r.schemaImports["github.com/hashicorp/terraform-plugin-framework-validators/int64validator"] = true

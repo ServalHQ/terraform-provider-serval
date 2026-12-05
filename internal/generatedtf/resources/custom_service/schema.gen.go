@@ -20,6 +20,7 @@ func Schema(ctx context.Context) schema.Schema {
 		"name": schema.StringAttribute{Required: true,
 			MarkdownDescription: "The name of the custom service (e.g., \"Internal HR System\")."},
 		"scoped_id": schema.StringAttribute{Optional: true,
+			Computed:            true,
 			MarkdownDescription: "Copy-invariant identity (\"csvc_\" + 22 alphanumerics), unique within the\n workspace. Preserved when the service is pushed or duplicated to another\n workspace, so cross-workspace tooling can match copies against their origin."},
 		"workspace_id": schema.StringAttribute{Required: true,
 			MarkdownDescription: "The ID of the workspace that the custom service belongs to.",

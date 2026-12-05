@@ -1,0 +1,9 @@
+{
+  "version": 0,
+  "attributes": {
+    "id": {"type": "string", "computed": true},
+    "team_id": {"type": "string", "required": true},
+    "name": {"type": "string", "required": true},
+    "domain": {"type": "string", "optional": true}
+  }
+}

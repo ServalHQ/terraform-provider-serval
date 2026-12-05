@@ -26,6 +26,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	catalogPath := flags.String("catalog", "terraform.yaml", "catalog file")
 	metadataPath := flags.String("operations", "", "operation metadata emitted by oapi-codegen")
 	outputPath := flags.String("output", "internal/generatedtf", "generated output directory")
+	packagePath := flags.String("package", "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf", "generated package import path for the registration file; empty omits registration")
 	resources := flags.String("resources", "", "comma-separated managed resource targets")
 	dataSources := flags.String("data-sources", "", "comma-separated data source targets")
 	check := flags.Bool("check", false, "check generated output without writing")
@@ -74,7 +75,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		}
 		return 0
 	}
-	files, err := tfgen.Generate(ctx, compiled, metadata, tfgen.Selection{Resources: split(*resources), DataSources: split(*dataSources)})
+	files, err := tfgen.Generate(ctx, compiled, metadata, tfgen.Selection{Resources: split(*resources), DataSources: split(*dataSources), PackagePath: *packagePath})
 	if err == nil {
 		err = tfgen.WriteFiles(*outputPath, files, *check)
 	}

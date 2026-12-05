@@ -29,13 +29,18 @@ are used for the client and manifest. Terraform bindings use those exact symbols
 there is no copied SDK naming algorithm or generated-source parser. Tool tests
 compile calls for every pinned operation against the generated client.
 
-Each selected entry produces three files:
+Each selected entry produces four files:
 
 | File | Contents |
 | --- | --- |
 | `model.gen.go` | Framework value types and nested models with Terraform/API field names |
 | `schema.gen.go` | Resource or data-source schema, defaults, sensitivity, replacement modifiers and configuration validators |
 | `bindings.gen.go` | Separate operation calls and response conversions using catalog mappings |
+| `resource.gen.go` / `data_source.gen.go` | Framework lifecycle adapter using the shared runtime and compiled catalog metadata |
+
+`internal/generatedtf/registry.gen.go` registers the selected constructors. The
+provider overlays these registrations on the legacy inventory, so each Terraform
+type is registered once.
 
 Output lives under `internal/generatedtf/resources/<name>/` and
 `internal/generatedtf/datasources/<name>/`. Do not edit generated files. Generation
@@ -44,7 +49,8 @@ refuses to overwrite handwritten files. Check mode performs no writes and catche
 missing, modified and extra generated files.
 
 The current script selects the `custom_service` resource and `user` known-ID data
-source. This selects generated artifacts, not published provider registration.
+source. Both are registered in the provider; other entries still use their legacy
+implementations. These changes target the unreleased successor major version.
 The full catalog still compiles on every run. `--capabilities` reports structural
 generation support for every entry; it does not establish backend behavior or
 release readiness. The CLI supports other explicit selections with `-resources`
@@ -79,9 +85,11 @@ Generated operation functions accept an optional `presence map[string]bool`.
 Without an override, a Terraform null means omitted. An explicit `true` means
 the field is present, so null follows its catalog null policy; `false` omits it
 subject to the required-input policy. Terraform itself does not distinguish
-omitted optional HCL from explicit HCL null. The later lifecycle runtime must
-derive removal/ownership intent from configuration, plan and state; the converter
-does not infer that a removed field should be cleared.
+omitted optional HCL from explicit HCL null. The shared lifecycle runtime derives
+presence from configuration, plan and prior state: unconfigured optional/computed
+values are not sent, catalog defaults use the plan, and removal of a previously
+configured optional field follows its declared null/clear policy. The converter
+does not invent clearing behavior absent from the contract.
 
 `DecodeRead` and other response converters return API-derived models, retaining
 input-only identifiers that are not mapped from the response. They require the
@@ -97,10 +105,23 @@ additional properties fail with an entry/field diagnostic. No JSON-string or
 dynamic fallback silently changes the HCL contract. Role provisioning variants
 and recursive approval procedures need the later complex-shape implementation.
 
-Existing provider registration, callbacks and export consumers remain in place.
-The next slice will connect generated artifacts to lifecycle callbacks, import,
-state upgrades and documentation, then run live Terraform CRUD/no-change-plan
-acceptance. Publication, skill and grant API prerequisites remain tracked in
+`internal/tfruntime` supplies CRUD, authoritative read-back, known-ID data-source
+reads, import and declarative state upgrades. It calls the generated bindings and
+reuses the existing transport, JSON conversions, import parser and Framework
+state machinery. There are no resource-name branches in this runtime. Authentication
+settings are resolved once per provider instance; remaining legacy callbacks keep
+their existing SDK client interface.
+
+Successful creates checkpoint the returned ID before decoding or read-back can
+fail. A failed update/read retains prior identity; only a resource-read 404 removes
+state. A data-source 404 is an error, while a delete 404 completes deletion.
+Data-source reads reject responses that change a configured lookup input.
+Mutations are not replayed automatically. Correct backend error classification
+is required: the custom-service Get handler must distinguish missing rows from
+database failures before this integration is released.
+
+See [Successor lifecycle and migration](successor-lifecycle.md) for compatibility
+and release boundaries. Publication, skill and grant API prerequisites remain in
 `catalog-coverage.md`.
 
 ## Verification
@@ -110,11 +131,14 @@ compilation and conversion race tests. Tests compile synthetic generated models
 and validate their Framework schemas, exercise configuration validation and
 replacement planning through the Framework protocol, and call the real generated
 client against local HTTP fixtures. They include nested writable projections,
-presence, unknown values, exact numbers and malformed responses. These tests do
-not substitute for live Terraform lifecycle acceptance.
+presence, unknown values, exact numbers and malformed responses. Actual Terraform
+CLI tests additionally exercise the registered provider against HTTP fixtures;
+explicit opt-in dev-cloud tests exercise the same lifecycle against live PAPI.
+See [acceptance testing](../internal/acceptance/README.md) for setup and boundaries.
 
 ```sh
-go test -mod=readonly -race ./internal/tfgen/... ./internal/apijson/... ./cmd/tfgen/...
+go test -mod=readonly -race ./internal/tfgen/... ./internal/tfruntime/... ./internal/apijson/... ./cmd/tfgen/...
+go test -mod=readonly ./internal/acceptance -count=1
 go test -mod=readonly ./...
 go build -mod=readonly ./...
 ./scripts/generate-client --check

@@ -14,9 +14,9 @@ description: |-
 
 ```terraform
 resource "serval_custom_service" "example_custom_service" {
-  name = "name"
-  team_id = "teamId"
-  domain = "domain"
+  name         = "Internal service"
+  workspace_id = "workspace-id"
+  domain       = "internal.example.com"
 }
 ```
 
@@ -25,12 +25,15 @@ resource "serval_custom_service" "example_custom_service" {
 
 ### Required
 
+- `domain` (String) The domain for branding/logo lookup (e.g., "hr.company.com").
 - `name` (String) The name of the custom service (e.g., "Internal HR System").
-- `team_id` (String) The ID of the team.
+- `workspace_id` (String) The ID of the workspace that the custom service belongs to.
 
 ### Optional
 
-- `domain` (String) The domain for branding/logo lookup (e.g., "hr.company.com").
+- `scoped_id` (String) Copy-invariant identity ("csvc_" + 22 alphanumerics), unique within the
+ workspace. Preserved when the service is pushed or duplicated to another
+ workspace, so cross-workspace tooling can match copies against their origin.
 
 ### Read-Only
 

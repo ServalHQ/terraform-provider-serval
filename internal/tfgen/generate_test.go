@@ -47,7 +47,7 @@ func TestGenerationSelectionAndDeterminism(t *testing.T) {
 		t.Fatal(err)
 	}
 	second, err := Generate(context.Background(), compiled, metadata, selection)
-	if err != nil || !reflect.DeepEqual(first, second) || len(first) != 6 {
+	if err != nil || !reflect.DeepEqual(first, second) || len(first) != 8 {
 		t.Fatalf("generation is not deterministic: %v", err)
 	}
 	for path, data := range first {
@@ -87,6 +87,42 @@ func TestUnsupportedGenerationReturnsNoFiles(t *testing.T) {
 		if capability.Name == "approval_procedure" && capability.Supported {
 			t.Fatal("recursive approval procedures reported supported")
 		}
+	}
+}
+
+func TestGeneratedLifecycleAndRegistrationUseCatalogMetadata(t *testing.T) {
+	compiled, metadata := firstSlice(t)
+	selection := Selection{Resources: []string{"custom_service"}, DataSources: []string{"user"}, PackagePath: "example.test/provider/generated"}
+	files, err := Generate(context.Background(), compiled, metadata, selection)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(files) != 9 {
+		t.Fatalf("expected two lifecycle adapters and registration: %d", len(files))
+	}
+	resource := string(files[filepath.Join("resources", "custom_service", "resource.gen.go")])
+	for _, expected := range []string{"tfruntime.NewResource", "Version: 1", `"team_id": "workspace_id"`, `Mode: "optional_computed"`, "IdentityPath: []string{\"data\", \"id\"}", "GetIdentity:"} {
+		if !strings.Contains(resource, expected) {
+			t.Fatalf("lifecycle lost catalog metadata %q", expected)
+		}
+	}
+	for path, expected := range map[string]string{
+		filepath.Join("resources", "custom_service", "schema.gen.go"): `MarkdownDescription: "The ID of the custom service."`,
+		filepath.Join("datasources", "user", "schema.gen.go"):         `MarkdownDescription: "The ID of the object."`,
+	} {
+		if !strings.Contains(string(files[path]), expected) {
+			t.Fatalf("identity documentation missing in %s", path)
+		}
+	}
+	registry := string(files["registry.gen.go"])
+	for _, expected := range []string{"example.test/provider/generated/resources/custom_service", "example.test/provider/generated/datasources/user", "func Resources(", "func DataSources("} {
+		if !strings.Contains(registry, expected) {
+			t.Fatalf("registration lost %q", expected)
+		}
+	}
+	selection.PackagePath = "bad import/path"
+	if files, err := Generate(context.Background(), compiled, metadata, selection); err == nil || files != nil {
+		t.Fatal("invalid registry import path accepted")
 	}
 }
 

@@ -20,6 +20,32 @@ func schemaTestType(kind string) *catalog.TerraformType {
 	return &catalog.TerraformType{Kind: kind, Schema: &openapi3.Schema{Type: &openapi3.Types{kind}}}
 }
 
+func TestIdentityDescriptionFallbackPreservesAPIMetadata(t *testing.T) {
+	for _, test := range []struct {
+		name, attribute, input, expected string
+	}{
+		{name: "fallback", expected: "The ID of the object."},
+		{name: "input", input: "Public lookup identifier.", expected: "Public lookup identifier."},
+		{name: "attribute", attribute: "Public object identifier.", input: "Public lookup identifier.", expected: "Public object identifier."},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			attribute, input := schemaTestType("string"), schemaTestType("string")
+			attribute.Schema.Description, input.Schema.Description = test.attribute, test.input
+			attributes := []catalog.CompiledAttribute{{Name: "object_id", Mode: "required", Type: attribute}, {Name: "name", Mode: "computed", Type: schemaTestType("string")}}
+			_, schema, err := renderSchemas("fixture", true, "object_id", attributes, nil, catalog.CompiledOperation{Role: "read", Inputs: []catalog.CompiledInput{{Attribute: "object_id", Type: input}}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(string(schema), fmt.Sprintf("MarkdownDescription: %q", test.expected)) || strings.Count(string(schema), "MarkdownDescription:") != 1 {
+				t.Fatalf("identity description was not preserved: %s", schema)
+			}
+			if attribute.Schema.Description != test.attribute || input.Schema.Description != test.input {
+				t.Fatal("schema generation mutated shared OpenAPI metadata")
+			}
+		})
+	}
+}
+
 func TestRenderSchemasFrameworkIntegrity(t *testing.T) {
 	text := schemaTestType("string")
 	text.Schema.Description = "A value with `markup`, quotes \" and a newline.\nSecond line."
