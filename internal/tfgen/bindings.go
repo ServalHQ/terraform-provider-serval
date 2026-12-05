@@ -1,0 +1,269 @@
+package tfgen
+
+import (
+	"bytes"
+	"fmt"
+	"go/ast"
+	"go/format"
+	"go/parser"
+	"go/token"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/ServalHQ/terraform-provider-serval/internal/catalog"
+)
+
+func renderBindings(item entry, metadata Metadata) ([]byte, error) {
+	var functions strings.Builder
+	hasBody := false
+	for _, operation := range item.operations {
+		operationMetadata, exists := metadata[operation.OperationID]
+		if !exists {
+			return nil, fmt.Errorf("%s: no generated client metadata for %s", operation.Role, operation.OperationID)
+		}
+		if operationMetadata.Method != operation.Method || operationMetadata.Path != operation.Path {
+			return nil, fmt.Errorf("%s: generated client metadata does not match %s %s", operation.Role, operation.Method, operation.Path)
+		}
+		hasBody = hasBody || operationMetadata.HasBody
+		if err := renderOperation(&functions, item, operation, operationMetadata); err != nil {
+			return nil, fmt.Errorf("%s: %w", operation.Role, err)
+		}
+		if operation.Response != nil {
+			renderResponse(&functions, operation)
+		}
+	}
+	var output strings.Builder
+	fmt.Fprintf(&output, "package %s\n\nimport (\n", item.name)
+	if hasBody {
+		fmt.Fprintln(&output, `"bytes"`)
+	}
+	fmt.Fprintln(&output, `"context"; "encoding/json"; "fmt"; "net/http"`)
+	fmt.Fprintln(&output, `"github.com/ServalHQ/terraform-provider-serval/internal/apijson"`)
+	fmt.Fprintln(&output, `"github.com/ServalHQ/terraform-provider-serval/internal/apiclient/papi"`)
+	fmt.Fprintln(&output, ")")
+	output.WriteString(functions.String())
+	return []byte(output.String()), nil
+}
+
+func renderOperation(output *strings.Builder, item entry, operation catalog.CompiledOperation, metadata OperationMetadata) error {
+	fmt.Fprintf(output, "\nfunc %s(ctx context.Context, client papi.ClientInterface, model Model, presence map[string]bool) (*http.Response, error) {\n", GoName(operation.Role))
+	fmt.Fprintln(output, "if err := ctx.Err(); err != nil { return nil, err }")
+	if len(operation.Inputs) > 0 {
+		fmt.Fprintln(output, "var err error")
+	}
+	if metadata.HasBody {
+		if operation.RequestBodyRequired {
+			fmt.Fprintln(output, `body := json.RawMessage("{}")`)
+		} else {
+			fmt.Fprintln(output, "var body json.RawMessage")
+		}
+	}
+	paths := map[string]int{}
+	for index, parameter := range metadata.PathParameters {
+		typeName, err := clientType(parameter.GoType)
+		if err != nil {
+			return fmt.Errorf("path parameter %s: %w", parameter.Name, err)
+		}
+		paths[parameter.Name] = index
+		fmt.Fprintf(output, "var path%d %s\n", index, typeName)
+	}
+	if metadata.ParamsType != "" {
+		fmt.Fprintf(output, "var parameters papi.%s\n", metadata.ParamsType)
+	}
+	parameters := map[string]ParameterMetadata{}
+	for _, parameter := range metadata.Parameters {
+		parameters[parameter.In+":"+parameter.Name] = parameter
+	}
+	bound := map[string]bool{}
+	for index, input := range operation.Inputs {
+		if input.In != "body" && (bytes.Equal(bytes.TrimSpace(input.Constant), []byte("null")) || input.Presence != nil && (input.Presence.Null == "send" || input.Presence.Null == "clear" && bytes.Equal(bytes.TrimSpace(input.Presence.ClearValue), []byte("null")))) {
+			return fmt.Errorf("%s parameter %s cannot represent explicit null with the generated client", input.In, input.Name)
+		}
+		label := input.Attribute
+		if label == "" {
+			label = input.In + ":" + input.Name + strings.Join(input.Path, ".")
+		}
+		if len(input.Constant) > 0 {
+			fmt.Fprintf(output, "raw%d := json.RawMessage(%q)\nincluded%d := true\n", index, string(input.Constant), index)
+		} else {
+			field := GoName(input.Attribute)
+			fmt.Fprintf(output, "present%d := !model.%s.IsNull()\nif override, exists := presence[%q]; exists { present%d = override }\n", index, field, input.Attribute, index)
+			projection, err := renderProjection(input.Type)
+			if err != nil {
+				return fmt.Errorf("%s: %w", label, err)
+			}
+			policy := "apijson.Presence{}"
+			if input.Presence != nil {
+				policy = fmt.Sprintf("apijson.Presence{Omitted:%q, Null:%q, Empty:%q, ClearValue:json.RawMessage(%q)}", input.Presence.Omitted, input.Presence.Null, input.Presence.Empty, string(input.Presence.ClearValue))
+			}
+			fmt.Fprintf(output, "raw%d, included%d, err := apijson.EncodeInput(ctx, model.%s, present%d, %s, %s)\n", index, index, field, index, policy, projection)
+			fmt.Fprintf(output, "if err != nil { return nil, fmt.Errorf(%q, err) }\n", label+": %w")
+		}
+		fmt.Fprintf(output, "if included%d {\n", index)
+		switch input.In {
+		case "body":
+			if !metadata.HasBody {
+				return fmt.Errorf("body binding has no generated body operation")
+			}
+			fmt.Fprintf(output, "body, err = apijson.SetPath(body, %s, raw%d)\n", stringSlice(input.Path), index)
+		case "path":
+			parameterIndex, exists := paths[input.Name]
+			if !exists {
+				return fmt.Errorf("path parameter %s missing from generated client", input.Name)
+			}
+			bound["path:"+input.Name] = true
+			fmt.Fprintf(output, "err = json.Unmarshal(raw%d, &path%d)\n", index, parameterIndex)
+		case "query", "header", "cookie":
+			parameter, exists := parameters[input.In+":"+input.Name]
+			if !exists || metadata.ParamsType == "" {
+				return fmt.Errorf("%s parameter %s missing from generated client", input.In, input.Name)
+			}
+			bound[input.In+":"+input.Name] = true
+			fmt.Fprintf(output, "err = json.Unmarshal(raw%d, &parameters.%s)\n", index, parameter.GoName)
+		default:
+			return fmt.Errorf("unsupported parameter location %q", input.In)
+		}
+		fmt.Fprintf(output, "if err != nil { return nil, fmt.Errorf(\"%%s\", %q) }\n}\n", label+": cannot encode API input")
+	}
+	for _, parameter := range metadata.PathParameters {
+		if !bound["path:"+parameter.Name] {
+			return fmt.Errorf("unbound generated path parameter %s", parameter.Name)
+		}
+	}
+	for _, parameter := range metadata.Parameters {
+		if parameter.Required && !bound[parameter.In+":"+parameter.Name] {
+			return fmt.Errorf("unbound required generated parameter %s", parameter.Name)
+		}
+	}
+	fmt.Fprintf(output, "return client.%s(ctx", metadata.GoMethod)
+	for index := range metadata.PathParameters {
+		fmt.Fprintf(output, ", path%d", index)
+	}
+	if metadata.ParamsType != "" {
+		fmt.Fprint(output, ", &parameters")
+	}
+	if metadata.HasBody {
+		fmt.Fprint(output, `, "application/json", bytes.NewReader(body)`)
+	}
+	fmt.Fprintln(output, ")\n}")
+	return nil
+}
+
+func renderResponse(output *strings.Builder, operation catalog.CompiledOperation) {
+	fmt.Fprintf(output, "\nfunc Decode%s(data json.RawMessage, inputs Model) (Model, error) {\nresult := inputs\n", GoName(operation.Role))
+	fmt.Fprintf(output, "view, found, err := apijson.GetPath(data, %s)\n", stringSlice(operation.Response.Path))
+	fmt.Fprintln(output, `if err != nil || !found { return Model{}, fmt.Errorf("API response is missing its configured object view") }`)
+	fmt.Fprintln(output, `var object map[string]json.RawMessage; if err := json.Unmarshal(view, &object); err != nil || object == nil { return Model{}, fmt.Errorf("API response view must be an object") }`)
+	for index, field := range operation.Response.Fields {
+		path := slices.Clone(field.Path)
+		if !field.FromRoot {
+			path = append(slices.Clone(operation.Response.Path), path...)
+		}
+		fmt.Fprintf(output, "raw%d, exists%d, err := apijson.GetPath(data, %s)\n", index, index, stringSlice(path))
+		fmt.Fprintf(output, "if err != nil { return Model{}, fmt.Errorf(%q, err) }\n", field.Attribute+": %w")
+		fmt.Fprintf(output, "if !exists%d { raw%d = json.RawMessage(\"null\") }\n", index, index)
+		fmt.Fprintf(output, "if err := apijson.DecodeValue(raw%d, &result.%s); err != nil { return Model{}, fmt.Errorf(%q, err) }\n", index, GoName(field.Attribute), field.Attribute+": %w")
+	}
+	fmt.Fprintln(output, "return result, nil\n}")
+}
+
+func renderProjection(value *catalog.TerraformType) (string, error) {
+	if value == nil {
+		return "nil", fmt.Errorf("missing input type")
+	}
+	metadata, err := effectiveTypeSchema(value)
+	if err != nil {
+		return "", err
+	}
+	var fields []string
+	if metadata != nil && metadata.PermitsNull() {
+		fields = append(fields, "Nullable:true")
+	}
+	switch value.Kind {
+	case "string", "boolean", "integer", "number":
+	case "array":
+		child, err := renderProjection(value.Items)
+		if err != nil {
+			return "", err
+		}
+		fields = append(fields, "Element:"+child)
+	case "object":
+		if len(value.Properties) > 0 && value.AdditionalProperties != nil {
+			return "", fmt.Errorf("mixed object properties and additional properties are unsupported")
+		}
+		if value.AdditionalProperties != nil {
+			child, err := renderProjection(value.AdditionalProperties)
+			if err != nil {
+				return "", err
+			}
+			fields = append(fields, "AdditionalProperties:"+child)
+		} else {
+			var properties []string
+			for _, property := range value.Properties {
+				propertySchema, err := effectiveTypeSchema(property.Type)
+				if err != nil {
+					return "", fmt.Errorf("%s: %w", property.Name, err)
+				}
+				if propertySchema != nil && propertySchema.ReadOnly {
+					continue
+				}
+				child, err := renderProjection(property.Type)
+				if err != nil {
+					return "", fmt.Errorf("%s: %w", property.Name, err)
+				}
+				nullable := propertySchema != nil && propertySchema.PermitsNull()
+				properties = append(properties, fmt.Sprintf("%q:{Name:%q, Required:%t, Nullable:%t, Projection:%s}", TerraformName(property.Name), property.Name, property.Required, nullable, child))
+			}
+			fields = append(fields, "Fields:map[string]apijson.ProjectionField{"+strings.Join(properties, ",")+"}")
+		}
+	default:
+		return "", fmt.Errorf("%s input requires unsupported variant or recursive conversion", value.Kind)
+	}
+	return "&apijson.Projection{" + strings.Join(fields, ",") + "}", nil
+}
+
+func stringSlice(values []string) string {
+	var quoted []string
+	for _, value := range values {
+		quoted = append(quoted, strconv.Quote(value))
+	}
+	return "[]string{" + strings.Join(quoted, ",") + "}"
+}
+
+func clientType(name string) (string, error) {
+	expression, err := parser.ParseExpr(name)
+	if err != nil {
+		return "", fmt.Errorf("invalid generated parameter type")
+	}
+	var qualify func(ast.Expr) (ast.Expr, error)
+	qualify = func(value ast.Expr) (ast.Expr, error) {
+		switch value := value.(type) {
+		case *ast.Ident:
+			if slices.Contains([]string{"string", "bool", "int", "int32", "int64", "float32", "float64", "uint", "uint32", "uint64", "byte"}, value.Name) {
+				return value, nil
+			}
+			return &ast.SelectorExpr{X: ast.NewIdent("papi"), Sel: value}, nil
+		case *ast.StarExpr:
+			child, err := qualify(value.X)
+			return &ast.StarExpr{X: child}, err
+		case *ast.ArrayType:
+			if value.Len != nil {
+				return nil, fmt.Errorf("fixed-length generated path parameter is unsupported")
+			}
+			child, err := qualify(value.Elt)
+			return &ast.ArrayType{Elt: child}, err
+		default:
+			return nil, fmt.Errorf("generated path parameter type %q is unsupported", name)
+		}
+	}
+	expression, err = qualify(expression)
+	if err != nil {
+		return "", err
+	}
+	var output strings.Builder
+	if err := format.Node(&output, token.NewFileSet(), expression); err != nil {
+		return "", err
+	}
+	return output.String(), nil
+}

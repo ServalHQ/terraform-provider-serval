@@ -65,9 +65,10 @@ func MarshalRoot(value any) ([]byte, error) {
 }
 
 type encoder struct {
-	dateFormat string
-	root       bool
-	patch      bool
+	dateFormat   string
+	root         bool
+	patch        bool
+	exactNumbers bool
 }
 
 type encoderFunc func(plan reflect.Value, state reflect.Value) ([]byte, error)
@@ -80,9 +81,10 @@ type encoderField struct {
 
 type encoderEntry struct {
 	reflect.Type
-	dateFormat string
-	root       bool
-	patch      bool
+	dateFormat   string
+	root         bool
+	patch        bool
+	exactNumbers bool
 }
 
 func errorFromDiagnostics(diags diag.Diagnostics) error {
@@ -112,11 +114,16 @@ func (e *encoder) marshal(plan any, state any) ([]byte, error) {
 }
 
 func (e *encoder) typeEncoder(t reflect.Type) encoderFunc {
+	if e.exactNumbers {
+		local := *e
+		e = &local
+	}
 	entry := encoderEntry{
-		Type:       t,
-		dateFormat: e.dateFormat,
-		root:       e.root,
-		patch:      e.patch,
+		Type:         t,
+		dateFormat:   e.dateFormat,
+		root:         e.root,
+		patch:        e.patch,
+		exactNumbers: e.exactNumbers,
 	}
 
 	if fi, ok := encoders.Load(entry); ok {
@@ -175,8 +182,12 @@ func (e *encoder) newTypeEncoder(t reflect.Type) encoderFunc {
 		return e.newCustomTimeTypeEncoder()
 	}
 	if t == reflect.TypeOf((*big.Float)(nil)) {
+		precision := 10
+		if e.exactNumbers {
+			precision = -1
+		}
 		return func(plan reflect.Value, state reflect.Value) ([]byte, error) {
-			return []byte(plan.Interface().(*big.Float).Text('g', 10)), nil
+			return []byte(plan.Interface().(*big.Float).Text('g', precision)), nil
 		}
 	}
 
@@ -305,8 +316,10 @@ func (e *encoder) newArrayTypeEncoder(t reflect.Type) encoderFunc {
 	itemEncoder := e.typeEncoder(t.Elem())
 
 	return func(plan reflect.Value, state reflect.Value) ([]byte, error) {
-		e.patch = false
-		defer func() { e.patch = arrayPatch }()
+		if !e.exactNumbers {
+			e.patch = false
+			defer func() { e.patch = arrayPatch }()
+		}
 
 		stateNil := !state.IsValid() || state.IsNil()
 		planNil := !plan.IsValid() || plan.IsNil()

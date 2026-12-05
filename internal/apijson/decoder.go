@@ -64,6 +64,7 @@ const (
 
 // decoderBuilder contains the 'compile-time' state of the decoder.
 type decoderBuilder struct {
+	strictValues bool
 	// Whether or not this is the first element and called by [UnmarshalRoot], see
 	// the documentation there to see why this is necessary.
 	root bool
@@ -112,6 +113,7 @@ type decoderField struct {
 }
 
 type decoderEntry struct {
+	strictValues bool
 	reflect.Type
 	dateFormat            string
 	root                  bool
@@ -130,6 +132,7 @@ func (d *decoderBuilder) unmarshal(raw []byte, to any) error {
 
 func (d *decoderBuilder) typeDecoder(t reflect.Type) decoderFunc {
 	entry := decoderEntry{
+		strictValues:          d.strictValues,
 		Type:                  t,
 		dateFormat:            d.dateFormat,
 		root:                  d.root,
@@ -263,6 +266,9 @@ func (d *decoderBuilder) newMapDecoder(t reflect.Type) decoderFunc {
 	alwaysUpdateDecoder := d.alwaysUpdateDecoder(itemType)
 
 	return func(node gjson.Result, value reflect.Value, state *decoderState) (err error) {
+		if d.strictValues && node.Type != gjson.Null && !node.IsObject() {
+			return fmt.Errorf("apijson: expected an object")
+		}
 		// For IfUnset behavior, if the map already has values, don't update it
 		decoder := itemDecoder
 		if updateBehavior == IfUnset && !value.IsNil() {
@@ -347,7 +353,7 @@ func (d *decoderBuilder) newMapDecoder(t reflect.Type) decoderFunc {
 
 			mapValue.SetMapIndex(reflect.ValueOf(key), itemValue)
 		}
-		if nonEmpty {
+		if nonEmpty || d.strictValues {
 			value.Set(mapValue)
 		}
 
@@ -452,6 +458,11 @@ func (d *decoderBuilder) decodeTerraformPrimitive(nullValue func() any, decodeNo
 
 func (d *decoderBuilder) newTerraformTypeDecoder(t reflect.Type) decoderFunc {
 	ctx := context.TODO()
+	if d.strictValues && catalogCollectionType(t) {
+		return func(gjson.Result, reflect.Value, *decoderState) error {
+			return errCatalogCollection
+		}
+	}
 
 	b := d.updateBehavior
 
@@ -468,6 +479,17 @@ func (d *decoderBuilder) newTerraformTypeDecoder(t reflect.Type) decoderFunc {
 
 	if (t == reflect.TypeOf(basetypes.Int64Value{})) {
 		return d.decodeTerraformPrimitive(func() any { return types.Int64Null() }, func(node gjson.Result, value reflect.Value, state *decoderState) error {
+			if d.strictValues {
+				if node.Type != gjson.Number {
+					return fmt.Errorf("apijson: expected an integer")
+				}
+				number, ok := new(big.Rat).SetString(node.Raw)
+				if !ok || !number.IsInt() || !number.Num().IsInt64() {
+					return fmt.Errorf("apijson: integer is fractional or outside int64 range")
+				}
+				value.Set(reflect.ValueOf(types.Int64Value(number.Num().Int64())))
+				return nil
+			}
 			// use ParseFloat just to validate that it's a valid number
 			_, err := strconv.ParseFloat(node.Str, 64)
 			if node.Type == gjson.JSON || (node.Type == gjson.String && err != nil) {
@@ -502,6 +524,9 @@ func (d *decoderBuilder) newTerraformTypeDecoder(t reflect.Type) decoderFunc {
 
 	if (t == reflect.TypeOf(basetypes.NumberValue{})) {
 		return d.decodeTerraformPrimitive(func() any { return types.NumberNull() }, func(node gjson.Result, value reflect.Value, state *decoderState) error {
+			if d.strictValues && node.Type != gjson.Number {
+				return fmt.Errorf("apijson: expected a number")
+			}
 			var rawVal string
 			switch node.Type {
 			case gjson.String:
@@ -749,9 +774,9 @@ func (d *decoderBuilder) newTerraformTypeDecoder(t reflect.Type) decoderFunc {
 	if t.Implements(reflect.TypeOf((*customfield.NestedObjectListLike)(nil)).Elem()) {
 		structType := t.Field(0).Type
 		structSliceType := reflect.SliceOf(structType)
-		var dec decoderFunc
 		originalDec := d.typeDecoder(structSliceType)
 		return func(node gjson.Result, value reflect.Value, state *decoderState) error {
+			var dec decoderFunc
 			if !shouldUpdateNested(value, b) {
 				return nil
 			}
@@ -789,9 +814,9 @@ func (d *decoderBuilder) newTerraformTypeDecoder(t reflect.Type) decoderFunc {
 	if t.Implements(reflect.TypeOf((*customfield.ListLike)(nil)).Elem()) {
 		structType := t.Field(0).Type
 		sliceOfStruct := reflect.SliceOf(structType)
-		var dec decoderFunc
 		originalDec := d.typeDecoder(sliceOfStruct)
 		return func(node gjson.Result, value reflect.Value, state *decoderState) error {
+			var dec decoderFunc
 			if !shouldUpdateNested(value, b) {
 				return nil
 			}
@@ -826,9 +851,9 @@ func (d *decoderBuilder) newTerraformTypeDecoder(t reflect.Type) decoderFunc {
 	if t.Implements(reflect.TypeOf((*customfield.NestedObjectMapLike)(nil)).Elem()) {
 		structType := t.Field(0).Type
 		structMapType := reflect.MapOf(reflect.TypeOf(""), structType)
-		var dec decoderFunc
 		originalDec := d.typeDecoder(structMapType)
 		return func(node gjson.Result, value reflect.Value, state *decoderState) error {
+			var dec decoderFunc
 			if !shouldUpdateNested(value, b) {
 				return nil
 			}
@@ -866,9 +891,9 @@ func (d *decoderBuilder) newTerraformTypeDecoder(t reflect.Type) decoderFunc {
 	if t.Implements(reflect.TypeOf((*customfield.MapLike)(nil)).Elem()) {
 		structType := t.Field(0).Type
 		mapOfStruct := reflect.MapOf(reflect.TypeOf(""), structType)
-		var dec decoderFunc
 		originalDec := d.typeDecoder(mapOfStruct)
 		return func(node gjson.Result, value reflect.Value, state *decoderState) error {
+			var dec decoderFunc
 			if !shouldUpdateNested(value, b) {
 				return nil
 			}
@@ -1105,6 +1130,9 @@ func (d *decoderBuilder) newStructTypeDecoder(t reflect.Type) decoderFunc {
 	collectFieldDecoders(t, []int{})
 
 	return func(node gjson.Result, value reflect.Value, state *decoderState) (err error) {
+		if d.strictValues && inlineDecoder == nil && node.Exists() && !node.IsObject() {
+			return fmt.Errorf("apijson: expected an object")
+		}
 		if field := value.FieldByName("JSON"); field.IsValid() {
 			if raw := field.FieldByName("raw"); raw.IsValid() {
 				setUnexportedField(raw, node.Raw)
@@ -1145,7 +1173,9 @@ func (d *decoderBuilder) newStructTypeDecoder(t reflect.Type) decoderFunc {
 				}
 
 				if dest.IsValid() {
-					_ = fn(itemNode, dest, state)
+					if err := fn(itemNode, dest, state); d.strictValues && err != nil {
+						return err
+					}
 				}
 
 				if !explicit && extraDecoder != nil {
@@ -1169,7 +1199,9 @@ func (d *decoderBuilder) newStructTypeDecoder(t reflect.Type) decoderFunc {
 				// that could be recursive and would cause an infinite loop.
 				// if dest.IsValid() && dest.Kind() == reflect.Struct {
 				if dest.IsValid() {
-					_ = fn(gjson.Result{}, dest, state)
+					if err := fn(gjson.Result{}, dest, state); d.strictValues && err != nil {
+						return err
+					}
 				}
 			}
 		}
@@ -1476,6 +1508,7 @@ func (d *decoderBuilder) parseArrayOfValues(node gjson.Result) (attr.Type, []att
 
 func (d *decoderBuilder) alwaysUpdateDecoder(t reflect.Type) decoderFunc {
 	normalBuilder := &decoderBuilder{
+		strictValues:          d.strictValues,
 		root:                  d.root,
 		dateFormat:            d.dateFormat,
 		unmarshalComputedOnly: false,

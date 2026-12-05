@@ -1,0 +1,13 @@
+package: main
+generate:
+  client: true
+output-options:
+  nullable-type: true
+  skip-prune: true
+  overlay:
+    path: compatibility.yaml
+    strict: true
+  user-templates:
+    imports.tmpl: metadata/imports.tmpl
+    client.tmpl: metadata/client.tmpl
+    client-with-responses.tmpl: metadata/empty.tmpl
