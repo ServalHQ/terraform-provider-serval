@@ -13,6 +13,7 @@ type Model struct {
 	DeletedAt                types.String                  `tfsdk:"deleted_at" json:"deleted_at"`
 	ExternallyManaged        types.Bool                    `tfsdk:"externally_managed" json:"externally_managed"`
 	ID                       types.String                  `tfsdk:"id" json:"id"`
+	ManagerWorkspaceID       types.String                  `tfsdk:"manager_workspace_id" json:"manager_workspace_id"`
 	ManagerWorkspaceIDs      customfield.Set[types.String] `tfsdk:"manager_workspace_ids" json:"manager_workspace_ids"`
 	MembersOmitted           types.Bool                    `tfsdk:"members_omitted" json:"members_omitted"`
 	Name                     types.String                  `tfsdk:"name" json:"name"`

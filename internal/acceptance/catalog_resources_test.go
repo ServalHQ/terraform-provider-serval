@@ -383,8 +383,11 @@ func (f *catalogFixture) create(kind, id string, body map[string]any) (map[strin
 		object["scopedId"], object["managerTeamIds"], object["configurationTeamId"] = "grp_abcdefghijklmnopqrstuv", []any{}, nil
 		object["externallyManaged"], object["membersOmitted"], object["userIds"] = false, false, []any{}
 		copyCatalogFields(object, body, "scopedId")
-		if _, ok := body["managerTeamId"]; ok {
-			return nil, fmt.Errorf("fixture only supports native organization groups")
+		if managerID, ok := body["managerTeamId"].(string); ok {
+			if f.objects["teams"][managerID] == nil {
+				return nil, fmt.Errorf("managing workspace must exist before group")
+			}
+			object["managerTeamIds"], object["configurationTeamId"] = []any{managerID}, managerID
 		}
 		if _, ok := body["userIds"]; ok {
 			return nil, fmt.Errorf("membership must use presence-preserving members wrapper")
@@ -460,6 +463,9 @@ func (f *catalogFixture) update(kind, id string, object, body map[string]any) er
 		copyCatalogFields(object, body, "name", "prefix")
 		copyCatalogNullableStrings(object, body, "description")
 	case "groups":
+		if _, ok := body["managerTeamId"]; ok {
+			return fmt.Errorf("group ownership cannot be changed in an update")
+		}
 		copyCatalogFields(object, body, "name", "scopedId")
 		if _, ok := body["userIds"]; ok {
 			return fmt.Errorf("membership must use presence-preserving members wrapper")

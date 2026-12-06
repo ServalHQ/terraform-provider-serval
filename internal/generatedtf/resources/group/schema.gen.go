@@ -8,6 +8,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -21,6 +23,9 @@ func Schema(ctx context.Context) schema.Schema {
 		"externally_managed": schema.BoolAttribute{Computed: true},
 		"id": schema.StringAttribute{Computed: true,
 			MarkdownDescription: "The exact group UUID."},
+		"manager_workspace_id": schema.StringAttribute{Optional: true,
+			Computed:      true,
+			PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplaceIfConfigured()}},
 		"manager_workspace_ids": schema.SetAttribute{ElementType: types.StringType,
 			CustomType:          customfield.NewSetType[types.String](ctx),
 			Computed:            true,

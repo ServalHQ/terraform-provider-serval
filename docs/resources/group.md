@@ -14,8 +14,14 @@ description: |-
 
 ```terraform
 resource "serval_group" "example_group" {
-  name = "name"
-  user_ids = ["string"]
+  name     = "Organization group"
+  user_ids = []
+}
+
+resource "serval_group" "workspace_group" {
+  name                 = "Workspace group"
+  manager_workspace_id = var.workspace_id
+  user_ids             = []
 }
 ```
 
@@ -28,13 +34,21 @@ resource "serval_group" "example_group" {
 
 ### Optional
 
-- `user_ids` (List of String)
+- `manager_workspace_id` (String)
+- `scoped_id` (String)
+- `user_ids` (Set of String)
 
 ### Read-Only
 
+- `configuration_workspace_id` (String)
 - `created_at` (String) A timestamp in RFC 3339 format (e.g., "2025-01-15T01:30:15Z").
 - `deleted_at` (String) A timestamp in RFC 3339 format (e.g., "2025-01-15T01:30:15Z").
-- `id` (String) The ID of this resource.
+- `externally_managed` (Boolean)
+- `id` (String) The exact group UUID.
+- `manager_workspace_ids` (Set of String) Workspaces whose group-managers manage this group. Empty = org-wide visibility
+ (the group may still carry individual owners; see access).
+- `members_omitted` (Boolean) True when the request set omit_members: user_ids was not loaded and says
+ nothing about membership.
 - `organization_id` (String)
 
 ## Import
