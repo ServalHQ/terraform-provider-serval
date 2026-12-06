@@ -8049,8 +8049,7 @@ type SvauthPublicCreateTeamRequest struct {
 	Description nullable.Nullable[string] `json:"description,omitempty"`
 	Name        string                    `json:"name"`
 
-	// Prefix Omit to generate a unique prefix from the name. A supplied prefix must be
-	//  1-8 uppercase letters or digits, without surrounding whitespace.
+	// Prefix Omit to generate a unique prefix from the name. A supplied prefix is stored unchanged.
 	Prefix nullable.Nullable[string] `json:"prefix,omitempty"`
 }
 

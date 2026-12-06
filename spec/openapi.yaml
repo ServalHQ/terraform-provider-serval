@@ -40077,9 +40077,7 @@ components:
             - string
             - "null"
           title: prefix
-          description: |-
-            Omit to generate a unique prefix from the name. A supplied prefix must be
-             1-8 uppercase letters or digits, without surrounding whitespace.
+          description: Omit to generate a unique prefix from the name. A supplied prefix is stored unchanged.
           x-stainless-terraform-configurability: optional
         description:
           type:
