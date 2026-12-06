@@ -38,6 +38,8 @@ Each selected entry produces four files:
 | `bindings.gen.go` | Separate operation calls and response conversions using catalog mappings |
 | `resource.gen.go` / `data_source.gen.go` | Framework lifecycle adapter using the shared runtime and compiled catalog metadata |
 
+`internal/generatedtf/export.gen.go` binds each managed kind to its existing schema and read decoder and exposes read, reference and content-file metadata through `pkg/export`. Data sources do not become managed exports.
+
 `internal/generatedtf/registry.gen.go` registers the selected constructors. The
 provider overlays these registrations on the legacy inventory, so each Terraform
 type is registered once.

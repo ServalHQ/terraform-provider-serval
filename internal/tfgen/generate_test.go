@@ -107,7 +107,7 @@ func TestGeneratedLifecycleAndRegistrationUseCatalogMetadata(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(files) != 9 {
+	if len(files) != 10 {
 		t.Fatalf("expected two lifecycle adapters and registration: %d", len(files))
 	}
 	resource := string(files[filepath.Join("resources", "custom_service", "resource.gen.go")])

@@ -81,6 +81,11 @@ func Generate(ctx context.Context, compiled *catalog.Catalog, metadata Metadata,
 			return nil, err
 		}
 		files["registry.gen.go"] = registry
+		exports, err := renderExportRegistry(selected, selection.PackagePath)
+		if err != nil {
+			return nil, err
+		}
+		files["export.gen.go"] = exports
 	}
 	return files, nil
 }

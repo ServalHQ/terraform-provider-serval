@@ -48,7 +48,18 @@ type Lookup struct {
 	Attribute string `yaml:"attribute" json:"attribute"`
 }
 
+type Reference struct {
+	ResourceTypes []string `yaml:"resource_types" json:"resource_types"`
+	Parent        bool     `yaml:"parent,omitempty" json:"parent,omitempty"`
+}
+
+type Artifact struct {
+	PathPattern string `yaml:"path_pattern" json:"path_pattern"`
+}
+
 type Attribute struct {
+	Reference            *Reference           `yaml:"reference,omitempty"`
+	Artifact             *Artifact            `yaml:"artifact,omitempty"`
 	Name                 string               `yaml:"name,omitempty"`
 	Exclude              bool                 `yaml:"exclude,omitempty"`
 	Mode                 string               `yaml:"mode"`

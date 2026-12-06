@@ -1,0 +1,332 @@
+{
+  "app_instance": {
+    "data": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "teamId": "00000000-0000-4000-8000-000000000010",
+      "name": "Internal application",
+      "customServiceId": "00000000-0000-4000-8000-000000000009",
+      "customServiceName": "Internal service",
+      "externalServiceInstanceId": "internal.example.test",
+      "accessRequestsEnabled": false,
+      "defaultAccessPolicyId": "00000000-0000-4000-8000-000000000004",
+      "integrationIds": [
+        "integration-a",
+        "integration-b"
+      ],
+      "owners": {
+        "userIds": [
+          "00000000-0000-4000-8000-000000000014"
+        ],
+        "groupIds": []
+      },
+      "routeDirectFromWorker": true,
+      "a2aAgentCard": null
+    }
+  },
+  "app_resource": {
+    "data": {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "appInstanceId": "00000000-0000-4000-8000-000000000001",
+      "name": "Engineering group",
+      "resourceType": "custom",
+      "externalId": "external-group-42",
+      "description": null,
+      "scopedId": "ar_abcdefghijklmnopqrstuv"
+    },
+    "owners": [
+      {
+        "id": "resource-owner-relationship",
+        "targetId": "00000000-0000-4000-8000-000000000014",
+        "targetType": "ACCESS_RELATIONSHIP_TARGET_TYPE_USER",
+        "subjectId": "00000000-0000-4000-8000-000000000002",
+        "subjectType": "ACCESS_RELATIONSHIP_SUBJECT_TYPE_RESOURCE",
+        "relationshipType": "ACCESS_RELATIONSHIP_TYPE_OWNER",
+        "createdAt": "2026-01-01T00:00:00Z"
+      }
+    ]
+  },
+  "app_resource_role": {
+    "data": {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "resourceId": "00000000-0000-4000-8000-000000000002",
+      "name": "Member",
+      "description": "Synced Member role",
+      "requestsEnabled": false,
+      "requireFormConfirmation": false,
+      "isIngested": false,
+      "accessPolicyId": null,
+      "externalId": "external-member-42",
+      "externalData": "{\"source\":\"fixture\"}",
+      "scopedId": "role_abcdefghijklmnopqrstuv",
+      "provisioningMethod": {
+        "linkedRoles": {
+          "linkedRoleIds": [
+            "linked-role-b",
+            "linked-role-a"
+          ],
+          "linkedServalGroups": {
+            "ids": []
+          }
+        }
+      }
+    },
+    "owners": []
+  },
+  "access_policy": {
+    "data": {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "teamId": "00000000-0000-4000-8000-000000000010",
+      "name": "Engineering access",
+      "description": "",
+      "maxAccessMinutes": 120,
+      "recommendedAccessMinutes": 0,
+      "requireBusinessJustification": false,
+      "requireOnBehalfOfConfirmation": true,
+      "requireFormConfirmation": false,
+      "approvalProcedureId": "00000000-0000-4000-8000-000000000005",
+      "scopedId": "apo_abcdefghijklmnopqrstuv"
+    }
+  },
+  "approval_procedure": {
+    "data": {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "teamId": "00000000-0000-4000-8000-000000000010",
+      "name": "Engineering approval",
+      "description": "Escalate to the owner",
+      "scopedId": "aproc_abcdefghijklmnopqrstuv",
+      "timeoutSeconds": 3600,
+      "updatedAt": "2026-01-02T00:00:00Z",
+      "steps": [
+        {
+          "rule": "APPROVAL_PROCEDURE_STEP_RULE_ANY",
+          "approvers": [
+            {
+              "group": {
+                "groupId": "00000000-0000-4000-8000-000000000011",
+                "minApprovals": 2
+              },
+              "notify": true
+            }
+          ],
+          "customWorkflow": null,
+          "allowSelfApproval": false,
+          "suppressNotifications": false,
+          "fallback": {
+            "escalateAfterSeconds": 300,
+            "step": {
+              "rule": "APPROVAL_PROCEDURE_STEP_RULE_ANY",
+              "approvers": [
+                {
+                  "user": {
+                    "userId": "00000000-0000-4000-8000-000000000014"
+                  },
+                  "notify": false
+                }
+              ],
+              "allowSelfApproval": false,
+              "customWorkflow": null,
+              "fallback": null,
+              "autoApproveSelf": true,
+              "maskApprovers": false,
+              "suppressNotifications": false,
+              "approverJustificationMode": "APPROVER_JUSTIFICATION_MODE_NOT_REQUESTED"
+            }
+          },
+          "autoApproveSelf": true,
+          "maskApprovers": false,
+          "approverJustificationMode": "APPROVER_JUSTIFICATION_MODE_NOT_REQUESTED"
+        }
+      ]
+    }
+  },
+  "workflow": {
+    "data": {
+      "id": "00000000-0000-4000-8000-000000000006",
+      "teamId": "00000000-0000-4000-8000-000000000010",
+      "scopedId": "wf_abcdefghijklmnopqrstuv",
+      "name": "Unpublished UI workflow edit",
+      "content": "draft workflow content",
+      "isPublished": true,
+      "hasUnpublishedChanges": true
+    },
+    "publishedConfiguration": {
+      "data": {
+        "id": "00000000-0000-4000-8000-000000000006",
+        "teamId": "00000000-0000-4000-8000-000000000010",
+        "scopedId": "wf_abcdefghijklmnopqrstuv",
+        "name": "Published workflow",
+        "description": "Published workflow description",
+        "content": "published workflow content",
+        "requireFormConfirmation": false,
+        "showInServiceCatalog": true,
+        "serviceCatalogDescription": "Request internal access",
+        "approvalProcedureId": "00000000-0000-4000-8000-000000000005",
+        "package": null,
+        "isEnabled": true
+      }
+    }
+  },
+  "form": {
+    "data": {
+      "id": "00000000-0000-4000-8000-000000000007",
+      "teamId": "00000000-0000-4000-8000-000000000010",
+      "scopedId": "form_abcdefghijklmnopqrstuv",
+      "name": "Unpublished UI form edit",
+      "content": "draft form content",
+      "isPublished": true,
+      "hasUnpublishedChanges": true
+    },
+    "publishedConfiguration": {
+      "data": {
+        "id": "00000000-0000-4000-8000-000000000007",
+        "teamId": "00000000-0000-4000-8000-000000000010",
+        "scopedId": "form_abcdefghijklmnopqrstuv",
+        "name": "Published form",
+        "description": "Published form description",
+        "content": "published form content",
+        "isEnabled": false,
+        "workflowIds": [
+          "00000000-0000-4000-8000-000000000006"
+        ]
+      }
+    }
+  },
+  "skill": {
+    "data": {
+      "id": "00000000-0000-4000-8000-000000000008",
+      "teamId": "00000000-0000-4000-8000-000000000010",
+      "scopedId": "skill_abcdefghijklmnopqrstuv",
+      "name": "Unpublished UI skill edit",
+      "content": "draft skill content",
+      "isPublished": true,
+      "hasUnpublishedChanges": true
+    },
+    "publishedConfiguration": {
+      "data": {
+        "id": "00000000-0000-4000-8000-000000000008",
+        "teamId": "00000000-0000-4000-8000-000000000010",
+        "scopedId": "skill_abcdefghijklmnopqrstuv",
+        "name": "Published skill",
+        "description": "Published skill description",
+        "content": "published skill content",
+        "shouldAlwaysUse": false,
+        "skillType": "SKILL_TYPE_HELP_DESK",
+        "channelFilter": {
+          "channels": [
+            "AGENT_CHANNEL_CHAT",
+            "AGENT_CHANNEL_VOICE"
+          ]
+        }
+      }
+    }
+  },
+  "custom_service": {
+    "data": {
+      "id": "00000000-0000-4000-8000-000000000009",
+      "teamId": "00000000-0000-4000-8000-000000000010",
+      "name": "Internal ${service} %{if enabled} \"quoted\" service",
+      "domain": "internal.example.test",
+      "scopedId": "csvc_abcdefghijklmnopqrstuv"
+    }
+  },
+  "workspace": {
+    "data": {
+      "id": "00000000-0000-4000-8000-000000000010",
+      "organizationId": "fixture-organization",
+      "name": "Engineering",
+      "prefix": "ENG",
+      "description": null,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "color": "#112233",
+      "branchedFromTeamId": "parent-workspace"
+    }
+  },
+  "group": {
+    "data": {
+      "id": "00000000-0000-4000-8000-000000000011",
+      "organizationId": "fixture-organization",
+      "name": "Engineering",
+      "userIds": [
+        "00000000-0000-4000-8000-000000000014"
+      ],
+      "createdAt": "2026-01-01T00:00:00Z",
+      "deletedAt": null,
+      "scopedId": "grp_abcdefghijklmnopqrstuv",
+      "managerTeamIds": [
+        "00000000-0000-4000-8000-000000000010"
+      ],
+      "externallyManaged": false,
+      "configurationTeamId": null,
+      "membersOmitted": false,
+      "access": {
+        "managerUserIds": [
+          "00000000-0000-4000-8000-000000000014"
+        ],
+        "managerTeamIds": [],
+        "viewerUserIds": [],
+        "viewerTeamIds": [
+          "00000000-0000-4000-8000-000000000010"
+        ]
+      }
+    }
+  },
+  "access_profile": {
+    "data": {
+      "id": "00000000-0000-4000-8000-000000000012",
+      "teamId": "00000000-0000-4000-8000-000000000010",
+      "name": "Engineering profile",
+      "description": null,
+      "isTeamDefault": false,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "scopedId": "apr_abcdefghijklmnopqrstuv",
+      "builtinProfileType": "",
+      "matchingCriteria": {
+        "groups": {
+          "matchType": "ACCESS_PROFILE_GROUP_MATCH_TYPE_ANY",
+          "includedGroupIds": [
+            "00000000-0000-4000-8000-000000000011"
+          ],
+          "excludedGroupIds": []
+        },
+        "currentTeam": null,
+        "attributes": {
+          "criteria": []
+        }
+      },
+      "birthright": {
+        "enabled": false,
+        "matchingCriteria": {
+          "groups": {
+            "matchType": "ACCESS_PROFILE_GROUP_MATCH_TYPE_ANY",
+            "includedGroupIds": [],
+            "excludedGroupIds": []
+          },
+          "attributes": {
+            "criteria": []
+          },
+          "currentTeam": null
+        },
+        "appResourceRoles": [],
+        "unmatchAction": "ACCESS_PROFILE_UNMATCH_ACTION_REVOKE",
+        "accessBundleIds": []
+      },
+      "accessBundles": {
+        "accessBundleIds": []
+      }
+    }
+  },
+  "access_profile_grant": {
+    "data": {
+      "id": "00000000-0000-4000-8000-000000000013",
+      "accessProfileId": "00000000-0000-4000-8000-000000000012",
+      "appResourceRoleId": "00000000-0000-4000-8000-000000000003",
+      "workflowId": null,
+      "formId": null,
+      "skillId": null,
+      "knowledgeItemId": null,
+      "excluded": false,
+      "tracksTeamDefaultAccessProfile": false,
+      "createdAt": "2026-01-01T00:00:00Z"
+    }
+  }
+}

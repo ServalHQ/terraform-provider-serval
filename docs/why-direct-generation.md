@@ -100,21 +100,37 @@ The fundamental architectural limitation: the `configexport` service already has
 
 This round-trip through OpenTofu adds hours of overhead to re-fetch and re-process data that was already available in memory.
 
-## The Solution: Direct Generation
+## Direct generation
 
-Instead of routing through OpenTofu, we:
+`pkg/export` consumes complete authoritative Get responses already fetched by
+mono. It uses generated export bindings, the same `DecodeRead` function as the
+provider, and Terraform Plugin Framework's `State.Set`. Standard cty serialization
+produces state attributes; `hclwrite` emits configurable fields from the generated
+schema. Computed-only fields remain in state, optional null fields are omitted
+from HCL, and false values, empty collections and nested sets are preserved.
 
-1. Capture the raw API JSON during the initial fetch (already happening)
-2. Unmarshal it into the **same provider model structs** using `apijson.UnmarshalRoot` (the exact function the provider uses)
-3. Serialize the model to state JSON via reflection on `tfsdk` tags (`statecodec`)
-4. Generate HCL via reflection on `tfsdk` + `json` tags (`hclcodec`)
-5. Assemble a valid v4 state file
+There is no second reflection codec or handwritten resource registry. The
+exported schema version matches the generated provider's state version. File
+content uses the same published response view as normal provider reads; root
+response mappings preserve owner envelopes and stable identities.
 
-This eliminates all 10 limitations above. For 1M resources, generation completes in seconds instead of hours.
+`DescribeResourceType` exposes operation inputs, response views, ID references and
+content file patterns. References and artifact paths are declared alongside field
+overrides in `terraform.yaml`. Mono owns discovery, eligibility, addresses,
+modules, reference resolution and writing artifacts. `pkg/export` performs no
+network requests or backend reconciliation.
 
-### Correctness Guarantees
+The output must be used with the matching successor provider release. The existing
+published legacy provider cannot consume these new schemas. API snapshots and the
+catalog remain pinned together, and ordinary Terraform refresh remains the
+correctness check for the exported configuration.
 
-- **Structural:** The provider's model structs (with `tfsdk`/`json` tags) are the single source of truth, shared between the provider and the generator
-- **Runtime:** We call the same `apijson.UnmarshalRoot` function as the provider's `Read` method
-- **CI:** Golden-file differential tests compare direct output against known-good fixtures for all 11 resource types
-- **Optional:** `tofu plan -refresh-only` can be run on the output to confirm zero drift
+## Verification
+
+Unit tests cover all 13 managed kinds, schema versions, full envelopes,
+configurable-field projection, interpolation escaping and rejected incomplete
+reads. An actual Terraform test loads exported HCL and state, refreshes every kind
+through fixture HTTP endpoints, and requires a no-op plan before applying. The
+fixture covers optional nulls, nested sets, defaults, unions and unpublished UI
+changes. Existing lifecycle acceptance tests continue to check create/update,
+clear, import and error behavior independently.
