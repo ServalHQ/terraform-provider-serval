@@ -75,6 +75,16 @@ func TestGenerationSelectionAndDeterminism(t *testing.T) {
 
 func TestUnsupportedGenerationReturnsNoFiles(t *testing.T) {
 	compiled, metadata := firstSlice(t)
+	for _, item := range entries(compiled) {
+		if item.name != "approval_procedure" {
+			continue
+		}
+		for index := range item.attributes {
+			if item.attributes[index].Name == "steps" {
+				item.attributes[index].Fields = nil
+			}
+		}
+	}
 	files, err := Generate(context.Background(), compiled, metadata, Selection{Resources: []string{"custom_service", "approval_procedure"}})
 	if err == nil || files != nil || !strings.Contains(err.Error(), "approval_procedure") {
 		t.Fatalf("unsupported generation returned partial files: %v", err)

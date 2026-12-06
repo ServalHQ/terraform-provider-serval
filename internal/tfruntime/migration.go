@@ -16,6 +16,7 @@ type StateUpgrade struct {
 	Renames     map[string]string
 	Moves       map[string]string
 	JSONDecodes [][]string
+	Removals    []string
 }
 
 func (r *managedResource[M]) UpgradeState(ctx context.Context) map[int64]resource.StateUpgrader {
@@ -92,6 +93,9 @@ func upgradeState(ctx context.Context, data []byte, current schema.Schema, upgra
 		}); err != nil {
 			return tftypes.Value{}, err
 		}
+	}
+	for _, name := range upgrade.Removals {
+		delete(values, name)
 	}
 	encoded, err := json.Marshal(values)
 	if err != nil {

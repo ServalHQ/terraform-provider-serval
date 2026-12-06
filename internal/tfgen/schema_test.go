@@ -134,6 +134,22 @@ func TestGenerated(t *testing.T) {
 `, true)
 }
 
+const schemaProtocolFixture = `
+type fixtureProvider struct{}
+func (fixtureProvider) Metadata(_ context.Context,_ provider.MetadataRequest,response *provider.MetadataResponse){response.TypeName="fixture"}
+func (fixtureProvider) Schema(context.Context,provider.SchemaRequest,*provider.SchemaResponse){}
+func (fixtureProvider) Configure(context.Context,provider.ConfigureRequest,*provider.ConfigureResponse){}
+func (fixtureProvider) Resources(context.Context)[]func()resource.Resource{
+ return []func()resource.Resource{func()resource.Resource{return tfruntime.NewResource[Model](nil,tfruntime.ResourceDefinition[Model]{Name:"object",Schema:Schema,Validators:ConfigValidators,Identity:"id"})}}
+}
+func (fixtureProvider) DataSources(context.Context)[]func()datasource.DataSource{return nil}
+func assertProtocolDiagnostics(t *testing.T,diagnostics []*tfprotov6.Diagnostic,invalid bool){
+ t.Helper();hasError:=false
+ for _,diagnostic:=range diagnostics{hasError=hasError||diagnostic.Severity==tfprotov6.DiagnosticSeverityError}
+ if hasError!=invalid{t.Fatalf("invalid=%t diagnostics=%v",invalid,diagnostics)}
+}
+`
+
 func compileSchemaFixture(t *testing.T, model, schema []byte, checks string, dataSource bool, extraImports ...string) {
 	t.Helper()
 	for name, source := range map[string][]byte{"model.go": model, "schema.go": schema} {

@@ -66,6 +66,12 @@ func TestStateUpgradeContractValidation(t *testing.T) {
 		{"unknown nested move target", 1, []StateUpgrade{{Moves: map[string]string{"old": "name.missing"}}}, "does not name a current attribute"},
 		{"overlapping move", 1, []StateUpgrade{{Moves: map[string]string{"name": "name.child"}}}, "must not overlap"},
 		{"move identity", 1, []StateUpgrade{{Moves: map[string]string{"id": "name"}}}, "preserve the identity"},
+		{"remove identity", 1, []StateUpgrade{{Removals: []string{"id"}}}, "preserve the identity"},
+		{"remove current", 1, []StateUpgrade{{Removals: []string{"name"}}}, "cannot remove a current"},
+		{"duplicate removal", 1, []StateUpgrade{{Removals: []string{"legacy", "legacy"}}}, "distinct root"},
+		{"nested removal", 1, []StateUpgrade{{Removals: []string{"legacy.child"}}}, "distinct root"},
+		{"renamed removal", 1, []StateUpgrade{{Renames: map[string]string{"legacy": "name"}, Removals: []string{"legacy"}}}, "consumed by a rename"},
+		{"moved removal", 1, []StateUpgrade{{Moves: map[string]string{"legacy.child": "name"}, Removals: []string{"legacy"}}}, "root used by a move"},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {

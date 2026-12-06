@@ -75,3 +75,19 @@ func TestStateUpgradeRenamesBeforeDecodingAndMoving(t *testing.T) {
 		t.Fatalf("ordered transformations lost state: %s %v", value, err)
 	}
 }
+
+func TestStateUpgradeRemovesOnlyDeclaredLegacyFields(t *testing.T) {
+	ctx := context.Background()
+	current := schema.Schema{Attributes: map[string]schema.Attribute{
+		"id": schema.StringAttribute{Computed: true}, "name": schema.StringAttribute{Required: true},
+	}}
+	upgrade := StateUpgrade{Removals: []string{"retired", "absent"}}
+	result, err := upgradeState(ctx, []byte(`{"id":"keep","name":"same","retired":["old"]}`), current, upgrade)
+	want, _ := tftypes.ValueFromJSON([]byte(`{"id":"keep","name":"same"}`), current.Type().TerraformType(ctx))
+	if err != nil || !result.Equal(want) {
+		t.Fatalf("explicit removal lost retained state: %v %v", result, err)
+	}
+	if _, err := upgradeState(ctx, []byte(`{"id":"keep","name":"same","unexpected":true}`), current, upgrade); err == nil {
+		t.Fatal("undeclared old field was silently discarded")
+	}
+}

@@ -34,7 +34,7 @@ Then edit (or create) your `~/.terraformrc` to look something like this:
 
 ## Running tests
 
-To execute the schema and unit tests, run:
+To execute schema, unit and local Terraform lifecycle tests, run:
 
 ```sh
 $ ./scripts/test
@@ -44,7 +44,8 @@ The successor lifecycle tests in `internal/acceptance` run the actual Terraform
 CLI against local HTTP fixtures by default; they need no Serval credentials.
 The harness installs pinned Terraform 1.13.5 with checksum/signature verification
 unless `TF_ACC_TERRAFORM_PATH` or `TF_ACC_TERRAFORM_VERSION` is supplied. Use
-`go test -short ./...` to skip CLI tests for a quick unit-only run.
+`./scripts/test -short` to skip CLI tests for a quick unit-only run. CI runs
+those tests separately from the full CLI suite in the Terraform Generation workflow.
 
 Live lifecycle tests require both `TF_ACC=1` and `SERVAL_TEST_LIVE=1`, plus explicit
 dev-cloud credentials and fixture identifiers. See
@@ -53,7 +54,7 @@ may also use `TF_ACC`; run only the intended package/test when targeting a live
 deployment:
 
 ```sh
-$ go test -mod=readonly ./internal/acceptance -count=1
+$ go test -mod=readonly ./internal/acceptance -count=1 -timeout=15m
 ```
 
 ## Generating the API client
@@ -96,8 +97,8 @@ pull requests using only public inputs.
 
 The client tests use local HTTP fixtures to exercise request construction,
 response decoding, and JSON representation. They do not verify live API CRUD or
-Terraform lifecycle behavior. The generated custom-service resource and known-ID
-user data source use this client. Remaining registrations use their legacy SDK.
+Terraform lifecycle behavior. All 13 generated resources and 16 generated data
+sources use this client. Registrations outside the catalog use their legacy SDK.
 
 ## Shared API transport
 
@@ -147,8 +148,9 @@ caching, concurrency, cancellation, retry boundaries and real generated calls.
 Run `./scripts/generate-terraform` after changing `terraform.yaml`, its pinned
 OpenAPI input, or the Terraform generator. Commit the generated output alongside
 the inputs. `./scripts/generate-terraform --check` detects drift without writing;
-`--capabilities` reports support across the full catalog. The initial generated
-artifacts cover custom service and user-by-ID, alongside the existing provider.
+`--capabilities` reports structural support across the full catalog. Generated
+artifacts cover all 13 managed resources and 16 known-ID data sources. Matching
+legacy registrations are replaced; release cleanup and API prerequisites remain.
 See [Terraform code generation](docs/terraform-generation.md) for the input/output
 contract, shared-library reuse and tests.
 

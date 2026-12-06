@@ -88,6 +88,9 @@ func schemaKind(schema *openapi3.Schema) (string, bool, error) {
 	if len(schema.OneOf)+len(schema.AnyOf)+len(schema.AllOf) > 0 {
 		return "dynamic", nullable, nil
 	}
+	if IntegerStringSchema(schema) {
+		return openapi3.TypeInteger, nullable, nil
+	}
 	for _, candidate := range schema.Type.Slice() {
 		if candidate == openapi3.TypeNull {
 			continue
@@ -106,6 +109,25 @@ func schemaKind(schema *openapi3.Schema) (string, bool, error) {
 	default:
 		return "", false, fmt.Errorf("a concrete supported type is required")
 	}
+}
+
+func IntegerStringSchema(schema *openapi3.Schema) bool {
+	if schema == nil || schema.Format != "int64" || len(schema.OneOf)+len(schema.AnyOf)+len(schema.AllOf) > 0 {
+		return false
+	}
+	integer, text := false, false
+	for _, kind := range schema.Type.Slice() {
+		switch kind {
+		case openapi3.TypeInteger:
+			integer = true
+		case openapi3.TypeString:
+			text = true
+		case openapi3.TypeNull:
+		default:
+			return false
+		}
+	}
+	return integer && text
 }
 
 func projectTerraformType(schema *openapi3.Schema, active map[*openapi3.Schema]bool) (*TerraformType, error) {

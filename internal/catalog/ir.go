@@ -31,21 +31,36 @@ type CompiledDataSource struct {
 }
 
 type CompiledAttribute struct {
-	Name            string                           `json:"name"`
-	Mode            string                           `json:"mode"`
-	RequiresReplace bool                             `json:"requires_replace,omitempty"`
-	Sensitive       bool                             `json:"sensitive,omitempty"`
-	Collection      string                           `json:"collection,omitempty"`
-	Default         json.RawMessage                  `json:"default,omitempty"`
-	Type            *TerraformType                   `json:"type"`
-	Fields          map[string]CompiledFieldOverride `json:"fields,omitempty"`
+	Name               string                           `json:"name"`
+	Mode               string                           `json:"mode"`
+	RequiresReplace    bool                             `json:"requires_replace,omitempty"`
+	UseStateForUnknown bool                             `json:"use_state_for_unknown,omitempty"`
+	Sensitive          bool                             `json:"sensitive,omitempty"`
+	Collection         string                           `json:"collection,omitempty"`
+	Default            json.RawMessage                  `json:"default,omitempty"`
+	AllowedValues      []string                         `json:"allowed_values,omitempty"`
+	Minimum            *int64                           `json:"minimum,omitempty"`
+	Type               *TerraformType                   `json:"type"`
+	Fields             map[string]CompiledFieldOverride `json:"fields,omitempty"`
 }
 
 type CompiledFieldOverride struct {
-	Mode       string                           `json:"mode,omitempty"`
-	Collection string                           `json:"collection,omitempty"`
-	Default    json.RawMessage                  `json:"default,omitempty"`
-	Fields     map[string]CompiledFieldOverride `json:"fields,omitempty"`
+	Name                 string                           `json:"name,omitempty"`
+	Exclude              bool                             `json:"exclude,omitempty"`
+	RequireConfiguration bool                             `json:"require_configuration,omitempty"`
+	Mode                 string                           `json:"mode,omitempty"`
+	Collection           string                           `json:"collection,omitempty"`
+	Default              json.RawMessage                  `json:"default,omitempty"`
+	AllowedValues        []string                         `json:"allowed_values,omitempty"`
+	Minimum              *int64                           `json:"minimum,omitempty"`
+	Fields               map[string]CompiledFieldOverride `json:"fields,omitempty"`
+}
+
+func (f CompiledFieldOverride) TerraformName(apiName string) string {
+	if f.Name != "" {
+		return f.Name
+	}
+	return TerraformName(apiName)
 }
 
 type CompiledOperation struct {
@@ -81,10 +96,11 @@ type CompiledPresence struct {
 }
 
 type CompiledResponse struct {
-	Status string          `json:"status"`
-	Path   []string        `json:"path"`
-	Type   *TerraformType  `json:"type"`
-	Fields []CompiledField `json:"fields"`
+	Status   string          `json:"status"`
+	Path     []string        `json:"path"`
+	NullView string          `json:"null_view,omitempty"`
+	Type     *TerraformType  `json:"type"`
+	Fields   []CompiledField `json:"fields"`
 }
 
 type CompiledField struct {

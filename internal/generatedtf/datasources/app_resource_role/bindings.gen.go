@@ -45,15 +45,11 @@ func Read(ctx context.Context, client papi.ClientInterface, model Model, presenc
 
 func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	result := inputs
-	view, found, err := apijson.GetPath(data, []string{"data"})
-	if err != nil || !found {
-		return Model{}, fmt.Errorf("API response is missing its configured object view")
+	view, err := apijson.ObjectView(data, []string{"data"}, false)
+	if err != nil {
+		return Model{}, err
 	}
-	var object map[string]json.RawMessage
-	if err := json.Unmarshal(view, &object); err != nil || object == nil {
-		return Model{}, fmt.Errorf("API response view must be an object")
-	}
-	raw0, exists0, err := apijson.GetPath(data, []string{"data", "accessPolicyId"})
+	raw0, exists0, err := apijson.GetPath(view, []string{"accessPolicyId"})
 	if err != nil {
 		return Model{}, fmt.Errorf("access_policy_id: %w", err)
 	}
@@ -63,7 +59,7 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw0, &result.AccessPolicyID); err != nil {
 		return Model{}, fmt.Errorf("access_policy_id: %w", err)
 	}
-	raw1, exists1, err := apijson.GetPath(data, []string{"data", "description"})
+	raw1, exists1, err := apijson.GetPath(view, []string{"description"})
 	if err != nil {
 		return Model{}, fmt.Errorf("description: %w", err)
 	}
@@ -73,7 +69,7 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw1, &result.Description); err != nil {
 		return Model{}, fmt.Errorf("description: %w", err)
 	}
-	raw2, exists2, err := apijson.GetPath(data, []string{"data", "externalData"})
+	raw2, exists2, err := apijson.GetPath(view, []string{"externalData"})
 	if err != nil {
 		return Model{}, fmt.Errorf("external_data: %w", err)
 	}
@@ -83,7 +79,7 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw2, &result.ExternalData); err != nil {
 		return Model{}, fmt.Errorf("external_data: %w", err)
 	}
-	raw3, exists3, err := apijson.GetPath(data, []string{"data", "externalId"})
+	raw3, exists3, err := apijson.GetPath(view, []string{"externalId"})
 	if err != nil {
 		return Model{}, fmt.Errorf("external_id: %w", err)
 	}
@@ -93,7 +89,7 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw3, &result.ExternalID); err != nil {
 		return Model{}, fmt.Errorf("external_id: %w", err)
 	}
-	raw4, exists4, err := apijson.GetPath(data, []string{"data", "id"})
+	raw4, exists4, err := apijson.GetPath(view, []string{"id"})
 	if err != nil {
 		return Model{}, fmt.Errorf("id: %w", err)
 	}
@@ -103,7 +99,7 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw4, &result.ID); err != nil {
 		return Model{}, fmt.Errorf("id: %w", err)
 	}
-	raw5, exists5, err := apijson.GetPath(data, []string{"data", "isIngested"})
+	raw5, exists5, err := apijson.GetPath(view, []string{"isIngested"})
 	if err != nil {
 		return Model{}, fmt.Errorf("is_ingested: %w", err)
 	}
@@ -113,7 +109,7 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw5, &result.IsIngested); err != nil {
 		return Model{}, fmt.Errorf("is_ingested: %w", err)
 	}
-	raw6, exists6, err := apijson.GetPath(data, []string{"data", "name"})
+	raw6, exists6, err := apijson.GetPath(view, []string{"name"})
 	if err != nil {
 		return Model{}, fmt.Errorf("name: %w", err)
 	}
@@ -123,7 +119,7 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw6, &result.Name); err != nil {
 		return Model{}, fmt.Errorf("name: %w", err)
 	}
-	raw7, exists7, err := apijson.GetPath(data, []string{"data", "provisioningMethod"})
+	raw7, exists7, err := apijson.GetPath(view, []string{"provisioningMethod"})
 	if err != nil {
 		return Model{}, fmt.Errorf("provisioning_method: %w", err)
 	}
@@ -133,7 +129,7 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw7, &result.ProvisioningMethod); err != nil {
 		return Model{}, fmt.Errorf("provisioning_method: %w", err)
 	}
-	raw8, exists8, err := apijson.GetPath(data, []string{"data", "requestsEnabled"})
+	raw8, exists8, err := apijson.GetPath(view, []string{"requestsEnabled"})
 	if err != nil {
 		return Model{}, fmt.Errorf("requests_enabled: %w", err)
 	}
@@ -143,7 +139,7 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw8, &result.RequestsEnabled); err != nil {
 		return Model{}, fmt.Errorf("requests_enabled: %w", err)
 	}
-	raw9, exists9, err := apijson.GetPath(data, []string{"data", "requireFormConfirmation"})
+	raw9, exists9, err := apijson.GetPath(view, []string{"requireFormConfirmation"})
 	if err != nil {
 		return Model{}, fmt.Errorf("require_form_confirmation: %w", err)
 	}
@@ -153,7 +149,7 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw9, &result.RequireFormConfirmation); err != nil {
 		return Model{}, fmt.Errorf("require_form_confirmation: %w", err)
 	}
-	raw10, exists10, err := apijson.GetPath(data, []string{"data", "resourceId"})
+	raw10, exists10, err := apijson.GetPath(view, []string{"resourceId"})
 	if err != nil {
 		return Model{}, fmt.Errorf("resource_id: %w", err)
 	}
@@ -163,7 +159,7 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw10, &result.ResourceID); err != nil {
 		return Model{}, fmt.Errorf("resource_id: %w", err)
 	}
-	raw11, exists11, err := apijson.GetPath(data, []string{"data", "scopedId"})
+	raw11, exists11, err := apijson.GetPath(view, []string{"scopedId"})
 	if err != nil {
 		return Model{}, fmt.Errorf("scoped_id: %w", err)
 	}

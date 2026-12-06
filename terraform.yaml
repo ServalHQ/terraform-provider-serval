@@ -3,12 +3,27 @@ spec: spec/openapi.yaml
 
 resources:
   app_instance:
+    schema_version: 1
+    state_upgrades:
+      - from_version: 0
+        renames: {team_id: workspace_id}
     identity: {attribute: id, import: [id]}
     fields:
       teamId: {name: workspace_id, requires_replace: true}
       tagIds: {exclude: true}
       customServiceId: {requires_replace: true}
       service: {requires_replace: true}
+      externalServiceInstanceId: {requires_replace: true}
+      accessRequestsEnabled: {mode: optional_computed, default: true}
+      defaultAccessPolicyId: {mode: optional_computed}
+      integrationIds: {collection: set}
+      owners:
+        mode: optional_computed
+        fields:
+          userIds: {mode: optional_computed, collection: set, require_configuration: true}
+          groupIds: {mode: optional_computed, collection: set, require_configuration: true}
+    constraints:
+      - {exactly_one_of: [service, custom_service_id]}
     operations:
       create:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateAppInstance
@@ -21,15 +36,31 @@ resources:
         response: {status: "200", path: [data]}
       delete:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteAppInstance
+        inputs:
+          - in: query
+            name: preserveCustomService
+            constant: true
 
   app_resource:
     identity: {attribute: id, import: [id]}
     fields:
       tagIds: {exclude: true}
       appInstanceId: {requires_replace: true}
+      resourceType: {requires_replace: true}
+      scopedId: {mode: optional_computed}
+      owners: {mode: optional_computed, collection: set}
     operations:
       create:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateAppResource
+        inputs:
+          - in: body
+            path: [description]
+            attribute: description
+            presence: {omitted: omit, "null": reject, empty: reject}
+          - in: body
+            path: [externalId]
+            attribute: external_id
+            presence: {omitted: omit, "null": reject, empty: reject}
         response: {status: "200", path: [data]}
       read:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.GetAppResource
@@ -37,6 +68,14 @@ resources:
       update:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateAppResource
         inputs:
+          - in: body
+            path: [description]
+            attribute: description
+            presence: {omitted: omit, "null": clear, clear_value: "", empty: reject}
+          - in: body
+            path: [externalId]
+            attribute: external_id
+            presence: {omitted: omit, "null": clear, clear_value: "", empty: reject}
           - in: body
             path: [owners, owners]
             attribute: owners
@@ -114,10 +153,21 @@ resources:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteAppResourceRole
 
   access_policy:
+    schema_version: 1
+    state_upgrades:
+      - from_version: 0
+        renames: {team_id: workspace_id}
     identity: {attribute: id, import: [id]}
     fields:
       teamId: {name: workspace_id, requires_replace: true}
       approvalProcedure: {exclude: true}
+      scopedId: {mode: optional_computed}
+      description: {mode: optional_computed, default: ""}
+      maxAccessMinutes: {mode: optional_computed, default: 0}
+      recommendedAccessMinutes: {mode: optional_computed}
+      requireBusinessJustification: {mode: optional_computed, default: false}
+      requireFormConfirmation: {mode: optional_computed, default: false}
+      requireOnBehalfOfConfirmation: {mode: optional_computed, default: false}
     operations:
       create:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateAccessPolicy
@@ -127,6 +177,11 @@ resources:
         response: {status: "200", path: [data]}
       update:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateAccessPolicy
+        inputs:
+          - in: body
+            path: [approvalProcedureId]
+            attribute: approval_procedure_id
+            presence: {omitted: omit, "null": clear, clear_value: "", empty: reject}
         response: {status: "200", path: [data]}
       delete:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteAccessPolicy
@@ -134,8 +189,74 @@ resources:
   approval_procedure:
     identity: {attribute: id, import: [id]}
     fields:
+      description: {mode: optional_computed, default: ""}
+      timeoutSeconds: {mode: optional_computed, default: 2592000, minimum: 300}
+      steps:
+        mode: required
+        fields:
+          rule: {mode: required, allowed_values: [APPROVAL_PROCEDURE_STEP_RULE_ANY, APPROVAL_PROCEDURE_STEP_RULE_ALL]}
+          allowSelfApproval: {mode: optional_computed, default: true}
+          autoApproveSelf: {mode: optional_computed, default: true}
+          maskApprovers: {mode: optional_computed, default: false}
+          suppressNotifications: {mode: optional_computed, default: false}
+          approverJustificationMode: {mode: optional_computed, default: APPROVER_JUSTIFICATION_MODE_NOT_REQUESTED, allowed_values: [APPROVER_JUSTIFICATION_MODE_NOT_REQUESTED, APPROVER_JUSTIFICATION_MODE_OPTIONAL, APPROVER_JUSTIFICATION_MODE_REQUIRED, APPROVER_JUSTIFICATION_MODE_REQUIRED_FOR_APPROVAL, APPROVER_JUSTIFICATION_MODE_REQUIRED_FOR_DENIAL]}
+          approvers:
+            collection: set
+            mode: optional_computed
+            default: []
+            fields:
+              notify: {mode: optional_computed, default: false}
+              teamOwner: {name: workspace_owner}
+              user:
+                fields:
+                  userId: {mode: required}
+              group:
+                fields:
+                  groupId: {mode: required}
+                  minApprovals: {minimum: 2}
+              channel:
+                fields:
+                  slackChannelId: {mode: required}
+                  minApprovals: {minimum: 2}
+          customWorkflow:
+            fields:
+              workflowId: {mode: required}
+          fallback:
+            fields:
+              escalateAfterSeconds: {mode: required}
+              step:
+                mode: required
+                fields:
+                  fallback: {exclude: true}
+                  rule: {mode: required, allowed_values: [APPROVAL_PROCEDURE_STEP_RULE_ANY, APPROVAL_PROCEDURE_STEP_RULE_ALL]}
+                  allowSelfApproval: {mode: optional_computed, default: true}
+                  autoApproveSelf: {mode: optional_computed, default: true}
+                  maskApprovers: {mode: optional_computed, default: false}
+                  suppressNotifications: {mode: optional_computed, default: false}
+                  approverJustificationMode: {mode: optional_computed, default: APPROVER_JUSTIFICATION_MODE_NOT_REQUESTED, allowed_values: [APPROVER_JUSTIFICATION_MODE_NOT_REQUESTED, APPROVER_JUSTIFICATION_MODE_OPTIONAL, APPROVER_JUSTIFICATION_MODE_REQUIRED, APPROVER_JUSTIFICATION_MODE_REQUIRED_FOR_APPROVAL, APPROVER_JUSTIFICATION_MODE_REQUIRED_FOR_DENIAL]}
+                  approvers:
+                    collection: set
+                    mode: optional_computed
+                    default: []
+                    fields:
+                      notify: {mode: optional_computed, default: false}
+                      teamOwner: {name: workspace_owner}
+                      user:
+                        fields:
+                          userId: {mode: required}
+                      group:
+                        fields:
+                          groupId: {mode: required}
+                          minApprovals: {minimum: 2}
+                      channel:
+                        fields:
+                          slackChannelId: {mode: required}
+                          minApprovals: {minimum: 2}
+                  customWorkflow:
+                    fields:
+                      workflowId: {mode: required}
       teamId: {name: workspace_id, requires_replace: true}
-      scopedId: {requires_replace: true}
+      scopedId: {mode: optional_computed, requires_replace: true}
     operations:
       create:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateApprovalProcedure
@@ -150,28 +271,73 @@ resources:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteApprovalProcedure
 
   workflow:
+    schema_version: 1
+    state_upgrades:
+      - from_version: 0
+        renames: {team_id: workspace_id}
+        removals: [execution_scope, tag_ids, is_published, has_unpublished_changes]
     identity: {attribute: id, import: [id]}
     fields:
+      description: {mode: required}
+      requireFormConfirmation: {mode: optional_computed, default: false}
+      showInServiceCatalog: {mode: optional_computed, default: false}
+      serviceCatalogDescription: {mode: optional_computed, default: ""}
+      package: {mode: optional_computed}
       teamId: {name: workspace_id, requires_replace: true}
       tagIds: {exclude: true}
       isPublished: {exclude: true}
       hasUnpublishedChanges: {exclude: true}
       folderId: {exclude: true}
-      approvalProcedureId: {mode: computed}
     operations:
       create:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateWorkflow
         inputs:
+          - in: body
+            path: [name]
+            attribute: name
+            presence: {omitted: error, "null": reject, empty: reject}
+          - in: body
+            path: [description]
+            attribute: description
+            presence: {omitted: error, "null": reject, empty: reject}
+          - in: body
+            path: [content]
+            attribute: content
+            presence: {omitted: error, "null": reject, empty: reject}
           - in: body
             path: [isPublished]
             constant: true
         response: {status: "200", path: [data]}
       read:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.GetWorkflow
-        response: {status: "200", path: [data]}
+        inputs:
+          - in: query
+            name: includePublished
+            constant: true
+        response:
+          status: "200"
+          path: [publishedConfiguration, data]
+          null_view: empty
+          root_fields: {id: [data, id], workspace_id: [data, teamId], scoped_id: [data, scopedId]}
       update:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateWorkflow
         inputs:
+          - in: body
+            path: [name]
+            attribute: name
+            presence: {omitted: error, "null": reject, empty: reject}
+          - in: body
+            path: [description]
+            attribute: description
+            presence: {omitted: error, "null": reject, empty: reject}
+          - in: body
+            path: [content]
+            attribute: content
+            presence: {omitted: error, "null": reject, empty: reject}
+          - in: body
+            path: [approvalProcedureId]
+            attribute: approval_procedure_id
+            presence: {omitted: omit, "null": clear, clear_value: "", empty: reject}
           - in: body
             path: [isPublished]
             constant: true
@@ -182,26 +348,59 @@ resources:
   form:
     identity: {attribute: id, import: [id]}
     fields:
+      description: {mode: optional_computed, default: ""}
       teamId: {name: workspace_id, requires_replace: true}
       isPublished: {exclude: true}
       hasUnpublishedChanges: {exclude: true}
       folderId: {exclude: true}
-      scopedId: {requires_replace: true}
+      scopedId: {mode: optional_computed, requires_replace: true}
       isEnabled: {mode: computed}
     operations:
       create:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateForm
         inputs:
           - in: body
+            path: [name]
+            attribute: name
+            presence: {omitted: error, "null": reject, empty: reject}
+          - in: body
+            path: [content]
+            attribute: content
+            presence: {omitted: error, "null": reject, empty: reject}
+          - in: body
+            path: [description]
+            attribute: description
+            presence: {omitted: omit, "null": reject, empty: send}
+          - in: body
             path: [isPublished]
             constant: true
         response: {status: "200", path: [data]}
       read:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.GetForm
-        response: {status: "200", path: [data]}
+        inputs:
+          - in: query
+            name: includePublished
+            constant: true
+        response:
+          status: "200"
+          path: [publishedConfiguration, data]
+          null_view: empty
+          root_fields: {id: [data, id], workspace_id: [data, teamId], scoped_id: [data, scopedId]}
       update:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateForm
         inputs:
+          - in: body
+            path: [name]
+            attribute: name
+            presence: {omitted: error, "null": reject, empty: reject}
+          - in: body
+            path: [content]
+            attribute: content
+            presence: {omitted: error, "null": reject, empty: reject}
+          - in: body
+            path: [description]
+            attribute: description
+            presence: {omitted: omit, "null": reject, empty: send}
           - in: body
             path: [isPublished]
             constant: true
@@ -212,6 +411,12 @@ resources:
   skill:
     identity: {attribute: id, import: [id]}
     fields:
+      shouldAlwaysUse: {mode: optional_computed, default: false}
+      channelFilter:
+        mode: optional_computed
+        default: {channels: []}
+        fields:
+          channels: {mode: optional_computed, collection: set, default: []}
       teamId: {name: workspace_id, requires_replace: true}
       isPublished: {exclude: true}
       hasUnpublishedChanges: {exclude: true}
@@ -227,7 +432,15 @@ resources:
         response: {status: "200", path: [data]}
       read:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.GetSkill
-        response: {status: "200", path: [data]}
+        inputs:
+          - in: query
+            name: includePublished
+            constant: true
+        response:
+          status: "200"
+          path: [publishedConfiguration, data]
+          null_view: empty
+          root_fields: {id: [data, id], workspace_id: [data, teamId], scoped_id: [data, scopedId]}
       update:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateSkill
         inputs:
@@ -283,24 +496,39 @@ resources:
     identity: {attribute: id, import: [id]}
     fields:
       branchedFromTeamId: {name: branched_from_workspace_id}
+      prefix: {mode: optional_computed}
     operations:
       create:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateTeam
+        inputs:
+          - in: body
+            path: [description]
+            attribute: description
+            presence: {omitted: omit, "null": reject, empty: reject}
         response: {status: "200", path: [data]}
       read:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.GetTeam
         response: {status: "200", path: [data]}
       update:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateTeam
+        inputs:
+          - in: body
+            path: [description]
+            attribute: description
+            presence: {omitted: omit, "null": clear, clear_value: "", empty: reject}
         response: {status: "200", path: [data]}
       delete:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteTeam
 
   group:
+    schema_version: 1
+    state_upgrades:
+      - from_version: 0
     identity: {attribute: id, import: [id]}
     fields:
       userIds: {mode: optional_computed, collection: set}
-      managerTeamIds: {name: manager_workspace_ids}
+      scopedId: {mode: optional_computed}
+      managerTeamIds: {name: manager_workspace_ids, collection: set}
       configurationTeamId: {name: configuration_workspace_id}
       managerTeamId: {exclude: true}
       teamId: {exclude: true}
@@ -333,11 +561,105 @@ resources:
     fields:
       teamId: {name: workspace_id, requires_replace: true}
       grants: {exclude: true}
-      isTeamDefault: {name: is_workspace_default}
-      matchingCriteria: {mode: required}
+      isTeamDefault: {name: is_workspace_default, use_state_for_unknown: true}
+      scopedId: {mode: optional_computed, use_state_for_unknown: true}
+      createdAt: {use_state_for_unknown: true}
+      builtinProfileType: {use_state_for_unknown: true}
+      matchingCriteria:
+        mode: required
+        fields:
+          groups:
+            mode: optional_computed
+            default: {matchType: ACCESS_PROFILE_GROUP_MATCH_TYPE_ANY, includedGroupIds: [], excludedGroupIds: []}
+            fields:
+              matchType: {mode: optional_computed, default: ACCESS_PROFILE_GROUP_MATCH_TYPE_ANY, allowed_values: [ACCESS_PROFILE_GROUP_MATCH_TYPE_ANY, ACCESS_PROFILE_GROUP_MATCH_TYPE_ALL]}
+              includedGroupIds: {mode: optional_computed, collection: set, default: []}
+              excludedGroupIds: {mode: optional_computed, collection: set, default: []}
+          currentTeam:
+            name: current_workspace
+            fields:
+              teamRoles: {name: workspace_roles, mode: optional_computed, collection: set, default: []}
+              customRoles:
+                mode: optional_computed
+                default: {customRoleIds: []}
+                fields:
+                  customRoleIds: {mode: optional_computed, collection: set, default: []}
+          attributes:
+            mode: optional_computed
+            default: {criteria: []}
+            fields:
+              criteria:
+                mode: optional_computed
+                collection: set
+                default: []
+                fields:
+                  attributeKey: {mode: required}
+                  operator: {mode: required, allowed_values: [ACCESS_PROFILE_ATTRIBUTE_OPERATOR_IS_ANY_OF, ACCESS_PROFILE_ATTRIBUTE_OPERATOR_IS_NONE_OF, ACCESS_PROFILE_ATTRIBUTE_OPERATOR_CONTAINS, ACCESS_PROFILE_ATTRIBUTE_OPERATOR_DOES_NOT_CONTAIN, ACCESS_PROFILE_ATTRIBUTE_OPERATOR_IS_EMPTY, ACCESS_PROFILE_ATTRIBUTE_OPERATOR_IS_NOT_EMPTY]}
+                  conditionGroup: {mode: required}
+                  matchValues: {mode: required, collection: set}
+                  isExcluded: {exclude: true}
+      accessBundles:
+        mode: optional_computed
+        use_state_for_unknown: true
+        fields:
+          accessBundleIds: {mode: optional_computed, collection: set, require_configuration: true}
+      birthright:
+        mode: optional_computed
+        use_state_for_unknown: true
+        fields:
+          enabled: {mode: optional_computed, require_configuration: true}
+          unmatchAction: {mode: optional_computed, require_configuration: true, allowed_values: [ACCESS_PROFILE_UNMATCH_ACTION_REVOKE, ACCESS_PROFILE_UNMATCH_ACTION_KEEP]}
+          accessBundleIds: {mode: optional_computed, collection: set, require_configuration: true}
+          appResourceRoles:
+            mode: optional_computed
+            collection: set
+            require_configuration: true
+            fields:
+              appResourceRoleId: {mode: optional_computed, require_configuration: true}
+              useTeamDefaultAccessProfile: {exclude: true}
+          matchingCriteria:
+            mode: optional_computed
+            require_configuration: true
+            fields:
+              groups:
+                mode: optional_computed
+                require_configuration: true
+                fields:
+                  matchType: {mode: optional_computed, require_configuration: true, allowed_values: [ACCESS_PROFILE_GROUP_MATCH_TYPE_ANY, ACCESS_PROFILE_GROUP_MATCH_TYPE_ALL]}
+                  includedGroupIds: {mode: optional_computed, collection: set, require_configuration: true}
+                  excludedGroupIds: {mode: optional_computed, collection: set, require_configuration: true}
+              currentTeam:
+                name: current_workspace
+                mode: optional
+                fields:
+                  teamRoles: {name: workspace_roles, mode: optional_computed, collection: set, require_configuration: true}
+                  customRoles:
+                    mode: optional_computed
+                    require_configuration: true
+                    fields:
+                      customRoleIds: {mode: optional_computed, collection: set, require_configuration: true}
+              attributes:
+                mode: optional_computed
+                require_configuration: true
+                fields:
+                  criteria:
+                    mode: optional_computed
+                    collection: set
+                    require_configuration: true
+                    fields:
+                      attributeKey: {mode: optional_computed, require_configuration: true}
+                      operator: {mode: optional_computed, require_configuration: true, allowed_values: [ACCESS_PROFILE_ATTRIBUTE_OPERATOR_IS_ANY_OF, ACCESS_PROFILE_ATTRIBUTE_OPERATOR_IS_NONE_OF, ACCESS_PROFILE_ATTRIBUTE_OPERATOR_CONTAINS, ACCESS_PROFILE_ATTRIBUTE_OPERATOR_DOES_NOT_CONTAIN, ACCESS_PROFILE_ATTRIBUTE_OPERATOR_IS_EMPTY, ACCESS_PROFILE_ATTRIBUTE_OPERATOR_IS_NOT_EMPTY]}
+                      conditionGroup: {mode: optional_computed, require_configuration: true}
+                      matchValues: {mode: optional_computed, collection: set, require_configuration: true}
+                      isExcluded: {exclude: true}
     operations:
       create:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateAccessProfile
+        inputs:
+          - in: body
+            path: [description]
+            attribute: description
+            presence: {omitted: omit, "null": reject, empty: reject}
         response: {status: "200", path: [data]}
       read:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.GetAccessProfile
@@ -345,6 +667,10 @@ resources:
       update:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateAccessProfile
         inputs:
+          - in: body
+            path: [description]
+            attribute: description
+            presence: {omitted: omit, "null": clear, clear_value: "", empty: reject}
           - in: body
             path: [replaceMatchingCriteria]
             constant: true
@@ -423,6 +749,21 @@ data_sources:
   approval_procedure:
     lookup: {mode: id, attribute: id}
     fields:
+      steps:
+        fields:
+          approvers:
+            collection: set
+            fields:
+              teamOwner: {name: workspace_owner}
+          fallback:
+            fields:
+              step:
+                fields:
+                  fallback: {exclude: true}
+                  approvers:
+                    collection: set
+                    fields:
+                      teamOwner: {name: workspace_owner}
       teamId: {name: workspace_id}
     read:
       operation_id: svrelay.publicv2.PublicAPIServiceV2.GetApprovalProcedure
@@ -438,7 +779,15 @@ data_sources:
       tagIds: {exclude: true}
     read:
       operation_id: svrelay.publicv2.PublicAPIServiceV2.GetWorkflow
-      response: {status: "200", path: [data]}
+      inputs:
+        - in: query
+          name: includePublished
+          constant: true
+      response:
+        status: "200"
+        path: [publishedConfiguration, data]
+        null_view: empty
+        root_fields: {id: [data, id], workspace_id: [data, teamId], scoped_id: [data, scopedId]}
 
   form:
     lookup: {mode: id, attribute: id}
@@ -449,7 +798,15 @@ data_sources:
       folderId: {exclude: true}
     read:
       operation_id: svrelay.publicv2.PublicAPIServiceV2.GetForm
-      response: {status: "200", path: [data]}
+      inputs:
+        - in: query
+          name: includePublished
+          constant: true
+      response:
+        status: "200"
+        path: [publishedConfiguration, data]
+        null_view: empty
+        root_fields: {id: [data, id], workspace_id: [data, teamId], scoped_id: [data, scopedId]}
 
   skill:
     lookup: {mode: id, attribute: id}
@@ -460,7 +817,15 @@ data_sources:
       folderId: {exclude: true}
     read:
       operation_id: svrelay.publicv2.PublicAPIServiceV2.GetSkill
-      response: {status: "200", path: [data]}
+      inputs:
+        - in: query
+          name: includePublished
+          constant: true
+      response:
+        status: "200"
+        path: [publishedConfiguration, data]
+        null_view: empty
+        root_fields: {id: [data, id], workspace_id: [data, teamId], scoped_id: [data, scopedId]}
 
   custom_service:
     lookup: {mode: id, attribute: id}

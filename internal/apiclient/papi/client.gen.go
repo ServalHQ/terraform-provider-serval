@@ -8048,7 +8048,9 @@ type SvauthPublicCreateTeamGroupResponse struct {
 type SvauthPublicCreateTeamRequest struct {
 	Description nullable.Nullable[string] `json:"description,omitempty"`
 	Name        string                    `json:"name"`
-	Prefix      nullable.Nullable[string] `json:"prefix,omitempty"`
+
+	// Prefix Omit to generate a unique prefix from the name. A supplied prefix is stored unchanged.
+	Prefix nullable.Nullable[string] `json:"prefix,omitempty"`
 }
 
 // SvauthPublicCreateTeamResponse defines model for svauth.public.CreateTeamResponse.
@@ -14076,6 +14078,10 @@ type SvflowPublicapiDeleteAppInstanceLabelResponse = map[string]any
 type SvflowPublicapiDeleteAppInstanceRequest struct {
 	// Id The ID of the app instance.
 	Id *string `json:"id,omitempty"`
+
+	// PreserveCustomService Keep the custom service definition even when this is its last app instance.
+	//  Omit or set false to retain the existing orphaned-service cleanup behavior.
+	PreserveCustomService nullable.Nullable[bool] `json:"preserveCustomService,omitempty"`
 }
 
 // SvflowPublicapiDeleteAppInstanceResponse defines model for svflow.publicapi.DeleteAppInstanceResponse.
@@ -16680,8 +16686,8 @@ type SvflowPublicapiUpdateAppResourceInput struct {
 
 // SvflowPublicapiUpdateAppResourceRequest defines model for svflow.publicapi.UpdateAppResourceRequest.
 type SvflowPublicapiUpdateAppResourceRequest struct {
-	// Description A description of the resource.
-	Description *string `json:"description,omitempty"`
+	// Description A description of the resource. Omit to leave unchanged; an empty string clears it.
+	Description nullable.Nullable[string] `json:"description,omitempty"`
 
 	// ExternalId The external ID of the resource. Omit to leave it unchanged; an empty
 	//  string clears it. Only custom resources can change it; for other
@@ -16905,8 +16911,8 @@ type SvflowPublicapiUpdateFormRequest struct {
 	// Content The form module source. Omit or send empty to leave unchanged.
 	Content *string `json:"content,omitempty"`
 
-	// Description What the form is for. Omit or send empty to leave unchanged.
-	Description *string `json:"description,omitempty"`
+	// Description What the form is for. Omit to leave unchanged; an empty string clears it.
+	Description nullable.Nullable[string] `json:"description,omitempty"`
 
 	// Id The ID of the form.
 	Id *string `json:"id,omitempty"`
@@ -48454,6 +48460,11 @@ type SvrelayPublicv2PublicAPIServiceV2ListAppInstancesParams struct {
 	PageToken *string `form:"pageToken,omitempty" json:"pageToken,omitempty"`
 }
 
+// SvrelayPublicv2PublicAPIServiceV2DeleteAppInstanceParams defines parameters for SvrelayPublicv2PublicAPIServiceV2DeleteAppInstance.
+type SvrelayPublicv2PublicAPIServiceV2DeleteAppInstanceParams struct {
+	PreserveCustomService *bool `form:"preserveCustomService,omitempty" json:"preserveCustomService,omitempty"`
+}
+
 // SvrelayPublicv2PublicAPIServiceV2UpdateAppInstanceJSONBody defines body for SvrelayPublicv2PublicAPIServiceV2UpdateAppInstance for application/json ContentType.
 type SvrelayPublicv2PublicAPIServiceV2UpdateAppInstanceJSONBody struct {
 	// AccessRequestsEnabled Whether access requests are enabled for the app instance. Unset leaves
@@ -48567,8 +48578,8 @@ type SvrelayPublicv2PublicAPIServiceV2ListAppResourcesParams struct {
 
 // SvrelayPublicv2PublicAPIServiceV2UpdateAppResourceJSONBody defines body for SvrelayPublicv2PublicAPIServiceV2UpdateAppResource for application/json ContentType.
 type SvrelayPublicv2PublicAPIServiceV2UpdateAppResourceJSONBody struct {
-	// Description A description of the resource.
-	Description *string `json:"description,omitempty"`
+	// Description A description of the resource. Omit to leave unchanged; an empty string clears it.
+	Description nullable.Nullable[string] `json:"description,omitempty"`
 
 	// ExternalId The external ID of the resource. Omit to leave it unchanged; an empty
 	//  string clears it. Only custom resources can change it; for other
@@ -49239,8 +49250,8 @@ type SvrelayPublicv2PublicAPIServiceV2UpdateFormJSONBody struct {
 	// Content The form module source. Omit or send empty to leave unchanged.
 	Content *string `json:"content,omitempty"`
 
-	// Description What the form is for. Omit or send empty to leave unchanged.
-	Description *string `json:"description,omitempty"`
+	// Description What the form is for. Omit to leave unchanged; an empty string clears it.
+	Description nullable.Nullable[string] `json:"description,omitempty"`
 
 	// IsEnabled Whether the form accepts new sessions. Set false to stop it being
 	//  fillable without deleting it; its versions and published state are kept.
@@ -81381,7 +81392,7 @@ type ClientInterface interface {
 	// Delete an app instance.
 	//
 	// Corresponds with DELETE /v2/app-instances/{id} (the `SvrelayPublicv2PublicAPIServiceV2DeleteAppInstance` operationId).
-	SvrelayPublicv2PublicAPIServiceV2DeleteAppInstance(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	SvrelayPublicv2PublicAPIServiceV2DeleteAppInstance(ctx context.Context, id string, params *SvrelayPublicv2PublicAPIServiceV2DeleteAppInstanceParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SvrelayPublicv2PublicAPIServiceV2GetAppInstance Get App Instance
 	//
@@ -90299,8 +90310,8 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2ListAppInstanceIntegrations(ct
 // Delete an app instance.
 //
 // Corresponds with DELETE /v2/app-instances/{id} (the `SvrelayPublicv2PublicAPIServiceV2DeleteAppInstance` operationId).
-func (c *Client) SvrelayPublicv2PublicAPIServiceV2DeleteAppInstance(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewSvrelayPublicv2PublicAPIServiceV2DeleteAppInstanceRequest(c.Server, id)
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2DeleteAppInstance(ctx context.Context, id string, params *SvrelayPublicv2PublicAPIServiceV2DeleteAppInstanceParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2DeleteAppInstanceRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -110029,7 +110040,7 @@ func NewSvrelayPublicv2PublicAPIServiceV2ListAppInstanceIntegrationsRequest(serv
 }
 
 // NewSvrelayPublicv2PublicAPIServiceV2DeleteAppInstanceRequest constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2DeleteAppInstance method
-func NewSvrelayPublicv2PublicAPIServiceV2DeleteAppInstanceRequest(server string, id string) (*http.Request, error) {
+func NewSvrelayPublicv2PublicAPIServiceV2DeleteAppInstanceRequest(server string, id string, params *SvrelayPublicv2PublicAPIServiceV2DeleteAppInstanceParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -110052,6 +110063,33 @@ func NewSvrelayPublicv2PublicAPIServiceV2DeleteAppInstanceRequest(server string,
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.PreserveCustomService != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "preserveCustomService", *params.PreserveCustomService, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
@@ -143337,7 +143375,7 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with DELETE /v2/app-instances/{id} (the `SvrelayPublicv2PublicAPIServiceV2DeleteAppInstance` operationId).
-	SvrelayPublicv2PublicAPIServiceV2DeleteAppInstanceWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2DeleteAppInstanceResponse, error)
+	SvrelayPublicv2PublicAPIServiceV2DeleteAppInstanceWithResponse(ctx context.Context, id string, params *SvrelayPublicv2PublicAPIServiceV2DeleteAppInstanceParams, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2DeleteAppInstanceResponse, error)
 
 	// SvrelayPublicv2PublicAPIServiceV2GetAppInstanceWithResponse Get App Instance
 	//
@@ -180877,8 +180915,8 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2ListAppInstanceIn
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with DELETE /v2/app-instances/{id} (the `SvrelayPublicv2PublicAPIServiceV2DeleteAppInstance` operationId).
-func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2DeleteAppInstanceWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2DeleteAppInstanceResponse, error) {
-	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2DeleteAppInstance(ctx, id, reqEditors...)
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2DeleteAppInstanceWithResponse(ctx context.Context, id string, params *SvrelayPublicv2PublicAPIServiceV2DeleteAppInstanceParams, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2DeleteAppInstanceResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2DeleteAppInstance(ctx, id, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}

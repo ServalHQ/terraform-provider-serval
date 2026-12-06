@@ -16,8 +16,24 @@ behaviors must be deployed before the generated role resource is released.
 These tests exercise the real Terraform CLI and provider, not a live backend
 deployment.
 
+Catalog cases connect workspaces, groups, custom services, apps, app resources
+and policies through HCL references. They exercise replacement, imports,
+default restoration, empty-value clearing and unordered relationships. Approval
+cases cover mixed approvers, one fallback, workflow references and canonical
+input validation. File-backed cases verify publishing on writes, draft-independent
+refresh, publication drift, unpublish/republish without replacing the ID, and
+failed-read state retention. All 16 known-ID reads have HTTP fixtures, including
+operational records, exact int64 values and both skill kinds. Managed Catalyst
+skill writes still require their API prerequisite.
+
+Ownership regressions refresh externally changed omitted fields and assert
+both an empty plan and omission from unrelated updates. Explicit nested-field
+validation is exercised before HTTP calls. State-upgrade cases use the actual
+legacy schemas and generated upgraders to verify identity and retained values;
+they do not assert that unchanged legacy HCL adopts the new ownership contract.
+
 ```sh
-go test -mod=readonly ./internal/acceptance -run '^TestTerraform' -count=1
+go test -mod=readonly ./internal/acceptance -run '^TestTerraform' -count=1 -timeout=15m
 ```
 
 The standard `terraform-plugin-testing` harness installs Terraform 1.13.5 by

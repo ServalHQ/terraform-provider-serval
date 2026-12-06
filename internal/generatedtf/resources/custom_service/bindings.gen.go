@@ -79,15 +79,11 @@ func Create(ctx context.Context, client papi.ClientInterface, model Model, prese
 
 func DecodeCreate(data json.RawMessage, inputs Model) (Model, error) {
 	result := inputs
-	view, found, err := apijson.GetPath(data, []string{"data"})
-	if err != nil || !found {
-		return Model{}, fmt.Errorf("API response is missing its configured object view")
+	view, err := apijson.ObjectView(data, []string{"data"}, false)
+	if err != nil {
+		return Model{}, err
 	}
-	var object map[string]json.RawMessage
-	if err := json.Unmarshal(view, &object); err != nil || object == nil {
-		return Model{}, fmt.Errorf("API response view must be an object")
-	}
-	raw0, exists0, err := apijson.GetPath(data, []string{"data", "domain"})
+	raw0, exists0, err := apijson.GetPath(view, []string{"domain"})
 	if err != nil {
 		return Model{}, fmt.Errorf("domain: %w", err)
 	}
@@ -97,7 +93,7 @@ func DecodeCreate(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw0, &result.Domain); err != nil {
 		return Model{}, fmt.Errorf("domain: %w", err)
 	}
-	raw1, exists1, err := apijson.GetPath(data, []string{"data", "id"})
+	raw1, exists1, err := apijson.GetPath(view, []string{"id"})
 	if err != nil {
 		return Model{}, fmt.Errorf("id: %w", err)
 	}
@@ -107,7 +103,7 @@ func DecodeCreate(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw1, &result.ID); err != nil {
 		return Model{}, fmt.Errorf("id: %w", err)
 	}
-	raw2, exists2, err := apijson.GetPath(data, []string{"data", "name"})
+	raw2, exists2, err := apijson.GetPath(view, []string{"name"})
 	if err != nil {
 		return Model{}, fmt.Errorf("name: %w", err)
 	}
@@ -117,7 +113,7 @@ func DecodeCreate(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw2, &result.Name); err != nil {
 		return Model{}, fmt.Errorf("name: %w", err)
 	}
-	raw3, exists3, err := apijson.GetPath(data, []string{"data", "scopedId"})
+	raw3, exists3, err := apijson.GetPath(view, []string{"scopedId"})
 	if err != nil {
 		return Model{}, fmt.Errorf("scoped_id: %w", err)
 	}
@@ -127,7 +123,7 @@ func DecodeCreate(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw3, &result.ScopedID); err != nil {
 		return Model{}, fmt.Errorf("scoped_id: %w", err)
 	}
-	raw4, exists4, err := apijson.GetPath(data, []string{"data", "teamId"})
+	raw4, exists4, err := apijson.GetPath(view, []string{"teamId"})
 	if err != nil {
 		return Model{}, fmt.Errorf("workspace_id: %w", err)
 	}
@@ -165,15 +161,11 @@ func Read(ctx context.Context, client papi.ClientInterface, model Model, presenc
 
 func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	result := inputs
-	view, found, err := apijson.GetPath(data, []string{"data"})
-	if err != nil || !found {
-		return Model{}, fmt.Errorf("API response is missing its configured object view")
+	view, err := apijson.ObjectView(data, []string{"data"}, false)
+	if err != nil {
+		return Model{}, err
 	}
-	var object map[string]json.RawMessage
-	if err := json.Unmarshal(view, &object); err != nil || object == nil {
-		return Model{}, fmt.Errorf("API response view must be an object")
-	}
-	raw0, exists0, err := apijson.GetPath(data, []string{"data", "domain"})
+	raw0, exists0, err := apijson.GetPath(view, []string{"domain"})
 	if err != nil {
 		return Model{}, fmt.Errorf("domain: %w", err)
 	}
@@ -183,7 +175,7 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw0, &result.Domain); err != nil {
 		return Model{}, fmt.Errorf("domain: %w", err)
 	}
-	raw1, exists1, err := apijson.GetPath(data, []string{"data", "id"})
+	raw1, exists1, err := apijson.GetPath(view, []string{"id"})
 	if err != nil {
 		return Model{}, fmt.Errorf("id: %w", err)
 	}
@@ -193,7 +185,7 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw1, &result.ID); err != nil {
 		return Model{}, fmt.Errorf("id: %w", err)
 	}
-	raw2, exists2, err := apijson.GetPath(data, []string{"data", "name"})
+	raw2, exists2, err := apijson.GetPath(view, []string{"name"})
 	if err != nil {
 		return Model{}, fmt.Errorf("name: %w", err)
 	}
@@ -203,7 +195,7 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw2, &result.Name); err != nil {
 		return Model{}, fmt.Errorf("name: %w", err)
 	}
-	raw3, exists3, err := apijson.GetPath(data, []string{"data", "scopedId"})
+	raw3, exists3, err := apijson.GetPath(view, []string{"scopedId"})
 	if err != nil {
 		return Model{}, fmt.Errorf("scoped_id: %w", err)
 	}
@@ -213,7 +205,7 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw3, &result.ScopedID); err != nil {
 		return Model{}, fmt.Errorf("scoped_id: %w", err)
 	}
-	raw4, exists4, err := apijson.GetPath(data, []string{"data", "teamId"})
+	raw4, exists4, err := apijson.GetPath(view, []string{"teamId"})
 	if err != nil {
 		return Model{}, fmt.Errorf("workspace_id: %w", err)
 	}
@@ -294,15 +286,11 @@ func Update(ctx context.Context, client papi.ClientInterface, model Model, prese
 
 func DecodeUpdate(data json.RawMessage, inputs Model) (Model, error) {
 	result := inputs
-	view, found, err := apijson.GetPath(data, []string{"data"})
-	if err != nil || !found {
-		return Model{}, fmt.Errorf("API response is missing its configured object view")
+	view, err := apijson.ObjectView(data, []string{"data"}, false)
+	if err != nil {
+		return Model{}, err
 	}
-	var object map[string]json.RawMessage
-	if err := json.Unmarshal(view, &object); err != nil || object == nil {
-		return Model{}, fmt.Errorf("API response view must be an object")
-	}
-	raw0, exists0, err := apijson.GetPath(data, []string{"data", "domain"})
+	raw0, exists0, err := apijson.GetPath(view, []string{"domain"})
 	if err != nil {
 		return Model{}, fmt.Errorf("domain: %w", err)
 	}
@@ -312,7 +300,7 @@ func DecodeUpdate(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw0, &result.Domain); err != nil {
 		return Model{}, fmt.Errorf("domain: %w", err)
 	}
-	raw1, exists1, err := apijson.GetPath(data, []string{"data", "id"})
+	raw1, exists1, err := apijson.GetPath(view, []string{"id"})
 	if err != nil {
 		return Model{}, fmt.Errorf("id: %w", err)
 	}
@@ -322,7 +310,7 @@ func DecodeUpdate(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw1, &result.ID); err != nil {
 		return Model{}, fmt.Errorf("id: %w", err)
 	}
-	raw2, exists2, err := apijson.GetPath(data, []string{"data", "name"})
+	raw2, exists2, err := apijson.GetPath(view, []string{"name"})
 	if err != nil {
 		return Model{}, fmt.Errorf("name: %w", err)
 	}
@@ -332,7 +320,7 @@ func DecodeUpdate(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw2, &result.Name); err != nil {
 		return Model{}, fmt.Errorf("name: %w", err)
 	}
-	raw3, exists3, err := apijson.GetPath(data, []string{"data", "scopedId"})
+	raw3, exists3, err := apijson.GetPath(view, []string{"scopedId"})
 	if err != nil {
 		return Model{}, fmt.Errorf("scoped_id: %w", err)
 	}
@@ -342,7 +330,7 @@ func DecodeUpdate(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw3, &result.ScopedID); err != nil {
 		return Model{}, fmt.Errorf("scoped_id: %w", err)
 	}
-	raw4, exists4, err := apijson.GetPath(data, []string{"data", "teamId"})
+	raw4, exists4, err := apijson.GetPath(view, []string{"teamId"})
 	if err != nil {
 		return Model{}, fmt.Errorf("workspace_id: %w", err)
 	}

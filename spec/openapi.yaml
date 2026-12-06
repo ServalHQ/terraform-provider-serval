@@ -5563,6 +5563,14 @@ paths:
             type: string
             title: id
             description: The ID of the app instance.
+        - name: preserveCustomService
+          in: query
+          schema:
+            type: boolean
+            title: preserve_custom_service
+            description: |-
+              Keep the custom service definition even when this is its last app instance.
+               Omit or set false to retain the existing orphaned-service cleanup behavior.
       responses:
         "200":
           description: Success
@@ -5963,9 +5971,11 @@ paths:
                   title: name
                   description: The name of the resource.
                 description:
-                  type: string
+                  type:
+                    - string
+                    - "null"
                   title: description
-                  description: A description of the resource.
+                  description: A description of the resource. Omit to leave unchanged; an empty string clears it.
                 externalId:
                   type:
                     - string
@@ -15809,9 +15819,11 @@ paths:
                   title: name
                   description: Display name of the form. Omit or send empty to leave unchanged.
                 description:
-                  type: string
+                  type:
+                    - string
+                    - "null"
                   title: description
-                  description: What the form is for. Omit or send empty to leave unchanged.
+                  description: What the form is for. Omit to leave unchanged; an empty string clears it.
                 content:
                   type: string
                   title: content
@@ -40065,6 +40077,7 @@ components:
             - string
             - "null"
           title: prefix
+          description: Omit to generate a unique prefix from the name. A supplied prefix is stored unchanged.
           x-stainless-terraform-configurability: optional
         description:
           type:
@@ -52267,6 +52280,15 @@ components:
           title: id
           description: The ID of the app instance.
           x-stainless-terraform-configurability: optional
+        preserveCustomService:
+          type:
+            - boolean
+            - "null"
+          title: preserve_custom_service
+          description: |-
+            Keep the custom service definition even when this is its last app instance.
+             Omit or set false to retain the existing orphaned-service cleanup behavior.
+          x-stainless-terraform-configurability: optional
       title: DeleteAppInstanceRequest
       additionalProperties: false
     svflow.publicapi.DeleteAppInstanceResponse:
@@ -57325,9 +57347,11 @@ components:
           description: The name of the resource.
           x-stainless-terraform-configurability: optional
         description:
-          type: string
+          type:
+            - string
+            - "null"
           title: description
-          description: A description of the resource.
+          description: A description of the resource. Omit to leave unchanged; an empty string clears it.
           x-stainless-terraform-configurability: optional
         externalId:
           type:
@@ -57751,9 +57775,11 @@ components:
           description: Display name of the form. Omit or send empty to leave unchanged.
           x-stainless-terraform-configurability: optional
         description:
-          type: string
+          type:
+            - string
+            - "null"
           title: description
-          description: What the form is for. Omit or send empty to leave unchanged.
+          description: What the form is for. Omit to leave unchanged; an empty string clears it.
           x-stainless-terraform-configurability: optional
         content:
           type: string

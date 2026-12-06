@@ -1,9 +1,8 @@
 # Successor lifecycle and migration
 
-The generated `serval_custom_service` and `serval_app_resource_role` resources,
-plus known-ID `serval_user` and `serval_app_resource_role` data sources, run through
-the shared lifecycle runtime. Other registrations retain
-their existing implementations. This is an implementation slice for the next
+All 13 managed resources and 16 known-ID data sources in `terraform.yaml` run
+through the shared lifecycle runtime. Legacy registrations outside that catalog
+remain pending release cleanup. This targets the next
 major provider version, not a compatible patch release of the existing provider.
 
 ## Custom services
@@ -85,12 +84,37 @@ state. Delete treats not-found as already deleted; a missing data-source object
 is an error. Create retains a safely recovered identity before subsequent decode
 or read-back errors, and ambiguous mutations are never automatically replayed.
 
-The backend GetCustomService handler currently needs a separate fix so database
-failures return an internal error rather than not-found. The provider cannot
-distinguish those cases when both arrive as HTTP 404. That fix is a release
-prerequisite; ordinary CRUD acceptance does not prove database-failure handling.
+GetCustomService must distinguish database failures from not-found responses.
+The owning-service fix is implemented; verify it is deployed to the target
+environment. The provider cannot distinguish those cases when both arrive as
+HTTP 404, and ordinary CRUD acceptance does not prove database-failure handling.
 
-The broader catalog is not activated by this slice. Nested clear policies,
-complex variants, selector lookups, remaining resource migrations and removal of
-the legacy SDK remain separate implementation work. Export stays with the
+Nested per-child clear policies, selector lookups, complete legacy migration and
+removal of the legacy SDK remain separate implementation work. Export stays with the
 existing exporter; this change does not rewrite its configuration format.
+
+Workflow, form and skill create/update calls always publish. Reads use the
+published configuration: UI draft edits do not cause drift, publishing different
+content does, and unpublishing an existing object retains its ID so the next
+apply republishes it. A missing published-view envelope is an API compatibility
+error. The generated skill write contract currently supports help-desk skills;
+Catalyst lifecycle support still needs the public API change and snapshot refresh.
+
+State upgrades rename `team_id` for app instances, access policies and workflows,
+convert group membership to a set, and remove workflow's obsolete execution-scope,
+tag and publication flags. They preserve remote IDs. The `team` to `workspace`
+and `guidance` to `skill` type changes require an explicit customer migration;
+this change does not automatically move state between resource types.
+
+An existing state upgrade is not necessarily a no-change plan. Newly exposed
+named approval references must be added to HCL to retain them; omission means
+no named gate under the new managed contract. New defaults can also replace
+previously unmanaged values, including policy justification/confirmation flags
+and workflow catalog settings. Record the intended live values explicitly and
+review the successor plan before applying. Workflow description is now required
+and nonempty to match the create API. State migration preserves identities and
+representation; it cannot infer these configuration choices.
+
+See [catalog coverage](catalog-coverage.md) for required API behavior and the
+remaining release boundaries. Local HTTP acceptance proves Terraform behavior
+against those contracts; it does not establish that a target deployment has them.

@@ -8,4 +8,4 @@ cd "$(dirname "$0")/.."
 export GOPRIVATE="${GOPRIVATE:+$GOPRIVATE,}github.com/ServalHQ/serval-go,github.com/stainless-sdks/serval-go"
 
 echo "==> Running tests"
-go test ./... "$@"
+go test -timeout=15m ./... "$@"

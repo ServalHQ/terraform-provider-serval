@@ -124,6 +124,7 @@ func TestVariantMemberOverridesRejected(t *testing.T) {
 	for _, member := range []string{"automatic", "manual"} {
 		for _, override := range []catalog.CompiledFieldOverride{
 			{Mode: "optional_computed", Default: json.RawMessage(`{}`)},
+			{Mode: "optional_computed", RequireConfiguration: true},
 			{Mode: "required"},
 			{Mode: "computed"},
 			{Mode: "optional"},

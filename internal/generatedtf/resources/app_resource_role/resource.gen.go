@@ -14,7 +14,7 @@ func NewResource(client *tfruntime.ClientHolder) resource.Resource {
 		Identity: "id", GetIdentity: func(model Model) types.String { return model.ID }, SetIdentity: func(model *Model, id types.String) { model.ID = id },
 		Version: 1,
 		Upgrades: map[int64]tfruntime.StateUpgrade{
-			0: {Renames: map[string]string{}, Moves: map[string]string{"provisioning_method.manual.assignees": "provisioning_method.manual.named_assignees.assignees"}, JSONDecodes: [][]string{[]string{"provisioning_method", "builtin_workflow"}}},
+			0: {Renames: map[string]string{}, Moves: map[string]string{"provisioning_method.manual.assignees": "provisioning_method.manual.named_assignees.assignees"}, JSONDecodes: [][]string{[]string{"provisioning_method", "builtin_workflow"}}, Removals: []string{}},
 		},
 		Create: tfruntime.Operation[Model]{Call: Create, Decode: DecodeCreate, IdentityPath: []string{"data", "id"}, Fields: []tfruntime.Field{
 			{Name: "access_policy_id", Mode: "optional", Omitted: "clear", Null: "reject", HasDefault: false},

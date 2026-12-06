@@ -112,7 +112,28 @@ func (c *compiler) stateUpgrades(path string, resource Resource) []StateUpgrade 
 			}
 			decodes = append(decodes, slices.Clone(path))
 		}
-		result = append(result, StateUpgrade{FromVersion: upgrade.FromVersion, Renames: maps.Clone(upgrade.Renames), Moves: maps.Clone(upgrade.Moves), JSONDecodes: decodes})
+		removed := map[string]bool{}
+		for _, name := range upgrade.Removals {
+			if !identifier.MatchString(name) || removed[name] {
+				c.error(location+".removals", "removals require distinct root attribute names")
+			}
+			removed[name] = true
+			if name == resource.Identity.Attribute {
+				c.error(location+".removals", "state upgrades must preserve the identity attribute")
+			}
+			if _, exists := resource.Attributes[name]; exists {
+				c.error(location+".removals", "cannot remove a current Terraform attribute")
+			}
+			if _, renamed := upgrade.Renames[name]; renamed {
+				c.error(location+".removals", "cannot remove an attribute consumed by a rename")
+			}
+			for source := range upgrade.Moves {
+				if strings.Split(source, ".")[0] == name {
+					c.error(location+".removals", "cannot remove a root used by a move")
+				}
+			}
+		}
+		result = append(result, StateUpgrade{FromVersion: upgrade.FromVersion, Renames: maps.Clone(upgrade.Renames), Moves: maps.Clone(upgrade.Moves), JSONDecodes: decodes, Removals: slices.Clone(upgrade.Removals)})
 	}
 	if resource.SchemaVersion >= 0 && int64(len(seen)) != resource.SchemaVersion {
 		c.error(path+".state_upgrades", "declare a direct upgrade to the current schema from every earlier schema version")
@@ -141,9 +162,11 @@ func migrationPathExists(attributes []CompiledAttribute, path []string) bool {
 		return false
 	}
 	var current *TerraformType
+	var overrides map[string]CompiledFieldOverride
 	for _, attribute := range attributes {
 		if attribute.Name == path[0] {
 			current = attribute.Type
+			overrides = attribute.Fields
 			break
 		}
 	}
@@ -160,8 +183,10 @@ func migrationPathExists(attributes []CompiledAttribute, path []string) bool {
 		}
 		var next *TerraformType
 		for _, property := range current.Properties {
-			if TerraformName(property.Name) == name {
+			field := overrides[property.Name]
+			if !field.Exclude && field.TerraformName(property.Name) == name {
 				next = property.Type
+				overrides = field.Fields
 				break
 			}
 		}
