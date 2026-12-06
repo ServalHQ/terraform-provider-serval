@@ -166,6 +166,9 @@ func (c *compiler) validateAttributes(path string, attributes map[string]Attribu
 		if attribute.RequiresReplace && (attribute.Mode == "computed" || dataSource) {
 			c.error(location+".requires_replace", "replacement applies only to configurable resource attributes")
 		}
+		if attribute.UseStateForUnknown && (dataSource || attribute.Mode != "computed" && attribute.Mode != "optional_computed" || attribute.Default.Kind != 0) {
+			c.error(location+".use_state_for_unknown", "use_state_for_unknown requires a computed or optional_computed resource field without a default")
+		}
 		if attribute.Collection != "" && attribute.Collection != "list" && attribute.Collection != "set" {
 			c.error(location+".collection", "collection must be list or set")
 		}
@@ -375,7 +378,13 @@ func (c *compiler) operation(path, role string, definition Operation, attributes
 		c.error(path+".response.path", "response envelope must be an object")
 		return result
 	}
-	result.Response = &CompiledResponse{Status: response.Status, Path: response.Path, Type: &TerraformType{Kind: "object", Schema: envelope}, Fields: []CompiledField{}}
+	if response.NullView != "" && response.NullView != "error" && response.NullView != "empty" {
+		c.error(path+".response.null_view", "null_view must be error or empty")
+	}
+	if response.NullView == "empty" && len(response.Path) == 0 {
+		c.error(path+".response.null_view", "an empty view requires a containing response object")
+	}
+	result.Response = &CompiledResponse{Status: response.Status, Path: response.Path, NullView: response.NullView, Type: &TerraformType{Kind: "object", Schema: envelope}, Fields: []CompiledField{}}
 	for _, mapping := range []struct {
 		fields   map[string][]string
 		root     *openapi3.Schema
@@ -520,6 +529,9 @@ func (c *compiler) attributes(path string, definitions map[string]Attribute, ope
 	for _, name := range sortedKeys(definitions) {
 		definition := definitions[name]
 		location := path + ".fields." + name
+		if definition.RequireConfiguration {
+			c.error(location+".require_configuration", "require_configuration applies only to nested fields")
+		}
 		kind := types[name]
 		if kind == nil {
 			c.error(location, "attribute has no resolved read response mapping")
@@ -531,7 +543,7 @@ func (c *compiler) attributes(path string, definitions map[string]Attribute, ope
 		if kind != nil && kind.Kind == "array" && collection == "" {
 			collection = "list"
 		}
-		compiled := CompiledAttribute{Name: name, Mode: definition.Mode, RequiresReplace: definition.RequiresReplace, Sensitive: definition.Sensitive, Collection: collection, Type: kind}
+		compiled := CompiledAttribute{Name: name, Mode: definition.Mode, RequiresReplace: definition.RequiresReplace, UseStateForUnknown: definition.UseStateForUnknown, Sensitive: definition.Sensitive, Collection: collection, Type: kind}
 		if definition.Default.Kind != 0 {
 			var value any
 			if err := definition.Default.Decode(&value); err == nil {
@@ -557,6 +569,15 @@ func (c *compiler) attributes(path string, definitions map[string]Attribute, ope
 			}
 		}
 		compiled.Fields = c.nestedFields(location+".fields", definition.Fields, compiled.Type)
+		compiled.AllowedValues, compiled.Minimum = c.fieldRules(location, definition, compiled.Type, compiled.Default)
+		c.nestedDefaultRules(location+".default", compiled.Type, compiled.Fields, compiled.Default)
+		for _, operation := range operations {
+			for _, input := range operation.Inputs {
+				if input.Attribute == name {
+					c.validateExcludedInputs(location+".fields", compiled.Fields, input.Type)
+				}
+			}
+		}
 		result = append(result, compiled)
 	}
 	return result
@@ -585,27 +606,47 @@ func (c *compiler) nestedFields(path string, definitions map[string]Attribute, v
 		c.error(path, "nested fields require object properties")
 		return nil
 	}
-	properties := map[string]*TerraformType{}
+	properties := map[string]Property{}
 	for _, property := range value.Properties {
-		properties[property.Name] = property.Type
+		properties[property.Name] = property
 	}
 	result := map[string]CompiledFieldOverride{}
 	for _, name := range sortedKeys(definitions) {
 		definition := definitions[name]
 		location := path + "." + name
-		property, exists := properties[name]
+		propertyInfo, exists := properties[name]
 		if !exists {
 			c.error(location, "nested field override does not match an API property")
 			continue
 		}
-		if definition.Name != "" || definition.Exclude || definition.RequiresReplace || definition.Sensitive {
-			c.error(location, "nested field overrides currently support only mode, default, collection, and fields")
+		property := propertyInfo.Type
+		if definition.Exclude {
+			if definition.Name != "" || definition.Mode != "" || definition.RequiresReplace || definition.RequireConfiguration || definition.UseStateForUnknown || definition.Sensitive || definition.Collection != "" || definition.Default.Kind != 0 || len(definition.Fields) > 0 || definition.AllowedValues != nil || definition.Minimum != nil {
+				c.error(location, "excluded nested fields cannot have other settings")
+			}
+			if propertyInfo.Required || variantProperty(value.Schema, name, map[*openapi3.Schema]bool{}) {
+				c.error(location, "required API fields and variant members cannot be excluded")
+			}
+			result[name] = CompiledFieldOverride{Exclude: true}
+			continue
+		}
+		if definition.RequiresReplace || definition.Sensitive {
+			c.error(location, "nested field overrides do not support requires_replace or sensitive")
+		}
+		if definition.UseStateForUnknown {
+			c.error(location+".use_state_for_unknown", "use_state_for_unknown applies only to root fields")
+		}
+		if definition.Name != "" && !identifier.MatchString(definition.Name) {
+			c.error(location+".name", "name must be a Terraform attribute name")
 		}
 		if definition.Mode != "" && !slices.Contains([]string{"required", "optional", "computed", "optional_computed"}, definition.Mode) {
 			c.error(location+".mode", "mode must be required, optional, computed, or optional_computed")
 		}
-		if definition.Mode == "optional_computed" && definition.Default.Kind == 0 {
-			c.error(location+".default", "nested optional_computed fields require an explicit default")
+		if definition.RequireConfiguration && (definition.Mode != "optional_computed" || definition.Default.Kind != 0) {
+			c.error(location+".require_configuration", "require_configuration requires optional_computed mode without a default")
+		}
+		if definition.Mode == "optional_computed" && definition.Default.Kind == 0 && !definition.RequireConfiguration {
+			c.error(location+".default", "nested optional_computed fields require an explicit default or require_configuration")
 		}
 		if definition.Collection != "" {
 			if definition.Collection != "list" && definition.Collection != "set" {
@@ -615,7 +656,7 @@ func (c *compiler) nestedFields(path string, definitions map[string]Attribute, v
 				c.error(location+".collection", "collection applies only to array attributes")
 			}
 		}
-		compiled := CompiledFieldOverride{Mode: definition.Mode, Collection: definition.Collection, Fields: c.nestedFields(location+".fields", definition.Fields, property)}
+		compiled := CompiledFieldOverride{Name: definition.Name, Mode: definition.Mode, Collection: definition.Collection, RequireConfiguration: definition.RequireConfiguration, Fields: c.nestedFields(location+".fields", definition.Fields, property)}
 		if definition.Default.Kind != 0 {
 			if definition.Mode != "optional_computed" {
 				c.error(location+".default", "defaults require optional_computed mode")
@@ -627,7 +668,21 @@ func (c *compiler) nestedFields(path string, definitions map[string]Attribute, v
 				}
 			}
 		}
+		compiled.AllowedValues, compiled.Minimum = c.fieldRules(location, definition, property, compiled.Default)
+		c.nestedDefaultRules(location+".default", property, compiled.Fields, compiled.Default)
 		result[name] = compiled
+	}
+	names := map[string]string{}
+	for _, property := range value.Properties {
+		override := result[property.Name]
+		if override.Exclude {
+			continue
+		}
+		name := override.TerraformName(property.Name)
+		if previous, exists := names[name]; exists {
+			c.error(path+"."+property.Name+".name", "Terraform name %q collides with %q", name, previous)
+		}
+		names[name] = property.Name
 	}
 	return result
 }

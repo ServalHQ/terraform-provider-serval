@@ -15,7 +15,7 @@ jobs:
   check:
     name: Check generated Terraform code
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       GOTOOLCHAIN: local
     steps:
@@ -43,6 +43,6 @@ jobs:
       - name: Test generation, Framework behavior and conversions
         run: go test -mod=readonly -race ./internal ./internal/tfruntime/... ./internal/tfgen/... ./internal/apijson/... ./cmd/tfgen/...
       - name: Test Terraform lifecycle against HTTP fixtures
-        run: go test -mod=readonly -race ./internal/acceptance -run '^TestTerraform' -count=1
+        run: go test -mod=readonly -race ./internal/acceptance -run '^TestTerraform' -count=1 -timeout=15m
       - name: Build generated packages
         run: go build -mod=readonly ./internal/generatedtf/...

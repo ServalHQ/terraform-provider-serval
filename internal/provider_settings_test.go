@@ -45,7 +45,7 @@ func TestProviderRegistrationBeforeConfiguration(t *testing.T) {
 	p := NewProvider("test")()
 	resources := p.Resources(ctx)
 	sources := p.DataSources(ctx)
-	if len(resources) != 15 || len(sources) != 32 {
+	if len(resources) != 21 || len(sources) != 38 {
 		t.Fatalf("registrations: %d resources, %d data sources", len(resources), len(sources))
 	}
 	seen := map[string]bool{}

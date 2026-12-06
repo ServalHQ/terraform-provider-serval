@@ -57,6 +57,7 @@ func renderLifecycle(item entry) ([]byte, error) {
 					fmt.Fprintf(&out, "%s,", stringSlice(path))
 				}
 				fmt.Fprint(&out, "},")
+				fmt.Fprintf(&out, "Removals:%s,", stringSlice(upgrade.Removals))
 				fmt.Fprintln(&out, "},")
 			}
 			fmt.Fprintln(&out, "},")

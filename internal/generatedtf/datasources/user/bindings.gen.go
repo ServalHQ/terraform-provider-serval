@@ -36,15 +36,11 @@ func Read(ctx context.Context, client papi.ClientInterface, model Model, presenc
 
 func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	result := inputs
-	view, found, err := apijson.GetPath(data, []string{"data"})
-	if err != nil || !found {
-		return Model{}, fmt.Errorf("API response is missing its configured object view")
+	view, err := apijson.ObjectView(data, []string{"data"}, false)
+	if err != nil {
+		return Model{}, err
 	}
-	var object map[string]json.RawMessage
-	if err := json.Unmarshal(view, &object); err != nil || object == nil {
-		return Model{}, fmt.Errorf("API response view must be an object")
-	}
-	raw0, exists0, err := apijson.GetPath(data, []string{"data", "authMethod"})
+	raw0, exists0, err := apijson.GetPath(view, []string{"authMethod"})
 	if err != nil {
 		return Model{}, fmt.Errorf("auth_method: %w", err)
 	}
@@ -54,7 +50,7 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw0, &result.AuthMethod); err != nil {
 		return Model{}, fmt.Errorf("auth_method: %w", err)
 	}
-	raw1, exists1, err := apijson.GetPath(data, []string{"data", "avatarUrl"})
+	raw1, exists1, err := apijson.GetPath(view, []string{"avatarUrl"})
 	if err != nil {
 		return Model{}, fmt.Errorf("avatar_url: %w", err)
 	}
@@ -64,7 +60,7 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw1, &result.AvatarURL); err != nil {
 		return Model{}, fmt.Errorf("avatar_url: %w", err)
 	}
-	raw2, exists2, err := apijson.GetPath(data, []string{"data", "createdAt"})
+	raw2, exists2, err := apijson.GetPath(view, []string{"createdAt"})
 	if err != nil {
 		return Model{}, fmt.Errorf("created_at: %w", err)
 	}
@@ -74,7 +70,7 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw2, &result.CreatedAt); err != nil {
 		return Model{}, fmt.Errorf("created_at: %w", err)
 	}
-	raw3, exists3, err := apijson.GetPath(data, []string{"data", "deactivatedAt"})
+	raw3, exists3, err := apijson.GetPath(view, []string{"deactivatedAt"})
 	if err != nil {
 		return Model{}, fmt.Errorf("deactivated_at: %w", err)
 	}
@@ -84,7 +80,7 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw3, &result.DeactivatedAt); err != nil {
 		return Model{}, fmt.Errorf("deactivated_at: %w", err)
 	}
-	raw4, exists4, err := apijson.GetPath(data, []string{"data", "department"})
+	raw4, exists4, err := apijson.GetPath(view, []string{"department"})
 	if err != nil {
 		return Model{}, fmt.Errorf("department: %w", err)
 	}
@@ -94,7 +90,7 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw4, &result.Department); err != nil {
 		return Model{}, fmt.Errorf("department: %w", err)
 	}
-	raw5, exists5, err := apijson.GetPath(data, []string{"data", "email"})
+	raw5, exists5, err := apijson.GetPath(view, []string{"email"})
 	if err != nil {
 		return Model{}, fmt.Errorf("email: %w", err)
 	}
@@ -104,7 +100,7 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw5, &result.Email); err != nil {
 		return Model{}, fmt.Errorf("email: %w", err)
 	}
-	raw6, exists6, err := apijson.GetPath(data, []string{"data", "firstName"})
+	raw6, exists6, err := apijson.GetPath(view, []string{"firstName"})
 	if err != nil {
 		return Model{}, fmt.Errorf("first_name: %w", err)
 	}
@@ -114,7 +110,7 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw6, &result.FirstName); err != nil {
 		return Model{}, fmt.Errorf("first_name: %w", err)
 	}
-	raw7, exists7, err := apijson.GetPath(data, []string{"data", "id"})
+	raw7, exists7, err := apijson.GetPath(view, []string{"id"})
 	if err != nil {
 		return Model{}, fmt.Errorf("id: %w", err)
 	}
@@ -124,7 +120,7 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw7, &result.ID); err != nil {
 		return Model{}, fmt.Errorf("id: %w", err)
 	}
-	raw8, exists8, err := apijson.GetPath(data, []string{"data", "jobTitle"})
+	raw8, exists8, err := apijson.GetPath(view, []string{"jobTitle"})
 	if err != nil {
 		return Model{}, fmt.Errorf("job_title: %w", err)
 	}
@@ -134,7 +130,7 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw8, &result.JobTitle); err != nil {
 		return Model{}, fmt.Errorf("job_title: %w", err)
 	}
-	raw9, exists9, err := apijson.GetPath(data, []string{"data", "lastName"})
+	raw9, exists9, err := apijson.GetPath(view, []string{"lastName"})
 	if err != nil {
 		return Model{}, fmt.Errorf("last_name: %w", err)
 	}
@@ -144,7 +140,7 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw9, &result.LastName); err != nil {
 		return Model{}, fmt.Errorf("last_name: %w", err)
 	}
-	raw10, exists10, err := apijson.GetPath(data, []string{"data", "liveAgentAvailability"})
+	raw10, exists10, err := apijson.GetPath(view, []string{"liveAgentAvailability"})
 	if err != nil {
 		return Model{}, fmt.Errorf("live_agent_availability: %w", err)
 	}
@@ -154,7 +150,7 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw10, &result.LiveAgentAvailability); err != nil {
 		return Model{}, fmt.Errorf("live_agent_availability: %w", err)
 	}
-	raw11, exists11, err := apijson.GetPath(data, []string{"data", "locale"})
+	raw11, exists11, err := apijson.GetPath(view, []string{"locale"})
 	if err != nil {
 		return Model{}, fmt.Errorf("locale: %w", err)
 	}
@@ -164,7 +160,7 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw11, &result.Locale); err != nil {
 		return Model{}, fmt.Errorf("locale: %w", err)
 	}
-	raw12, exists12, err := apijson.GetPath(data, []string{"data", "name"})
+	raw12, exists12, err := apijson.GetPath(view, []string{"name"})
 	if err != nil {
 		return Model{}, fmt.Errorf("name: %w", err)
 	}
@@ -174,7 +170,7 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw12, &result.Name); err != nil {
 		return Model{}, fmt.Errorf("name: %w", err)
 	}
-	raw13, exists13, err := apijson.GetPath(data, []string{"data", "role"})
+	raw13, exists13, err := apijson.GetPath(view, []string{"role"})
 	if err != nil {
 		return Model{}, fmt.Errorf("role: %w", err)
 	}
@@ -184,7 +180,7 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw13, &result.Role); err != nil {
 		return Model{}, fmt.Errorf("role: %w", err)
 	}
-	raw14, exists14, err := apijson.GetPath(data, []string{"data", "timezone"})
+	raw14, exists14, err := apijson.GetPath(view, []string{"timezone"})
 	if err != nil {
 		return Model{}, fmt.Errorf("timezone: %w", err)
 	}

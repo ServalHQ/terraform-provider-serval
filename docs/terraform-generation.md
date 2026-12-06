@@ -48,11 +48,10 @@ renders every selected entry before writing, removes stale generated output, and
 refuses to overwrite handwritten files. Check mode performs no writes and catches
 missing, modified and extra generated files.
 
-The current script selects the `custom_service` and `app_resource_role` resources
-and the `user` and `app_resource_role` known-ID data sources. These are registered
-in the provider; other entries still use their legacy
-implementations. These changes target the unreleased successor major version.
-The full catalog still compiles on every run. `--capabilities` reports structural
+The script generates all 13 managed resources and 16 known-ID data sources in
+the catalog. These registrations override matching legacy types; legacy types
+outside the catalog remain registered pending release cleanup. These changes
+target the unreleased successor major version. `--capabilities` reports structural
 generation support for every entry; it does not establish backend behavior or
 release readiness. The CLI supports other explicit selections with `-resources`
 and `-data-sources`, using the same generator.
@@ -63,8 +62,14 @@ Schemas use Terraform Plugin Framework types, validators, defaults and plan
 modifiers. Nested models reuse `internal/customfield`. Nested configurable fields
 are determined from the create/update schemas; response-only fields are computed.
 Lists retain ordering, and sets are used only when the catalog requests them.
+Explicit nested configuration uses Framework's `objectvalidator.AlsoRequires`:
+computed children can retain API values under an omitted parent, while a
+configured parent requires the declared children. This avoids applying child
+defaults to unmanaged objects and requires no custom planning runtime.
 Framework numbers avoid float64 intermediates; int32 inputs receive the existing
-Framework range validator.
+Framework range validator. Protobuf int64 responses accept quoted integers only
+where the OpenAPI schema declares that representation; conversion preserves
+integer precision and rejects out-of-range values.
 
 Bindings call the existing oapi-codegen operations through `papi.ClientInterface`.
 JSON writes use generated `WithBody` methods, which retain the client's URL and
@@ -94,7 +99,11 @@ does not invent clearing behavior absent from the contract.
 
 `DecodeRead` and other response converters return API-derived models, retaining
 input-only identifiers that are not mapped from the response. They require the
-configured object view and reset missing response fields to null. They do not
+configured object view and reset missing response fields to null. An explicit
+`response.null_view: empty` allows a missing/null terminal view inside a present
+object envelope. This supports an existing unpublished object's empty published
+configuration while root mappings retain its identity. A missing envelope is
+an error, never a fallback to draft content. Converters do not
 classify HTTP status, merge API values into Terraform state, or establish
 optional-field ownership. Those decisions belong to the lifecycle runtime.
 
@@ -103,11 +112,16 @@ optional-field ownership. Those decisions belong to the lifecycle runtime.
 Generation supports scalar, object, list, set and map shapes, plus composed
 objects whose alternatives each select one distinct property. Framework enforces
 exclusive alternatives; catalog defaults can configure children within the
-selected alternative. Recursive schemas, ambiguous unions, and objects mixing
+selected alternative. Nested overrides can rename or exclude properties, and
+restrict configurable values using standard Framework validators. A recursive
+schema needs explicit nested exclusions that produce a finite supported shape;
+approval procedures expose one fallback, matching the API's supported depth.
+Unbounded recursive schemas, ambiguous unions, and objects mixing
 declared fields with arbitrary additional properties fail with an entry/field
 diagnostic. No JSON-string or
-dynamic fallback silently changes the HCL contract. Recursive approval
-procedures still need a supported recursive representation.
+dynamic fallback silently changes the HCL contract. Terraform discards extra
+properties during nested object conversion: exclusion removes a field from
+schema, state and requests, but cannot guarantee an error for an extra HCL key.
 
 `internal/tfruntime` supplies CRUD, authoritative read-back, known-ID data-source
 reads, import and declarative state upgrades. It calls the generated bindings and
@@ -121,8 +135,8 @@ fail. A failed update/read retains prior identity; only a resource-read 404 remo
 state. A data-source 404 is an error, while a delete 404 completes deletion.
 Data-source reads reject responses that change a configured lookup input.
 Mutations are not replayed automatically. Correct backend error classification
-is required: the custom-service Get handler must distinguish missing rows from
-database failures before this integration is released.
+is required: verify the custom-service Get fix distinguishing missing rows from
+database failures is deployed before this integration is released.
 
 See [Successor lifecycle and migration](successor-lifecycle.md) for compatibility
 and release boundaries. Publication, skill and grant API prerequisites remain in
@@ -142,7 +156,7 @@ See [acceptance testing](../internal/acceptance/README.md) for setup and boundar
 
 ```sh
 go test -mod=readonly -race ./internal/tfgen/... ./internal/tfruntime/... ./internal/apijson/... ./cmd/tfgen/...
-go test -mod=readonly ./internal/acceptance -count=1
+go test -mod=readonly ./internal/acceptance -run '^TestTerraform' -count=1 -timeout=15m
 go test -mod=readonly ./...
 go build -mod=readonly ./...
 ./scripts/generate-client --check

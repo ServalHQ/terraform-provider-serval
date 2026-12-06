@@ -93,7 +93,9 @@ objects are represented.
 from each earlier version to the current schema. Each `state_upgrades` entry
 declares `from_version`. `renames` moves root attributes; `moves` maps
 dot-separated nested attribute paths; `json_decodes` converts legacy JSON
-strings at explicit paths into typed values. Empty mappings allow schema
+strings at explicit paths into typed values. `removals` explicitly drops obsolete
+root attributes, such as publication flags that are no longer configurable.
+Empty mappings allow schema
 additions. The compiler rejects missing version coverage, unknown targets,
 ambiguous paths and changes to the identity attribute.
 
@@ -101,7 +103,9 @@ The generated upgrader preserves identity and rejects collisions, malformed
 values and unmapped old attributes. Framework fills missing new attributes with
 null and validates the resulting state. Upgrades change stored state, not HCL
 or remote objects. Customers must update renamed configuration arguments
-separately. Arbitrary transformations and field removal are unsupported.
+separately. Arbitrary transformations and nested field removals are unsupported.
+Removal of identity or a current field is rejected; undeclared old fields remain
+errors rather than being silently discarded.
 
 ## Field inference and overrides
 
@@ -120,6 +124,10 @@ infer required read inputs and computed outputs.
 | `collection: list` / `set` | Terraform ordering semantics; arrays default to lists |
 | `sensitive: true` | Terraform sensitivity metadata, not encryption or inspection redaction |
 | `default` | Typed default for optional_computed fields, validated against API inputs |
+| `allowed_values` | Explicit subset of API-valid string values, enforced by Framework's enum validator |
+| `minimum` | Integer lower bound, enforced by Framework's range validator |
+| `require_configuration: true` | Nested optional-computed field must be explicitly configured when its parent object is configured; no default is applied |
+| `use_state_for_unknown: true` | Root computed or optional-computed resource field retains known state during planning; use only when the API leaves it unchanged on unrelated updates |
 
 A configurable field without an update mapping must explicitly require
 replacement. A configurable field also needs a create mapping and a readback
@@ -162,16 +170,48 @@ Paths are arrays of exact JSON property names, not expressions. API request
 schemas remain attached to operations, including cross-field compositions;
 per-field mappings are not a substitute for validating complete requests.
 
+`response.null_view: empty` treats a missing/null terminal view as an empty
+object only when its containing envelope exists. Published configuration uses
+this with `[publishedConfiguration, data]` and root identity mappings. An absent
+envelope still errors, so an unsupported endpoint cannot silently return drafts.
+
 ## Presence and readback
 
-Nested `fields` use API property names and support `mode`, `default`, `collection`
-and further `fields`. On arrays or maps, nested fields apply to properties inside
-each object element. Nested renames, exclusions, replacement and sensitivity
-settings currently fail explicitly. For example, unordered linked-role IDs use
+Nested `fields` use API property names and support `name`, `exclude`, `mode`,
+`default`, `collection`, `allowed_values`, `minimum`, `require_configuration` and further `fields`. On
+arrays or maps, nested fields apply to properties inside each object element.
+Nested replacement and sensitivity settings currently fail explicitly. Required
+API inputs and exclusive variant members cannot be excluded. For example, unordered linked-role IDs use
 `provisioningMethod.fields.linkedRoles.fields.linkedRoleIds.collection: set`.
-Writable nested fields cannot be changed to computed-only, and nested
-`optional_computed` overrides require an explicit non-null default. These limits
+Writable nested fields cannot be changed to computed-only. Nested
+`optional_computed` overrides require either an explicit non-null default or
+`require_configuration: true` without a default. These limits
 avoid accepting metadata that the current request conversion cannot honor.
+Exclusions can terminate recursive API schemas at an explicit supported boundary.
+They remove fields from generated schemas and wire mappings; Terraform's object
+conversion may silently discard extra nested HCL keys before provider validation.
+
+Use explicit configuration for children whose defaults could overwrite an
+omitted parent or change set-element identity. For example:
+
+```yaml
+owners:
+  mode: optional_computed
+  fields:
+    userIds: {mode: optional_computed, collection: set, require_configuration: true}
+    groupIds: {mode: optional_computed, collection: set, require_configuration: true}
+```
+
+The generator uses Framework's `objectvalidator.AlsoRequires` on the parent.
+Omitting `owners` accepts the API's ownership state; configuring it requires both
+sets, including explicit empty sets to clear them. Unknown references remain
+valid during planning. There is no custom default planner or ownership store.
+
+For a field whose API value is stable on unrelated updates,
+`use_state_for_unknown` maps to the Framework's typed plan modifier. It is an
+explicit API behavior contract, not inferred from a read schema, and cannot be
+combined with a default. The Framework 1.15.1 patch preserves known null values
+as well as non-null values. Unknown configuration references remain unknown.
 
 Inferred input presence omits optional inputs, requires required inputs, rejects
 JSON null, and sends explicit empty values. URL path parameters reject empty
@@ -205,7 +245,8 @@ dynamic Terraform projection, retaining the original schema and references.
 Unresolved references, inline cycles, ambiguous property definitions and
 unsupported advanced schemas fail explicitly. The generator supports typed
 objects for distinct one-field alternatives, including their nested defaults
-and unordered collections. General recursive conversions remain future work.
+and unordered collections. Explicit nested exclusions can produce finite typed
+projections of recursive schemas. General recursive conversions remain unsupported.
 
 ## Coverage and remaining work
 

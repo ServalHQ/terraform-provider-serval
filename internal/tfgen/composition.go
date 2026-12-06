@@ -9,8 +9,18 @@ import (
 )
 
 func staticProjection(value *catalog.TerraformType) (*catalog.TerraformType, error) {
+	return staticProjectionWithFields(value, nil)
+}
+
+func staticProjectionWithFields(value *catalog.TerraformType, fields map[string]catalog.CompiledFieldOverride) (*catalog.TerraformType, error) {
 	if value.Kind != "dynamic" {
 		return value, nil
+	}
+	if len(fields) > 0 && value.Schema != nil {
+		if _, err := objectVariantGroups(value.Schema); err != nil {
+			return nil, err
+		}
+		return catalog.ObjectProjection(value.Schema)
 	}
 	if value.Schema == nil || len(value.Schema.AllOf)+len(value.Schema.OneOf)+len(value.Schema.AnyOf) == 0 {
 		return nil, fmt.Errorf("dynamic or recursive schema requires an explicit supported projection")

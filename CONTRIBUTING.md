@@ -147,8 +147,9 @@ caching, concurrency, cancellation, retry boundaries and real generated calls.
 Run `./scripts/generate-terraform` after changing `terraform.yaml`, its pinned
 OpenAPI input, or the Terraform generator. Commit the generated output alongside
 the inputs. `./scripts/generate-terraform --check` detects drift without writing;
-`--capabilities` reports support across the full catalog. The initial generated
-artifacts cover custom service and user-by-ID, alongside the existing provider.
+`--capabilities` reports structural support across the full catalog. Generated
+artifacts cover all 13 managed resources and 16 known-ID data sources. Matching
+legacy registrations are replaced; release cleanup and API prerequisites remain.
 See [Terraform code generation](docs/terraform-generation.md) for the input/output
 contract, shared-library reuse and tests.
 

@@ -3,10 +3,35 @@
 package generatedtf
 
 import (
+	datasources_access_policy "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/access_policy"
+	datasources_access_profile "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/access_profile"
+	datasources_access_profile_grant "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/access_profile_grant"
+	datasources_access_request "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/access_request"
+	datasources_app_instance "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/app_instance"
+	datasources_app_resource "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/app_resource"
 	datasources_app_resource_role "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/app_resource_role"
+	datasources_approval_procedure "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/approval_procedure"
+	datasources_custom_service "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/custom_service"
+	datasources_form "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/form"
+	datasources_group "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/group"
+	datasources_skill "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/skill"
 	datasources_user "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/user"
+	datasources_workflow "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/workflow"
+	datasources_workflow_run "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/workflow_run"
+	datasources_workspace "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/workspace"
+	resources_access_policy "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/access_policy"
+	resources_access_profile "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/access_profile"
+	resources_access_profile_grant "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/access_profile_grant"
+	resources_app_instance "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/app_instance"
+	resources_app_resource "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/app_resource"
 	resources_app_resource_role "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/app_resource_role"
+	resources_approval_procedure "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/approval_procedure"
 	resources_custom_service "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/custom_service"
+	resources_form "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/form"
+	resources_group "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/group"
+	resources_skill "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/skill"
+	resources_workflow "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/workflow"
+	resources_workspace "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/workspace"
 	"github.com/ServalHQ/terraform-provider-serval/internal/tfruntime"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -14,13 +39,38 @@ import (
 
 func Resources(client *tfruntime.ClientHolder) map[string]func() resource.Resource {
 	return map[string]func() resource.Resource{
-		"app_resource_role": func() resource.Resource { return resources_app_resource_role.NewResource(client) },
-		"custom_service":    func() resource.Resource { return resources_custom_service.NewResource(client) },
+		"access_policy":        func() resource.Resource { return resources_access_policy.NewResource(client) },
+		"access_profile":       func() resource.Resource { return resources_access_profile.NewResource(client) },
+		"access_profile_grant": func() resource.Resource { return resources_access_profile_grant.NewResource(client) },
+		"app_instance":         func() resource.Resource { return resources_app_instance.NewResource(client) },
+		"app_resource":         func() resource.Resource { return resources_app_resource.NewResource(client) },
+		"app_resource_role":    func() resource.Resource { return resources_app_resource_role.NewResource(client) },
+		"approval_procedure":   func() resource.Resource { return resources_approval_procedure.NewResource(client) },
+		"custom_service":       func() resource.Resource { return resources_custom_service.NewResource(client) },
+		"form":                 func() resource.Resource { return resources_form.NewResource(client) },
+		"group":                func() resource.Resource { return resources_group.NewResource(client) },
+		"skill":                func() resource.Resource { return resources_skill.NewResource(client) },
+		"workflow":             func() resource.Resource { return resources_workflow.NewResource(client) },
+		"workspace":            func() resource.Resource { return resources_workspace.NewResource(client) },
 	}
 }
 func DataSources(client *tfruntime.ClientHolder) map[string]func() datasource.DataSource {
 	return map[string]func() datasource.DataSource{
-		"app_resource_role": func() datasource.DataSource { return datasources_app_resource_role.NewDataSource(client) },
-		"user":              func() datasource.DataSource { return datasources_user.NewDataSource(client) },
+		"access_policy":        func() datasource.DataSource { return datasources_access_policy.NewDataSource(client) },
+		"access_profile":       func() datasource.DataSource { return datasources_access_profile.NewDataSource(client) },
+		"access_profile_grant": func() datasource.DataSource { return datasources_access_profile_grant.NewDataSource(client) },
+		"access_request":       func() datasource.DataSource { return datasources_access_request.NewDataSource(client) },
+		"app_instance":         func() datasource.DataSource { return datasources_app_instance.NewDataSource(client) },
+		"app_resource":         func() datasource.DataSource { return datasources_app_resource.NewDataSource(client) },
+		"app_resource_role":    func() datasource.DataSource { return datasources_app_resource_role.NewDataSource(client) },
+		"approval_procedure":   func() datasource.DataSource { return datasources_approval_procedure.NewDataSource(client) },
+		"custom_service":       func() datasource.DataSource { return datasources_custom_service.NewDataSource(client) },
+		"form":                 func() datasource.DataSource { return datasources_form.NewDataSource(client) },
+		"group":                func() datasource.DataSource { return datasources_group.NewDataSource(client) },
+		"skill":                func() datasource.DataSource { return datasources_skill.NewDataSource(client) },
+		"user":                 func() datasource.DataSource { return datasources_user.NewDataSource(client) },
+		"workflow":             func() datasource.DataSource { return datasources_workflow.NewDataSource(client) },
+		"workflow_run":         func() datasource.DataSource { return datasources_workflow_run.NewDataSource(client) },
+		"workspace":            func() datasource.DataSource { return datasources_workspace.NewDataSource(client) },
 	}
 }

@@ -25,6 +25,7 @@ type StateUpgrade struct {
 	Renames     map[string]string `yaml:"renames,omitempty" json:"renames,omitempty"`
 	Moves       map[string]string `yaml:"moves,omitempty" json:"moves,omitempty"`
 	JSONDecodes [][]string        `yaml:"json_decodes,omitempty" json:"json_decodes,omitempty"`
+	Removals    []string          `yaml:"removals,omitempty" json:"removals,omitempty"`
 }
 
 type Constraint struct {
@@ -48,14 +49,18 @@ type Lookup struct {
 }
 
 type Attribute struct {
-	Name            string               `yaml:"name,omitempty"`
-	Exclude         bool                 `yaml:"exclude,omitempty"`
-	Mode            string               `yaml:"mode"`
-	RequiresReplace bool                 `yaml:"requires_replace,omitempty"`
-	Sensitive       bool                 `yaml:"sensitive,omitempty"`
-	Collection      string               `yaml:"collection,omitempty"`
-	Default         yaml.Node            `yaml:"default,omitempty"`
-	Fields          map[string]Attribute `yaml:"fields,omitempty"`
+	Name                 string               `yaml:"name,omitempty"`
+	Exclude              bool                 `yaml:"exclude,omitempty"`
+	Mode                 string               `yaml:"mode"`
+	RequiresReplace      bool                 `yaml:"requires_replace,omitempty"`
+	RequireConfiguration bool                 `yaml:"require_configuration,omitempty"`
+	UseStateForUnknown   bool                 `yaml:"use_state_for_unknown,omitempty"`
+	Sensitive            bool                 `yaml:"sensitive,omitempty"`
+	Collection           string               `yaml:"collection,omitempty"`
+	Default              yaml.Node            `yaml:"default,omitempty"`
+	AllowedValues        []string             `yaml:"allowed_values,omitempty"`
+	Minimum              *int64               `yaml:"minimum,omitempty"`
+	Fields               map[string]Attribute `yaml:"fields,omitempty"`
 }
 
 type Operations struct {
@@ -90,6 +95,7 @@ type Presence struct {
 type Response struct {
 	Status     string              `yaml:"status"`
 	Path       []string            `yaml:"path,omitempty"`
+	NullView   string              `yaml:"null_view,omitempty"`
 	Fields     map[string][]string `yaml:"fields"`
 	RootFields map[string][]string `yaml:"root_fields,omitempty"`
 }

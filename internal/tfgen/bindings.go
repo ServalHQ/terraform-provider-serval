@@ -31,7 +31,9 @@ func renderBindings(item entry, metadata Metadata) ([]byte, error) {
 			return nil, fmt.Errorf("%s: %w", operation.Role, err)
 		}
 		if operation.Response != nil {
-			renderResponse(&functions, operation)
+			if err := renderResponse(&functions, item, operation); err != nil {
+				return nil, fmt.Errorf("%s response: %w", operation.Role, err)
+			}
 		}
 	}
 	var output strings.Builder
@@ -90,7 +92,7 @@ func renderOperation(output *strings.Builder, item entry, operation catalog.Comp
 		} else {
 			field := GoName(input.Attribute)
 			fmt.Fprintf(output, "present%d := !model.%s.IsNull()\nif override, exists := presence[%q]; exists { present%d = override }\n", index, field, input.Attribute, index)
-			projection, err := renderProjection(input.Type)
+			projection, err := renderProjection(input.Type, attributeFields(item, input.Attribute))
 			if err != nil {
 				return fmt.Errorf("%s: %w", label, err)
 			}
@@ -151,41 +153,67 @@ func renderOperation(output *strings.Builder, item entry, operation catalog.Comp
 	return nil
 }
 
-func renderResponse(output *strings.Builder, operation catalog.CompiledOperation) {
+func renderResponse(output *strings.Builder, item entry, operation catalog.CompiledOperation) error {
 	fmt.Fprintf(output, "\nfunc Decode%s(data json.RawMessage, inputs Model) (Model, error) {\nresult := inputs\n", GoName(operation.Role))
-	fmt.Fprintf(output, "view, found, err := apijson.GetPath(data, %s)\n", stringSlice(operation.Response.Path))
-	fmt.Fprintln(output, `if err != nil || !found { return Model{}, fmt.Errorf("API response is missing its configured object view") }`)
-	fmt.Fprintln(output, `var object map[string]json.RawMessage; if err := json.Unmarshal(view, &object); err != nil || object == nil { return Model{}, fmt.Errorf("API response view must be an object") }`)
+	view := "_"
+	if slices.ContainsFunc(operation.Response.Fields, func(field catalog.CompiledField) bool { return !field.FromRoot }) {
+		view = "view"
+	}
+	fmt.Fprintf(output, "%s, err := apijson.ObjectView(data, %s, %t)\n", view, stringSlice(operation.Response.Path), operation.Response.NullView == "empty")
+	fmt.Fprintln(output, `if err != nil { return Model{}, err }`)
 	for index, field := range operation.Response.Fields {
-		path := slices.Clone(field.Path)
-		if !field.FromRoot {
-			path = append(slices.Clone(operation.Response.Path), path...)
+		projection, err := renderResponseProjection(field.Type, attributeFields(item, field.Attribute))
+		if err != nil {
+			return fmt.Errorf("%s: %w", field.Attribute, err)
 		}
-		fmt.Fprintf(output, "raw%d, exists%d, err := apijson.GetPath(data, %s)\n", index, index, stringSlice(path))
+		source := "view"
+		if field.FromRoot {
+			source = "data"
+		}
+		fmt.Fprintf(output, "raw%d, exists%d, err := apijson.GetPath(%s, %s)\n", index, index, source, stringSlice(field.Path))
 		fmt.Fprintf(output, "if err != nil { return Model{}, fmt.Errorf(%q, err) }\n", field.Attribute+": %w")
 		fmt.Fprintf(output, "if !exists%d { raw%d = json.RawMessage(\"null\") }\n", index, index)
-		fmt.Fprintf(output, "if err := apijson.DecodeValue(raw%d, &result.%s); err != nil { return Model{}, fmt.Errorf(%q, err) }\n", index, GoName(field.Attribute), field.Attribute+": %w")
+		if projection == "nil" {
+			fmt.Fprintf(output, "if err := apijson.DecodeValue(raw%d, &result.%s); err != nil { return Model{}, fmt.Errorf(%q, err) }\n", index, GoName(field.Attribute), field.Attribute+": %w")
+		} else {
+			fmt.Fprintf(output, "if err := apijson.DecodeResponseValue(raw%d, &result.%s, %s); err != nil { return Model{}, fmt.Errorf(%q, err) }\n", index, GoName(field.Attribute), projection, field.Attribute+": %w")
+		}
 	}
 	fmt.Fprintln(output, "return result, nil\n}")
+	return nil
 }
 
-func renderProjection(value *catalog.TerraformType) (string, error) {
-	return renderProjectionActive(value, map[*openapi3.Schema]bool{})
+func attributeFields(item entry, name string) map[string]catalog.CompiledFieldOverride {
+	for _, attribute := range item.attributes {
+		if attribute.Name == name {
+			return attribute.Fields
+		}
+	}
+	return nil
 }
 
-func renderProjectionActive(value *catalog.TerraformType, active map[*openapi3.Schema]bool) (string, error) {
+func renderProjection(value *catalog.TerraformType, fields ...map[string]catalog.CompiledFieldOverride) (string, error) {
+	var overrides map[string]catalog.CompiledFieldOverride
+	if len(fields) > 0 {
+		overrides = fields[0]
+	}
+	return renderProjectionActive(value, overrides, map[*openapi3.Schema]bool{})
+}
+
+func renderProjectionActive(value *catalog.TerraformType, overrides map[string]catalog.CompiledFieldOverride, active map[*openapi3.Schema]bool) (string, error) {
 	if value == nil {
 		return "nil", fmt.Errorf("missing input type")
 	}
 	if value.Schema != nil {
-		if active[value.Schema] {
+		if active[value.Schema] && len(overrides) == 0 {
 			return "", fmt.Errorf("recursive input requires an explicit supported projection")
 		}
+		schema, previous := value.Schema, active[value.Schema]
 		active[value.Schema] = true
-		defer delete(active, value.Schema)
+		defer func() { active[schema] = previous }()
 	}
 	var err error
-	value, err = staticProjection(value)
+	value, err = staticProjectionWithFields(value, overrides)
 	if err != nil {
 		return "", err
 	}
@@ -200,7 +228,7 @@ func renderProjectionActive(value *catalog.TerraformType, active map[*openapi3.S
 	switch value.Kind {
 	case "string", "boolean", "integer", "number":
 	case "array":
-		child, err := renderProjectionActive(value.Items, active)
+		child, err := renderProjectionActive(value.Items, overrides, active)
 		if err != nil {
 			return "", err
 		}
@@ -210,7 +238,7 @@ func renderProjectionActive(value *catalog.TerraformType, active map[*openapi3.S
 			return "", fmt.Errorf("mixed object properties and additional properties are unsupported")
 		}
 		if value.AdditionalProperties != nil {
-			child, err := renderProjectionActive(value.AdditionalProperties, active)
+			child, err := renderProjectionActive(value.AdditionalProperties, overrides, active)
 			if err != nil {
 				return "", err
 			}
@@ -218,6 +246,12 @@ func renderProjectionActive(value *catalog.TerraformType, active map[*openapi3.S
 		} else {
 			var properties []string
 			for _, property := range value.Properties {
+				if overrides[property.Name].Exclude {
+					if property.Required {
+						return "", fmt.Errorf("%s: required API fields cannot be excluded", property.Name)
+					}
+					continue
+				}
 				propertySchema, err := effectiveTypeSchema(property.Type)
 				if err != nil {
 					return "", fmt.Errorf("%s: %w", property.Name, err)
@@ -225,12 +259,12 @@ func renderProjectionActive(value *catalog.TerraformType, active map[*openapi3.S
 				if propertySchema != nil && propertySchema.ReadOnly {
 					continue
 				}
-				child, err := renderProjectionActive(property.Type, active)
+				child, err := renderProjectionActive(property.Type, overrides[property.Name].Fields, active)
 				if err != nil {
 					return "", fmt.Errorf("%s: %w", property.Name, err)
 				}
 				nullable := propertySchema != nil && propertySchema.PermitsNull()
-				properties = append(properties, fmt.Sprintf("%q:{Name:%q, Required:%t, Nullable:%t, Projection:%s}", TerraformName(property.Name), property.Name, property.Required, nullable, child))
+				properties = append(properties, fmt.Sprintf("%q:{Name:%q, Required:%t, Nullable:%t, Projection:%s}", overrides[property.Name].TerraformName(property.Name), property.Name, property.Required, nullable, child))
 			}
 			fields = append(fields, "Fields:map[string]apijson.ProjectionField{"+strings.Join(properties, ",")+"}")
 		}

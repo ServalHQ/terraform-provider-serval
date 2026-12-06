@@ -76,8 +76,8 @@ func TestRejectInvalidNestedFieldOverrides(t *testing.T) {
 		{"wrong casing", map[string]Attribute{"role_ids": {Collection: "set"}}, "does not match an API property"},
 		{"invalid collection", map[string]Attribute{"roleIds": {Collection: "bag"}}, "collection must be list or set"},
 		{"scalar child", map[string]Attribute{"roleIds": {Fields: map[string]Attribute{"missing": {Collection: "set"}}}}, "nested fields require object properties"},
-		{"rename", map[string]Attribute{"roleIds": {Name: "ids"}}, "currently support only"},
-		{"exclude", map[string]Attribute{"roleIds": {Exclude: true}}, "currently support only"},
+		{"invalid rename", map[string]Attribute{"roleIds": {Name: "Invalid"}}, "Terraform attribute name"},
+		{"excluded with mode", map[string]Attribute{"roleIds": {Exclude: true, Mode: "optional"}}, "excluded nested fields cannot have other settings"},
 		{"mode", map[string]Attribute{"roleIds": {Mode: "invalid"}}, "mode must be"},
 		{"unknown computed", map[string]Attribute{"roleIds": {Mode: "optional_computed"}}, "require an explicit default"},
 		{"default mode", map[string]Attribute{"roleIds": {Default: yaml.Node{Kind: yaml.SequenceNode, Tag: "!!seq"}}}, "defaults require optional_computed"},
@@ -90,5 +90,85 @@ func TestRejectInvalidNestedFieldOverrides(t *testing.T) {
 				t.Fatalf("expected %q, got %v", test.want, err)
 			}
 		})
+	}
+}
+
+func TestNestedExclusionsPreserveSchemaAndRejectRequiredInputs(t *testing.T) {
+	for _, test := range []struct {
+		name     string
+		required bool
+		variant  bool
+	}{
+		{name: "optional"}, {name: "required input", required: true}, {name: "variant", variant: true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			definition, spec := nestedFieldFixture(t)
+			method := definition.Resources["example"].Attributes["method"]
+			if test.variant {
+				method.Fields = map[string]Attribute{"linked": {Exclude: true}}
+			} else {
+				method.Fields = map[string]Attribute{"linked": {Fields: map[string]Attribute{"roleIds": {Exclude: true}}}}
+			}
+			definition.Resources["example"].Attributes["method"] = method
+			body := spec.Paths.Value("/examples").Post.RequestBody.Value.Content["application/json"].Schema.Value
+			if test.required {
+				copy := *body.Properties["method"].Value
+				copy.OneOf = append(openapi3.SchemaRefs(nil), copy.OneOf...)
+				branch := *copy.OneOf[0].Value
+				branch.Properties = map[string]*openapi3.SchemaRef{"linked": {Value: openapi3.NewObjectSchema().WithProperty("roleIds", openapi3.NewArraySchema().WithItems(openapi3.NewStringSchema())).WithRequired([]string{"roleIds"})}}
+				copy.OneOf[0] = &openapi3.SchemaRef{Value: &branch}
+				body.Properties["method"] = &openapi3.SchemaRef{Value: &copy}
+			}
+			compiled, err := Compile(context.Background(), definition, spec)
+			if test.required || test.variant {
+				if err == nil || !strings.Contains(err.Error(), "cannot be excluded") {
+					t.Fatalf("required/variant exclusion accepted: %v", err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			field := inferredAttribute(t, compiled.Resources[0], "method")
+			if !field.Fields["linked"].Fields["roleIds"].Exclude {
+				t.Fatal("exclusion lost")
+			}
+			if body.Properties["method"].Value.OneOf[0].Value.Properties["linked"].Value.Properties["roleIds"] == nil {
+				t.Fatal("original API schema mutated")
+			}
+		})
+	}
+}
+
+func TestNestedRenameMetadataAndCollisions(t *testing.T) {
+	definition, spec := nestedFieldFixture(t)
+	field := definition.Resources["example"].Attributes["method"]
+	field.Fields["linked"] = Attribute{Name: "linked_objects", Fields: map[string]Attribute{"roleIds": {Name: "target_ids"}}}
+	definition.Resources["example"].Attributes["method"] = field
+	compiled, err := Compile(context.Background(), definition, spec)
+	if err != nil {
+		t.Fatal(err)
+	}
+	attribute := inferredAttribute(t, compiled.Resources[0], "method")
+	if attribute.Fields["linked"].Name != "linked_objects" || attribute.Fields["linked"].Fields["roleIds"].Name != "target_ids" {
+		t.Fatal("nested renames lost")
+	}
+	field.Fields["linked"] = Attribute{Name: "manual"}
+	definition.Resources["example"].Attributes["method"] = field
+	if _, err := Compile(context.Background(), definition, spec); err == nil || !strings.Contains(err.Error(), "collides") {
+		t.Fatalf("nested name collision accepted: %v", err)
+	}
+}
+
+func TestMigrationPathsHonorNestedRenamesAndExclusions(t *testing.T) {
+	shape, err := ObjectProjection(openapi3.NewObjectSchema().WithProperty("oldName", openapi3.NewObjectSchema().WithProperty("hidden", openapi3.NewStringSchema()).WithProperty("keep", openapi3.NewStringSchema())))
+	if err != nil {
+		t.Fatal(err)
+	}
+	attributes := []CompiledAttribute{{Name: "root", Type: shape, Fields: map[string]CompiledFieldOverride{"oldName": {Name: "new_name", Fields: map[string]CompiledFieldOverride{"hidden": {Exclude: true}}}}}}
+	for path, want := range map[string]bool{"root.new_name.keep": true, "root.old_name.keep": false, "root.new_name.hidden": false} {
+		if got := migrationPathExists(attributes, strings.Split(path, ".")); got != want {
+			t.Fatalf("%s: got %t, want %t", path, got, want)
+		}
 	}
 }
