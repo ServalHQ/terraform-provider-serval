@@ -1,7 +1,8 @@
 # Successor lifecycle and migration
 
-The generated `serval_custom_service` resource and known-ID `serval_user` data
-source now run through the shared lifecycle runtime. Other registrations retain
+The generated `serval_custom_service` and `serval_app_resource_role` resources,
+plus known-ID `serval_user` and `serval_app_resource_role` data sources, run through
+the shared lifecycle runtime. Other registrations retain
 their existing implementations. This is an implementation slice for the next
 major provider version, not a compatible patch release of the existing provider.
 
@@ -42,6 +43,39 @@ create users or list/filter users. Legacy email/`find_one_by` lookup configurati
 is not accepted by this schema. Selector-based compatibility must be resolved in
 the planned lookup work before a customer rollout; no single-page lookup is
 silently substituted.
+
+## App resource roles
+
+```hcl
+data "serval_app_resource_role" "member" {
+  id = "existing-synced-member-role-id"
+}
+
+resource "serval_app_resource_role" "aws_admin" {
+  resource_id      = "existing-aws-resource-id"
+  name             = "Account administrator"
+  requests_enabled = true
+  provisioning_method = {
+    linked_roles = { linked_role_ids = [data.serval_app_resource_role.member.id] }
+  }
+}
+```
+
+The data source reads the synced role. Terraform owns the separate role and its
+link. Provisioning variants are typed nested objects; switching variants uses
+the same update operation and retains the role ID. The API validates connector
+capabilities, references and ownership.
+
+Omit `access_policy_id` to inherit the parent policy; removing an override clears
+it. Remove `external_id` to clear it, use `description = ""` to clear the
+description, and `owners = []` to remove direct owners. Omitting owners leaves
+them unmanaged. Changing `resource_id` or a configured `scoped_id` replaces the
+role; leaving `scoped_id` unconfigured lets the API assign it.
+
+Version-0 state upgrades convert `builtin_workflow` from a JSON string to an
+object and move manual `assignees` into `named_assignees.assignees`. Update HCL
+to these current API shapes. State upgrades preserve the existing role ID and
+make no API writes.
 
 ## Errors and release prerequisites
 

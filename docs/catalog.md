@@ -91,16 +91,17 @@ objects are represented.
 
 `schema_version` defaults to zero. A higher version requires one direct upgrade
 from each earlier version to the current schema. Each `state_upgrades` entry
-declares `from_version` and an optional `renames` mapping of old root Terraform
-attribute names to current names. Empty mappings allow schema additions without
-renames. The compiler rejects duplicate versions, missing version coverage,
-unknown targets, colliding renames and changes to the identity attribute.
+declares `from_version`. `renames` moves root attributes; `moves` maps
+dot-separated nested attribute paths; `json_decodes` converts legacy JSON
+strings at explicit paths into typed values. Empty mappings allow schema
+additions. The compiler rejects missing version coverage, unknown targets,
+ambiguous paths and changes to the identity attribute.
 
-The generated upgrader preserves existing values, renames declared attributes
-and initializes newly added attributes to null. Framework validates the result
-against the current state type. An upgrade does not call PAPI or rewrite HCL:
-customers must update renamed configuration arguments separately. Type changes,
-field removal and value transformations are outside this initial contract.
+The generated upgrader preserves identity and rejects collisions, malformed
+values and unmapped old attributes. Framework fills missing new attributes with
+null and validates the resulting state. Upgrades change stored state, not HCL
+or remote objects. Customers must update renamed configuration arguments
+separately. Arbitrary transformations and field removal are unsupported.
 
 ## Field inference and overrides
 
@@ -163,19 +164,31 @@ per-field mappings are not a substitute for validating complete requests.
 
 ## Presence and readback
 
+Nested `fields` use API property names and support `mode`, `default`, `collection`
+and further `fields`. On arrays or maps, nested fields apply to properties inside
+each object element. Nested renames, exclusions, replacement and sensitivity
+settings currently fail explicitly. For example, unordered linked-role IDs use
+`provisioningMethod.fields.linkedRoles.fields.linkedRoleIds.collection: set`.
+Writable nested fields cannot be changed to computed-only, and nested
+`optional_computed` overrides require an explicit non-null default. These limits
+avoid accepting metadata that the current request conversion cannot honor.
+
 Inferred input presence omits optional inputs, requires required inputs, rejects
 JSON null, and sends explicit empty values. URL path parameters reject empty
-values. Explicit policies can change `omitted` (`omit`/`error`), `"null"`
+values. Explicit policies can change `omitted` (`omit`/`error`/`clear`), `"null"`
 (`reject`/`send`/`clear`), and `empty` (`send`/`reject`). A clear policy requires
 an API-valid `clear_value`; schema validation cannot prove that the server
-interprets it as clearing. False and zero are values, not absence.
+interprets it as clearing. `omitted: clear` sends that value even when the field
+is absent, such as when creation must explicitly select the API's cleared state
+instead of its omission default. False and zero are values, not absence.
 
 These are wire policies. Terraform normally represents both omitted optional
-configuration and explicit HCL null as null. The later shared runtime must
-translate configuration, plan and state consistently, including whether removing
-a configured value clears it or relinquishes management. `optional_computed`
-alone does not establish that behavior. The compiler does not implement
-unknown-value handling, defaults at plan time or lifecycle readback.
+configuration and explicit HCL null as null. The shared runtime clears a removed
+`optional` field when its binding declares `null: clear` or `omitted: clear`;
+otherwise it rejects an unrepresentable removal. Omission of `optional_computed` fields
+relinquishes configuration of the field and accepts the API value. Explicit
+empty collections remain available when the API uses them to clear membership
+or owners. Framework supplies defaults, unknown values and plan modification.
 
 ## Data sources and schema projections
 
@@ -190,8 +203,9 @@ discovery can traverse composed object views without merging API validation
 constraints. Heterogeneous variants and canonical recursive references use a
 dynamic Terraform projection, retaining the original schema and references.
 Unresolved references, inline cycles, ambiguous property definitions and
-unsupported advanced schemas fail explicitly. The next generator must implement
-and test dynamic conversions, as well as differing nested read/write views.
+unsupported advanced schemas fail explicitly. The generator supports typed
+objects for distinct one-field alternatives, including their nested defaults
+and unordered collections. General recursive conversions remain future work.
 
 ## Coverage and remaining work
 
@@ -202,6 +216,6 @@ memberships and approval delegations remain deferred.
 
 Compilation proves structural consistency with the pinned contract. It does
 not prove deployed API behavior, safe adoption, publication semantics, state
-migration or a clean Terraform plan. Generated Terraform code, shared callbacks,
-live lifecycle tests and export migration follow in separate PRs. Existing
-provider behavior is unchanged.
+migration or a clean Terraform plan. Selected resources now run generated code
+through shared callbacks; the coverage document tracks activation. Live
+customer-scenario tests and export migration remain separate work.

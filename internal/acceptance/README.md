@@ -6,6 +6,16 @@ write to a remote Serval deployment. It covers CRUD, import commands and import
 blocks, empty plans, replacement, drift, disappearance, legacy state upgrades,
 known-ID user reads, client-credentials authentication and failed refreshes.
 
+Role cases cover all provisioning variants, links to a read-only synced role,
+owner replacement, optional-field clearing, import, legacy-state migration,
+unordered relationship responses, drift, scoped-ID and parent replacement, and
+identity retention after failed read-back or malformed create responses. The
+fixture models explicit-empty `accessPolicyId` on creation as inheritance and
+`includeDeleted=false` reads as excluding soft-deleted roles. Those additive PAPI
+behaviors must be deployed before the generated role resource is released.
+These tests exercise the real Terraform CLI and provider, not a live backend
+deployment.
+
 ```sh
 go test -mod=readonly ./internal/acceptance -run '^TestTerraform' -count=1
 ```

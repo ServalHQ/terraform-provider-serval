@@ -197,6 +197,22 @@ func objectProperties(schema *openapi3.Schema) (openapi3.Schemas, []string, erro
 	return collectObjectProperties(schema, map[*openapi3.Schema]bool{})
 }
 
+func ObjectProjection(schema *openapi3.Schema) (*TerraformType, error) {
+	properties, required, err := objectProperties(schema)
+	if err != nil {
+		return nil, err
+	}
+	result := &TerraformType{Kind: "object", Schema: schema}
+	for _, name := range sortedKeys(properties) {
+		child, err := projectTypeRef(properties[name], map[*openapi3.Schema]bool{schema: true}, map[string]bool{})
+		if err != nil {
+			return nil, fmt.Errorf("property %q: %w", name, err)
+		}
+		result.Properties = append(result.Properties, Property{Name: name, Required: slices.Contains(required, name), Type: child})
+	}
+	return result, nil
+}
+
 func hasObjectShape(schema *openapi3.Schema, active map[*openapi3.Schema]bool) bool {
 	if schema == nil || active[schema] {
 		return false

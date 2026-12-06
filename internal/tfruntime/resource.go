@@ -23,7 +23,7 @@ type ResourceDefinition[M any] struct {
 	GetIdentity func(M) types.String
 	SetIdentity func(*M, types.String)
 	Version     int64
-	Upgrades    map[int64]map[string]string
+	Upgrades    map[int64]StateUpgrade
 	Create      Operation[M]
 	Read        Operation[M]
 	Update      Operation[M]

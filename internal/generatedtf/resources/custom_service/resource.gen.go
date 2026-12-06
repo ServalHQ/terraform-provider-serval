@@ -13,26 +13,26 @@ func NewResource(client *tfruntime.ClientHolder) resource.Resource {
 		Name: "custom_service", Schema: Schema, Validators: ConfigValidators,
 		Identity: "id", GetIdentity: func(model Model) types.String { return model.ID }, SetIdentity: func(model *Model, id types.String) { model.ID = id },
 		Version: 1,
-		Upgrades: map[int64]map[string]string{
-			0: {"team_id": "workspace_id"},
+		Upgrades: map[int64]tfruntime.StateUpgrade{
+			0: {Renames: map[string]string{"team_id": "workspace_id"}, Moves: map[string]string{}, JSONDecodes: [][]string{}},
 		},
 		Create: tfruntime.Operation[Model]{Call: Create, Decode: DecodeCreate, IdentityPath: []string{"data", "id"}, Fields: []tfruntime.Field{
-			{Name: "name", Mode: "required", Null: "reject", HasDefault: false},
-			{Name: "domain", Mode: "required", Null: "reject", HasDefault: false},
-			{Name: "scoped_id", Mode: "optional_computed", Null: "reject", HasDefault: false},
-			{Name: "workspace_id", Mode: "required", Null: "reject", HasDefault: false},
+			{Name: "name", Mode: "required", Omitted: "error", Null: "reject", HasDefault: false},
+			{Name: "domain", Mode: "required", Omitted: "error", Null: "reject", HasDefault: false},
+			{Name: "scoped_id", Mode: "optional_computed", Omitted: "omit", Null: "reject", HasDefault: false},
+			{Name: "workspace_id", Mode: "required", Omitted: "error", Null: "reject", HasDefault: false},
 		}},
 		Read: tfruntime.Operation[Model]{Call: Read, Decode: DecodeRead, IdentityPath: []string{"data", "id"}, Fields: []tfruntime.Field{
-			{Name: "id", Mode: "computed", Null: "reject", HasDefault: false},
+			{Name: "id", Mode: "computed", Omitted: "error", Null: "reject", HasDefault: false},
 		}},
 		Update: tfruntime.Operation[Model]{Call: Update, Decode: DecodeUpdate, IdentityPath: []string{"data", "id"}, Fields: []tfruntime.Field{
-			{Name: "name", Mode: "required", Null: "reject", HasDefault: false},
-			{Name: "domain", Mode: "required", Null: "reject", HasDefault: false},
-			{Name: "id", Mode: "computed", Null: "reject", HasDefault: false},
-			{Name: "scoped_id", Mode: "optional_computed", Null: "reject", HasDefault: false},
+			{Name: "name", Mode: "required", Omitted: "error", Null: "reject", HasDefault: false},
+			{Name: "domain", Mode: "required", Omitted: "error", Null: "reject", HasDefault: false},
+			{Name: "id", Mode: "computed", Omitted: "error", Null: "reject", HasDefault: false},
+			{Name: "scoped_id", Mode: "optional_computed", Omitted: "omit", Null: "reject", HasDefault: false},
 		}},
 		Delete: tfruntime.Operation[Model]{Call: Delete, Fields: []tfruntime.Field{
-			{Name: "id", Mode: "computed", Null: "reject", HasDefault: false},
+			{Name: "id", Mode: "computed", Omitted: "error", Null: "reject", HasDefault: false},
 		}},
 	})
 }

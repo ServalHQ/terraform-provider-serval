@@ -31,13 +31,21 @@ type CompiledDataSource struct {
 }
 
 type CompiledAttribute struct {
-	Name            string          `json:"name"`
-	Mode            string          `json:"mode"`
-	RequiresReplace bool            `json:"requires_replace,omitempty"`
-	Sensitive       bool            `json:"sensitive,omitempty"`
-	Collection      string          `json:"collection,omitempty"`
-	Default         json.RawMessage `json:"default,omitempty"`
-	Type            *TerraformType  `json:"type"`
+	Name            string                           `json:"name"`
+	Mode            string                           `json:"mode"`
+	RequiresReplace bool                             `json:"requires_replace,omitempty"`
+	Sensitive       bool                             `json:"sensitive,omitempty"`
+	Collection      string                           `json:"collection,omitempty"`
+	Default         json.RawMessage                  `json:"default,omitempty"`
+	Type            *TerraformType                   `json:"type"`
+	Fields          map[string]CompiledFieldOverride `json:"fields,omitempty"`
+}
+
+type CompiledFieldOverride struct {
+	Mode       string                           `json:"mode,omitempty"`
+	Collection string                           `json:"collection,omitempty"`
+	Default    json.RawMessage                  `json:"default,omitempty"`
+	Fields     map[string]CompiledFieldOverride `json:"fields,omitempty"`
 }
 
 type CompiledOperation struct {

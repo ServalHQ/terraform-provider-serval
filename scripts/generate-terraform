@@ -24,7 +24,7 @@ arguments=(-catalog terraform.yaml -operations "$temporary_directory/operations.
 if [[ "$mode" == "--capabilities" ]]; then
   arguments+=(-capabilities)
 else
-  arguments+=(-resources custom_service -data-sources user -output internal/generatedtf)
+  arguments+=(-resources custom_service,app_resource_role -data-sources user,app_resource_role -output internal/generatedtf)
   if [[ "$mode" == "--check" ]]; then
     arguments+=(-check)
   fi

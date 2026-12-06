@@ -23,6 +23,8 @@ type Resource struct {
 type StateUpgrade struct {
 	FromVersion int64             `yaml:"from_version" json:"from_version"`
 	Renames     map[string]string `yaml:"renames,omitempty" json:"renames,omitempty"`
+	Moves       map[string]string `yaml:"moves,omitempty" json:"moves,omitempty"`
+	JSONDecodes [][]string        `yaml:"json_decodes,omitempty" json:"json_decodes,omitempty"`
 }
 
 type Constraint struct {
@@ -46,13 +48,14 @@ type Lookup struct {
 }
 
 type Attribute struct {
-	Name            string    `yaml:"name,omitempty"`
-	Exclude         bool      `yaml:"exclude,omitempty"`
-	Mode            string    `yaml:"mode"`
-	RequiresReplace bool      `yaml:"requires_replace,omitempty"`
-	Sensitive       bool      `yaml:"sensitive,omitempty"`
-	Collection      string    `yaml:"collection,omitempty"`
-	Default         yaml.Node `yaml:"default,omitempty"`
+	Name            string               `yaml:"name,omitempty"`
+	Exclude         bool                 `yaml:"exclude,omitempty"`
+	Mode            string               `yaml:"mode"`
+	RequiresReplace bool                 `yaml:"requires_replace,omitempty"`
+	Sensitive       bool                 `yaml:"sensitive,omitempty"`
+	Collection      string               `yaml:"collection,omitempty"`
+	Default         yaml.Node            `yaml:"default,omitempty"`
+	Fields          map[string]Attribute `yaml:"fields,omitempty"`
 }
 
 type Operations struct {

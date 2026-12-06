@@ -755,6 +755,141 @@ func (e SvanalyticsPubapimodelsVariableType) Valid() bool {
 	}
 }
 
+// Defines values for SvauthModelsActorKind.
+const (
+	ACTORKINDDELEGATE     SvauthModelsActorKind = "ACTOR_KIND_DELEGATE"
+	ACTORKINDIMPERSONATOR SvauthModelsActorKind = "ACTOR_KIND_IMPERSONATOR"
+	ACTORKINDMACHINE      SvauthModelsActorKind = "ACTOR_KIND_MACHINE"
+	ACTORKINDPERSON       SvauthModelsActorKind = "ACTOR_KIND_PERSON"
+	ACTORKINDUNKNOWN      SvauthModelsActorKind = "ACTOR_KIND_UNKNOWN"
+	ACTORKINDUNSPECIFIED  SvauthModelsActorKind = "ACTOR_KIND_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the SvauthModelsActorKind enum.
+func (e SvauthModelsActorKind) Valid() bool {
+	switch e {
+	case ACTORKINDDELEGATE:
+		return true
+	case ACTORKINDIMPERSONATOR:
+		return true
+	case ACTORKINDMACHINE:
+		return true
+	case ACTORKINDPERSON:
+		return true
+	case ACTORKINDUNKNOWN:
+		return true
+	case ACTORKINDUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SvauthModelsActorStrength.
+const (
+	ACTORSTRENGTHAUTHENTICATED SvauthModelsActorStrength = "ACTOR_STRENGTH_AUTHENTICATED"
+	ACTORSTRENGTHNONE          SvauthModelsActorStrength = "ACTOR_STRENGTH_NONE"
+	ACTORSTRENGTHUNSPECIFIED   SvauthModelsActorStrength = "ACTOR_STRENGTH_UNSPECIFIED"
+	ACTORSTRENGTHUNVERIFIED    SvauthModelsActorStrength = "ACTOR_STRENGTH_UNVERIFIED"
+	ACTORSTRENGTHVOUCHED       SvauthModelsActorStrength = "ACTOR_STRENGTH_VOUCHED"
+)
+
+// Valid indicates whether the value is a known member of the SvauthModelsActorStrength enum.
+func (e SvauthModelsActorStrength) Valid() bool {
+	switch e {
+	case ACTORSTRENGTHAUTHENTICATED:
+		return true
+	case ACTORSTRENGTHNONE:
+		return true
+	case ACTORSTRENGTHUNSPECIFIED:
+		return true
+	case ACTORSTRENGTHUNVERIFIED:
+		return true
+	case ACTORSTRENGTHVOUCHED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SvauthModelsActorSurface.
+const (
+	ACTORSURFACEEMBED       SvauthModelsActorSurface = "ACTOR_SURFACE_EMBED"
+	ACTORSURFACEGOOGLECHAT  SvauthModelsActorSurface = "ACTOR_SURFACE_GOOGLE_CHAT"
+	ACTORSURFACENONE        SvauthModelsActorSurface = "ACTOR_SURFACE_NONE"
+	ACTORSURFACEPHONELINK   SvauthModelsActorSurface = "ACTOR_SURFACE_PHONE_LINK"
+	ACTORSURFACESLACK       SvauthModelsActorSurface = "ACTOR_SURFACE_SLACK"
+	ACTORSURFACETEAMS       SvauthModelsActorSurface = "ACTOR_SURFACE_TEAMS"
+	ACTORSURFACEUNSPECIFIED SvauthModelsActorSurface = "ACTOR_SURFACE_UNSPECIFIED"
+	ACTORSURFACEWEB         SvauthModelsActorSurface = "ACTOR_SURFACE_WEB"
+)
+
+// Valid indicates whether the value is a known member of the SvauthModelsActorSurface enum.
+func (e SvauthModelsActorSurface) Valid() bool {
+	switch e {
+	case ACTORSURFACEEMBED:
+		return true
+	case ACTORSURFACEGOOGLECHAT:
+		return true
+	case ACTORSURFACENONE:
+		return true
+	case ACTORSURFACEPHONELINK:
+		return true
+	case ACTORSURFACESLACK:
+		return true
+	case ACTORSURFACETEAMS:
+		return true
+	case ACTORSURFACEUNSPECIFIED:
+		return true
+	case ACTORSURFACEWEB:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SvauthModelsActorVia.
+const (
+	ACTORVIAAGENTJOB     SvauthModelsActorVia = "ACTOR_VIA_AGENT_JOB"
+	ACTORVIACLI          SvauthModelsActorVia = "ACTOR_VIA_CLI"
+	ACTORVIANONE         SvauthModelsActorVia = "ACTOR_VIA_NONE"
+	ACTORVIAOAUTHCLIENT  SvauthModelsActorVia = "ACTOR_VIA_OAUTH_CLIENT"
+	ACTORVIASCANNER      SvauthModelsActorVia = "ACTOR_VIA_SCANNER"
+	ACTORVIASUPPORT      SvauthModelsActorVia = "ACTOR_VIA_SUPPORT"
+	ACTORVIAUNSPECIFIED  SvauthModelsActorVia = "ACTOR_VIA_UNSPECIFIED"
+	ACTORVIAVIEWAS       SvauthModelsActorVia = "ACTOR_VIA_VIEW_AS"
+	ACTORVIAWORKFLOWCODE SvauthModelsActorVia = "ACTOR_VIA_WORKFLOW_CODE"
+	ACTORVIAXAACLIENT    SvauthModelsActorVia = "ACTOR_VIA_XAA_CLIENT"
+)
+
+// Valid indicates whether the value is a known member of the SvauthModelsActorVia enum.
+func (e SvauthModelsActorVia) Valid() bool {
+	switch e {
+	case ACTORVIAAGENTJOB:
+		return true
+	case ACTORVIACLI:
+		return true
+	case ACTORVIANONE:
+		return true
+	case ACTORVIAOAUTHCLIENT:
+		return true
+	case ACTORVIASCANNER:
+		return true
+	case ACTORVIASUPPORT:
+		return true
+	case ACTORVIAUNSPECIFIED:
+		return true
+	case ACTORVIAVIEWAS:
+		return true
+	case ACTORVIAWORKFLOWCODE:
+		return true
+	case ACTORVIAXAACLIENT:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for SvauthModelsTeamRole.
 const (
 	TEAMROLEAGENT             SvauthModelsTeamRole = "TEAM_ROLE_AGENT"
@@ -999,6 +1134,7 @@ func (e SveventPublicapiAlertGroupIncidentDecision) Valid() bool {
 const (
 	ALERTGROUPINCIDENTREASONACTIONABLE    SveventPublicapiAlertGroupIncidentReason = "ALERT_GROUP_INCIDENT_REASON_ACTIONABLE"
 	ALERTGROUPINCIDENTREASONCRITICALALERT SveventPublicapiAlertGroupIncidentReason = "ALERT_GROUP_INCIDENT_REASON_CRITICAL_ALERT"
+	ALERTGROUPINCIDENTREASONMANUAL        SveventPublicapiAlertGroupIncidentReason = "ALERT_GROUP_INCIDENT_REASON_MANUAL"
 	ALERTGROUPINCIDENTREASONNOISE         SveventPublicapiAlertGroupIncidentReason = "ALERT_GROUP_INCIDENT_REASON_NOISE"
 	ALERTGROUPINCIDENTREASONUNSPECIFIED   SveventPublicapiAlertGroupIncidentReason = "ALERT_GROUP_INCIDENT_REASON_UNSPECIFIED"
 )
@@ -1009,6 +1145,8 @@ func (e SveventPublicapiAlertGroupIncidentReason) Valid() bool {
 	case ALERTGROUPINCIDENTREASONACTIONABLE:
 		return true
 	case ALERTGROUPINCIDENTREASONCRITICALALERT:
+		return true
+	case ALERTGROUPINCIDENTREASONMANUAL:
 		return true
 	case ALERTGROUPINCIDENTREASONNOISE:
 		return true
@@ -2260,8 +2398,10 @@ func (e SvflowPubapimodelsApproverJustificationMode) Valid() bool {
 
 // Defines values for SvflowPubapimodelsFolderItemType.
 const (
+	FOLDERITEMTYPEAGENT       SvflowPubapimodelsFolderItemType = "FOLDER_ITEM_TYPE_AGENT"
 	FOLDERITEMTYPEFOLDER      SvflowPubapimodelsFolderItemType = "FOLDER_ITEM_TYPE_FOLDER"
 	FOLDERITEMTYPEFORM        SvflowPubapimodelsFolderItemType = "FOLDER_ITEM_TYPE_FORM"
+	FOLDERITEMTYPEFORMBLOCK   SvflowPubapimodelsFolderItemType = "FOLDER_ITEM_TYPE_FORM_BLOCK"
 	FOLDERITEMTYPEGUIDANCE    SvflowPubapimodelsFolderItemType = "FOLDER_ITEM_TYPE_GUIDANCE"
 	FOLDERITEMTYPEUNSPECIFIED SvflowPubapimodelsFolderItemType = "FOLDER_ITEM_TYPE_UNSPECIFIED"
 	FOLDERITEMTYPEWORKFLOW    SvflowPubapimodelsFolderItemType = "FOLDER_ITEM_TYPE_WORKFLOW"
@@ -2270,9 +2410,13 @@ const (
 // Valid indicates whether the value is a known member of the SvflowPubapimodelsFolderItemType enum.
 func (e SvflowPubapimodelsFolderItemType) Valid() bool {
 	switch e {
+	case FOLDERITEMTYPEAGENT:
+		return true
 	case FOLDERITEMTYPEFOLDER:
 		return true
 	case FOLDERITEMTYPEFORM:
+		return true
+	case FOLDERITEMTYPEFORMBLOCK:
 		return true
 	case FOLDERITEMTYPEGUIDANCE:
 		return true
@@ -2588,6 +2732,48 @@ func (e SvflowPublicapiKnowledgeDisplayMode) Valid() bool {
 	case KNOWLEDGEDISPLAYMODELINKONLY:
 		return true
 	case KNOWLEDGEDISPLAYMODEUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SvflowPublicapiViewerDecision.
+const (
+	VIEWERDECISIONAPPROVE     SvflowPublicapiViewerDecision = "VIEWER_DECISION_APPROVE"
+	VIEWERDECISIONDENY        SvflowPublicapiViewerDecision = "VIEWER_DECISION_DENY"
+	VIEWERDECISIONUNSPECIFIED SvflowPublicapiViewerDecision = "VIEWER_DECISION_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the SvflowPublicapiViewerDecision enum.
+func (e SvflowPublicapiViewerDecision) Valid() bool {
+	switch e {
+	case VIEWERDECISIONAPPROVE:
+		return true
+	case VIEWERDECISIONDENY:
+		return true
+	case VIEWERDECISIONUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SvflowPublicapiViewerServiceCatalogItemKind.
+const (
+	VIEWERSERVICECATALOGITEMKINDFORM        SvflowPublicapiViewerServiceCatalogItemKind = "VIEWER_SERVICE_CATALOG_ITEM_KIND_FORM"
+	VIEWERSERVICECATALOGITEMKINDUNSPECIFIED SvflowPublicapiViewerServiceCatalogItemKind = "VIEWER_SERVICE_CATALOG_ITEM_KIND_UNSPECIFIED"
+	VIEWERSERVICECATALOGITEMKINDWORKFLOW    SvflowPublicapiViewerServiceCatalogItemKind = "VIEWER_SERVICE_CATALOG_ITEM_KIND_WORKFLOW"
+)
+
+// Valid indicates whether the value is a known member of the SvflowPublicapiViewerServiceCatalogItemKind enum.
+func (e SvflowPublicapiViewerServiceCatalogItemKind) Valid() bool {
+	switch e {
+	case VIEWERSERVICECATALOGITEMKINDFORM:
+		return true
+	case VIEWERSERVICECATALOGITEMKINDUNSPECIFIED:
+		return true
+	case VIEWERSERVICECATALOGITEMKINDWORKFLOW:
 		return true
 	default:
 		return false
@@ -4337,6 +4523,261 @@ func (e SvhelpPublicapiTicketTypePublicationState) Valid() bool {
 	}
 }
 
+// Defines values for SvinboxEventsInboxEventType.
+const (
+	ACCESSEXPIRINGSOON                   SvinboxEventsInboxEventType = "ACCESS_EXPIRING_SOON"
+	ACCESSREQUESTAPPROVED                SvinboxEventsInboxEventType = "ACCESS_REQUEST_APPROVED"
+	ACCESSREQUESTREJECTED                SvinboxEventsInboxEventType = "ACCESS_REQUEST_REJECTED"
+	ACCESSREQUESTTIMEDOUT                SvinboxEventsInboxEventType = "ACCESS_REQUEST_TIMED_OUT"
+	ACCESSREVIEWCANCELED                 SvinboxEventsInboxEventType = "ACCESS_REVIEW_CANCELED"
+	ACCESSREVIEWCOMPLETED                SvinboxEventsInboxEventType = "ACCESS_REVIEW_COMPLETED"
+	ACCESSREVIEWDUESUMMARY               SvinboxEventsInboxEventType = "ACCESS_REVIEW_DUE_SUMMARY"
+	ACCESSREVIEWFORCEENDED               SvinboxEventsInboxEventType = "ACCESS_REVIEW_FORCE_ENDED"
+	ACCESSREVIEWITEMSASSIGNED            SvinboxEventsInboxEventType = "ACCESS_REVIEW_ITEMS_ASSIGNED"
+	ACCESSREVIEWOWNERSHIPASSIGNED        SvinboxEventsInboxEventType = "ACCESS_REVIEW_OWNERSHIP_ASSIGNED"
+	ACCESSREVIEWOWNERSHIPTAKENOVER       SvinboxEventsInboxEventType = "ACCESS_REVIEW_OWNERSHIP_TAKEN_OVER"
+	ACCESSREVIEWREADYTOCOMPLETE          SvinboxEventsInboxEventType = "ACCESS_REVIEW_READY_TO_COMPLETE"
+	ACCESSREVIEWREMEDIATIONCOMPLETE      SvinboxEventsInboxEventType = "ACCESS_REVIEW_REMEDIATION_COMPLETE"
+	ACCESSREVIEWREMEDIATIONFAILED        SvinboxEventsInboxEventType = "ACCESS_REVIEW_REMEDIATION_FAILED"
+	ACCESSREVIEWREOPENED                 SvinboxEventsInboxEventType = "ACCESS_REVIEW_REOPENED"
+	ACCESSREVIEWREPORTREADY              SvinboxEventsInboxEventType = "ACCESS_REVIEW_REPORT_READY"
+	ACCESSREVIEWREVIEWERREMINDER         SvinboxEventsInboxEventType = "ACCESS_REVIEW_REVIEWER_REMINDER"
+	ACCESSREVIEWREVIEWERREOPENED         SvinboxEventsInboxEventType = "ACCESS_REVIEW_REVIEWER_REOPENED"
+	AGENTSESSIONACTIONREQUIRED           SvinboxEventsInboxEventType = "AGENT_SESSION_ACTION_REQUIRED"
+	AGENTSESSIONCOMPLETED                SvinboxEventsInboxEventType = "AGENT_SESSION_COMPLETED"
+	AGENTSESSIONREPORTREADY              SvinboxEventsInboxEventType = "AGENT_SESSION_REPORT_READY"
+	APPROVALREQUESTED                    SvinboxEventsInboxEventType = "APPROVAL_REQUESTED"
+	BIRTHRIGHTREVOKESHELD                SvinboxEventsInboxEventType = "BIRTHRIGHT_REVOKES_HELD"
+	CAMPAIGNMESSAGERECEIVED              SvinboxEventsInboxEventType = "CAMPAIGN_MESSAGE_RECEIVED"
+	CHANGESETAPPLIED                     SvinboxEventsInboxEventType = "CHANGE_SET_APPLIED"
+	CHANGESETREVIEWAPPROVED              SvinboxEventsInboxEventType = "CHANGE_SET_REVIEW_APPROVED"
+	CHANGESETREVIEWREJECTED              SvinboxEventsInboxEventType = "CHANGE_SET_REVIEW_REJECTED"
+	CHANGESETREVIEWREQUESTED             SvinboxEventsInboxEventType = "CHANGE_SET_REVIEW_REQUESTED"
+	COMPUTERESCALATIONPENDING            SvinboxEventsInboxEventType = "COMPUTER_ESCALATION_PENDING"
+	CONFIRMATIONREQUESTED                SvinboxEventsInboxEventType = "CONFIRMATION_REQUESTED"
+	INBOXEVENTTYPEUNSPECIFIED            SvinboxEventsInboxEventType = "INBOX_EVENT_TYPE_UNSPECIFIED"
+	NEWTICKETREPLY                       SvinboxEventsInboxEventType = "NEW_TICKET_REPLY"
+	NOTICE                               SvinboxEventsInboxEventType = "NOTICE"
+	PROJECTCOMMENTED                     SvinboxEventsInboxEventType = "PROJECT_COMMENTED"
+	PROJECTLEADASSIGNED                  SvinboxEventsInboxEventType = "PROJECT_LEAD_ASSIGNED"
+	PROJECTMENTIONED                     SvinboxEventsInboxEventType = "PROJECT_MENTIONED"
+	PROJECTUPDATED                       SvinboxEventsInboxEventType = "PROJECT_UPDATED"
+	RECLAMATIONCANDIDATECOMPLETED        SvinboxEventsInboxEventType = "RECLAMATION_CANDIDATE_COMPLETED"
+	RECLAMATIONCANDIDATEREVIEWERASSIGNED SvinboxEventsInboxEventType = "RECLAMATION_CANDIDATE_REVIEWER_ASSIGNED"
+	SUGGESTIONSETCREATED                 SvinboxEventsInboxEventType = "SUGGESTION_SET_CREATED"
+	TICKETASSIGNED                       SvinboxEventsInboxEventType = "TICKET_ASSIGNED"
+	TICKETASSIGNEDTOGROUP                SvinboxEventsInboxEventType = "TICKET_ASSIGNED_TO_GROUP"
+	TICKETCREATED                        SvinboxEventsInboxEventType = "TICKET_CREATED"
+	TICKETSHARED                         SvinboxEventsInboxEventType = "TICKET_SHARED"
+	TICKETSUGGESTIONSREADY               SvinboxEventsInboxEventType = "TICKET_SUGGESTIONS_READY"
+	USERMENTION                          SvinboxEventsInboxEventType = "USER_MENTION"
+	WORKBENCHSTATUSCHANGE                SvinboxEventsInboxEventType = "WORKBENCH_STATUS_CHANGE"
+	WORKFLOWRUNAPPROVED                  SvinboxEventsInboxEventType = "WORKFLOW_RUN_APPROVED"
+	WORKFLOWRUNREJECTED                  SvinboxEventsInboxEventType = "WORKFLOW_RUN_REJECTED"
+	WORKFLOWRUNTIMEDOUT                  SvinboxEventsInboxEventType = "WORKFLOW_RUN_TIMED_OUT"
+	WORKITEMASSIGNED                     SvinboxEventsInboxEventType = "WORK_ITEM_ASSIGNED"
+	WORKITEMCOMMENTED                    SvinboxEventsInboxEventType = "WORK_ITEM_COMMENTED"
+	WORKITEMMENTIONED                    SvinboxEventsInboxEventType = "WORK_ITEM_MENTIONED"
+	WORKITEMUPDATED                      SvinboxEventsInboxEventType = "WORK_ITEM_UPDATED"
+)
+
+// Valid indicates whether the value is a known member of the SvinboxEventsInboxEventType enum.
+func (e SvinboxEventsInboxEventType) Valid() bool {
+	switch e {
+	case ACCESSEXPIRINGSOON:
+		return true
+	case ACCESSREQUESTAPPROVED:
+		return true
+	case ACCESSREQUESTREJECTED:
+		return true
+	case ACCESSREQUESTTIMEDOUT:
+		return true
+	case ACCESSREVIEWCANCELED:
+		return true
+	case ACCESSREVIEWCOMPLETED:
+		return true
+	case ACCESSREVIEWDUESUMMARY:
+		return true
+	case ACCESSREVIEWFORCEENDED:
+		return true
+	case ACCESSREVIEWITEMSASSIGNED:
+		return true
+	case ACCESSREVIEWOWNERSHIPASSIGNED:
+		return true
+	case ACCESSREVIEWOWNERSHIPTAKENOVER:
+		return true
+	case ACCESSREVIEWREADYTOCOMPLETE:
+		return true
+	case ACCESSREVIEWREMEDIATIONCOMPLETE:
+		return true
+	case ACCESSREVIEWREMEDIATIONFAILED:
+		return true
+	case ACCESSREVIEWREOPENED:
+		return true
+	case ACCESSREVIEWREPORTREADY:
+		return true
+	case ACCESSREVIEWREVIEWERREMINDER:
+		return true
+	case ACCESSREVIEWREVIEWERREOPENED:
+		return true
+	case AGENTSESSIONACTIONREQUIRED:
+		return true
+	case AGENTSESSIONCOMPLETED:
+		return true
+	case AGENTSESSIONREPORTREADY:
+		return true
+	case APPROVALREQUESTED:
+		return true
+	case BIRTHRIGHTREVOKESHELD:
+		return true
+	case CAMPAIGNMESSAGERECEIVED:
+		return true
+	case CHANGESETAPPLIED:
+		return true
+	case CHANGESETREVIEWAPPROVED:
+		return true
+	case CHANGESETREVIEWREJECTED:
+		return true
+	case CHANGESETREVIEWREQUESTED:
+		return true
+	case COMPUTERESCALATIONPENDING:
+		return true
+	case CONFIRMATIONREQUESTED:
+		return true
+	case INBOXEVENTTYPEUNSPECIFIED:
+		return true
+	case NEWTICKETREPLY:
+		return true
+	case NOTICE:
+		return true
+	case PROJECTCOMMENTED:
+		return true
+	case PROJECTLEADASSIGNED:
+		return true
+	case PROJECTMENTIONED:
+		return true
+	case PROJECTUPDATED:
+		return true
+	case RECLAMATIONCANDIDATECOMPLETED:
+		return true
+	case RECLAMATIONCANDIDATEREVIEWERASSIGNED:
+		return true
+	case SUGGESTIONSETCREATED:
+		return true
+	case TICKETASSIGNED:
+		return true
+	case TICKETASSIGNEDTOGROUP:
+		return true
+	case TICKETCREATED:
+		return true
+	case TICKETSHARED:
+		return true
+	case TICKETSUGGESTIONSREADY:
+		return true
+	case USERMENTION:
+		return true
+	case WORKBENCHSTATUSCHANGE:
+		return true
+	case WORKFLOWRUNAPPROVED:
+		return true
+	case WORKFLOWRUNREJECTED:
+		return true
+	case WORKFLOWRUNTIMEDOUT:
+		return true
+	case WORKITEMASSIGNED:
+		return true
+	case WORKITEMCOMMENTED:
+		return true
+	case WORKITEMMENTIONED:
+		return true
+	case WORKITEMUPDATED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SvinboxModelsChannelType.
+const (
+	CHANNELTYPEEMAIL       SvinboxModelsChannelType = "CHANNEL_TYPE_EMAIL"
+	CHANNELTYPEGOOGLECHAT  SvinboxModelsChannelType = "CHANNEL_TYPE_GOOGLECHAT"
+	CHANNELTYPEINPRODUCT   SvinboxModelsChannelType = "CHANNEL_TYPE_INPRODUCT"
+	CHANNELTYPEMSFTTEAMS   SvinboxModelsChannelType = "CHANNEL_TYPE_MSFTTEAMS"
+	CHANNELTYPESLACK       SvinboxModelsChannelType = "CHANNEL_TYPE_SLACK"
+	CHANNELTYPEUNSPECIFIED SvinboxModelsChannelType = "CHANNEL_TYPE_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the SvinboxModelsChannelType enum.
+func (e SvinboxModelsChannelType) Valid() bool {
+	switch e {
+	case CHANNELTYPEEMAIL:
+		return true
+	case CHANNELTYPEGOOGLECHAT:
+		return true
+	case CHANNELTYPEINPRODUCT:
+		return true
+	case CHANNELTYPEMSFTTEAMS:
+		return true
+	case CHANNELTYPESLACK:
+		return true
+	case CHANNELTYPEUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SvinboxModelsDeliveryStatus.
+const (
+	DELIVERYSTATUSFAILED      SvinboxModelsDeliveryStatus = "DELIVERY_STATUS_FAILED"
+	DELIVERYSTATUSPENDING     SvinboxModelsDeliveryStatus = "DELIVERY_STATUS_PENDING"
+	DELIVERYSTATUSSKIPPED     SvinboxModelsDeliveryStatus = "DELIVERY_STATUS_SKIPPED"
+	DELIVERYSTATUSSUCCEEDED   SvinboxModelsDeliveryStatus = "DELIVERY_STATUS_SUCCEEDED"
+	DELIVERYSTATUSUNSPECIFIED SvinboxModelsDeliveryStatus = "DELIVERY_STATUS_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the SvinboxModelsDeliveryStatus enum.
+func (e SvinboxModelsDeliveryStatus) Valid() bool {
+	switch e {
+	case DELIVERYSTATUSFAILED:
+		return true
+	case DELIVERYSTATUSPENDING:
+		return true
+	case DELIVERYSTATUSSKIPPED:
+		return true
+	case DELIVERYSTATUSSUCCEEDED:
+		return true
+	case DELIVERYSTATUSUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SvinboxModelsNotificationStatus.
+const (
+	NOTIFICATIONSTATUSARCHIVED    SvinboxModelsNotificationStatus = "NOTIFICATION_STATUS_ARCHIVED"
+	NOTIFICATIONSTATUSREAD        SvinboxModelsNotificationStatus = "NOTIFICATION_STATUS_READ"
+	NOTIFICATIONSTATUSUNREAD      SvinboxModelsNotificationStatus = "NOTIFICATION_STATUS_UNREAD"
+	NOTIFICATIONSTATUSUNSPECIFIED SvinboxModelsNotificationStatus = "NOTIFICATION_STATUS_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the SvinboxModelsNotificationStatus enum.
+func (e SvinboxModelsNotificationStatus) Valid() bool {
+	switch e {
+	case NOTIFICATIONSTATUSARCHIVED:
+		return true
+	case NOTIFICATIONSTATUSREAD:
+		return true
+	case NOTIFICATIONSTATUSUNREAD:
+		return true
+	case NOTIFICATIONSTATUSUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for SvlogEventsAccessReviewReportFormat.
 const (
 	ACCESSREVIEWREPORTFORMATCSV         SvlogEventsAccessReviewReportFormat = "ACCESS_REVIEW_REPORT_FORMAT_CSV"
@@ -4421,6 +4862,24 @@ func (e SvlogEventsAgentKind) Valid() bool {
 	case AGENTKINDPERSONALAGENT:
 		return true
 	case AGENTKINDUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SvlogEventsApiKeyFederatedCredentialDeletedEventSource.
+const (
+	SOURCEAPPROVERDEACTIVATED SvlogEventsApiKeyFederatedCredentialDeletedEventSource = "SOURCE_APPROVER_DEACTIVATED"
+	SOURCEUNSPECIFIED         SvlogEventsApiKeyFederatedCredentialDeletedEventSource = "SOURCE_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the SvlogEventsApiKeyFederatedCredentialDeletedEventSource enum.
+func (e SvlogEventsApiKeyFederatedCredentialDeletedEventSource) Valid() bool {
+	switch e {
+	case SOURCEAPPROVERDEACTIVATED:
+		return true
+	case SOURCEUNSPECIFIED:
 		return true
 	default:
 		return false
@@ -4643,6 +5102,7 @@ func (e SvlogEventsUserEmailAliasChangedEventOperation) Valid() bool {
 // Defines values for SvlogEventsUserStateChangeSource.
 const (
 	USERSTATECHANGESOURCEADMINACTION                SvlogEventsUserStateChangeSource = "USER_STATE_CHANGE_SOURCE_ADMIN_ACTION"
+	USERSTATECHANGESOURCEBOTDELETED                 SvlogEventsUserStateChangeSource = "USER_STATE_CHANGE_SOURCE_BOT_DELETED"
 	USERSTATECHANGESOURCEDIRECTORYDELETEEVENT       SvlogEventsUserStateChangeSource = "USER_STATE_CHANGE_SOURCE_DIRECTORY_DELETE_EVENT"
 	USERSTATECHANGESOURCEDIRECTORYSYNC              SvlogEventsUserStateChangeSource = "USER_STATE_CHANGE_SOURCE_DIRECTORY_SYNC"
 	USERSTATECHANGESOURCEDOMAINALLOWLISTENFORCEMENT SvlogEventsUserStateChangeSource = "USER_STATE_CHANGE_SOURCE_DOMAIN_ALLOWLIST_ENFORCEMENT"
@@ -4651,6 +5111,7 @@ const (
 	USERSTATECHANGESOURCEORGPURGE                   SvlogEventsUserStateChangeSource = "USER_STATE_CHANGE_SOURCE_ORG_PURGE"
 	USERSTATECHANGESOURCEPUBLICAPI                  SvlogEventsUserStateChangeSource = "USER_STATE_CHANGE_SOURCE_PUBLIC_API"
 	USERSTATECHANGESOURCESCIMENFORCEMENT            SvlogEventsUserStateChangeSource = "USER_STATE_CHANGE_SOURCE_SCIM_ENFORCEMENT"
+	USERSTATECHANGESOURCESTAFFOFFBOARDING           SvlogEventsUserStateChangeSource = "USER_STATE_CHANGE_SOURCE_STAFF_OFFBOARDING"
 	USERSTATECHANGESOURCESUPPORTOPERATOR            SvlogEventsUserStateChangeSource = "USER_STATE_CHANGE_SOURCE_SUPPORT_OPERATOR"
 	USERSTATECHANGESOURCEUNSPECIFIED                SvlogEventsUserStateChangeSource = "USER_STATE_CHANGE_SOURCE_UNSPECIFIED"
 	USERSTATECHANGESOURCEUSERINGESTION              SvlogEventsUserStateChangeSource = "USER_STATE_CHANGE_SOURCE_USER_INGESTION"
@@ -4660,6 +5121,8 @@ const (
 func (e SvlogEventsUserStateChangeSource) Valid() bool {
 	switch e {
 	case USERSTATECHANGESOURCEADMINACTION:
+		return true
+	case USERSTATECHANGESOURCEBOTDELETED:
 		return true
 	case USERSTATECHANGESOURCEDIRECTORYDELETEEVENT:
 		return true
@@ -4677,11 +5140,70 @@ func (e SvlogEventsUserStateChangeSource) Valid() bool {
 		return true
 	case USERSTATECHANGESOURCESCIMENFORCEMENT:
 		return true
+	case USERSTATECHANGESOURCESTAFFOFFBOARDING:
+		return true
 	case USERSTATECHANGESOURCESUPPORTOPERATOR:
 		return true
 	case USERSTATECHANGESOURCEUNSPECIFIED:
 		return true
 	case USERSTATECHANGESOURCEUSERINGESTION:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SvlogEventsViewAsSessionEndCause.
+const (
+	VIEWASSESSIONENDCAUSEADMINDEACTIVATED  SvlogEventsViewAsSessionEndCause = "VIEW_AS_SESSION_END_CAUSE_ADMIN_DEACTIVATED"
+	VIEWASSESSIONENDCAUSEADMINNOTADMIN     SvlogEventsViewAsSessionEndCause = "VIEW_AS_SESSION_END_CAUSE_ADMIN_NOT_ADMIN"
+	VIEWASSESSIONENDCAUSEADMINSESSIONENDED SvlogEventsViewAsSessionEndCause = "VIEW_AS_SESSION_END_CAUSE_ADMIN_SESSION_ENDED"
+	VIEWASSESSIONENDCAUSEENDEDBYADMIN      SvlogEventsViewAsSessionEndCause = "VIEW_AS_SESSION_END_CAUSE_ENDED_BY_ADMIN"
+	VIEWASSESSIONENDCAUSEEXIT              SvlogEventsViewAsSessionEndCause = "VIEW_AS_SESSION_END_CAUSE_EXIT"
+	VIEWASSESSIONENDCAUSEEXPIRED           SvlogEventsViewAsSessionEndCause = "VIEW_AS_SESSION_END_CAUSE_EXPIRED"
+	VIEWASSESSIONENDCAUSEIDLETIMEOUT       SvlogEventsViewAsSessionEndCause = "VIEW_AS_SESSION_END_CAUSE_IDLE_TIMEOUT"
+	VIEWASSESSIONENDCAUSEORGOFFBOARDED     SvlogEventsViewAsSessionEndCause = "VIEW_AS_SESSION_END_CAUSE_ORG_OFFBOARDED"
+	VIEWASSESSIONENDCAUSESETTINGDISABLED   SvlogEventsViewAsSessionEndCause = "VIEW_AS_SESSION_END_CAUSE_SETTING_DISABLED"
+	VIEWASSESSIONENDCAUSESTARTFAILED       SvlogEventsViewAsSessionEndCause = "VIEW_AS_SESSION_END_CAUSE_START_FAILED"
+	VIEWASSESSIONENDCAUSETARGETDEACTIVATED SvlogEventsViewAsSessionEndCause = "VIEW_AS_SESSION_END_CAUSE_TARGET_DEACTIVATED"
+	VIEWASSESSIONENDCAUSETARGETINELIGIBLE  SvlogEventsViewAsSessionEndCause = "VIEW_AS_SESSION_END_CAUSE_TARGET_INELIGIBLE"
+	VIEWASSESSIONENDCAUSETARGETSIGNEDOUT   SvlogEventsViewAsSessionEndCause = "VIEW_AS_SESSION_END_CAUSE_TARGET_SIGNED_OUT"
+	VIEWASSESSIONENDCAUSETOKENREVOKED      SvlogEventsViewAsSessionEndCause = "VIEW_AS_SESSION_END_CAUSE_TOKEN_REVOKED"
+	VIEWASSESSIONENDCAUSEUNSPECIFIED       SvlogEventsViewAsSessionEndCause = "VIEW_AS_SESSION_END_CAUSE_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the SvlogEventsViewAsSessionEndCause enum.
+func (e SvlogEventsViewAsSessionEndCause) Valid() bool {
+	switch e {
+	case VIEWASSESSIONENDCAUSEADMINDEACTIVATED:
+		return true
+	case VIEWASSESSIONENDCAUSEADMINNOTADMIN:
+		return true
+	case VIEWASSESSIONENDCAUSEADMINSESSIONENDED:
+		return true
+	case VIEWASSESSIONENDCAUSEENDEDBYADMIN:
+		return true
+	case VIEWASSESSIONENDCAUSEEXIT:
+		return true
+	case VIEWASSESSIONENDCAUSEEXPIRED:
+		return true
+	case VIEWASSESSIONENDCAUSEIDLETIMEOUT:
+		return true
+	case VIEWASSESSIONENDCAUSEORGOFFBOARDED:
+		return true
+	case VIEWASSESSIONENDCAUSESETTINGDISABLED:
+		return true
+	case VIEWASSESSIONENDCAUSESTARTFAILED:
+		return true
+	case VIEWASSESSIONENDCAUSETARGETDEACTIVATED:
+		return true
+	case VIEWASSESSIONENDCAUSETARGETINELIGIBLE:
+		return true
+	case VIEWASSESSIONENDCAUSETARGETSIGNEDOUT:
+		return true
+	case VIEWASSESSIONENDCAUSETOKENREVOKED:
+		return true
+	case VIEWASSESSIONENDCAUSEUNSPECIFIED:
 		return true
 	default:
 		return false
@@ -5123,6 +5645,36 @@ func (e SvrunstateModelsWorkerHosting) Valid() bool {
 	case WORKERHOSTINGSERVAL:
 		return true
 	case WORKERHOSTINGUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SvrunstateModelsWorkerLocalIntegrationSkipReason.
+const (
+	WORKERLOCALINTEGRATIONSKIPREASONCONNECTIONLOOKUPFAILED SvrunstateModelsWorkerLocalIntegrationSkipReason = "WORKER_LOCAL_INTEGRATION_SKIP_REASON_CONNECTION_LOOKUP_FAILED"
+	WORKERLOCALINTEGRATIONSKIPREASONCONNECTIONNOTFOUND     SvrunstateModelsWorkerLocalIntegrationSkipReason = "WORKER_LOCAL_INTEGRATION_SKIP_REASON_CONNECTION_NOT_FOUND"
+	WORKERLOCALINTEGRATIONSKIPREASONCONNECTIONUNUSABLE     SvrunstateModelsWorkerLocalIntegrationSkipReason = "WORKER_LOCAL_INTEGRATION_SKIP_REASON_CONNECTION_UNUSABLE"
+	WORKERLOCALINTEGRATIONSKIPREASONDESTINATIONPINMISMATCH SvrunstateModelsWorkerLocalIntegrationSkipReason = "WORKER_LOCAL_INTEGRATION_SKIP_REASON_DESTINATION_PIN_MISMATCH"
+	WORKERLOCALINTEGRATIONSKIPREASONINVALIDENTRY           SvrunstateModelsWorkerLocalIntegrationSkipReason = "WORKER_LOCAL_INTEGRATION_SKIP_REASON_INVALID_ENTRY"
+	WORKERLOCALINTEGRATIONSKIPREASONUNSPECIFIED            SvrunstateModelsWorkerLocalIntegrationSkipReason = "WORKER_LOCAL_INTEGRATION_SKIP_REASON_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the SvrunstateModelsWorkerLocalIntegrationSkipReason enum.
+func (e SvrunstateModelsWorkerLocalIntegrationSkipReason) Valid() bool {
+	switch e {
+	case WORKERLOCALINTEGRATIONSKIPREASONCONNECTIONLOOKUPFAILED:
+		return true
+	case WORKERLOCALINTEGRATIONSKIPREASONCONNECTIONNOTFOUND:
+		return true
+	case WORKERLOCALINTEGRATIONSKIPREASONCONNECTIONUNUSABLE:
+		return true
+	case WORKERLOCALINTEGRATIONSKIPREASONDESTINATIONPINMISMATCH:
+		return true
+	case WORKERLOCALINTEGRATIONSKIPREASONINVALIDENTRY:
+		return true
+	case WORKERLOCALINTEGRATIONSKIPREASONUNSPECIFIED:
 		return true
 	default:
 		return false
@@ -5714,6 +6266,7 @@ const (
 	DELETEFIELD              SvstoreSchemaMigrationOperationType = "DELETE_FIELD"
 	OPERATIONTYPEUNSPECIFIED SvstoreSchemaMigrationOperationType = "OPERATION_TYPE_UNSPECIFIED"
 	RENAMEFIELD              SvstoreSchemaMigrationOperationType = "RENAME_FIELD"
+	WIPETABLE                SvstoreSchemaMigrationOperationType = "WIPE_TABLE"
 )
 
 // Valid indicates whether the value is a known member of the SvstoreSchemaMigrationOperationType enum.
@@ -5732,6 +6285,8 @@ func (e SvstoreSchemaMigrationOperationType) Valid() bool {
 	case OPERATIONTYPEUNSPECIFIED:
 		return true
 	case RENAMEFIELD:
+		return true
+	case WIPETABLE:
 		return true
 	default:
 		return false
@@ -7256,13 +7811,68 @@ type SvauthModelsActor3 struct {
 
 // SvauthModelsActor4 defines model for SvauthModelsActor.4.
 type SvauthModelsActor4 struct {
+	// ViewAsUser ViewAsUserActor is an org admin viewing Serval as another user of the same
+	//  organization, read-only. Actor.id is the admin, who is accountable for what
+	//  the session did; the target_* fields name the user whose view it was.
+	ViewAsUser SvauthModelsViewAsUserActor `json:"viewAsUser"`
+}
+
+// SvauthModelsActor5 defines model for SvauthModelsActor.5.
+type SvauthModelsActor5 struct {
 	Worker SvauthModelsWorkerActor `json:"worker"`
 }
+
+// SvauthModelsActorAttribution Who svauth found acting for the user on the request: the person, or
+//
+//	software holding their session. Unset on events from before svauth derived
+//	it. Attribution only; no authorization decision reads it.
+type SvauthModelsActorAttribution struct {
+	// Kind Who is acting on a request. svauth derives it from the signed token and the
+	//  session's sign-in record, never from anything the caller sends. A person
+	//  in chat has no session: a Serval service presents what its channel proved,
+	//  and svauth accepts that only on its private API, from the services and for
+	//  the actions it lists.
+	Kind *SvauthModelsActorKind `json:"kind,omitempty"`
+
+	// SessionId svauth's session id
+	SessionId *string `json:"sessionId,omitempty"`
+
+	// Strength How strongly the person was proved; ACTOR_STRENGTH_NONE when anyone
+	//  else acted. Unset on events from before svauth recorded it.
+	Strength *SvauthModelsActorStrength `json:"strength,omitempty"`
+
+	// Surface Where the person acted from; ACTOR_SURFACE_NONE when anyone else acted.
+	Surface *SvauthModelsActorSurface `json:"surface,omitempty"`
+
+	// Via What acted for the person, such as Catalyst or Serval support;
+	//  ACTOR_VIA_NONE when the person acted.
+	Via *SvauthModelsActorVia `json:"via,omitempty"`
+}
+
+// SvauthModelsActorKind Who is acting on a request. svauth derives it from the signed token and the
+//
+//	session's sign-in record, never from anything the caller sends. A person
+//	in chat has no session: a Serval service presents what its channel proved,
+//	and svauth accepts that only on its private API, from the services and for
+//	the actions it lists.
+type SvauthModelsActorKind string
+
+// SvauthModelsActorStrength How strongly a person was proved to be the one acting.
+type SvauthModelsActorStrength string
+
+// SvauthModelsActorSurface Where a person acts from.
+type SvauthModelsActorSurface string
+
+// SvauthModelsActorVia The software a delegate or impersonator acts through.
+type SvauthModelsActorVia string
 
 // SvauthModelsApiKeyActor defines model for svauth.models.ApiKeyActor.
 type SvauthModelsApiKeyActor struct {
 	// DisplayName Use to simplify display / export for audit logs
 	DisplayName *string `json:"displayName,omitempty"`
+
+	// SessionId The session that made the request, when Serval records one for the key
+	SessionId *string `json:"sessionId,omitempty"`
 }
 
 // SvauthModelsImpersonatedUserActor ImpersonatedUserActor represents actions taken by a support agent on behalf of a user.
@@ -7270,6 +7880,11 @@ type SvauthModelsApiKeyActor struct {
 //	The user fields (display_name, email, name) describe the impersonated customer,
 //	while the support_agent_* fields identify the support agent performing the action.
 type SvauthModelsImpersonatedUserActor struct {
+	// Attribution Who svauth found acting for the user on the request: the person, or
+	//  software holding their session. Unset on events from before svauth derived
+	//  it. Attribution only; no authorization decision reads it.
+	Attribution *SvauthModelsActorAttribution `json:"attribution,omitempty"`
+
 	// DisplayName Use to simplify display / export for audit logs
 	DisplayName *string `json:"displayName,omitempty"`
 	Email       *string `json:"email,omitempty"`
@@ -7306,10 +7921,40 @@ type SvauthModelsTeamRole string
 
 // SvauthModelsUserActor defines model for svauth.models.UserActor.
 type SvauthModelsUserActor struct {
+	// Attribution Who svauth found acting for the user on the request: the person, or
+	//  software holding their session. Unset on events from before svauth derived
+	//  it. Attribution only; no authorization decision reads it.
+	Attribution *SvauthModelsActorAttribution `json:"attribution,omitempty"`
+
 	// DisplayName Use to simplify display / export for audit logs
 	DisplayName *string `json:"displayName,omitempty"`
 	Email       *string `json:"email,omitempty"`
 	Name        *string `json:"name,omitempty"`
+}
+
+// SvauthModelsViewAsUserActor ViewAsUserActor is an org admin viewing Serval as another user of the same
+//
+//	organization, read-only. Actor.id is the admin, who is accountable for what
+//	the session did; the target_* fields name the user whose view it was.
+type SvauthModelsViewAsUserActor struct {
+	// AdminDisplayName Use to simplify display / export for audit logs
+	AdminDisplayName *string `json:"adminDisplayName,omitempty"`
+	AdminEmail       *string `json:"adminEmail,omitempty"`
+	AdminName        *string `json:"adminName,omitempty"`
+
+	// Attribution Who svauth found acting for the user on the request: the person, or
+	//  software holding their session. Unset on events from before svauth derived
+	//  it. Attribution only; no authorization decision reads it.
+	Attribution *SvauthModelsActorAttribution `json:"attribution,omitempty"`
+
+	// Reason The reason the admin gave when starting the session. Empty on an event
+	//  from a service that cannot read it.
+	Reason            *string `json:"reason,omitempty"`
+	TargetDisplayName *string `json:"targetDisplayName,omitempty"`
+	TargetEmail       *string `json:"targetEmail,omitempty"`
+	TargetName        *string `json:"targetName,omitempty"`
+	TargetUserId      *string `json:"targetUserId,omitempty"`
+	ViewAsSessionId   *string `json:"viewAsSessionId,omitempty"`
 }
 
 // SvauthModelsWorkerActor defines model for svauth.models.WorkerActor.
@@ -7758,6 +8403,10 @@ type SvauthPublicGroup struct {
 	// ManagerTeamIds Workspaces whose group-managers manage this group. Empty = org-wide visibility
 	//  (the group may still carry individual owners; see access).
 	ManagerTeamIds *[]string `json:"managerTeamIds,omitempty"`
+
+	// MembersOmitted True when the request set omit_members: user_ids was not loaded and says
+	//  nothing about membership.
+	MembersOmitted *bool     `json:"membersOmitted,omitempty"`
 	Name           *string   `json:"name,omitempty"`
 	OrganizationId *string   `json:"organizationId,omitempty"`
 	ScopedId       *string   `json:"scopedId,omitempty"`
@@ -7795,6 +8444,7 @@ type SvauthPublicListGroupsRequest struct {
 	GroupIds *[]string `json:"groupIds,omitempty"`
 
 	// OmitMembers Omit the user roster when only group identity and configuration are needed.
+	//  Each group then has members_omitted set and an empty user_ids.
 	OmitMembers *bool `json:"omitMembers,omitempty"`
 
 	// PageSize Maximum number of results to return. Default is 100, maximum is 10000.
@@ -8000,7 +8650,8 @@ type SvauthPublicSearchGroupsRequest struct {
 	NameSearch string `json:"nameSearch"`
 
 	// OmitMembers Omit the user roster when only group identity is needed. When set,
-	//  user_ids is empty for every group, including groups that have members.
+	//  user_ids is empty and members_omitted is true for every group, including
+	//  groups that have members.
 	OmitMembers *bool `json:"omitMembers,omitempty"`
 
 	// PageSize Maximum number of results to return. Default 50, maximum 200.
@@ -8619,6 +9270,9 @@ type SveventPublicapiAlertGroup struct {
 	IncidentDecision              nullable.Nullable[SveventPublicapiAlertGroupIncidentDecision] `json:"incidentDecision,omitempty"`
 	IncidentNoiseDismissalPending *bool                                                         `json:"incidentNoiseDismissalPending,omitempty"`
 
+	// IncidentOpenRefused Ticket creation refused the responder's request.
+	IncidentOpenRefused *bool `json:"incidentOpenRefused,omitempty"`
+
 	// IncidentReason Unset on groups decided before reasons were recorded.
 	IncidentReason        nullable.Nullable[SveventPublicapiAlertGroupIncidentReason] `json:"incidentReason,omitempty"`
 	IncidentSuggestedSkip *bool                                                       `json:"incidentSuggestedSkip,omitempty"`
@@ -8739,6 +9393,21 @@ type SveventPublicapiAlertMaintenance struct {
 	// Examples: 2025-01-15T01:30:15Z, 2025-06-01T00:00:00Z
 	SuppressedUntil *GoogleProtobufTimestamp `json:"suppressedUntil,omitempty"`
 	WindowId        *string                  `json:"windowId,omitempty"`
+}
+
+// SveventPublicapiAlertPastResolution What an operator recorded when resolving an alert on the group's CI before
+//
+//	the group opened.
+type SveventPublicapiAlertPastResolution struct {
+	AlertId      *string                   `json:"alertId,omitempty"`
+	AlertSummary *string                   `json:"alertSummary,omitempty"`
+	CheckName    nullable.Nullable[string] `json:"checkName,omitempty"`
+	Note         *string                   `json:"note,omitempty"`
+
+	// ResolvedAt A timestamp in RFC 3339 format (e.g., "2025-01-15T01:30:15Z").
+	//
+	// Examples: 2025-01-15T01:30:15Z, 2025-06-01T00:00:00Z
+	ResolvedAt *GoogleProtobufTimestamp `json:"resolvedAt,omitempty"`
 }
 
 // SveventPublicapiAlertResolution defines model for svevent.publicapi.AlertResolution.
@@ -8975,6 +9644,30 @@ type SveventPublicapiListAlertGroupAlertsResponse struct {
 	// Data Most recently joined first.
 	Data          *[]SveventPublicapiAlertGroupMember `json:"data,omitempty"`
 	NextPageToken nullable.Nullable[string]           `json:"nextPageToken,omitempty"`
+}
+
+// SveventPublicapiListAlertGroupPastResolutionsRequest defines model for svevent.publicapi.ListAlertGroupPastResolutionsRequest.
+type SveventPublicapiListAlertGroupPastResolutionsRequest struct {
+	GroupId string `json:"groupId"`
+	TeamId  string `json:"teamId"`
+}
+
+// SveventPublicapiListAlertGroupPastResolutionsResponse defines model for svevent.publicapi.ListAlertGroupPastResolutionsResponse.
+type SveventPublicapiListAlertGroupPastResolutionsResponse struct {
+	// Data Most recent first, at most five.
+	Data *[]SveventPublicapiAlertPastResolution `json:"data,omitempty"`
+}
+
+// SveventPublicapiListAlertGroupSimilarIncidentsRequest defines model for svevent.publicapi.ListAlertGroupSimilarIncidentsRequest.
+type SveventPublicapiListAlertGroupSimilarIncidentsRequest struct {
+	GroupId string `json:"groupId"`
+	TeamId  string `json:"teamId"`
+}
+
+// SveventPublicapiListAlertGroupSimilarIncidentsResponse defines model for svevent.publicapi.ListAlertGroupSimilarIncidentsResponse.
+type SveventPublicapiListAlertGroupSimilarIncidentsResponse struct {
+	// Data Most similar first, then most recent, at most five.
+	Data *[]SveventPublicapiSimilarIncident `json:"data,omitempty"`
 }
 
 // SveventPublicapiListAlertGroupSuspectChangesRequest defines model for svevent.publicapi.ListAlertGroupSuspectChangesRequest.
@@ -9273,6 +9966,58 @@ type SveventPublicapiNoiseReduction struct {
 	IncidentCount     *json.RawMessage                   `json:"incidentCount,omitempty"`
 }
 
+// SveventPublicapiSearchChangeEventsRequest defines model for svevent.publicapi.SearchChangeEventsRequest.
+type SveventPublicapiSearchChangeEventsRequest struct {
+	// EntityId Only changes matched to this CI.
+	EntityId nullable.Nullable[string] `json:"entityId,omitempty"`
+
+	// PageSize 1 to 50. Defaults to 20.
+	PageSize nullable.Nullable[int32] `json:"pageSize,omitempty"`
+
+	// Search Only changes whose summary or entity contains this text, ignoring case.
+	//  A text search spans at most 31 days.
+	Search nullable.Nullable[string] `json:"search,omitempty"`
+
+	// Since Changes at or after this time. Defaults to seven days before until.
+	//
+	// Examples: 2025-01-15T01:30:15Z, 2025-06-01T00:00:00Z
+	Since  *GoogleProtobufTimestamp `json:"since,omitempty"`
+	TeamId string                   `json:"teamId"`
+
+	// Until Changes before this time. Defaults to now.
+	//
+	// Examples: 2025-01-15T01:30:15Z, 2025-06-01T00:00:00Z
+	Until *GoogleProtobufTimestamp `json:"until,omitempty"`
+}
+
+// SveventPublicapiSearchChangeEventsResponse defines model for svevent.publicapi.SearchChangeEventsResponse.
+type SveventPublicapiSearchChangeEventsResponse struct {
+	// Data Newest first.
+	Data *[]SveventPublicapiChangeEvent `json:"data,omitempty"`
+}
+
+// SveventPublicapiSimilarIncident A resolved group that opened an incident in the 30 days before this group
+//
+//	opened and shares its primary CI or at least one check.
+type SveventPublicapiSimilarIncident struct {
+	GroupId          *string `json:"groupId,omitempty"`
+	IncidentTicketId *string `json:"incidentTicketId,omitempty"`
+
+	// ResolutionNote The latest resolution note recorded on the past group's alerts.
+	ResolutionNote nullable.Nullable[string] `json:"resolutionNote,omitempty"`
+
+	// ResolvedAt A timestamp in RFC 3339 format (e.g., "2025-01-15T01:30:15Z").
+	//
+	// Examples: 2025-01-15T01:30:15Z, 2025-06-01T00:00:00Z
+	ResolvedAt       *GoogleProtobufTimestamp `json:"resolvedAt,omitempty"`
+	SameCi           *bool                    `json:"sameCi,omitempty"`
+	SharedCheckNames *[]string                `json:"sharedCheckNames,omitempty"`
+
+	// SimilarityPercent Overlap of the two groups' primary CI and check names, 0 to 100.
+	SimilarityPercent *int32  `json:"similarityPercent,omitempty"`
+	Title             *string `json:"title,omitempty"`
+}
+
 // SveventPublicapiSuspectAssessment defines model for svevent.publicapi.SuspectAssessment.
 type SveventPublicapiSuspectAssessment struct {
 	// Evidence Assessment detail, either the hypothesis statement or a summary of the evidence.
@@ -9458,6 +10203,12 @@ type SvflowCommonModelsApprovalChannelRequirement struct {
 	SlackChannelId *string `json:"slackChannelId,omitempty"`
 }
 
+// SvflowCommonModelsApprovalDelegationContext defines model for svflow.common.models.ApprovalDelegationContext.
+type SvflowCommonModelsApprovalDelegationContext struct {
+	RequesterUserId           nullable.Nullable[string] `json:"requesterUserId,omitempty"`
+	SupportsDynamicDelegation *bool                     `json:"supportsDynamicDelegation,omitempty"`
+}
+
 // SvflowCommonModelsApprovalGroupRequirement defines model for svflow.common.models.ApprovalGroupRequirement.
 type SvflowCommonModelsApprovalGroupRequirement struct {
 	GroupId      *string `json:"groupId,omitempty"`
@@ -9586,6 +10337,30 @@ type SvflowCommonModelsNamedApprovalProcedure struct {
 //	procedures.
 type SvflowCommonModelsOwnerApprovalType string
 
+// SvflowCommonModelsServiceMeta defines model for svflow.common.models.ServiceMeta.
+type SvflowCommonModelsServiceMeta struct {
+	DisplayName *string `json:"displayName,omitempty"`
+	Domain      *string `json:"domain,omitempty"`
+	LogoUrl     *string `json:"logoUrl,omitempty"`
+
+	// Name Service name (slug) used to look up service in the integration registry
+	Name *string `json:"name,omitempty"`
+
+	// UseIntegratedServiceRegistry For service returned by new style integration.
+	//  Tells client to use local service registry for this service (i.e. logo_url will not be set)
+	UseIntegratedServiceRegistry *bool `json:"useIntegratedServiceRegistry,omitempty"`
+}
+
+// SvflowCommonModelsSharedFromTeam defines model for svflow.common.models.SharedFromTeam.
+type SvflowCommonModelsSharedFromTeam struct {
+	TeamId *string `json:"teamId,omitempty"`
+
+	// TeamName Display name of the owning (source) team. Populated by the API layer
+	//  via svauth when serving list/get endpoints so recipient-team viewers who
+	//  aren't members of the source team still see "Shared from <team>" in the UI.
+	TeamName *string `json:"teamName,omitempty"`
+}
+
 // SvflowCommonModelsStatusCheckResult defines model for svflow.common.models.StatusCheckResult.
 type SvflowCommonModelsStatusCheckResult struct {
 	IsComplete *bool `json:"isComplete,omitempty"`
@@ -9616,6 +10391,23 @@ type SvflowCommonModelsSyncStatus string
 //	DB enums. Unifying them would trade enum type-safety for runtime subset
 //	validation.
 type SvflowCommonModelsTagSubjectType string
+
+// SvflowCommonModelsTargetUserConfiguration A workflow's target user: the single person a run acts on.
+//
+//	Presence is the answer to "does this workflow act on somebody" — the message
+//	is set, possibly empty, exactly when it does. That co-presence is the point:
+//	a surface that knows a run needs a person but not who they are renders a
+//	picker it cannot label, which is what the separate boolean allowed.
+//
+//	Producers MUST emit an empty message rather than omitting it when a workflow
+//	has a target user the author never described. Omitting it turns the picker
+//	off.
+type SvflowCommonModelsTargetUserConfiguration struct {
+	// Description The author's one-line answer to "who is this workflow's target user",
+	//  from `context.TargetUser<{ description }>` in the workflow source.
+	//  Absent when they declared none.
+	Description nullable.Nullable[string] `json:"description,omitempty"`
+}
 
 // SvflowCommonModelsValidationErrorTranslations defines model for svflow.common.models.ValidationErrorTranslations.
 type SvflowCommonModelsValidationErrorTranslations struct {
@@ -9653,8 +10445,83 @@ type SvflowCommonModelsValidationErrorsTranslationsEntry struct {
 	Value *SvflowCommonModelsValidationErrorTranslations `json:"value,omitempty"`
 }
 
+// SvflowCommonModelsWorkflowMeta defines model for svflow.common.models.WorkflowMeta.
+type SvflowCommonModelsWorkflowMeta struct {
+	// DisabledAt A timestamp in RFC 3339 format (e.g., "2025-01-15T01:30:15Z").
+	//
+	// Examples: 2025-01-15T01:30:15Z, 2025-06-01T00:00:00Z
+	DisabledAt          *GoogleProtobufTimestamp `json:"disabledAt,omitempty"`
+	HasUnpublishedEdits *bool                    `json:"hasUnpublishedEdits,omitempty"`
+
+	// IconUrl Optional URL to a custom workflow icon. Empty means use the
+	//  default emoji / initials-derived avatar.
+	IconUrl   nullable.Nullable[string] `json:"iconUrl,omitempty"`
+	Id        *string                   `json:"id,omitempty"`
+	IsBuiltin *bool                     `json:"isBuiltin,omitempty"`
+	IsDeleted *bool                     `json:"isDeleted,omitempty"`
+
+	// IsNoopWorkflow Fixed approval-only workflow; use the ordinary run/approval lifecycle.
+	IsNoopWorkflow       *bool `json:"isNoopWorkflow,omitempty"`
+	IsSyncedFromExternal *bool `json:"isSyncedFromExternal,omitempty"`
+	IsTemporary          *bool `json:"isTemporary,omitempty"`
+
+	// IsWorkflowTest Whether the source this meta was read from declares a workflow test.
+	//  False when no source was read, such as a builtin workflow's run.
+	IsWorkflowTest *bool `json:"isWorkflowTest,omitempty"`
+
+	// LatestRunRequestedAt A timestamp in RFC 3339 format (e.g., "2025-01-15T01:30:15Z").
+	//
+	// Examples: 2025-01-15T01:30:15Z, 2025-06-01T00:00:00Z
+	LatestRunRequestedAt *GoogleProtobufTimestamp `json:"latestRunRequestedAt,omitempty"`
+	Name                 *string                  `json:"name,omitempty"`
+	NeverPublished       *bool                    `json:"neverPublished,omitempty"`
+	NumWorkflowRuns      *int32                   `json:"numWorkflowRuns,omitempty"`
+
+	// RunsInCurrentUserContext Superseded by target_user, whose presence carries the same answer.
+	//  Still populated for clients that predate that field; drop and reserve
+	//  once no deployed client reads it.
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	RunsInCurrentUserContext *bool                            `json:"runsInCurrentUserContext,omitempty"`
+	Services                 *[]SvflowCommonModelsServiceMeta `json:"services,omitempty"`
+
+	// SharedFromTeam Set when this workflow is visible to the requesting team only via an
+	//  active cross-team share (black-box view — no builder access).
+	SharedFromTeam nullable.Nullable[SvflowCommonModelsSharedFromTeam] `json:"sharedFromTeam,omitempty"`
+
+	// TargetUser Present exactly when the workflow acts on a specific person.
+	TargetUser nullable.Nullable[SvflowCommonModelsTargetUserConfiguration] `json:"targetUser,omitempty"`
+}
+
 // SvflowCommonModelsWorkflowRunStatus defines model for svflow.common.models.WorkflowRunStatus.
 type SvflowCommonModelsWorkflowRunStatus string
+
+// SvflowPubapimodelsAccessBundle defines model for svflow.pubapimodels.AccessBundle.
+type SvflowPubapimodelsAccessBundle struct {
+	// AccessPolicyId The access policy governing requests for the bundle.
+	AccessPolicyId *string `json:"accessPolicyId,omitempty"`
+
+	// AppResourceRoleIds The roles a granted bundle provisions.
+	AppResourceRoleIds *[]string `json:"appResourceRoleIds,omitempty"`
+
+	// CreatedAt A timestamp in RFC 3339 format (e.g., "2025-01-15T01:30:15Z").
+	//
+	// Examples: 2025-01-15T01:30:15Z, 2025-06-01T00:00:00Z
+	CreatedAt   *GoogleProtobufTimestamp `json:"createdAt,omitempty"`
+	Description *string                  `json:"description,omitempty"`
+
+	// Id The ID of the access bundle.
+	Id   *string `json:"id,omitempty"`
+	Name *string `json:"name,omitempty"`
+
+	// RequestsEnabled Whether users can request the bundle from the catalog.
+	RequestsEnabled *bool `json:"requestsEnabled,omitempty"`
+
+	// ScopedId Copy-invariant identity ("bndl_" + 22 alphanumerics).
+	ScopedId *string `json:"scopedId,omitempty"`
+
+	// TeamId The ID of the workspace that owns the bundle.
+	TeamId *string `json:"teamId,omitempty"`
+}
 
 // SvflowPubapimodelsAccessMembership Recorded Access Management roster membership, including synced access.
 //
@@ -9743,6 +10610,9 @@ type SvflowPubapimodelsAccessPolicyApprovalStage struct {
 //
 //	to which groups of users, and which workflows apply.
 type SvflowPubapimodelsAccessProfile struct {
+	// AccessBundles Access bundles this profile makes requestable (ALLOW links only).
+	AccessBundles *SvflowPubapimodelsAccessProfileBundleGrants `json:"accessBundles,omitempty"`
+
 	// Birthright An independent automatic-access policy. Request eligibility uses the profile's
 	//  top-level matching_criteria and grants, even when birthright is enabled.
 	Birthright *SvflowPubapimodelsAccessProfileBirthrightPolicy `json:"birthright,omitempty"`
@@ -9842,6 +10712,15 @@ type SvflowPubapimodelsAccessProfileBirthrightPolicy struct {
 
 	// UnmatchAction What a birthright profile does with a grant it no longer justifies.
 	UnmatchAction *SvflowPubapimodelsAccessProfileUnmatchAction `json:"unmatchAction,omitempty"`
+}
+
+// SvflowPubapimodelsAccessProfileBundleGrants The access bundles this profile makes requestable. Absent preserves the
+//
+//	profile's bundle links; present, empty included, replaces them. DENY links
+//	are managed in-app and are neither listed nor replaced; listing a bundle the
+//	profile denies rejects the request.
+type SvflowPubapimodelsAccessProfileBundleGrants struct {
+	AccessBundleIds *[]string `json:"accessBundleIds,omitempty"`
 }
 
 // SvflowPubapimodelsAccessProfileCurrentTeamCriteria Criteria for matching users based on membership on the profile's workspace.
@@ -12167,6 +13046,40 @@ type SvflowPublicapiCountWorkflowRunsResponse struct {
 	Count *json.RawMessage `json:"count,omitempty"`
 }
 
+// SvflowPublicapiCreateAccessBundleRequest defines model for svflow.publicapi.CreateAccessBundleRequest.
+type SvflowPublicapiCreateAccessBundleRequest struct {
+	// AccessPolicyId The access policy governing requests for the bundle: its approval
+	//  procedure and duration limits. Must belong to the workspace.
+	AccessPolicyId string `json:"accessPolicyId"`
+
+	// AppResourceRoleIds The roles a granted bundle provisions. Each must belong to the
+	//  workspace and cannot be a linked role.
+	AppResourceRoleIds *[]string `json:"appResourceRoleIds,omitempty"`
+
+	// Description What the bundle grants, shown to requesters.
+	Description nullable.Nullable[string] `json:"description,omitempty"`
+
+	// Name The bundle name. Unique within the workspace, ignoring case.
+	Name string `json:"name"`
+
+	// RequestsEnabled Whether users can request the bundle from the catalog.
+	RequestsEnabled *bool `json:"requestsEnabled,omitempty"`
+
+	// ScopedId Copy-invariant identity to create the bundle under ("bndl_" + 22
+	//  alphanumerics). Leave unset and the server mints one. Set it to the
+	//  source bundle's scoped_id when pushing configuration between workspaces
+	//  so the next push updates the copy instead of creating a second bundle.
+	ScopedId nullable.Nullable[string] `json:"scopedId,omitempty"`
+
+	// TeamId The ID of the workspace that owns the bundle.
+	TeamId string `json:"teamId"`
+}
+
+// SvflowPublicapiCreateAccessBundleResponse defines model for svflow.publicapi.CreateAccessBundleResponse.
+type SvflowPublicapiCreateAccessBundleResponse struct {
+	Data *SvflowPubapimodelsAccessBundle `json:"data,omitempty"`
+}
+
 // SvflowPublicapiCreateAccessPolicyApprovalProcedureRequest defines model for svflow.publicapi.CreateAccessPolicyApprovalProcedureRequest.
 type SvflowPublicapiCreateAccessPolicyApprovalProcedureRequest struct {
 	// AccessPolicyId The ID of the access policy to create the approval procedure for.
@@ -12252,10 +13165,9 @@ type SvflowPublicapiCreateAccessProfileGrantRequest struct {
 	// AccessProfileId The ID of the access profile the grant attaches to.
 	AccessProfileId string `json:"accessProfileId"`
 
-	// AppResourceRoleId The ID of the app resource role to grant. A role belongs to at most
-	//  one eligibility profile: granting it to an eligibility profile removes
-	//  it from any other eligibility profile that currently holds it. A
-	//  birthright profile's grant displaces nothing.
+	// AppResourceRoleId The ID of the app resource role to grant. Creating this grant preserves
+	//  the role's links to other profiles. Multiple eligibility profiles can
+	//  gate the same role; their ALLOW links are combined with OR semantics.
 	AppResourceRoleId nullable.Nullable[string] `json:"appResourceRoleId,omitempty"`
 
 	// FormId The ID of the form to add this profile's users to the audience of.
@@ -12290,6 +13202,9 @@ type SvflowPublicapiCreateAccessProfileGrantResponse struct {
 
 // SvflowPublicapiCreateAccessProfileRequest defines model for svflow.publicapi.CreateAccessProfileRequest.
 type SvflowPublicapiCreateAccessProfileRequest struct {
+	// AccessBundles Access bundles this profile makes requestable.
+	AccessBundles *SvflowPubapimodelsAccessProfileBundleGrants `json:"accessBundles,omitempty"`
+
 	// Birthright Independent automatic access. Requires access-profiles:assign. Request
 	//  eligibility and automatic grants have separate audiences and role lists.
 	Birthright *SvflowPubapimodelsAccessProfileBirthrightPolicy `json:"birthright,omitempty"`
@@ -12551,7 +13466,8 @@ type SvflowPublicapiCreateAppResourceResponse struct {
 
 // SvflowPublicapiCreateAppResourceRoleRequest defines model for svflow.publicapi.CreateAppResourceRoleRequest.
 type SvflowPublicapiCreateAppResourceRoleRequest struct {
-	// AccessPolicyId The default access policy for the role (optional).
+	// AccessPolicyId The role's access policy override. Omit to copy the app's current default;
+	//  set an empty string to inherit its policy without storing an override.
 	AccessPolicyId nullable.Nullable[string] `json:"accessPolicyId,omitempty"`
 
 	// Description A description of the role.
@@ -12679,16 +13595,15 @@ type SvflowPublicapiCreateCustomServiceResponse struct {
 
 // SvflowPublicapiCreateFolderRequest defines model for svflow.publicapi.CreateFolderRequest.
 type SvflowPublicapiCreateFolderRequest struct {
-	// ItemType The non-folder item type this folder can contain.
-	//  Required — folders are scoped per type, and FOLDER_ITEM_TYPE_UNSPECIFIED
-	//  and FOLDER_ITEM_TYPE_FOLDER are rejected.
+	// ItemType The section the folder is created from. Every item type shares one folder
+	//  tree, so a folder can hold any of them. FOLDER_ITEM_TYPE_UNSPECIFIED and
+	//  FOLDER_ITEM_TYPE_FOLDER are rejected.
 	ItemType SvflowPubapimodelsFolderItemType `json:"itemType"`
 
 	// Name The name of the folder.
 	Name string `json:"name"`
 
-	// ParentFolderId Optional parent folder. Unset creates the folder at the root. The parent
-	//  must be of the same item_type.
+	// ParentFolderId Optional parent folder. Unset creates the folder at the root.
 	ParentFolderId nullable.Nullable[string] `json:"parentFolderId,omitempty"`
 
 	// ScopedId Portable identity: folder_ followed by 22 alphanumeric characters.
@@ -13014,6 +13929,10 @@ type SvflowPublicapiCreateWorkflowApprovalProcedureResponse struct {
 
 // SvflowPublicapiCreateWorkflowRequest defines model for svflow.publicapi.CreateWorkflowRequest.
 type SvflowPublicapiCreateWorkflowRequest struct {
+	// ApprovalProcedureId The ID of a named approval procedure in this workspace that gates runs.
+	//  Omit or send an empty string to create without an approval procedure.
+	ApprovalProcedureId nullable.Nullable[string] `json:"approvalProcedureId,omitempty"`
+
 	// Content The content/code of the workflow.
 	Content string `json:"content"`
 
@@ -13061,6 +13980,39 @@ type SvflowPublicapiCreateWorkflowResponse struct {
 	//  package. Always empty when the workspace is not on Integration Access.
 	IntegrationAccessFindings *[]SvflowCommonModelsIntegrationAccessFinding `json:"integrationAccessFindings,omitempty"`
 }
+
+// SvflowPublicapiDecideApprovalRequestStepRequest defines model for svflow.publicapi.DecideApprovalRequestStepRequest.
+type SvflowPublicapiDecideApprovalRequestStepRequest struct {
+	// ActionId The button pressed, for a request with actions; empty takes the first
+	//  action whose outcome is decision.
+	ActionId nullable.Nullable[string] `json:"actionId,omitempty"`
+
+	// ApproverId The signed-in user's approver seat on the step.
+	ApproverId    *string                        `json:"approverId,omitempty"`
+	Decision      *SvflowPublicapiViewerDecision `json:"decision,omitempty"`
+	Justification nullable.Nullable[string]      `json:"justification,omitempty"`
+}
+
+// SvflowPublicapiDecideApprovalRequestStepResponse defines model for svflow.publicapi.DecideApprovalRequestStepResponse.
+type SvflowPublicapiDecideApprovalRequestStepResponse = map[string]any
+
+// SvflowPublicapiDecideConfirmationRequestRequest defines model for svflow.publicapi.DecideConfirmationRequestRequest.
+type SvflowPublicapiDecideConfirmationRequestRequest struct {
+	ConfirmationRequestId *string                        `json:"confirmationRequestId,omitempty"`
+	Decision              *SvflowPublicapiViewerDecision `json:"decision,omitempty"`
+}
+
+// SvflowPublicapiDecideConfirmationRequestResponse defines model for svflow.publicapi.DecideConfirmationRequestResponse.
+type SvflowPublicapiDecideConfirmationRequestResponse = map[string]any
+
+// SvflowPublicapiDeleteAccessBundleRequest defines model for svflow.publicapi.DeleteAccessBundleRequest.
+type SvflowPublicapiDeleteAccessBundleRequest struct {
+	// Id The ID of the access bundle.
+	Id string `json:"id"`
+}
+
+// SvflowPublicapiDeleteAccessBundleResponse defines model for svflow.publicapi.DeleteAccessBundleResponse.
+type SvflowPublicapiDeleteAccessBundleResponse = map[string]any
 
 // SvflowPublicapiDeleteAccessPolicyApprovalProcedureRequest defines model for svflow.publicapi.DeleteAccessPolicyApprovalProcedureRequest.
 type SvflowPublicapiDeleteAccessPolicyApprovalProcedureRequest struct {
@@ -13285,6 +14237,17 @@ type SvflowPublicapiDeleteWorkflowRequest struct {
 // SvflowPublicapiDeleteWorkflowResponse defines model for svflow.publicapi.DeleteWorkflowResponse.
 type SvflowPublicapiDeleteWorkflowResponse = map[string]any
 
+// SvflowPublicapiGetAccessBundleRequest defines model for svflow.publicapi.GetAccessBundleRequest.
+type SvflowPublicapiGetAccessBundleRequest struct {
+	// Id The ID of the access bundle.
+	Id string `json:"id"`
+}
+
+// SvflowPublicapiGetAccessBundleResponse defines model for svflow.publicapi.GetAccessBundleResponse.
+type SvflowPublicapiGetAccessBundleResponse struct {
+	Data *SvflowPubapimodelsAccessBundle `json:"data,omitempty"`
+}
+
 // SvflowPublicapiGetAccessPolicyApprovalProcedureRequest defines model for svflow.publicapi.GetAccessPolicyApprovalProcedureRequest.
 type SvflowPublicapiGetAccessPolicyApprovalProcedureRequest struct {
 	// AccessPolicyId The ID of the access policy.
@@ -13445,6 +14408,10 @@ type SvflowPublicapiGetAppResourceResponse struct {
 type SvflowPublicapiGetAppResourceRoleRequest struct {
 	// Id The ID of the role.
 	Id *string `json:"id,omitempty"`
+
+	// IncludeDeleted Omit or set true to include deleted roles for previews. Set false to
+	//  return NOT_FOUND for deleted roles after checking caller permissions.
+	IncludeDeleted nullable.Nullable[bool] `json:"includeDeleted,omitempty"`
 }
 
 // SvflowPublicapiGetAppResourceRoleResponse defines model for svflow.publicapi.GetAppResourceRoleResponse.
@@ -13555,12 +14522,21 @@ type SvflowPublicapiGetFolderResponse struct {
 type SvflowPublicapiGetFormRequest struct {
 	// Id The ID of the form.
 	Id *string `json:"id,omitempty"`
+
+	// IncludePublished Include the current published configuration, independently of pending drafts.
+	//  The ordinary data field keeps its existing selection when a live version exists.
+	IncludePublished *bool `json:"includePublished,omitempty"`
 }
 
 // SvflowPublicapiGetFormResponse defines model for svflow.publicapi.GetFormResponse.
 type SvflowPublicapiGetFormResponse struct {
-	// Data The form.
+	// Data The form. With include_published, an object whose versions were all
+	//  discarded contains only its identity and non-versioned settings.
 	Data *SvflowPubapimodelsForm `json:"data,omitempty"`
+
+	// PublishedConfiguration Present when include_published is true. An absent wrapper means this read
+	//  did not request or does not support published configuration.
+	PublishedConfiguration *SvflowPublicapiPublishedFormConfiguration `json:"publishedConfiguration,omitempty"`
 }
 
 // SvflowPublicapiGetGuidanceRequest defines model for svflow.publicapi.GetGuidanceRequest.
@@ -13623,12 +14599,21 @@ type SvflowPublicapiGetPublishedKnowledgeDocumentResponse struct {
 type SvflowPublicapiGetSkillRequest struct {
 	// Id The ID of the skill.
 	Id string `json:"id"`
+
+	// IncludePublished Include the current published configuration for either skill type,
+	//  independently of pending drafts. Default reads are unchanged.
+	IncludePublished *bool `json:"includePublished,omitempty"`
 }
 
 // SvflowPublicapiGetSkillResponse defines model for svflow.publicapi.GetSkillResponse.
 type SvflowPublicapiGetSkillResponse struct {
-	// Data The skill.
+	// Data The skill. With include_published, an object whose versions were all
+	//  discarded contains only its identity and non-versioned settings.
 	Data *SvflowPubapimodelsSkill `json:"data,omitempty"`
+
+	// PublishedConfiguration Present when include_published is true. An absent wrapper means this read
+	//  did not request or does not support published configuration.
+	PublishedConfiguration *SvflowPublicapiPublishedSkillConfiguration `json:"publishedConfiguration,omitempty"`
 }
 
 // SvflowPublicapiGetTagRequest defines model for svflow.publicapi.GetTagRequest.
@@ -13662,6 +14647,10 @@ type SvflowPublicapiGetWorkflowApprovalProcedureResponse struct {
 type SvflowPublicapiGetWorkflowRequest struct {
 	// Id The ID of the workflow.
 	Id *string `json:"id,omitempty"`
+
+	// IncludePublished Include the current published configuration, independently of pending drafts.
+	//  The ordinary data field keeps its existing selection when a live version exists.
+	IncludePublished *bool `json:"includePublished,omitempty"`
 }
 
 // SvflowPublicapiGetWorkflowResponse defines model for svflow.publicapi.GetWorkflowResponse.
@@ -13670,8 +14659,13 @@ type SvflowPublicapiGetWorkflowResponse struct {
 	//  Absent or null means this response does not expose configured bindings.
 	ConfiguredAppBindings *SvflowPublicapiConfiguredWorkflowAppBindings `json:"configuredAppBindings,omitempty"`
 
-	// Data The workflow.
+	// Data The workflow. With include_published, an object whose versions were all
+	//  discarded contains only its identity and non-versioned settings.
 	Data *SvflowPubapimodelsWorkflow `json:"data,omitempty"`
+
+	// PublishedConfiguration Present when include_published is true. An absent wrapper means this read
+	//  did not request or does not support published configuration.
+	PublishedConfiguration *SvflowPublicapiPublishedWorkflowConfiguration `json:"publishedConfiguration,omitempty"`
 }
 
 // SvflowPublicapiGetWorkflowRunRequest defines model for svflow.publicapi.GetWorkflowRunRequest.
@@ -13755,6 +14749,17 @@ type SvflowPublicapiKnowledgeSearchResultItem struct {
 
 	// Name The source knowledge item's display name.
 	Name *string `json:"name,omitempty"`
+}
+
+// SvflowPublicapiListAccessBundlesRequest defines model for svflow.publicapi.ListAccessBundlesRequest.
+type SvflowPublicapiListAccessBundlesRequest struct {
+	// TeamId The ID of the workspace whose bundles to list.
+	TeamId string `json:"teamId"`
+}
+
+// SvflowPublicapiListAccessBundlesResponse defines model for svflow.publicapi.ListAccessBundlesResponse.
+type SvflowPublicapiListAccessBundlesResponse struct {
+	Data *[]SvflowPubapimodelsAccessBundle `json:"data,omitempty"`
 }
 
 // SvflowPublicapiListAccessPoliciesRequest defines model for svflow.publicapi.ListAccessPoliciesRequest.
@@ -14179,7 +15184,8 @@ type SvflowPublicapiListFolderContentsRequest struct {
 	// FolderId The folder whose direct items should be listed. Unset lists the root.
 	FolderId nullable.Nullable[string] `json:"folderId,omitempty"`
 
-	// ItemType The non-folder item type of the folder tree to list.
+	// ItemType The item type to list: FOLDER_ITEM_TYPE_WORKFLOW, FOLDER_ITEM_TYPE_GUIDANCE
+	//  or FOLDER_ITEM_TYPE_FORM. Folders are shared across item types.
 	ItemType SvflowPubapimodelsFolderItemType `json:"itemType"`
 
 	// PageSize Maximum number of results to return. Default is 1000, maximum is 2000.
@@ -14202,9 +15208,9 @@ type SvflowPublicapiListFolderContentsResponse struct {
 
 // SvflowPublicapiListFoldersRequest defines model for svflow.publicapi.ListFoldersRequest.
 type SvflowPublicapiListFoldersRequest struct {
-	// ItemType The non-folder item type of folders to list. Required — folders are
-	//  scoped per type, and FOLDER_ITEM_TYPE_UNSPECIFIED and
-	//  FOLDER_ITEM_TYPE_FOLDER are rejected.
+	// ItemType Required. Every item type shares one folder tree, so each value lists the
+	//  same folders. FOLDER_ITEM_TYPE_UNSPECIFIED and FOLDER_ITEM_TYPE_FOLDER are
+	//  rejected.
 	ItemType SvflowPubapimodelsFolderItemType `json:"itemType"`
 
 	// PageSize Maximum number of results to return. Default is 1000, maximum is 2000.
@@ -14215,7 +15221,7 @@ type SvflowPublicapiListFoldersRequest struct {
 	PageToken nullable.Nullable[string] `json:"pageToken,omitempty"`
 
 	// ParentFolderId Optional. When set, return only the direct children of this folder. When
-	//  unset, return all folders of the given type for the workspace (a flat list;
+	//  unset, return all folders for the workspace (a flat list;
 	//  use parent_folder_id to reconstruct the tree).
 	ParentFolderId nullable.Nullable[string] `json:"parentFolderId,omitempty"`
 
@@ -14603,6 +15609,18 @@ type SvflowPublicapiListTeamWorkflowApprovalProceduresResponse struct {
 	NextPageToken nullable.Nullable[string] `json:"nextPageToken,omitempty"`
 }
 
+// SvflowPublicapiListViewerServiceCatalogItemsRequest defines model for svflow.publicapi.ListViewerServiceCatalogItemsRequest.
+type SvflowPublicapiListViewerServiceCatalogItemsRequest struct {
+	// TeamIds Workspaces whose items to list; empty lists every workspace the user
+	//  can request from.
+	TeamIds *[]string `json:"teamIds,omitempty"`
+}
+
+// SvflowPublicapiListViewerServiceCatalogItemsResponse defines model for svflow.publicapi.ListViewerServiceCatalogItemsResponse.
+type SvflowPublicapiListViewerServiceCatalogItemsResponse struct {
+	Data *[]SvflowPublicapiViewerServiceCatalogItem `json:"data,omitempty"`
+}
+
 // SvflowPublicapiListWorkerEgressFailuresRequest defines model for svflow.publicapi.ListWorkerEgressFailuresRequest.
 type SvflowPublicapiListWorkerEgressFailuresRequest struct {
 	// SinceHours Only failures seen within this many hours. Default 24, maximum 168.
@@ -14781,6 +15799,31 @@ type SvflowPublicapiPublishKnowledgeDocumentResponse struct {
 	//  The page body is exchanged as Markdown: it is converted to native blocks on
 	//  write, and rendered back as plain text on read.
 	Data *SvflowPubapimodelsKnowledgeDocument `json:"data,omitempty"`
+}
+
+// SvflowPublicapiPublishedFormConfiguration defines model for svflow.publicapi.PublishedFormConfiguration.
+type SvflowPublicapiPublishedFormConfiguration struct {
+	// Data Absent when the form has no current publication; the response's ordinary
+	//  data still identifies it. Name, description, content and workflow_ids come
+	//  from the published version; other settings are current. Excludes folders
+	//  and draft-change status.
+	Data *SvflowPubapimodelsForm `json:"data,omitempty"`
+}
+
+// SvflowPublicapiPublishedSkillConfiguration defines model for svflow.publicapi.PublishedSkillConfiguration.
+type SvflowPublicapiPublishedSkillConfiguration struct {
+	// Data Absent when the skill has no current publication; the response's ordinary
+	//  data still identifies it. Versioned fields come from the published version;
+	//  other settings are current. Excludes folders and draft-change status.
+	Data *SvflowPubapimodelsSkill `json:"data,omitempty"`
+}
+
+// SvflowPublicapiPublishedWorkflowConfiguration defines model for svflow.publicapi.PublishedWorkflowConfiguration.
+type SvflowPublicapiPublishedWorkflowConfiguration struct {
+	// Data Absent when the workflow has no current publication; the response's
+	//  ordinary data still identifies it. Versioned fields come from the published
+	//  version; other settings are current. Excludes folders and draft-change status.
+	Data *SvflowPubapimodelsWorkflow `json:"data,omitempty"`
 }
 
 // SvflowPublicapiRemoveLabelFromAppInstanceRequest defines model for svflow.publicapi.RemoveLabelFromAppInstanceRequest.
@@ -15285,6 +16328,43 @@ type SvflowPublicapiUnpublishKnowledgeDocumentResponse struct {
 	Data *SvflowPubapimodelsKnowledgeDocument `json:"data,omitempty"`
 }
 
+// SvflowPublicapiUpdateAccessBundleRequest defines model for svflow.publicapi.UpdateAccessBundleRequest.
+type SvflowPublicapiUpdateAccessBundleRequest struct {
+	// AccessPolicyId The new access policy. Omit to leave unchanged.
+	AccessPolicyId nullable.Nullable[string] `json:"accessPolicyId,omitempty"`
+
+	// AppResourceRoleIds Omit to leave the member roles unchanged. Present replaces them
+	//  wholesale, including with an empty list.
+	AppResourceRoleIds nullable.Nullable[SvflowPublicapiUpdateAccessBundleRequestAppResourceRoleIds] `json:"appResourceRoleIds,omitempty"`
+
+	// Description The new description. Omit to leave unchanged.
+	Description nullable.Nullable[string] `json:"description,omitempty"`
+
+	// Id The ID of the bundle.
+	Id string `json:"id"`
+
+	// Name The new name. Omit to leave unchanged.
+	Name nullable.Nullable[string] `json:"name,omitempty"`
+
+	// RequestsEnabled Omit to leave unchanged.
+	RequestsEnabled nullable.Nullable[bool] `json:"requestsEnabled,omitempty"`
+
+	// ScopedId Rekeys the bundle's copy-invariant identity ("bndl_" + 22
+	//  alphanumerics). Omit, or send the current value, to leave it unchanged.
+	ScopedId nullable.Nullable[string] `json:"scopedId,omitempty"`
+}
+
+// SvflowPublicapiUpdateAccessBundleRequestAppResourceRoleIds defines model for svflow.publicapi.UpdateAccessBundleRequest.AppResourceRoleIds.
+type SvflowPublicapiUpdateAccessBundleRequestAppResourceRoleIds struct {
+	// AppResourceRoleIds Role IDs.
+	AppResourceRoleIds *[]string `json:"appResourceRoleIds,omitempty"`
+}
+
+// SvflowPublicapiUpdateAccessBundleResponse defines model for svflow.publicapi.UpdateAccessBundleResponse.
+type SvflowPublicapiUpdateAccessBundleResponse struct {
+	Data *SvflowPubapimodelsAccessBundle `json:"data,omitempty"`
+}
+
 // SvflowPublicapiUpdateAccessPolicyApprovalProcedureRequest defines model for svflow.publicapi.UpdateAccessPolicyApprovalProcedureRequest.
 type SvflowPublicapiUpdateAccessPolicyApprovalProcedureRequest struct {
 	// AccessPolicyId The ID of the access policy.
@@ -15374,6 +16454,9 @@ type SvflowPublicapiUpdateAccessPolicyResponse struct {
 
 // SvflowPublicapiUpdateAccessProfileRequest defines model for svflow.publicapi.UpdateAccessProfileRequest.
 type SvflowPublicapiUpdateAccessProfileRequest struct {
+	// AccessBundles Omit to preserve the profile's bundle links; when present, replaces them.
+	AccessBundles *SvflowPubapimodelsAccessProfileBundleGrants `json:"accessBundles,omitempty"`
+
 	// Birthright Omit to preserve the automatic-access policy. When present, replaces it
 	//  in full and requires access-profiles:assign. Request eligibility is
 	//  unaffected. Disabling applies the removal policy to its managed grants.
@@ -16096,6 +17179,28 @@ type SvflowPublicapiUpdateWorkflowResponse struct {
 	//  when the save carried no new content.
 	IntegrationAccessFindings *[]SvflowCommonModelsIntegrationAccessFinding `json:"integrationAccessFindings,omitempty"`
 }
+
+// SvflowPublicapiViewerDecision defines model for svflow.publicapi.ViewerDecision.
+type SvflowPublicapiViewerDecision string
+
+// SvflowPublicapiViewerServiceCatalogItem defines model for svflow.publicapi.ViewerServiceCatalogItem.
+type SvflowPublicapiViewerServiceCatalogItem struct {
+	Description *string `json:"description,omitempty"`
+
+	// Icon Forms only: the published header icon name.
+	Icon    nullable.Nullable[string]                    `json:"icon,omitempty"`
+	IconUrl nullable.Nullable[string]                    `json:"iconUrl,omitempty"`
+	Id      *string                                      `json:"id,omitempty"`
+	Kind    *SvflowPublicapiViewerServiceCatalogItemKind `json:"kind,omitempty"`
+	Name    *string                                      `json:"name,omitempty"`
+
+	// ServiceCatalogDescription Shown at the top of the run form; unset means none is set.
+	ServiceCatalogDescription nullable.Nullable[string] `json:"serviceCatalogDescription,omitempty"`
+	TeamId                    *string                   `json:"teamId,omitempty"`
+}
+
+// SvflowPublicapiViewerServiceCatalogItemKind defines model for svflow.publicapi.ViewerServiceCatalogItemKind.
+type SvflowPublicapiViewerServiceCatalogItemKind string
 
 // SvhelpModelsBaseTicketType defines model for svhelp.models.BaseTicketType.
 type SvhelpModelsBaseTicketType string
@@ -17140,6 +18245,7 @@ type SvhelpPubapimodelsCampaign struct {
 	// Feedback How a campaign collects each recipient's response. Set exactly one of
 	//  form_id or workflow_id; prefer form_id.
 	Feedback            *SvhelpPubapimodelsCampaignFeedback       `json:"feedback,omitempty"`
+	HasAttachments      *bool                                     `json:"hasAttachments,omitempty"`
 	IconSlug            nullable.Nullable[string]                 `json:"iconSlug,omitempty"`
 	Id                  *string                                   `json:"id,omitempty"`
 	LastUpdatedByUserId nullable.Nullable[string]                 `json:"lastUpdatedByUserId,omitempty"`
@@ -19461,6 +20567,19 @@ type SvhelpPublicapiCreateHelpAgentSimulationSuiteResponse struct {
 	Data *SvhelpPublicapiHelpAgentSimulationSuite `json:"data,omitempty"`
 }
 
+// SvhelpPublicapiCreateHelpRequestRequest defines model for svhelp.publicapi.CreateHelpRequestRequest.
+type SvhelpPublicapiCreateHelpRequestRequest struct {
+	Message *string `json:"message,omitempty"`
+
+	// TeamId The team to file with; empty lets routing pick one.
+	TeamId *string `json:"teamId,omitempty"`
+}
+
+// SvhelpPublicapiCreateHelpRequestResponse defines model for svhelp.publicapi.CreateHelpRequestResponse.
+type SvhelpPublicapiCreateHelpRequestResponse struct {
+	Data *SvhelpPublicapiCreatedHelpRequest `json:"data,omitempty"`
+}
+
 // SvhelpPublicapiCreateImprovementRequestRequest defines model for svhelp.publicapi.CreateImprovementRequestRequest.
 type SvhelpPublicapiCreateImprovementRequestRequest struct {
 	// Description What should improve: the recurring need, and what a good outcome looks
@@ -20424,6 +21543,11 @@ type SvhelpPublicapiCreateTicketTypeTransitionResponse struct {
 	Data *SvhelpPublicapiTicketTypeTransition `json:"data,omitempty"`
 }
 
+// SvhelpPublicapiCreatedHelpRequest defines model for svhelp.publicapi.CreatedHelpRequest.
+type SvhelpPublicapiCreatedHelpRequest struct {
+	TicketId *string `json:"ticketId,omitempty"`
+}
+
 // SvhelpPublicapiDeleteAssignmentRuleRequest defines model for svhelp.publicapi.DeleteAssignmentRuleRequest.
 type SvhelpPublicapiDeleteAssignmentRuleRequest struct {
 	Id     *string `json:"id,omitempty"`
@@ -20867,6 +21991,58 @@ type SvhelpPublicapiDocumentTemplateToken struct {
 	// Name The [Variable] name in the document body; a signed_document input's
 	//  tokens map is keyed by it.
 	Name *string `json:"name,omitempty"`
+}
+
+// SvhelpPublicapiEmailIntakeConfigSettingChange defines model for svhelp.publicapi.EmailIntakeConfigSettingChange.
+type SvhelpPublicapiEmailIntakeConfigSettingChange struct {
+	After  *string `json:"after,omitempty"`
+	Before *string `json:"before,omitempty"`
+	Field  *string `json:"field,omitempty"`
+}
+
+// SvhelpPublicapiEmailIntakeConfigSettingsPatch Unset fields are left unchanged. Clearing an optional string uses "".
+type SvhelpPublicapiEmailIntakeConfigSettingsPatch struct {
+	AllowAllDomains     nullable.Nullable[bool] `json:"allowAllDomains,omitempty"`
+	AutoResponseEnabled nullable.Nullable[bool] `json:"autoResponseEnabled,omitempty"`
+
+	// BlockedSenderEmails Replaces the whole list.
+	BlockedSenderEmails       nullable.Nullable[SvhelpPublicapiEmailIntakeStringList]         `json:"blockedSenderEmails,omitempty"`
+	CcSubscribersOnReply      nullable.Nullable[bool]                                         `json:"ccSubscribersOnReply,omitempty"`
+	CopyRepliesToMailbox      nullable.Nullable[bool]                                         `json:"copyRepliesToMailbox,omitempty"`
+	CustomAutoResponse        nullable.Nullable[SvhelpPubapimodelsEmailIntakeAuthoredContent] `json:"customAutoResponse,omitempty"`
+	CustomAutoResponseEnabled nullable.Nullable[bool]                                         `json:"customAutoResponseEnabled,omitempty"`
+
+	// CustomFromAddress A non-empty From can be set on one address at a time. "" clears it on
+	//  many, but a target whose From Serval manages fails the whole update.
+	CustomFromAddress    nullable.Nullable[string] `json:"customFromAddress,omitempty"`
+	CustomReplyToAddress nullable.Nullable[string] `json:"customReplyToAddress,omitempty"`
+
+	// DomainWhitelist Replaces the whole list; it can't be empty.
+	DomainWhitelist          nullable.Nullable[SvhelpPublicapiEmailIntakeStringList]         `json:"domainWhitelist,omitempty"`
+	EmailAppendTicketLink    nullable.Nullable[bool]                                         `json:"emailAppendTicketLink,omitempty"`
+	EmailResponseMode        nullable.Nullable[SvhelpPubapimodelsEmailIntakeResponseMode]    `json:"emailResponseMode,omitempty"`
+	FilterAutomatedEmails    nullable.Nullable[bool]                                         `json:"filterAutomatedEmails,omitempty"`
+	Footer                   nullable.Nullable[SvhelpPubapimodelsEmailIntakeAuthoredContent] `json:"footer,omitempty"`
+	Label                    nullable.Nullable[string]                                       `json:"label,omitempty"`
+	SenderName               nullable.Nullable[string]                                       `json:"senderName,omitempty"`
+	SyncSubscribersFromEmail nullable.Nullable[bool]                                         `json:"syncSubscribersFromEmail,omitempty"`
+	TrustOrgMembers          nullable.Nullable[bool]                                         `json:"trustOrgMembers,omitempty"`
+}
+
+// SvhelpPublicapiEmailIntakeConfigUpdate defines model for svhelp.publicapi.EmailIntakeConfigUpdate.
+type SvhelpPublicapiEmailIntakeConfigUpdate struct {
+	// Changes Empty when the patch left this address unchanged.
+	Changes *[]SvhelpPublicapiEmailIntakeConfigSettingChange `json:"changes,omitempty"`
+
+	// Config An email address a workspace receives tickets through. Its id is the referent an
+	//  assignment-rule intake condition points at (encoded "email:<id>"); the
+	//  connected-channel id-space ("channel:<id>") is the other half.
+	Config *SvhelpPubapimodelsEmailIntakeConfig `json:"config,omitempty"`
+}
+
+// SvhelpPublicapiEmailIntakeStringList defines model for svhelp.publicapi.EmailIntakeStringList.
+type SvhelpPublicapiEmailIntakeStringList struct {
+	Values *[]string `json:"values,omitempty"`
 }
 
 // SvhelpPublicapiEndPhoneCallRequest defines model for svhelp.publicapi.EndPhoneCallRequest.
@@ -21555,6 +22731,14 @@ type SvhelpPublicapiGetTicketTypeResponse struct {
 	Data *SvhelpPublicapiTicketTypeDefinition `json:"data,omitempty"`
 }
 
+// SvhelpPublicapiGetViewerPortalSettingsRequest defines model for svhelp.publicapi.GetViewerPortalSettingsRequest.
+type SvhelpPublicapiGetViewerPortalSettingsRequest = map[string]any
+
+// SvhelpPublicapiGetViewerPortalSettingsResponse defines model for svhelp.publicapi.GetViewerPortalSettingsResponse.
+type SvhelpPublicapiGetViewerPortalSettingsResponse struct {
+	Data *SvhelpPublicapiViewerPortalSettings `json:"data,omitempty"`
+}
+
 // SvhelpPublicapiGrantTicketAccessRequest Adds people and groups to a ticket, or changes their access level.
 type SvhelpPublicapiGrantTicketAccessRequest struct {
 	// Access Built-in access a person or group has on a ticket.
@@ -22030,7 +23214,7 @@ type SvhelpPublicapiListCampaignsResponse struct {
 
 // SvhelpPublicapiListCatalogCategoriesRequest defines model for svhelp.publicapi.ListCatalogCategoriesRequest.
 type SvhelpPublicapiListCatalogCategoriesRequest struct {
-	// TeamId The organization workspace the Catalyst session runs in.
+	// TeamId Required but ignored: the session decides which workspace's Catalyst is calling.
 	TeamId *string `json:"teamId,omitempty"`
 }
 
@@ -23055,6 +24239,36 @@ type SvhelpPublicapiListTopicsResponse struct {
 	NextPageToken nullable.Nullable[string] `json:"nextPageToken,omitempty"`
 }
 
+// SvhelpPublicapiListViewerCatalogCategoriesRequest defines model for svhelp.publicapi.ListViewerCatalogCategoriesRequest.
+type SvhelpPublicapiListViewerCatalogCategoriesRequest = map[string]any
+
+// SvhelpPublicapiListViewerCatalogCategoriesResponse defines model for svhelp.publicapi.ListViewerCatalogCategoriesResponse.
+type SvhelpPublicapiListViewerCatalogCategoriesResponse struct {
+	// Data Ordered by sort_position, then name.
+	Data *[]SvhelpPublicapiCatalogCategory `json:"data,omitempty"`
+}
+
+// SvhelpPublicapiListViewerCatalogWorkspacesRequest defines model for svhelp.publicapi.ListViewerCatalogWorkspacesRequest.
+type SvhelpPublicapiListViewerCatalogWorkspacesRequest = map[string]any
+
+// SvhelpPublicapiListViewerCatalogWorkspacesResponse defines model for svhelp.publicapi.ListViewerCatalogWorkspacesResponse.
+type SvhelpPublicapiListViewerCatalogWorkspacesResponse struct {
+	// Data The workspaces whose catalog items the portal shows the signed-in user.
+	Data *[]SvhelpPublicapiViewerCatalogWorkspace `json:"data,omitempty"`
+}
+
+// SvhelpPublicapiListViewerTicketsRequest defines model for svhelp.publicapi.ListViewerTicketsRequest.
+type SvhelpPublicapiListViewerTicketsRequest struct {
+	PageSize  nullable.Nullable[int32]  `json:"pageSize,omitempty"`
+	PageToken nullable.Nullable[string] `json:"pageToken,omitempty"`
+}
+
+// SvhelpPublicapiListViewerTicketsResponse defines model for svhelp.publicapi.ListViewerTicketsResponse.
+type SvhelpPublicapiListViewerTicketsResponse struct {
+	Data          *[]SvhelpPublicapiViewerTicket `json:"data,omitempty"`
+	NextPageToken nullable.Nullable[string]      `json:"nextPageToken,omitempty"`
+}
+
 // SvhelpPublicapiLiveAgent defines model for svhelp.publicapi.LiveAgent.
 type SvhelpPublicapiLiveAgent struct {
 	// Availability Wrapper message for `string`.
@@ -23173,6 +24387,11 @@ type SvhelpPublicapiPendingHelpAgentForm1 struct {
 	WorkflowCallId string `json:"workflowCallId"`
 }
 
+// SvhelpPublicapiPersonalConversation defines model for svhelp.publicapi.PersonalConversation.
+type SvhelpPublicapiPersonalConversation struct {
+	Id *string `json:"id,omitempty"`
+}
+
 // SvhelpPublicapiPhoneCallOfferResponse defines model for svhelp.publicapi.PhoneCallOfferResponse.
 type SvhelpPublicapiPhoneCallOfferResponse struct {
 	Data *SvhelpPublicapiPhoneCallOfferState `json:"data,omitempty"`
@@ -23258,6 +24477,38 @@ type SvhelpPublicapiPinRetrievalOutcome struct {
 	// VersionId The pinned version (matches the pinned entry in the run's resource
 	//  config).
 	VersionId *string `json:"versionId,omitempty"`
+}
+
+// SvhelpPublicapiPortalAnnouncement defines model for svhelp.publicapi.PortalAnnouncement.
+type SvhelpPublicapiPortalAnnouncement struct {
+	Link *SvhelpPublicapiPortalAnnouncementLink `json:"link,omitempty"`
+	Text *string                                `json:"text,omitempty"`
+}
+
+// SvhelpPublicapiPortalAnnouncementLink defines model for svhelp.publicapi.PortalAnnouncementLink.
+type SvhelpPublicapiPortalAnnouncementLink struct {
+	Label *string `json:"label,omitempty"`
+	Url   *string `json:"url,omitempty"`
+}
+
+// SvhelpPublicapiPortalQuickLink defines model for svhelp.publicapi.PortalQuickLink.
+type SvhelpPublicapiPortalQuickLink struct {
+	// Icon Design-system icon name; may be empty or unknown.
+	Icon  *string `json:"icon,omitempty"`
+	Label *string `json:"label,omitempty"`
+	union json.RawMessage
+}
+
+// SvhelpPublicapiPortalQuickLink0 defines model for SvhelpPublicapiPortalQuickLink.0.
+type SvhelpPublicapiPortalQuickLink0 struct {
+	// CatalogItemId Not checked against the catalog; drop links that do not resolve.
+	CatalogItemId string `json:"catalogItemId"`
+}
+
+// SvhelpPublicapiPortalQuickLink1 defines model for SvhelpPublicapiPortalQuickLink.1.
+type SvhelpPublicapiPortalQuickLink1 struct {
+	// Url Absolute https URL.
+	Url string `json:"url"`
 }
 
 // SvhelpPublicapiProject defines model for svhelp.publicapi.Project.
@@ -25393,6 +26644,19 @@ type SvhelpPublicapiStartHelpAgentSimulationSuiteResponse struct {
 	Data *SvhelpPublicapiStartedSimulationSuiteRun `json:"data,omitempty"`
 }
 
+// SvhelpPublicapiStartPersonalConversationRequest defines model for svhelp.publicapi.StartPersonalConversationRequest.
+type SvhelpPublicapiStartPersonalConversationRequest struct {
+	// ClientMessageKey Minted once per message; a retry with the same key returns the
+	//  conversation the first attempt opened.
+	ClientMessageKey nullable.Nullable[string] `json:"clientMessageKey,omitempty"`
+	Text             *string                   `json:"text,omitempty"`
+}
+
+// SvhelpPublicapiStartPersonalConversationResponse defines model for svhelp.publicapi.StartPersonalConversationResponse.
+type SvhelpPublicapiStartPersonalConversationResponse struct {
+	Data *SvhelpPublicapiPersonalConversation `json:"data,omitempty"`
+}
+
 // SvhelpPublicapiStartedSimulationRun defines model for svhelp.publicapi.StartedSimulationRun.
 type SvhelpPublicapiStartedSimulationRun struct {
 	RunId  *string `json:"runId,omitempty"`
@@ -26692,6 +27956,34 @@ type SvhelpPublicapiUpdateChangeBlackoutScheduleResponse struct {
 	Data *SvhelpModelsChangeBlackoutSchedule `json:"data,omitempty"`
 }
 
+// SvhelpPublicapiUpdateEmailIntakeConfigsRequest defines model for svhelp.publicapi.UpdateEmailIntakeConfigsRequest.
+type SvhelpPublicapiUpdateEmailIntakeConfigsRequest struct {
+	AllConfigs *bool `json:"allConfigs,omitempty"`
+
+	// ConfigIds Set exactly one of config_ids (at most 500) or all_configs.
+	ConfigIds *[]string `json:"configIds,omitempty"`
+
+	// DryRun Compute the result without writing it.
+	DryRun *bool `json:"dryRun,omitempty"`
+
+	// ExpectedPreviewToken The preview_token of a dry run; the update fails with
+	//  FAILED_PRECONDITION if any targeted address changed since.
+	ExpectedPreviewToken nullable.Nullable[string] `json:"expectedPreviewToken,omitempty"`
+
+	// Patch Unset fields are left unchanged. Clearing an optional string uses "".
+	Patch  SvhelpPublicapiEmailIntakeConfigSettingsPatch `json:"patch"`
+	TeamId string                                        `json:"teamId"`
+}
+
+// SvhelpPublicapiUpdateEmailIntakeConfigsResponse defines model for svhelp.publicapi.UpdateEmailIntakeConfigsResponse.
+type SvhelpPublicapiUpdateEmailIntakeConfigsResponse struct {
+	ChangedConfigCount *int32 `json:"changedConfigCount,omitempty"`
+
+	// Data Every targeted address.
+	Data         *[]SvhelpPublicapiEmailIntakeConfigUpdate `json:"data,omitempty"`
+	PreviewToken *string                                   `json:"previewToken,omitempty"`
+}
+
 // SvhelpPublicapiUpdateHelpAgentSimulationConfigRequest defines model for svhelp.publicapi.UpdateHelpAgentSimulationConfigRequest.
 type SvhelpPublicapiUpdateHelpAgentSimulationConfigRequest struct {
 	Description nullable.Nullable[string] `json:"description,omitempty"`
@@ -27493,6 +28785,33 @@ type SvhelpPublicapiUpsertTicketModelStatusEntryActionResponse struct {
 	Data *SvhelpPublicapiTicketModelStatusEntryAction `json:"data,omitempty"`
 }
 
+// SvhelpPublicapiViewerCatalogWorkspace defines model for svhelp.publicapi.ViewerCatalogWorkspace.
+type SvhelpPublicapiViewerCatalogWorkspace struct {
+	Id *string `json:"id,omitempty"`
+}
+
+// SvhelpPublicapiViewerPortalSettings defines model for svhelp.publicapi.ViewerPortalSettings.
+type SvhelpPublicapiViewerPortalSettings struct {
+	// Announcement Unset when the org has no published banner.
+	Announcement *SvhelpPublicapiPortalAnnouncement `json:"announcement,omitempty"`
+
+	// QuickLinks In display order.
+	QuickLinks *[]SvhelpPublicapiPortalQuickLink `json:"quickLinks,omitempty"`
+}
+
+// SvhelpPublicapiViewerTicket A ticket the signed-in user requested, as the native My Tickets list shows it.
+type SvhelpPublicapiViewerTicket struct {
+	// CreatedAt A timestamp in RFC 3339 format (e.g., "2025-01-15T01:30:15Z").
+	//
+	// Examples: 2025-01-15T01:30:15Z, 2025-06-01T00:00:00Z
+	CreatedAt      *GoogleProtobufTimestamp                   `json:"createdAt,omitempty"`
+	Id             *string                                    `json:"id,omitempty"`
+	LastActivityAt nullable.Nullable[GoogleProtobufTimestamp] `json:"lastActivityAt,omitempty"`
+	Name           *string                                    `json:"name,omitempty"`
+	Status         *string                                    `json:"status,omitempty"`
+	WorkspaceId    *string                                    `json:"workspaceId,omitempty"`
+}
+
 // SvhelpPublicapiWaitForHelpAgentMessagesRequest defines model for svhelp.publicapi.WaitForHelpAgentMessagesRequest.
 type SvhelpPublicapiWaitForHelpAgentMessagesRequest struct {
 	// Cursor From a previous response. Omit to replay the whole conversation.
@@ -27508,6 +28827,145 @@ type SvhelpPublicapiWaitForHelpAgentMessagesRequest struct {
 type SvhelpPublicapiWaitForHelpAgentMessagesResponse struct {
 	Data *SvhelpPublicapiHelpAgentConversation `json:"data,omitempty"`
 }
+
+// SvinboxEventsInboxEventType defines model for svinbox.events.InboxEventType.
+type SvinboxEventsInboxEventType string
+
+// SvinboxModelsChannelType defines model for svinbox.models.ChannelType.
+type SvinboxModelsChannelType string
+
+// SvinboxModelsDeliveryStatus defines model for svinbox.models.DeliveryStatus.
+type SvinboxModelsDeliveryStatus string
+
+// SvinboxModelsNotification Materialized notification for UI display
+type SvinboxModelsNotification struct {
+	// ActionUrl Action URL - where the notification should navigate when clicked
+	ActionUrl nullable.Nullable[string] `json:"actionUrl,omitempty"`
+
+	// ActorUserId Actor (the user/service that triggered the notification)
+	ActorUserId               nullable.Nullable[string]                    `json:"actorUserId,omitempty"`
+	ApprovalDelegationContext *SvflowCommonModelsApprovalDelegationContext `json:"approvalDelegationContext,omitempty"`
+	Body                      *string                                      `json:"body,omitempty"`
+
+	// CreatedAt A timestamp in RFC 3339 format (e.g., "2025-01-15T01:30:15Z").
+	//
+	// Examples: 2025-01-15T01:30:15Z, 2025-06-01T00:00:00Z
+	CreatedAt *GoogleProtobufTimestamp `json:"createdAt,omitempty"`
+
+	// Deliveries Delivery summary
+	Deliveries *[]SvinboxModelsNotificationDelivery `json:"deliveries,omitempty"`
+	EventType  *SvinboxEventsInboxEventType         `json:"eventType,omitempty"`
+	Id         *string                              `json:"id,omitempty"`
+
+	// InboxEventId The producing service's own id for the occurrence — for an approval, the
+	//  approval_request_step_approvers row. Surfaces that hold that id but not a
+	//  notification id (the Slack home tab and approvals modal, which are built
+	//  by svflow) deep-link on it rather than making a cross-service lookup on
+	//  Slack's trigger_id clock.
+	InboxEventId *string `json:"inboxEventId,omitempty"`
+
+	// MaterializedMetadataJson Materialized metadata JSON - contains materialized data with all IDs needed for rendering
+	//  This is MORE data than the raw event - includes workflow IDs, ticket IDs, user IDs, etc.
+	//  Frontend should parse this based on event_type to get materialized metadata
+	MaterializedMetadataJson nullable.Nullable[string]                  `json:"materializedMetadataJson,omitempty"`
+	ReadAt                   nullable.Nullable[GoogleProtobufTimestamp] `json:"readAt,omitempty"`
+
+	// SnoozedUntil Set while the row is hidden from the inbox; it returns unread at this time.
+	SnoozedUntil nullable.Nullable[GoogleProtobufTimestamp] `json:"snoozedUntil,omitempty"`
+
+	// Status Status
+	Status *SvinboxModelsNotificationStatus `json:"status,omitempty"`
+	TeamId *string                          `json:"teamId,omitempty"`
+
+	// Title Display content
+	Title  *string `json:"title,omitempty"`
+	UserId *string `json:"userId,omitempty"`
+
+	// WorkflowMeta Embedded metadata for rendering mentions (avoids separate API calls)
+	//  Workflow metadata for workflow-related notifications
+	WorkflowMeta nullable.Nullable[SvflowCommonModelsWorkflowMeta] `json:"workflowMeta,omitempty"`
+}
+
+// SvinboxModelsNotificationDelivery defines model for svinbox.models.NotificationDelivery.
+type SvinboxModelsNotificationDelivery struct {
+	AttemptedAt  nullable.Nullable[GoogleProtobufTimestamp] `json:"attemptedAt,omitempty"`
+	ChannelId    nullable.Nullable[string]                  `json:"channelId,omitempty"`
+	ChannelType  *SvinboxModelsChannelType                  `json:"channelType,omitempty"`
+	CompletedAt  nullable.Nullable[GoogleProtobufTimestamp] `json:"completedAt,omitempty"`
+	ErrorMessage nullable.Nullable[string]                  `json:"errorMessage,omitempty"`
+
+	// ExternalNotificationData Channel-specific data for the delivered notification, used when updating
+	//  it later. Stored as a JSON string. For Slack this contains channel_id and
+	//  message_ts. May be empty for channels that don't support in-place updates.
+	ExternalNotificationData nullable.Nullable[string]    `json:"externalNotificationData,omitempty"`
+	Id                       *string                      `json:"id,omitempty"`
+	Status                   *SvinboxModelsDeliveryStatus `json:"status,omitempty"`
+}
+
+// SvinboxModelsNotificationStatus defines model for svinbox.models.NotificationStatus.
+type SvinboxModelsNotificationStatus string
+
+// SvinboxPublicapiArchiveNotificationRequest defines model for svinbox.publicapi.ArchiveNotificationRequest.
+type SvinboxPublicapiArchiveNotificationRequest struct {
+	NotificationId *string `json:"notificationId,omitempty"`
+}
+
+// SvinboxPublicapiArchiveNotificationResponse defines model for svinbox.publicapi.ArchiveNotificationResponse.
+type SvinboxPublicapiArchiveNotificationResponse = map[string]any
+
+// SvinboxPublicapiGetNotificationRequest defines model for svinbox.publicapi.GetNotificationRequest.
+type SvinboxPublicapiGetNotificationRequest struct {
+	NotificationId *string `json:"notificationId,omitempty"`
+}
+
+// SvinboxPublicapiGetNotificationResponse defines model for svinbox.publicapi.GetNotificationResponse.
+type SvinboxPublicapiGetNotificationResponse struct {
+	// Data Materialized notification for UI display
+	Data *SvinboxModelsNotification `json:"data,omitempty"`
+}
+
+// SvinboxPublicapiListNotificationsRequest The caller's Inbox, newest first, as the native Inbox lists it.
+type SvinboxPublicapiListNotificationsRequest struct {
+	PageSize  nullable.Nullable[int32]  `json:"pageSize,omitempty"`
+	PageToken nullable.Nullable[string] `json:"pageToken,omitempty"`
+
+	// Snoozed True lists only the rows snoozed now; otherwise snoozed rows are left out.
+	Snoozed *bool                                              `json:"snoozed,omitempty"`
+	Status  nullable.Nullable[SvinboxModelsNotificationStatus] `json:"status,omitempty"`
+}
+
+// SvinboxPublicapiListNotificationsResponse defines model for svinbox.publicapi.ListNotificationsResponse.
+type SvinboxPublicapiListNotificationsResponse struct {
+	Data          *[]SvinboxModelsNotification `json:"data,omitempty"`
+	NextPageToken nullable.Nullable[string]    `json:"nextPageToken,omitempty"`
+}
+
+// SvinboxPublicapiMarkNotificationReadRequest defines model for svinbox.publicapi.MarkNotificationReadRequest.
+type SvinboxPublicapiMarkNotificationReadRequest struct {
+	NotificationId *string `json:"notificationId,omitempty"`
+}
+
+// SvinboxPublicapiMarkNotificationReadResponse defines model for svinbox.publicapi.MarkNotificationReadResponse.
+type SvinboxPublicapiMarkNotificationReadResponse = map[string]any
+
+// SvinboxPublicapiSetNotificationSnoozeRequest Hides the notification until snoozed_until, when it returns unread. Omitting
+//
+//	snoozed_until returns it now.
+type SvinboxPublicapiSetNotificationSnoozeRequest struct {
+	NotificationId *string                                    `json:"notificationId,omitempty"`
+	SnoozedUntil   nullable.Nullable[GoogleProtobufTimestamp] `json:"snoozedUntil,omitempty"`
+}
+
+// SvinboxPublicapiSetNotificationSnoozeResponse defines model for svinbox.publicapi.SetNotificationSnoozeResponse.
+type SvinboxPublicapiSetNotificationSnoozeResponse = map[string]any
+
+// SvinboxPublicapiUnarchiveNotificationRequest defines model for svinbox.publicapi.UnarchiveNotificationRequest.
+type SvinboxPublicapiUnarchiveNotificationRequest struct {
+	NotificationId *string `json:"notificationId,omitempty"`
+}
+
+// SvinboxPublicapiUnarchiveNotificationResponse defines model for svinbox.publicapi.UnarchiveNotificationResponse.
+type SvinboxPublicapiUnarchiveNotificationResponse = map[string]any
 
 // SvlogEventsAccessBundle defines model for svlog.events.AccessBundle.
 type SvlogEventsAccessBundle struct {
@@ -28249,6 +29707,12 @@ type SvlogEventsAlertCIMatchSetEvent struct {
 	PreviousEntityId nullable.Nullable[string] `json:"previousEntityId,omitempty"`
 }
 
+// SvlogEventsAlertGroupIncidentRequestedEvent defines model for svlog.events.AlertGroupIncidentRequestedEvent.
+type SvlogEventsAlertGroupIncidentRequestedEvent struct {
+	AlertGroupId *string          `json:"alertGroupId,omitempty"`
+	Team         *SvlogEventsTeam `json:"team,omitempty"`
+}
+
 // SvlogEventsAlertGroupingPatternsReplacedEvent defines model for svlog.events.AlertGroupingPatternsReplacedEvent.
 type SvlogEventsAlertGroupingPatternsReplacedEvent struct {
 	// PatternCount Zero when the team went back to the built-in patterns.
@@ -28285,6 +29749,38 @@ type SvlogEventsApiKeyCreatedEvent struct {
 	Name   nullable.Nullable[string] `json:"name,omitempty"`
 	Scopes *[]string                 `json:"scopes,omitempty"`
 }
+
+// SvlogEventsApiKeyFederatedCredential A CI workload that a federation-only API key trusts. display_name is the
+//
+//	name its approver gave it. The CI token's subject is not carried.
+type SvlogEventsApiKeyFederatedCredential struct {
+	DisplayName *string `json:"displayName,omitempty"`
+	Id          *string `json:"id,omitempty"`
+}
+
+// SvlogEventsApiKeyFederatedCredentialDeletedEvent Emitted when a federated credential is deleted from a federation-only API
+//
+//	key. From then on the key accepts no CI token for that credential's subject.
+type SvlogEventsApiKeyFederatedCredentialDeletedEvent struct {
+	// ApiKey The key the credential was on. The key itself is not revoked.
+	ApiKey *SvlogEventsApiKey `json:"apiKey,omitempty"`
+
+	// ApprovedBy The member who approved the credential.
+	ApprovedBy *SvlogEventsUser `json:"approvedBy,omitempty"`
+
+	// Credential A CI workload that a federation-only API key trusts. display_name is the
+	//  name its approver gave it. The CI token's subject is not carried.
+	Credential *SvlogEventsApiKeyFederatedCredential `json:"credential,omitempty"`
+
+	// Issuer The issuer URL of the CI platform whose tokens the credential accepted.
+	Issuer *string `json:"issuer,omitempty"`
+
+	// Source Who or what caused the deletion. SOURCE_UNSPECIFIED is never emitted.
+	Source *SvlogEventsApiKeyFederatedCredentialDeletedEventSource `json:"source,omitempty"`
+}
+
+// SvlogEventsApiKeyFederatedCredentialDeletedEventSource Who or what caused the deletion. SOURCE_UNSPECIFIED is never emitted.
+type SvlogEventsApiKeyFederatedCredentialDeletedEventSource string
 
 // SvlogEventsApiKeyRevocationSource Who or what caused an API key revocation. An admin clicking revoke and a
 //
@@ -28472,6 +29968,13 @@ type SvlogEventsAppResourceCreatedEvent struct {
 type SvlogEventsAppResourceUpdatedEvent struct {
 	AppInstance *SvlogEventsAppInstance `json:"appInstance,omitempty"`
 	Resource    *SvlogEventsResource    `json:"resource,omitempty"`
+}
+
+// SvlogEventsAppUserConnectionDisconnectedEvent app_user_connection_disconnected: a person removed their own saved per-user
+//
+//	connection to an app; the actor is that person.
+type SvlogEventsAppUserConnectionDisconnectedEvent struct {
+	AppInstance *SvlogEventsAppInstance `json:"appInstance,omitempty"`
 }
 
 // SvlogEventsApprovalChannelSeatCredit One Slack channel an approval seat counts toward, and when its holder's
@@ -29120,6 +30623,16 @@ type SvlogEventsBuiltinRoleGrantsSetEvent struct {
 	Team *SvlogEventsTeam `json:"team,omitempty"`
 }
 
+// SvlogEventsCLIDeviceAuthorizedEvent Emitted when a user approves a Serval CLI device code. A device code names
+//
+//	no client, so the user the CLI now acts as is the entity acted on.
+type SvlogEventsCLIDeviceAuthorizedEvent struct {
+	// RoleChangesGranted The person let the CLI change who has access to workspaces: members,
+	//  roles, custom roles and group members.
+	RoleChangesGranted *bool            `json:"roleChangesGranted,omitempty"`
+	User               *SvlogEventsUser `json:"user,omitempty"`
+}
+
 // SvlogEventsCampaign defines model for svlog.events.Campaign.
 type SvlogEventsCampaign struct {
 	DisplayName *string `json:"displayName,omitempty"`
@@ -29181,6 +30694,11 @@ type SvlogEventsCatalystAgentInstalledEvent struct {
 
 // SvlogEventsCatalystChangeSet defines model for svlog.events.CatalystChangeSet.
 type SvlogEventsCatalystChangeSet struct {
+	Id *string `json:"id,omitempty"`
+}
+
+// SvlogEventsCatalystChangeSetItem defines model for svlog.events.CatalystChangeSetItem.
+type SvlogEventsCatalystChangeSetItem struct {
 	Id *string `json:"id,omitempty"`
 }
 
@@ -30959,7 +32477,11 @@ type SvlogEventsEntitySchemaUpdatedEvent struct {
 // SvlogEventsEntityTableWipedEvent defines model for svlog.events.EntityTableWipedEvent.
 type SvlogEventsEntityTableWipedEvent struct {
 	EntityType *SvlogEventsEntityType `json:"entityType,omitempty"`
-	WipedCount *json.RawMessage       `json:"wipedCount,omitempty"`
+
+	// RulesSkipped The caller asked the wipe to go ahead without running the table's
+	//  enabled workflow rules and delete validation checks.
+	RulesSkipped *bool            `json:"rulesSkipped,omitempty"`
+	WipedCount   *json.RawMessage `json:"wipedCount,omitempty"`
 }
 
 // SvlogEventsEntityType defines model for svlog.events.EntityType.
@@ -31628,6 +33150,11 @@ type SvlogEventsEventTypeAlertCiMatchSet struct {
 	AlertCiMatchSet SvlogEventsAlertCIMatchSetEvent `json:"alertCiMatchSet"`
 }
 
+// SvlogEventsEventTypeAlertGroupIncidentRequested defines model for svlog.events.EventType.AlertGroupIncidentRequested.
+type SvlogEventsEventTypeAlertGroupIncidentRequested struct {
+	AlertGroupIncidentRequested SvlogEventsAlertGroupIncidentRequestedEvent `json:"alertGroupIncidentRequested"`
+}
+
 // SvlogEventsEventTypeAlertGroupingPatternsReplaced svevent: a team's alert grouping patterns were saved or reset.
 type SvlogEventsEventTypeAlertGroupingPatternsReplaced struct {
 	// AlertGroupingPatternsReplaced svevent: a team's alert grouping patterns were saved or reset.
@@ -31639,6 +33166,15 @@ type SvlogEventsEventTypeApiKeyCreated struct {
 	// ApiKeyCreated Emitted when an API key is created. Forward-declared. Token material is
 	//  never logged — only the key's id / display name.
 	ApiKeyCreated SvlogEventsApiKeyCreatedEvent `json:"apiKeyCreated"`
+}
+
+// SvlogEventsEventTypeApiKeyFederatedCredentialDeleted svauth: a federated credential was deleted from a federation-only
+//
+//	API key, so that key no longer accepts the CI job's tokens.
+type SvlogEventsEventTypeApiKeyFederatedCredentialDeleted struct {
+	// ApiKeyFederatedCredentialDeleted svauth: a federated credential was deleted from a federation-only
+	//  API key, so that key no longer accepts the CI job's tokens.
+	ApiKeyFederatedCredentialDeleted SvlogEventsApiKeyFederatedCredentialDeletedEvent `json:"apiKeyFederatedCredentialDeleted"`
 }
 
 // SvlogEventsEventTypeApiKeyRevoked defines model for svlog.events.EventType.ApiKeyRevoked.
@@ -31803,6 +33339,13 @@ type SvlogEventsEventTypeAppResourceCreated struct {
 // SvlogEventsEventTypeAppResourceUpdated defines model for svlog.events.EventType.AppResourceUpdated.
 type SvlogEventsEventTypeAppResourceUpdated struct {
 	AppResourceUpdated SvlogEventsAppResourceUpdatedEvent `json:"appResourceUpdated"`
+}
+
+// SvlogEventsEventTypeAppUserConnectionDisconnected defines model for svlog.events.EventType.AppUserConnectionDisconnected.
+type SvlogEventsEventTypeAppUserConnectionDisconnected struct {
+	// AppUserConnectionDisconnected app_user_connection_disconnected: a person removed their own saved per-user
+	//  connection to an app; the actor is that person.
+	AppUserConnectionDisconnected SvlogEventsAppUserConnectionDisconnectedEvent `json:"appUserConnectionDisconnected"`
 }
 
 // SvlogEventsEventTypeApprovalDelegationCreated svflow approval delegation lifecycle (org-scoped).
@@ -32211,6 +33754,15 @@ type SvlogEventsEventTypeCategoryUpdated struct {
 // SvlogEventsEventTypeChannelRoutingUpdated defines model for svlog.events.EventType.ChannelRoutingUpdated.
 type SvlogEventsEventTypeChannelRoutingUpdated struct {
 	ChannelRoutingUpdated SvlogEventsChannelRoutingUpdatedEvent `json:"channelRoutingUpdated"`
+}
+
+// SvlogEventsEventTypeCliDeviceAuthorized A person approved a Serval CLI device code, so the CLI holds a
+//
+//	session as them.
+type SvlogEventsEventTypeCliDeviceAuthorized struct {
+	// CliDeviceAuthorized A person approved a Serval CLI device code, so the CLI holds a
+	//  session as them.
+	CliDeviceAuthorized SvlogEventsCLIDeviceAuthorizedEvent `json:"cliDeviceAuthorized"`
 }
 
 // SvlogEventsEventTypeComputerActionPolicySet defines model for svlog.events.EventType.ComputerActionPolicySet.
@@ -33445,6 +34997,16 @@ type SvlogEventsEventTypeHelpAgentSimulationStarted struct {
 	//  another user and/or executing live workflows), INFO otherwise.
 	//  Team-scoped; the caller is the actor, targeting the team and the run.
 	HelpAgentSimulationStarted SvlogEventsHelpAgentSimulationStartedEvent `json:"helpAgentSimulationStarted"`
+}
+
+// SvlogEventsEventTypeIgnoredResourceRuleAdded defines model for svlog.events.EventType.IgnoredResourceRuleAdded.
+type SvlogEventsEventTypeIgnoredResourceRuleAdded struct {
+	IgnoredResourceRuleAdded SvlogEventsIgnoredResourceRuleAddedEvent `json:"ignoredResourceRuleAdded"`
+}
+
+// SvlogEventsEventTypeIgnoredResourceRuleRemoved defines model for svlog.events.EventType.IgnoredResourceRuleRemoved.
+type SvlogEventsEventTypeIgnoredResourceRuleRemoved struct {
+	IgnoredResourceRuleRemoved SvlogEventsIgnoredResourceRuleRemovedEvent `json:"ignoredResourceRuleRemoved"`
 }
 
 // SvlogEventsEventTypeImpersonationAccessGranted svauth support-impersonation GRANT: a user created (or replaced) a
@@ -34692,6 +36254,11 @@ type SvlogEventsEventTypeSlaDetachedFromTicket struct {
 	SlaDetachedFromTicket SvlogEventsSlaDetachedFromTicketEvent `json:"slaDetachedFromTicket"`
 }
 
+// SvlogEventsEventTypeSlackAppCreatorAuthorized defines model for svlog.events.EventType.SlackAppCreatorAuthorized.
+type SvlogEventsEventTypeSlackAppCreatorAuthorized struct {
+	SlackAppCreatorAuthorized SvlogEventsSlackAppCreatorAuthorizedEvent `json:"slackAppCreatorAuthorized"`
+}
+
 // SvlogEventsEventTypeSsoConfigChanged defines model for svlog.events.EventType.SsoConfigChanged.
 type SvlogEventsEventTypeSsoConfigChanged struct {
 	// SsoConfigChanged Emitted when an organization's SSO / SAML configuration changes.
@@ -35665,6 +37232,21 @@ type SvlogEventsEventTypeUserSessionRevoked struct {
 	UserSessionRevoked SvlogEventsUserSessionRevokedEvent `json:"userSessionRevoked"`
 }
 
+// SvlogEventsEventTypeUserSsoBindingUnlinked A support operator deleted one WorkOS SSO binding from a login that
+//
+//	is no longer used, so the person's next SSO sign-in links their
+//	profile to the login that holds the address their IdP asserts.
+//	Nothing is attached to another login; the payload records what
+//	the deleted binding was.
+type SvlogEventsEventTypeUserSsoBindingUnlinked struct {
+	// UserSsoBindingUnlinked A support operator deleted one WorkOS SSO binding from a login that
+	//  is no longer used, so the person's next SSO sign-in links their
+	//  profile to the login that holds the address their IdP asserts.
+	//  Nothing is attached to another login; the payload records what
+	//  the deleted binding was.
+	UserSsoBindingUnlinked SvlogEventsUserSSOBindingUnlinkedEvent `json:"userSsoBindingUnlinked"`
+}
+
 // SvlogEventsEventTypeUserTeamRoleChanged defines model for svlog.events.EventType.UserTeamRoleChanged.
 type SvlogEventsEventTypeUserTeamRoleChanged struct {
 	UserTeamRoleChanged SvlogEventsUserTeamRoleChangedEvent `json:"userTeamRoleChanged"`
@@ -35701,6 +37283,27 @@ type SvlogEventsEventTypeUsersMerged struct {
 	//  its service data was reassigned and its identity retired. One per
 	//  merge; the per-row moves are in the operator's job reports.
 	UsersMerged SvlogEventsUsersMergedEvent `json:"usersMerged"`
+}
+
+// SvlogEventsEventTypeViewAsSessionEnded defines model for svlog.events.EventType.ViewAsSessionEnded.
+type SvlogEventsEventTypeViewAsSessionEnded struct {
+	// ViewAsSessionEnded A view-as session ended. ended_by is unset when no user ended it: it
+	//  expired, or a rule stopped holding, such as the setting being turned off.
+	ViewAsSessionEnded SvlogEventsViewAsSessionEndedEvent `json:"viewAsSessionEnded"`
+}
+
+// SvlogEventsEventTypeViewAsSessionStarted Grouped with impersonation despite the field number gap.
+type SvlogEventsEventTypeViewAsSessionStarted struct {
+	// ViewAsSessionStarted Grouped with impersonation despite the field number gap.
+	ViewAsSessionStarted SvlogEventsViewAsSessionStartedEvent `json:"viewAsSessionStarted"`
+}
+
+// SvlogEventsEventTypeViewAsWriteDenied defines model for svlog.events.EventType.ViewAsWriteDenied.
+type SvlogEventsEventTypeViewAsWriteDenied struct {
+	// ViewAsWriteDenied A view-as session asked for something it may not do and was refused.
+	//  svauth emits it, for a refusal it has verified against the session, once
+	//  per session and procedure or action.
+	ViewAsWriteDenied SvlogEventsViewAsWriteDeniedEvent `json:"viewAsWriteDenied"`
 }
 
 // SvlogEventsEventTypeWhatsappTwilioSenderCreated [wave: whatsapp-sender-settings | 320-323]
@@ -35926,6 +37529,11 @@ type SvlogEventsEventTypeWorkflowRunStarted struct {
 // SvlogEventsEventTypeWorkflowSharesCopiedForBranch defines model for svlog.events.EventType.WorkflowSharesCopiedForBranch.
 type SvlogEventsEventTypeWorkflowSharesCopiedForBranch struct {
 	WorkflowSharesCopiedForBranch SvlogEventsWorkflowSharesCopiedForBranchEvent `json:"workflowSharesCopiedForBranch"`
+}
+
+// SvlogEventsEventTypeWorkflowSourceScanRequested defines model for svlog.events.EventType.WorkflowSourceScanRequested.
+type SvlogEventsEventTypeWorkflowSourceScanRequested struct {
+	WorkflowSourceScanRequested SvlogEventsWorkflowSourceScanRequestedEvent `json:"workflowSourceScanRequested"`
 }
 
 // SvlogEventsEventTypeWorkflowUpdated defines model for svlog.events.EventType.WorkflowUpdated.
@@ -36452,6 +38060,22 @@ type SvlogEventsHelpAgentSimulationStartedEvent struct {
 	Team          *SvlogEventsTeam                   `json:"team,omitempty"`
 }
 
+// SvlogEventsIgnoredResourceRuleAddedEvent defines model for svlog.events.IgnoredResourceRuleAddedEvent.
+type SvlogEventsIgnoredResourceRuleAddedEvent struct {
+	// ResourceKey Empty when the rule covers the whole resource type.
+	ResourceKey  *string                  `json:"resourceKey,omitempty"`
+	ResourceType *string                  `json:"resourceType,omitempty"`
+	Team         *SvlogEventsCatalystTeam `json:"team,omitempty"`
+}
+
+// SvlogEventsIgnoredResourceRuleRemovedEvent defines model for svlog.events.IgnoredResourceRuleRemovedEvent.
+type SvlogEventsIgnoredResourceRuleRemovedEvent struct {
+	// ResourceKey Empty when the rule covers the whole resource type.
+	ResourceKey  *string                  `json:"resourceKey,omitempty"`
+	ResourceType *string                  `json:"resourceType,omitempty"`
+	Team         *SvlogEventsCatalystTeam `json:"team,omitempty"`
+}
+
 // SvlogEventsImpersonationAccessGrantedEvent Emitted when a user grants support-impersonation access to their account by
 //
 //	creating (or replacing) a support token. The grant is the missing first leg
@@ -36863,6 +38487,10 @@ type SvlogEventsMCPOAuthAuthorizedEvent struct {
 	Client      *SvlogEventsMcpClient `json:"client,omitempty"`
 	ClientId    *string               `json:"clientId,omitempty"`
 	RedirectUri *string               `json:"redirectUri,omitempty"`
+
+	// RoleChangesGranted The person let the client change who has access to workspaces:
+	//  members, roles, custom roles and group members.
+	RoleChangesGranted *bool `json:"roleChangesGranted,omitempty"`
 }
 
 // SvlogEventsMCPOAuthDeniedEvent Emitted when a user denies an MCP OAuth authorization request
@@ -38080,6 +39708,15 @@ type SvlogEventsRoutingRuleUpdatedEvent struct {
 	RoutingRule *SvlogEventsRoutingRule `json:"routingRule,omitempty"`
 }
 
+// SvlogEventsSSOBindingUnlinkCheck One precondition the unlink evaluated, as it stood when the binding was
+//
+//	deleted.
+type SvlogEventsSSOBindingUnlinkCheck struct {
+	Detail *string `json:"detail,omitempty"`
+	Name   *string `json:"name,omitempty"`
+	Passed *bool   `json:"passed,omitempty"`
+}
+
 // SvlogEventsSSOConfigChangedEvent Emitted when an organization's SSO / SAML configuration changes.
 //
 //	Forward-declared. Secrets / certs are never logged.
@@ -38234,6 +39871,13 @@ type SvlogEventsSlaDetachedFromTicketEvent struct {
 	SlaDefinition *SvlogEventsSlaDefinition `json:"slaDefinition,omitempty"`
 	Ticket        *SvlogEventsTicket        `json:"ticket,omitempty"`
 	TicketSlaId   *string                   `json:"ticketSlaId,omitempty"`
+}
+
+// SvlogEventsSlackAppCreatorAuthorizedEvent defines model for svlog.events.SlackAppCreatorAuthorizedEvent.
+type SvlogEventsSlackAppCreatorAuthorizedEvent struct {
+	SlackUserId      *string          `json:"slackUserId,omitempty"`
+	SlackWorkspaceId *string          `json:"slackWorkspaceId,omitempty"`
+	User             *SvlogEventsUser `json:"user,omitempty"`
 }
 
 // SvlogEventsStringFieldChange defines model for svlog.events.StringFieldChange.
@@ -39433,6 +41077,40 @@ type SvlogEventsUserRemovedFromTeamEvent struct {
 	User *SvlogEventsUser `json:"user,omitempty"`
 }
 
+// SvlogEventsUserSSOBindingUnlinkedEvent Emitted when a support operator unlinks a stale SSO binding. user is the
+//
+//	retired membership whose login held the binding; kept_user is the active
+//	membership the asserted address belongs to. The binding fields describe
+//	the deleted binding.
+type SvlogEventsUserSSOBindingUnlinkedEvent struct {
+	// AssertedEmail The address the operator said the person's IdP asserts now.
+	AssertedEmail *string `json:"assertedEmail,omitempty"`
+
+	// BindingCreatedAt A timestamp in RFC 3339 format (e.g., "2025-01-15T01:30:15Z").
+	//
+	// Examples: 2025-01-15T01:30:15Z, 2025-06-01T00:00:00Z
+	BindingCreatedAt *GoogleProtobufTimestamp `json:"bindingCreatedAt,omitempty"`
+
+	// BindingEmail The address the deleted binding carried.
+	BindingEmail *string `json:"bindingEmail,omitempty"`
+
+	// BindingLastSignInAt A timestamp in RFC 3339 format (e.g., "2025-01-15T01:30:15Z").
+	//
+	// Examples: 2025-01-15T01:30:15Z, 2025-06-01T00:00:00Z
+	BindingLastSignInAt *GoogleProtobufTimestamp            `json:"bindingLastSignInAt,omitempty"`
+	Checks              *[]SvlogEventsSSOBindingUnlinkCheck `json:"checks,omitempty"`
+	KeptUser            *SvlogEventsUser                    `json:"keptUser,omitempty"`
+
+	// SessionsRevoked Sessions of the retired membership ended in this organization.
+	SessionsRevoked      *int32           `json:"sessionsRevoked,omitempty"`
+	User                 *SvlogEventsUser `json:"user,omitempty"`
+	WorkosConnectionId   *string          `json:"workosConnectionId,omitempty"`
+	WorkosOrganizationId *string          `json:"workosOrganizationId,omitempty"`
+
+	// WorkosProfileId The WorkOS profile id the deleted binding was keyed on.
+	WorkosProfileId *string `json:"workosProfileId,omitempty"`
+}
+
 // SvlogEventsUserSessionRevokedEvent user_session_revoked: a user's session / refresh token was revoked. Bridged
 //
 //	from the gotrue `token_revoked` audit action. Distinct from user_logout
@@ -39514,6 +41192,51 @@ type SvlogEventsUserThemePresetUpdatedEvent struct {
 type SvlogEventsUsersMergedEvent struct {
 	MergedFromUserId *string          `json:"mergedFromUserId,omitempty"`
 	User             *SvlogEventsUser `json:"user,omitempty"`
+}
+
+// SvlogEventsViewAsSessionEndCause defines model for svlog.events.ViewAsSessionEndCause.
+type SvlogEventsViewAsSessionEndCause string
+
+// SvlogEventsViewAsSessionEndedEvent A view-as session ended. ended_by is unset when no user ended it: it
+//
+//	expired, or a rule stopped holding, such as the setting being turned off.
+type SvlogEventsViewAsSessionEndedEvent struct {
+	Cause     *SvlogEventsViewAsSessionEndCause `json:"cause,omitempty"`
+	EndedBy   *SvlogEventsUser                  `json:"endedBy,omitempty"`
+	SessionId *string                           `json:"sessionId,omitempty"`
+	Target    *SvlogEventsUser                  `json:"target,omitempty"`
+}
+
+// SvlogEventsViewAsSessionStartedEvent An org admin began viewing Serval as another user of the same organization,
+//
+//	read-only. The event's actor is the admin.
+type SvlogEventsViewAsSessionStartedEvent struct {
+	Admin *SvlogEventsUser `json:"admin,omitempty"`
+
+	// ExpiresAt A timestamp in RFC 3339 format (e.g., "2025-01-15T01:30:15Z").
+	//
+	// Examples: 2025-01-15T01:30:15Z, 2025-06-01T00:00:00Z
+	ExpiresAt *GoogleProtobufTimestamp `json:"expiresAt,omitempty"`
+	Reason    *string                  `json:"reason,omitempty"`
+	SessionId *string                  `json:"sessionId,omitempty"`
+	Target    *SvlogEventsUser         `json:"target,omitempty"`
+}
+
+// SvlogEventsViewAsWriteDeniedEvent A view-as session asked for something it may not do and was refused.
+//
+//	svauth emits it, for a refusal it has verified against the session, once
+//	per session and procedure or action.
+type SvlogEventsViewAsWriteDeniedEvent struct {
+	// Action The permission action svauth refused, when a permission check and not a
+	//  service's gate refused the request.
+	Action *string `json:"action,omitempty"`
+
+	// Procedure The Connect procedure refused, such as
+	//  "/svflow.user.SvFlowUserService/CreateWorkflow". Empty for a request that
+	//  named no registered procedure.
+	Procedure *string          `json:"procedure,omitempty"`
+	SessionId *string          `json:"sessionId,omitempty"`
+	Target    *SvlogEventsUser `json:"target,omitempty"`
 }
 
 // SvlogEventsWhatsAppTwilioSenderCreatedEvent whatsapp_twilio_sender_created: a WhatsApp Twilio sender was registered
@@ -39798,6 +41521,19 @@ type SvlogEventsWorkflowSharesCopiedForBranchEvent struct {
 	SourceTeam *SvlogEventsTeam `json:"sourceTeam,omitempty"`
 }
 
+// SvlogEventsWorkflowSourceScanRequestedEvent defines model for svlog.events.WorkflowSourceScanRequestedEvent.
+type SvlogEventsWorkflowSourceScanRequestedEvent struct {
+	IntegrationId     *string                           `json:"integrationId,omitempty"`
+	OperationKey      *string                           `json:"operationKey,omitempty"`
+	ProjectId         *string                           `json:"projectId,omitempty"`
+	ReviewItem        *SvlogEventsCatalystChangeSetItem `json:"reviewItem,omitempty"`
+	ReviewItemId      *string                           `json:"reviewItemId,omitempty"`
+	SourceSha256      *string                           `json:"sourceSha256,omitempty"`
+	Workflow          *SvlogEventsWorkflow              `json:"workflow,omitempty"`
+	WorkflowRunId     *string                           `json:"workflowRunId,omitempty"`
+	WorkflowVersionId *string                           `json:"workflowVersionId,omitempty"`
+}
+
 // SvlogEventsWorkflowUpdatedEvent defines model for svlog.events.WorkflowUpdatedEvent.
 type SvlogEventsWorkflowUpdatedEvent struct {
 	// Changes What actually changed
@@ -40067,6 +41803,16 @@ type SvmetaPublicapiBatchGetReviewItemsResponse struct {
 	Data *[]SvmetaPublicapiReviewItemDetail `json:"data,omitempty"`
 }
 
+// SvmetaPublicapiBotCreationCard The card Serval raised for the user to approve the Bot. The Bot is created
+//
+//	only when they click Create Bot; that answer wakes the chat with its page.
+type SvmetaPublicapiBotCreationCard struct {
+	AvatarUrl *string `json:"avatarUrl,omitempty"`
+	Name      *string `json:"name,omitempty"`
+	NextStep  *string `json:"nextStep,omitempty"`
+	TaskId    *string `json:"taskId,omitempty"`
+}
+
 // SvmetaPublicapiCatalystDraftSource defines model for svmeta.publicapi.CatalystDraftSource.
 type SvmetaPublicapiCatalystDraftSource struct {
 	// ChangeSetId Propose this staged Catalyst change set, including its saved versions.
@@ -40115,6 +41861,44 @@ type SvmetaPublicapiCreateAgentRequest struct {
 // SvmetaPublicapiCreateAgentResponse defines model for svmeta.publicapi.CreateAgentResponse.
 type SvmetaPublicapiCreateAgentResponse struct {
 	Data *SvmetaPublicapiAgent `json:"data,omitempty"`
+}
+
+// SvmetaPublicapiCreateBotAvatar defines model for svmeta.publicapi.CreateBotAvatar.
+type SvmetaPublicapiCreateBotAvatar struct {
+	// Accent The background color: one of purple, blue, teal, green, amber, orange,
+	//  pink, red.
+	Accent *string `json:"accent,omitempty"`
+
+	// Badge Optional corner badge: empty, or one of check, clock, bolt, star, lock,
+	//  globe.
+	Badge *string `json:"badge,omitempty"`
+
+	// Glyph The picture: one of presentation, launch, support, onboarding, finance,
+	//  security, meetings, announce, metrics, writing, knowledge, engineering,
+	//  bugs, tickets, forms, research, email, it, legal, expenses, access,
+	//  partners, design, assistant.
+	Glyph *string `json:"glyph,omitempty"`
+}
+
+// SvmetaPublicapiCreateBotRequest defines model for svmeta.publicapi.CreateBotRequest.
+type SvmetaPublicapiCreateBotRequest struct {
+	// Avatar The Bot's avatar. Leave it out to have Serval pick one from name and
+	//  purpose.
+	Avatar nullable.Nullable[SvmetaPublicapiCreateBotAvatar] `json:"avatar,omitempty"`
+
+	// Name The new Bot's name, as people see it in Serval, Slack and Teams.
+	Name *string `json:"name,omitempty"`
+
+	// Purpose One sentence on what the Bot is for. Picks its avatar when avatar is
+	//  left out.
+	Purpose *string `json:"purpose,omitempty"`
+}
+
+// SvmetaPublicapiCreateBotResponse defines model for svmeta.publicapi.CreateBotResponse.
+type SvmetaPublicapiCreateBotResponse struct {
+	// Data The card Serval raised for the user to approve the Bot. The Bot is created
+	//  only when they click Create Bot; that answer wakes the chat with its page.
+	Data *SvmetaPublicapiBotCreationCard `json:"data,omitempty"`
 }
 
 // SvmetaPublicapiCreatePersonalAgentNotificationChannelRequest defines model for svmeta.publicapi.CreatePersonalAgentNotificationChannelRequest.
@@ -41377,6 +43161,32 @@ type SvmetaPublicapiUpdateAgentResponse struct {
 	Data *SvmetaPublicapiAgent `json:"data,omitempty"`
 }
 
+// SvmetaPublicapiUpdateBotAvatarRequest defines model for svmeta.publicapi.UpdateBotAvatarRequest.
+type SvmetaPublicapiUpdateBotAvatarRequest struct {
+	// BotId The Bot to change. Its owner, or someone it is shared with as a
+	//  manager, must be the person the agent is working for.
+	BotId *string `json:"botId,omitempty"`
+	union json.RawMessage
+}
+
+// SvmetaPublicapiUpdateBotAvatarRequest0 defines model for SvmetaPublicapiUpdateBotAvatarRequest.0.
+type SvmetaPublicapiUpdateBotAvatarRequest0 struct {
+	// Avatar One of the avatars the Serval UI offers.
+	Avatar SvmetaPublicapiCreateBotAvatar `json:"avatar"`
+}
+
+// SvmetaPublicapiUpdateBotAvatarRequest1 defines model for SvmetaPublicapiUpdateBotAvatarRequest.1.
+type SvmetaPublicapiUpdateBotAvatarRequest1 struct {
+	// ImageDescription What the user wants the picture to show, in their words. Serval
+	//  draws a custom image from it.
+	ImageDescription string `json:"imageDescription"`
+}
+
+// SvmetaPublicapiUpdateBotAvatarResponse defines model for svmeta.publicapi.UpdateBotAvatarResponse.
+type SvmetaPublicapiUpdateBotAvatarResponse struct {
+	Data *SvmetaPublicapiUpdatedBotAvatar `json:"data,omitempty"`
+}
+
 // SvmetaPublicapiUpdatePlatformMigrationRequest Updates only the fields sent. A non-empty entity_types or projections
 //
 //	replaces that whole list; children match by scoped id.
@@ -41450,6 +43260,16 @@ type SvmetaPublicapiUpdateTeamSDLCSettingsResponse struct {
 	Data *SvmetaPublicapiTeamSDLCSettings `json:"data,omitempty"`
 }
 
+// SvmetaPublicapiUpdatedBotAvatar defines model for svmeta.publicapi.UpdatedBotAvatar.
+type SvmetaPublicapiUpdatedBotAvatar struct {
+	AvatarUrl *string `json:"avatarUrl,omitempty"`
+	Id        *string `json:"id,omitempty"`
+	Name      *string `json:"name,omitempty"`
+
+	// Url The Bot's page in Serval.
+	Url *string `json:"url,omitempty"`
+}
+
 // SvrunstateModelsWorkerConnectivityCheck Result of a replica's proactive DNS → TCP → TLS probe of one upstream host.
 //
 //	svrunstate knows hosts, not apps; svflow owns the host → app mapping.
@@ -41507,6 +43327,12 @@ type SvrunstateModelsWorkerEgressFailureCause string
 // SvrunstateModelsWorkerHosting defines model for svrunstate.models.WorkerHosting.
 type SvrunstateModelsWorkerHosting string
 
+// SvrunstateModelsWorkerLocalIntegrationSkipReason Why a worker's proxy did not load a mounted local-integration entry when it
+//
+//	started. A closed set: the worker reports a class, never the entry's
+//	contents or the connection's settings.
+type SvrunstateModelsWorkerLocalIntegrationSkipReason string
+
 // SvrunstateModelsWorkerReplica A worker replica's self-report.
 type SvrunstateModelsWorkerReplica struct {
 	ChartVersion       *string                                    `json:"chartVersion,omitempty"`
@@ -41532,12 +43358,33 @@ type SvrunstateModelsWorkerReplica struct {
 	ProxyImageTag *string                  `json:"proxyImageTag,omitempty"`
 	Queues        *[]string                `json:"queues,omitempty"`
 
+	// SkippedLocalIntegrations The mounted local-integration entries the replica's proxy did not load
+	//  when it last started. Empty from proxies that predate the report.
+	SkippedLocalIntegrations *[]SvrunstateModelsWorkerSkippedLocalIntegration `json:"skippedLocalIntegrations,omitempty"`
+
 	// StoppedAt Set when the replica announced its own shutdown. A replica that went
 	//  silent without it is presumed to have died.
 	//
 	// Examples: 2025-01-15T01:30:15Z, 2025-06-01T00:00:00Z
 	StoppedAt      *GoogleProtobufTimestamp `json:"stoppedAt,omitempty"`
 	WorkerImageTag *string                  `json:"workerImageTag,omitempty"`
+}
+
+// SvrunstateModelsWorkerSkippedLocalIntegration A mounted local-integration entry that a replica's proxy did not load. A
+//
+//	connection with no loaded entry is served with the credential stored in
+//	Serval.
+type SvrunstateModelsWorkerSkippedLocalIntegration struct {
+	// AppId The connection (app instance) Serval resolved the entry to. Empty when
+	//  Serval did not resolve it: a file that is not valid, an app_id the
+	//  workspace does not have, or a lookup that failed. Those entries share
+	//  one record per reason.
+	AppId *string `json:"appId,omitempty"`
+
+	// Reason Why a worker's proxy did not load a mounted local-integration entry when it
+	//  started. A closed set: the worker reports a class, never the entry's
+	//  contents or the connection's settings.
+	Reason *SvrunstateModelsWorkerLocalIntegrationSkipReason `json:"reason,omitempty"`
 }
 
 // SvstoreAggregateFunction defines model for svstore.AggregateFunction.
@@ -41666,9 +43513,14 @@ type SvstoreDeleteFieldDetails struct {
 
 // SvstoreEntity defines model for svstore.Entity.
 type SvstoreEntity struct {
-	// ArchivedAt Set when the entity is archived (reversible, key-reserving). The item still
-	//  exists and keeps its key; it's just hidden from active browse.
+	// ArchivedAt Set when the entity is archived. Archive is reversible. The item still
+	//  exists, but it is left out of the active list, takes no data from its
+	//  sources, and its key can be used by another item.
 	ArchivedAt nullable.Nullable[GoogleProtobufTimestamp] `json:"archivedAt,omitempty"`
+
+	// ArchivedBy Who archived the entity. Unset while it is active, and when the
+	//  archiver was not recorded.
+	ArchivedBy nullable.Nullable[SvstoreEntityArchivedBy] `json:"archivedBy,omitempty"`
 
 	// CreatedAt A timestamp in RFC 3339 format (e.g., "2025-01-15T01:30:15Z").
 	//
@@ -41746,6 +43598,20 @@ type SvstoreEntityAggregationQuery struct {
 	// WeekStart First day of a WEEK bucket, 0 = Sunday to 6 = Saturday; Monday when
 	//  unset. Refused without a WEEK bucket.
 	WeekStart nullable.Nullable[int32] `json:"weekStart,omitempty"`
+}
+
+// SvstoreEntityArchivedBy EntityArchivedBy names what archived an entity.
+//
+// **Set exactly ONE of:** apiKeyId, userId, workflowRunId
+type SvstoreEntityArchivedBy struct {
+	// ApiKeyId **Option: api_key_id**
+	ApiKeyId *string `json:"apiKeyId,omitempty"`
+
+	// UserId **Option: user_id**
+	UserId *string `json:"userId,omitempty"`
+
+	// WorkflowRunId **Option: workflow_run_id**
+	WorkflowRunId *string `json:"workflowRunId,omitempty"`
 }
 
 // SvstoreEntityBucketUnit defines model for svstore.EntityBucketUnit.
@@ -42056,7 +43922,18 @@ type SvstoreEntityFieldFile struct {
 type SvstoreEntityFieldFilter struct {
 	FieldId  nullable.Nullable[string] `json:"fieldId,omitempty"`
 	FieldKey nullable.Nullable[string] `json:"fieldKey,omitempty"`
-	union    json.RawMessage
+
+	// SourcePath A field of an ingestion source's records, as a dot path into the raw
+	//  record ("summary.typeName"). Set instead of field_id and field_key, and
+	//  only in an ingestion config's query, where it takes a text predicate:
+	//  a number or boolean at the path is compared as text. The predicate's
+	//  operation is eq, ne, contains, does_not_contain, starts_with, ends_with,
+	//  in_list, is_null or is_not_null; like is refused. The path and a value
+	//  it is compared with hold visible text only: at least one character, no
+	//  line break or other invisible character, and no white space except one
+	//  space between words.
+	SourcePath nullable.Nullable[string] `json:"sourcePath,omitempty"`
+	union      json.RawMessage
 }
 
 // SvstoreEntityFieldFilter0 defines model for SvstoreEntityFieldFilter.0.
@@ -42234,7 +44111,10 @@ type SvstoreEntityFieldValue struct {
 	//  caller reveals it with RevealEntityFieldValue, an audited call.
 	//  Attribution and pinned state are still populated. Never set together
 	//  with redacted (a hidden field is hidden, not sensitive).
-	Sensitive          *bool                     `json:"sensitive,omitempty"`
+	Sensitive *bool `json:"sensitive,omitempty"`
+
+	// SetByApiKeyId svauth API key client id, for a value a public API key wrote.
+	SetByApiKeyId      nullable.Nullable[string] `json:"setByApiKeyId,omitempty"`
 	SetByAppInstanceId nullable.Nullable[string] `json:"setByAppInstanceId,omitempty"`
 
 	// SetByFormula Set on field-value history when a formula wrote this value.
@@ -42467,6 +44347,16 @@ type SvstoreEntityPendingFieldChange struct {
 	Redacted *bool `json:"redacted,omitempty"`
 }
 
+// SvstoreEntityQuery EntityQuery is "which entities, in what order": filter groups (OR of AND
+//
+//	groups) plus sorts. SearchEntities takes the same two lists inline; a saved
+//	view and an audit plan's scope each persist one (entity_queries). Consumers
+//	with no ordering reject sorts.
+type SvstoreEntityQuery struct {
+	FilterGroups *[]SvstoreEntityFilterGroup `json:"filterGroups,omitempty"`
+	Sorts        *[]SvstoreEntitySort        `json:"sorts,omitempty"`
+}
+
 // SvstoreEntityRefDisplayOptions defines model for svstore.EntityRefDisplayOptions.
 type SvstoreEntityRefDisplayOptions struct {
 	// DisplayFieldKey Key of the referenced record's field whose value labels a reference. A
@@ -42501,6 +44391,12 @@ type SvstoreEntitySchema struct {
 	// ScopedId Stable id this Database shares with its copies on other teams (db_...).
 	//  Empty on some Databases created before it existed.
 	ScopedId *string `json:"scopedId,omitempty"`
+
+	// SharedWithRequestingTeam Whether the requesting team itself reads this database, through a grant
+	//  to the team or to its organization, as its workflows and API keys do.
+	//  Set only on a database another team owns, in a team's listing: false
+	//  means it reaches the viewer through their own identities alone.
+	SharedWithRequestingTeam nullable.Nullable[bool] `json:"sharedWithRequestingTeam,omitempty"`
 
 	// Sharing Sharing state. Populated only for schemas owned by the requesting team
 	//  (grant lists are not exposed to grantee teams).
@@ -43048,7 +44944,9 @@ type SvstoreExternalEntitySchema struct {
 	Id          *string                                          `json:"id,omitempty"`
 	Inference   nullable.Nullable[SvstoreEntityMappingInference] `json:"inference,omitempty"`
 
-	// IngestionConfigId Set when this schema was produced by an asset ingestion config.
+	// IngestionConfigId The ingestion config that publishes this schema's records into a table.
+	//  Empty for the row of an ingestion source that holds the records no
+	//  table takes.
 	//  Mutually exclusive with svflow_user_ingestion_config_id.
 	IngestionConfigId *string `json:"ingestionConfigId,omitempty"`
 
@@ -43145,14 +45043,25 @@ type SvstoreIngestionConfig struct {
 	Enabled   *bool                    `json:"enabled,omitempty"`
 
 	// HasIngestionContext Whether the linked workflow references context.CurrentIngestion.
-	HasIngestionContext  *bool   `json:"hasIngestionContext,omitempty"`
-	Id                   *string `json:"id,omitempty"`
+	HasIngestionContext *bool   `json:"hasIngestionContext,omitempty"`
+	Id                  *string `json:"id,omitempty"`
+
+	// IngestionSourceId The source this config reads from: the workflow running on the app
+	//  instance. Its other configs, if any, publish records of the same run
+	//  into other tables, and share app_instance_id, workflow_id and
+	//  sync_interval_seconds with this one.
+	IngestionSourceId    *string `json:"ingestionSourceId,omitempty"`
 	InternalEntityTypeId *string `json:"internalEntityTypeId,omitempty"`
 
 	// IsWorkflowPublished Whether the linked workflow has been published/deployed.
-	IsWorkflowPublished *bool                     `json:"isWorkflowPublished,omitempty"`
-	ServiceName         nullable.Nullable[string] `json:"serviceName,omitempty"`
-	SyncDeletions       *bool                     `json:"syncDeletions,omitempty"`
+	IsWorkflowPublished *bool `json:"isWorkflowPublished,omitempty"`
+
+	// Query Which of the source's records this config publishes. Unset: every
+	//  record. Each filter names a field of the source's records with
+	//  source_path.
+	Query         nullable.Nullable[SvstoreEntityQuery] `json:"query,omitempty"`
+	ServiceName   nullable.Nullable[string]             `json:"serviceName,omitempty"`
+	SyncDeletions *bool                                 `json:"syncDeletions,omitempty"`
 
 	// SyncIntervalSeconds Customer-configured minimum interval between scheduled syncs, in seconds.
 	//  Unset means "auto": the platform default cadence and full/delta
@@ -43454,6 +45363,12 @@ type SvstoreSchemaMigrationDetailsDeleteField struct {
 // SvstoreSchemaMigrationDetailsRenameField defines model for svstore.SchemaMigrationDetails.RenameField.
 type SvstoreSchemaMigrationDetailsRenameField struct {
 	RenameField SvstoreRenameFieldDetails `json:"renameField"`
+}
+
+// SvstoreSchemaMigrationDetailsWipeTable defines model for svstore.SchemaMigrationDetails.WipeTable.
+type SvstoreSchemaMigrationDetailsWipeTable struct {
+	// WipeTable Both counts read as zero to a caller who does not read every record of the table.
+	WipeTable SvstoreWipeTableDetails `json:"wipeTable"`
 }
 
 // SvstoreSchemaType SchemaType classifies a database by the product surface it models. The
@@ -43791,6 +45706,15 @@ type SvstoreTimestampWindow struct {
 	Start *GoogleProtobufTimestamp `json:"start,omitempty"`
 }
 
+// SvstoreWipeTableDetails Both counts read as zero to a caller who does not read every record of the table.
+type SvstoreWipeTableDetails struct {
+	// DeletedCount Records deleted so far. A failed wipe keeps the count it reached.
+	DeletedCount *json.RawMessage `json:"deletedCount,omitempty"`
+
+	// RecordCount Live records when the wipe took the table's write lock; unset until then.
+	RecordCount *json.RawMessage `json:"recordCount,omitempty"`
+}
+
 // SvstorePublicapiAddEntityTypeFieldRequest AddEntityTypeFieldRequest/Response — DEPRECATED nested create. Superseded by
 //
 //	CreateEntityTypeField (POST /entity-type-fields). Kept for back-compat.
@@ -43971,6 +45895,11 @@ type SvstorePublicapiCreateEntityIngestionConfigRequest struct {
 
 	// InternalEntityTypeId The entity type ID that this ingestion populates.
 	InternalEntityTypeId *string `json:"internalEntityTypeId,omitempty"`
+
+	// RecordFilter Which of the workflow's records to publish into the entity type.
+	//  Unset on create: every record. Unset when the config already exists:
+	//  its stored filter is kept.
+	RecordFilter nullable.Nullable[SvstorePublicapiIngestionRecordFilter] `json:"recordFilter,omitempty"`
 
 	// ScopedId Copy-invariant identity to create the ingestion config under ("ing_" +
 	//  22 alphanumerics). Leave unset and the server mints one. Configuration
@@ -44774,7 +46703,9 @@ type SvstorePublicapiGetEntityIngestionConfigSyncStatusResponse struct {
 	// HasFieldMappings Whether any field mappings exist for this config.
 	HasFieldMappings *bool `json:"hasFieldMappings,omitempty"`
 
-	// HasPublishedEntities Whether any published entities exist for this config.
+	// HasPublishedEntities Whether any published entities exist for this config. Sampled: only the
+	//  config's 1,000 oldest and 1,000 newest synced external entities are
+	//  checked, so it is false when the only published ones lie between them.
 	HasPublishedEntities *bool `json:"hasPublishedEntities,omitempty"`
 
 	// IsDeleting Whether a deletion workflow is currently running.
@@ -44925,6 +46856,18 @@ type SvstorePublicapiGetUserCustomFieldsSchemaResponseData struct {
 
 	// Fields The org's user custom field definitions.
 	Fields *[]SvstorePublicapiUserCustomFieldDef `json:"fields,omitempty"`
+}
+
+// SvstorePublicapiIngestionRecordFilter The records of an ingestion workflow that an entity type takes.
+type SvstorePublicapiIngestionRecordFilter struct {
+	// FilterGroups A record matches when every filter of any one group matches. Empty:
+	//  every record. Each filter names a field of the record with source_path
+	//  and takes a text predicate whose operation is eq, ne, contains,
+	//  does_not_contain, starts_with, ends_with, in_list, is_null or
+	//  is_not_null; like is refused. The path and a value it is compared with
+	//  hold visible text only: at least one character, no line break or other
+	//  invisible character, and no white space except one space between words.
+	FilterGroups *[]SvstoreEntityFilterGroup `json:"filterGroups,omitempty"`
 }
 
 // SvstorePublicapiIngestionSyncPhase Phases of the ingestion sync workflow.
@@ -45586,8 +47529,9 @@ type SvstorePublicapiSearchEntitiesRequest struct {
 	FilterGroups *[]SvstoreEntityFilterGroup `json:"filterGroups,omitempty"`
 
 	// IncludeArchived Include archived entities in the results. Default false (archived entities
-	//  are hidden). Archived items keep their key reserved and can be unarchived;
-	//  set this to discover them (e.g. to call UnarchiveEntity).
+	//  are hidden). Archived items can be unarchived; set this to discover them
+	//  (e.g. to call UnarchiveEntity). An archived item and an active one can
+	//  share a key.
 	IncludeArchived *bool `json:"includeArchived,omitempty"`
 
 	// Key Optional filter by entity key (exact match).
@@ -46127,7 +48071,7 @@ type SvstorePublicapiWipeEntityTableRequest struct {
 	EntityTypeId string `json:"entityTypeId"`
 
 	// ExpectedCount Omit to only count the table's records. Set it to the matched_count of a
-	//  previous call to wipe the table; if the count has changed since, the call
+	//  previous call to start the wipe; if the count has changed since, the call
 	//  fails with FAILED_PRECONDITION and nothing is deleted.
 	ExpectedCount nullable.Nullable[json.RawMessage] `json:"expectedCount,omitempty"`
 
@@ -46139,8 +48083,38 @@ type SvstorePublicapiWipeEntityTableRequest struct {
 type SvstorePublicapiWipeEntityTableResponse struct {
 	MatchedCount *json.RawMessage `json:"matchedCount,omitempty"`
 
-	// WipedCount How many records the wipe deleted; 0 when expected_count was omitted.
-	WipedCount *json.RawMessage `json:"wipedCount,omitempty"`
+	// SchemaMigrationId Set when the wipe started. The records are deleted in the background;
+	//  poll GetSchemaMigration with it. Until it finishes, every other write
+	//  to the table is refused.
+	SchemaMigrationId nullable.Nullable[string] `json:"schemaMigrationId,omitempty"`
+}
+
+// SvrelayPublicv2PublicAPIServiceV2ListAccessBundlesParams defines parameters for SvrelayPublicv2PublicAPIServiceV2ListAccessBundles.
+type SvrelayPublicv2PublicAPIServiceV2ListAccessBundlesParams struct {
+	TeamId string `form:"teamId" json:"teamId"`
+}
+
+// SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleJSONBody defines body for SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundle for application/json ContentType.
+type SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleJSONBody struct {
+	// AccessPolicyId The new access policy. Omit to leave unchanged.
+	AccessPolicyId nullable.Nullable[string] `json:"accessPolicyId,omitempty"`
+
+	// AppResourceRoleIds Omit to leave the member roles unchanged. Present replaces them
+	//  wholesale, including with an empty list.
+	AppResourceRoleIds nullable.Nullable[SvflowPublicapiUpdateAccessBundleRequestAppResourceRoleIds] `json:"appResourceRoleIds,omitempty"`
+
+	// Description The new description. Omit to leave unchanged.
+	Description nullable.Nullable[string] `json:"description,omitempty"`
+
+	// Name The new name. Omit to leave unchanged.
+	Name nullable.Nullable[string] `json:"name,omitempty"`
+
+	// RequestsEnabled Omit to leave unchanged.
+	RequestsEnabled nullable.Nullable[bool] `json:"requestsEnabled,omitempty"`
+
+	// ScopedId Rekeys the bundle's copy-invariant identity ("bndl_" + 22
+	//  alphanumerics). Omit, or send the current value, to leave it unchanged.
+	ScopedId nullable.Nullable[string] `json:"scopedId,omitempty"`
 }
 
 // SvrelayPublicv2PublicAPIServiceV2ListAccessPoliciesParams defines parameters for SvrelayPublicv2PublicAPIServiceV2ListAccessPolicies.
@@ -46270,6 +48244,9 @@ type SvrelayPublicv2PublicAPIServiceV2AddKnowledgeBasesToAccessProfileJSONBody s
 
 // SvrelayPublicv2PublicAPIServiceV2UpdateAccessProfileJSONBody defines body for SvrelayPublicv2PublicAPIServiceV2UpdateAccessProfile for application/json ContentType.
 type SvrelayPublicv2PublicAPIServiceV2UpdateAccessProfileJSONBody struct {
+	// AccessBundles Omit to preserve the profile's bundle links; when present, replaces them.
+	AccessBundles *SvflowPubapimodelsAccessProfileBundleGrants `json:"accessBundles,omitempty"`
+
 	// Birthright Omit to preserve the automatic-access policy. When present, replaces it
 	//  in full and requires access-profiles:assign. Request eligibility is
 	//  unaffected. Disabling applies the removal policy to its managed grants.
@@ -46412,6 +48389,16 @@ type SvrelayPublicv2PublicAPIServiceV2ListAlertGroupAlertsParams struct {
 	PageToken *string `form:"pageToken,omitempty" json:"pageToken,omitempty"`
 }
 
+// SvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutionsParams defines parameters for SvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutions.
+type SvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutionsParams struct {
+	TeamId string `form:"teamId" json:"teamId"`
+}
+
+// SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidentsParams defines parameters for SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidents.
+type SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidentsParams struct {
+	TeamId string `form:"teamId" json:"teamId"`
+}
+
 // SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSuspectChangesParams defines parameters for SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSuspectChanges.
 type SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSuspectChangesParams struct {
 	TeamId string `form:"teamId" json:"teamId"`
@@ -46530,6 +48517,11 @@ type SvrelayPublicv2PublicAPIServiceV2ListAppResourceRolesParams struct {
 	ResourceId    *string `form:"resourceId,omitempty" json:"resourceId,omitempty"`
 	PageSize      *int32  `form:"pageSize,omitempty" json:"pageSize,omitempty"`
 	PageToken     *string `form:"pageToken,omitempty" json:"pageToken,omitempty"`
+}
+
+// SvrelayPublicv2PublicAPIServiceV2GetAppResourceRoleParams defines parameters for SvrelayPublicv2PublicAPIServiceV2GetAppResourceRole.
+type SvrelayPublicv2PublicAPIServiceV2GetAppResourceRoleParams struct {
+	IncludeDeleted *bool `form:"includeDeleted,omitempty" json:"includeDeleted,omitempty"`
 }
 
 // SvrelayPublicv2PublicAPIServiceV2UpdateAppResourceRoleJSONBody defines body for SvrelayPublicv2PublicAPIServiceV2UpdateAppResourceRole for application/json ContentType.
@@ -46660,6 +48652,15 @@ type SvrelayPublicv2PublicAPIServiceV2UpdateApprovalProcedureJSONBody struct {
 	TimeoutSeconds nullable.Nullable[int32] `json:"timeoutSeconds,omitempty"`
 }
 
+// SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepJSONBody defines body for SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStep for application/json ContentType.
+type SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepJSONBody struct {
+	// ActionId The button pressed, for a request with actions; empty takes the first
+	//  action whose outcome is decision.
+	ActionId      nullable.Nullable[string]      `json:"actionId,omitempty"`
+	Decision      *SvflowPublicapiViewerDecision `json:"decision,omitempty"`
+	Justification nullable.Nullable[string]      `json:"justification,omitempty"`
+}
+
 // SvrelayPublicv2PublicAPIServiceV2ListApprovalRequestsParams defines parameters for SvrelayPublicv2PublicAPIServiceV2ListApprovalRequests.
 type SvrelayPublicv2PublicAPIServiceV2ListApprovalRequestsParams struct {
 	TeamId    *string `form:"teamId,omitempty" json:"teamId,omitempty"`
@@ -46673,6 +48674,24 @@ type SvrelayPublicv2PublicAPIServiceV2ListAuditLogsParams struct {
 	PageSize  *int32     `form:"pageSize,omitempty" json:"pageSize,omitempty"`
 	StartTime *time.Time `form:"startTime,omitempty" json:"startTime,omitempty"`
 	EndTime   *time.Time `form:"endTime,omitempty" json:"endTime,omitempty"`
+}
+
+// SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody defines body for SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatar for application/json ContentType.
+type SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody struct {
+	union json.RawMessage
+}
+
+// SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody0 defines model for SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody.0.
+type SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody0 struct {
+	// Avatar One of the avatars the Serval UI offers.
+	Avatar SvmetaPublicapiCreateBotAvatar `json:"avatar"`
+}
+
+// SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody1 defines model for SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody.1.
+type SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody1 struct {
+	// ImageDescription What the user wants the picture to show, in their words. Serval
+	//  draws a custom image from it.
+	ImageDescription string `json:"imageDescription"`
 }
 
 // SvrelayPublicv2PublicAPIServiceV2ListCategoryOptionsParams defines parameters for SvrelayPublicv2PublicAPIServiceV2ListCategoryOptions.
@@ -46721,9 +48740,24 @@ type SvrelayPublicv2PublicAPIServiceV2UpdateChangeBlackoutScheduleJSONBody struc
 	OneOffWindowStart nullable.Nullable[GoogleProtobufTimestamp] `json:"oneOffWindowStart,omitempty"`
 }
 
+// SvrelayPublicv2PublicAPIServiceV2SearchChangeEventsParams defines parameters for SvrelayPublicv2PublicAPIServiceV2SearchChangeEvents.
+type SvrelayPublicv2PublicAPIServiceV2SearchChangeEventsParams struct {
+	TeamId   string     `form:"teamId" json:"teamId"`
+	Since    *time.Time `form:"since,omitempty" json:"since,omitempty"`
+	Until    *time.Time `form:"until,omitempty" json:"until,omitempty"`
+	EntityId *string    `form:"entityId,omitempty" json:"entityId,omitempty"`
+	Search   *string    `form:"search,omitempty" json:"search,omitempty"`
+	PageSize *int32     `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+}
+
 // SvrelayPublicv2PublicAPIServiceV2ListChannelTeamsParams defines parameters for SvrelayPublicv2PublicAPIServiceV2ListChannelTeams.
 type SvrelayPublicv2PublicAPIServiceV2ListChannelTeamsParams struct {
 	ChannelId *string `form:"channelId,omitempty" json:"channelId,omitempty"`
+}
+
+// SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestJSONBody defines body for SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequest for application/json ContentType.
+type SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestJSONBody struct {
+	Decision *SvflowPublicapiViewerDecision `json:"decision,omitempty"`
 }
 
 // SvrelayPublicv2PublicAPIServiceV2ListCustomRoles2Params defines parameters for SvrelayPublicv2PublicAPIServiceV2ListCustomRoles2.
@@ -47195,6 +49229,11 @@ type SvrelayPublicv2PublicAPIServiceV2ListFormsParams struct {
 	IsPublished *bool   `form:"isPublished,omitempty" json:"isPublished,omitempty"`
 }
 
+// SvrelayPublicv2PublicAPIServiceV2GetFormParams defines parameters for SvrelayPublicv2PublicAPIServiceV2GetForm.
+type SvrelayPublicv2PublicAPIServiceV2GetFormParams struct {
+	IncludePublished *bool `form:"includePublished,omitempty" json:"includePublished,omitempty"`
+}
+
 // SvrelayPublicv2PublicAPIServiceV2UpdateFormJSONBody defines body for SvrelayPublicv2PublicAPIServiceV2UpdateForm for application/json ContentType.
 type SvrelayPublicv2PublicAPIServiceV2UpdateFormJSONBody struct {
 	// Content The form module source. Omit or send empty to leave unchanged.
@@ -47367,6 +49406,19 @@ type SvrelayPublicv2PublicAPIServiceV2GetHelpAgentSimulationParams struct {
 	WaitTimeoutSeconds *int32  `form:"waitTimeoutSeconds,omitempty" json:"waitTimeoutSeconds,omitempty"`
 }
 
+// SvrelayPublicv2PublicAPIServiceV2ListNotificationsParams defines parameters for SvrelayPublicv2PublicAPIServiceV2ListNotifications.
+type SvrelayPublicv2PublicAPIServiceV2ListNotificationsParams struct {
+	Status    *SvinboxModelsNotificationStatus `form:"status,omitempty" json:"status,omitempty"`
+	Snoozed   *bool                            `form:"snoozed,omitempty" json:"snoozed,omitempty"`
+	PageToken *string                          `form:"pageToken,omitempty" json:"pageToken,omitempty"`
+	PageSize  *int32                           `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+}
+
+// SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeJSONBody defines body for SvrelayPublicv2PublicAPIServiceV2SetNotificationSnooze for application/json ContentType.
+type SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeJSONBody struct {
+	SnoozedUntil nullable.Nullable[GoogleProtobufTimestamp] `json:"snoozedUntil,omitempty"`
+}
+
 // SvrelayPublicv2PublicAPIServiceV2ListKnowledgeBasesParams defines parameters for SvrelayPublicv2PublicAPIServiceV2ListKnowledgeBases.
 type SvrelayPublicv2PublicAPIServiceV2ListKnowledgeBasesParams struct {
 	TeamId                 string  `form:"teamId" json:"teamId"`
@@ -47475,6 +49527,17 @@ type SvrelayPublicv2PublicAPIServiceV2ListMaintenanceWindowsParams struct {
 // SvrelayPublicv2PublicAPIServiceV2GetMaintenanceWindowParams defines parameters for SvrelayPublicv2PublicAPIServiceV2GetMaintenanceWindow.
 type SvrelayPublicv2PublicAPIServiceV2GetMaintenanceWindowParams struct {
 	TeamId string `form:"teamId" json:"teamId"`
+}
+
+// SvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItemsParams defines parameters for SvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItems.
+type SvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItemsParams struct {
+	TeamIds *[]string `form:"teamIds,omitempty" json:"teamIds,omitempty"`
+}
+
+// SvrelayPublicv2PublicAPIServiceV2ListViewerTicketsParams defines parameters for SvrelayPublicv2PublicAPIServiceV2ListViewerTickets.
+type SvrelayPublicv2PublicAPIServiceV2ListViewerTicketsParams struct {
+	PageSize  *int32  `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+	PageToken *string `form:"pageToken,omitempty" json:"pageToken,omitempty"`
 }
 
 // SvrelayPublicv2PublicAPIServiceV2UpdateOneTimeWindowJSONBody defines body for SvrelayPublicv2PublicAPIServiceV2UpdateOneTimeWindow for application/json ContentType.
@@ -48040,6 +50103,11 @@ type SvrelayPublicv2PublicAPIServiceV2ListSkillsParams struct {
 	PageToken *string `form:"pageToken,omitempty" json:"pageToken,omitempty"`
 }
 
+// SvrelayPublicv2PublicAPIServiceV2GetSkillParams defines parameters for SvrelayPublicv2PublicAPIServiceV2GetSkill.
+type SvrelayPublicv2PublicAPIServiceV2GetSkillParams struct {
+	IncludePublished *bool `form:"includePublished,omitempty" json:"includePublished,omitempty"`
+}
+
 // SvrelayPublicv2PublicAPIServiceV2UpdateSkillJSONBody defines body for SvrelayPublicv2PublicAPIServiceV2UpdateSkill for application/json ContentType.
 type SvrelayPublicv2PublicAPIServiceV2UpdateSkillJSONBody struct {
 	// ChannelFilter The channels where the help desk agent can use the skill. Omitted keeps
@@ -48498,6 +50566,24 @@ type SvrelayPublicv2PublicAPIServiceV2CreateCustomRoleJSONBody struct {
 	Name string `json:"name"`
 }
 
+// SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsJSONBody defines body for SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigs for application/json ContentType.
+type SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsJSONBody struct {
+	AllConfigs *bool `json:"allConfigs,omitempty"`
+
+	// ConfigIds Set exactly one of config_ids (at most 500) or all_configs.
+	ConfigIds *[]string `json:"configIds,omitempty"`
+
+	// DryRun Compute the result without writing it.
+	DryRun *bool `json:"dryRun,omitempty"`
+
+	// ExpectedPreviewToken The preview_token of a dry run; the update fails with
+	//  FAILED_PRECONDITION if any targeted address changed since.
+	ExpectedPreviewToken nullable.Nullable[string] `json:"expectedPreviewToken,omitempty"`
+
+	// Patch Unset fields are left unchanged. Clearing an optional string uses "".
+	Patch SvhelpPublicapiEmailIntakeConfigSettingsPatch `json:"patch"`
+}
+
 // SvrelayPublicv2PublicAPIServiceV2ListTeamGroupsParams defines parameters for SvrelayPublicv2PublicAPIServiceV2ListTeamGroups.
 type SvrelayPublicv2PublicAPIServiceV2ListTeamGroupsParams struct {
 	GroupId   *string `form:"groupId,omitempty" json:"groupId,omitempty"`
@@ -48633,6 +50719,7 @@ type SvrelayPublicv2PublicAPIServiceV2ListJourneys2Params struct {
 	FilterGroupsPredicatesDueDateDueBeforeDay                               *int32                                 `form:"filterGroups.predicates.dueDate.dueBefore.day,omitempty" json:"filterGroups.predicates.dueDate.dueBefore.day,omitempty"`
 	FilterGroupsPredicatesCustomFieldsFiltersFieldId                        *string                                `form:"filterGroups.predicates.customFields.filters.fieldId,omitempty" json:"filterGroups.predicates.customFields.filters.fieldId,omitempty"`
 	FilterGroupsPredicatesCustomFieldsFiltersFieldKey                       *string                                `form:"filterGroups.predicates.customFields.filters.fieldKey,omitempty" json:"filterGroups.predicates.customFields.filters.fieldKey,omitempty"`
+	FilterGroupsPredicatesCustomFieldsFiltersSourcePath                     *string                                `form:"filterGroups.predicates.customFields.filters.sourcePath,omitempty" json:"filterGroups.predicates.customFields.filters.sourcePath,omitempty"`
 	FilterGroupsPredicatesCustomFieldsFiltersTextEq                         *string                                `form:"filterGroups.predicates.customFields.filters.text.eq,omitempty" json:"filterGroups.predicates.customFields.filters.text.eq,omitempty"`
 	FilterGroupsPredicatesCustomFieldsFiltersTextNe                         *string                                `form:"filterGroups.predicates.customFields.filters.text.ne,omitempty" json:"filterGroups.predicates.customFields.filters.text.ne,omitempty"`
 	FilterGroupsPredicatesCustomFieldsFiltersTextContains                   *string                                `form:"filterGroups.predicates.customFields.filters.text.contains,omitempty" json:"filterGroups.predicates.customFields.filters.text.contains,omitempty"`
@@ -49949,6 +52036,11 @@ type SvrelayPublicv2PublicAPIServiceV2ListWorkflowsParams struct {
 	PageToken *string `form:"pageToken,omitempty" json:"pageToken,omitempty"`
 }
 
+// SvrelayPublicv2PublicAPIServiceV2GetWorkflowParams defines parameters for SvrelayPublicv2PublicAPIServiceV2GetWorkflow.
+type SvrelayPublicv2PublicAPIServiceV2GetWorkflowParams struct {
+	IncludePublished *bool `form:"includePublished,omitempty" json:"includePublished,omitempty"`
+}
+
 // SvrelayPublicv2PublicAPIServiceV2UpdateWorkflowJSONBody defines body for SvrelayPublicv2PublicAPIServiceV2UpdateWorkflow for application/json ContentType.
 type SvrelayPublicv2PublicAPIServiceV2UpdateWorkflowJSONBody struct {
 	// ApprovalProcedureId The ID of a named approval procedure that must approve each run of the
@@ -50047,6 +52139,12 @@ type SvrelayPublicv2PublicAPIServiceV2ListWorkflowVersionsParams struct {
 	PageSize                 *int32  `form:"pageSize,omitempty" json:"pageSize,omitempty"`
 	PageToken                *string `form:"pageToken,omitempty" json:"pageToken,omitempty"`
 }
+
+// SvrelayPublicv2PublicAPIServiceV2CreateAccessBundleJSONRequestBody defines body for SvrelayPublicv2PublicAPIServiceV2CreateAccessBundle for application/json ContentType.
+type SvrelayPublicv2PublicAPIServiceV2CreateAccessBundleJSONRequestBody = SvflowPublicapiCreateAccessBundleRequest
+
+// SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleJSONRequestBody defines body for SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundle for application/json ContentType.
+type SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleJSONRequestBody SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleJSONBody
 
 // SvrelayPublicv2PublicAPIServiceV2SearchAccessMembershipsJSONRequestBody defines body for SvrelayPublicv2PublicAPIServiceV2SearchAccessMemberships for application/json ContentType.
 type SvrelayPublicv2PublicAPIServiceV2SearchAccessMembershipsJSONRequestBody = SvflowPublicapiSearchAccessMembershipsRequest
@@ -50159,8 +52257,25 @@ type SvrelayPublicv2PublicAPIServiceV2CreateApprovalProcedureJSONRequestBody = S
 // SvrelayPublicv2PublicAPIServiceV2UpdateApprovalProcedureJSONRequestBody defines body for SvrelayPublicv2PublicAPIServiceV2UpdateApprovalProcedure for application/json ContentType.
 type SvrelayPublicv2PublicAPIServiceV2UpdateApprovalProcedureJSONRequestBody SvrelayPublicv2PublicAPIServiceV2UpdateApprovalProcedureJSONBody
 
+// SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepJSONRequestBody defines body for SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStep for application/json ContentType.
+type SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepJSONRequestBody SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepJSONBody
+
 // SvrelayPublicv2PublicAPIServiceV2SearchApprovalRequestsJSONRequestBody defines body for SvrelayPublicv2PublicAPIServiceV2SearchApprovalRequests for application/json ContentType.
 type SvrelayPublicv2PublicAPIServiceV2SearchApprovalRequestsJSONRequestBody = SvflowPublicapiSearchApprovalRequestsRequest
+
+// SvrelayPublicv2PublicAPIServiceV2CreateBotJSONRequestBody defines body for SvrelayPublicv2PublicAPIServiceV2CreateBot for application/json ContentType.
+type SvrelayPublicv2PublicAPIServiceV2CreateBotJSONRequestBody = SvmetaPublicapiCreateBotRequest
+
+// SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONRequestBody defines body for SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatar for application/json ContentType.
+type SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONRequestBody SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody
+
+func (t SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONRequestBody) MarshalJSON() ([]byte, error) {
+	return SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody(t).MarshalJSON()
+}
+
+func (t *SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONRequestBody) UnmarshalJSON(b []byte) error {
+	return (*SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody)(t).UnmarshalJSON(b)
+}
 
 // SvrelayPublicv2PublicAPIServiceV2CreateCategoryOptionJSONRequestBody defines body for SvrelayPublicv2PublicAPIServiceV2CreateCategoryOption for application/json ContentType.
 type SvrelayPublicv2PublicAPIServiceV2CreateCategoryOptionJSONRequestBody = SvhelpPublicapiCreateCategoryOptionRequest
@@ -50182,6 +52297,9 @@ type SvrelayPublicv2PublicAPIServiceV2QueryChangeTicketsJSONRequestBody = Svhelp
 
 // SvrelayPublicv2PublicAPIServiceV2ListChangeScheduleConflictsJSONRequestBody defines body for SvrelayPublicv2PublicAPIServiceV2ListChangeScheduleConflicts for application/json ContentType.
 type SvrelayPublicv2PublicAPIServiceV2ListChangeScheduleConflictsJSONRequestBody = SvhelpPublicapiListChangeScheduleConflictsRequest
+
+// SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestJSONRequestBody defines body for SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequest for application/json ContentType.
+type SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestJSONRequestBody SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestJSONBody
 
 // SvrelayPublicv2PublicAPIServiceV2CreateCustomRole2JSONRequestBody defines body for SvrelayPublicv2PublicAPIServiceV2CreateCustomRole2 for application/json ContentType.
 type SvrelayPublicv2PublicAPIServiceV2CreateCustomRole2JSONRequestBody = SvauthPublicCreateCustomRoleRequest
@@ -50393,8 +52511,14 @@ type SvrelayPublicv2PublicAPIServiceV2UpdateHelpAgentSimulationSuiteJSONRequestB
 // SvrelayPublicv2PublicAPIServiceV2CreateHelpAgentSimulationJSONRequestBody defines body for SvrelayPublicv2PublicAPIServiceV2CreateHelpAgentSimulation for application/json ContentType.
 type SvrelayPublicv2PublicAPIServiceV2CreateHelpAgentSimulationJSONRequestBody = SvhelpPublicapiCreateHelpAgentSimulationRequest
 
+// SvrelayPublicv2PublicAPIServiceV2CreateHelpRequestJSONRequestBody defines body for SvrelayPublicv2PublicAPIServiceV2CreateHelpRequest for application/json ContentType.
+type SvrelayPublicv2PublicAPIServiceV2CreateHelpRequestJSONRequestBody = SvhelpPublicapiCreateHelpRequestRequest
+
 // SvrelayPublicv2PublicAPIServiceV2CreateImprovementRequestJSONRequestBody defines body for SvrelayPublicv2PublicAPIServiceV2CreateImprovementRequest for application/json ContentType.
 type SvrelayPublicv2PublicAPIServiceV2CreateImprovementRequestJSONRequestBody = SvhelpPublicapiCreateImprovementRequestRequest
+
+// SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeJSONRequestBody defines body for SvrelayPublicv2PublicAPIServiceV2SetNotificationSnooze for application/json ContentType.
+type SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeJSONRequestBody SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeJSONBody
 
 // SvrelayPublicv2PublicAPIServiceV2CreateKnowledgeBaseJSONRequestBody defines body for SvrelayPublicv2PublicAPIServiceV2CreateKnowledgeBase for application/json ContentType.
 type SvrelayPublicv2PublicAPIServiceV2CreateKnowledgeBaseJSONRequestBody = SvflowPublicapiCreateKnowledgeBaseRequest
@@ -50431,6 +52555,9 @@ type SvrelayPublicv2PublicAPIServiceV2CreatePackageJSONRequestBody = SvflowPubli
 
 // SvrelayPublicv2PublicAPIServiceV2UpdatePackageJSONRequestBody defines body for SvrelayPublicv2PublicAPIServiceV2UpdatePackage for application/json ContentType.
 type SvrelayPublicv2PublicAPIServiceV2UpdatePackageJSONRequestBody SvrelayPublicv2PublicAPIServiceV2UpdatePackageJSONBody
+
+// SvrelayPublicv2PublicAPIServiceV2StartPersonalConversationJSONRequestBody defines body for SvrelayPublicv2PublicAPIServiceV2StartPersonalConversation for application/json ContentType.
+type SvrelayPublicv2PublicAPIServiceV2StartPersonalConversationJSONRequestBody = SvhelpPublicapiStartPersonalConversationRequest
 
 // SvrelayPublicv2PublicAPIServiceV2SetPersonalAgentDmRepliesJSONRequestBody defines body for SvrelayPublicv2PublicAPIServiceV2SetPersonalAgentDmReplies for application/json ContentType.
 type SvrelayPublicv2PublicAPIServiceV2SetPersonalAgentDmRepliesJSONRequestBody = SvmetaPublicapiSetPersonalAgentDmRepliesRequest
@@ -50667,6 +52794,9 @@ type SvrelayPublicv2PublicAPIServiceV2CreateCustomFieldOptionJSONRequestBody Svr
 
 // SvrelayPublicv2PublicAPIServiceV2CreateCustomRoleJSONRequestBody defines body for SvrelayPublicv2PublicAPIServiceV2CreateCustomRole for application/json ContentType.
 type SvrelayPublicv2PublicAPIServiceV2CreateCustomRoleJSONRequestBody SvrelayPublicv2PublicAPIServiceV2CreateCustomRoleJSONBody
+
+// SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsJSONRequestBody defines body for SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigs for application/json ContentType.
+type SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsJSONRequestBody SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsJSONBody
 
 // SvrelayPublicv2PublicAPIServiceV2CreateTeamGroupJSONRequestBody defines body for SvrelayPublicv2PublicAPIServiceV2CreateTeamGroup for application/json ContentType.
 type SvrelayPublicv2PublicAPIServiceV2CreateTeamGroupJSONRequestBody SvrelayPublicv2PublicAPIServiceV2CreateTeamGroupJSONBody
@@ -51957,6 +54087,32 @@ func (t *SvauthModelsActor) FromSvauthModelsActor4(v SvauthModelsActor4) error {
 
 // MergeSvauthModelsActor4 performs a merge with any union data inside the SvauthModelsActor, using the provided SvauthModelsActor4
 func (t *SvauthModelsActor) MergeSvauthModelsActor4(v SvauthModelsActor4) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSvauthModelsActor5 returns the union data inside the SvauthModelsActor as a SvauthModelsActor5
+func (t SvauthModelsActor) AsSvauthModelsActor5() (SvauthModelsActor5, error) {
+	var body SvauthModelsActor5
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSvauthModelsActor5 overwrites any union data inside the SvauthModelsActor as the provided SvauthModelsActor5
+func (t *SvauthModelsActor) FromSvauthModelsActor5(v SvauthModelsActor5) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSvauthModelsActor5 performs a merge with any union data inside the SvauthModelsActor, using the provided SvauthModelsActor5
+func (t *SvauthModelsActor) MergeSvauthModelsActor5(v SvauthModelsActor5) error {
 	b, err := runtime.JSONMarshal(v)
 	if err != nil {
 		return err
@@ -55247,6 +57403,116 @@ func (t *SvhelpPublicapiPendingHelpAgentForm) UnmarshalJSON(b []byte) error {
 		err = runtime.JSONUnmarshal(raw, &t.FormName)
 		if err != nil {
 			return fmt.Errorf("error reading 'formName': %w", err)
+		}
+	}
+
+	return err
+}
+
+// AsSvhelpPublicapiPortalQuickLink0 returns the union data inside the SvhelpPublicapiPortalQuickLink as a SvhelpPublicapiPortalQuickLink0
+func (t SvhelpPublicapiPortalQuickLink) AsSvhelpPublicapiPortalQuickLink0() (SvhelpPublicapiPortalQuickLink0, error) {
+	var body SvhelpPublicapiPortalQuickLink0
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSvhelpPublicapiPortalQuickLink0 overwrites any union data inside the SvhelpPublicapiPortalQuickLink as the provided SvhelpPublicapiPortalQuickLink0
+func (t *SvhelpPublicapiPortalQuickLink) FromSvhelpPublicapiPortalQuickLink0(v SvhelpPublicapiPortalQuickLink0) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSvhelpPublicapiPortalQuickLink0 performs a merge with any union data inside the SvhelpPublicapiPortalQuickLink, using the provided SvhelpPublicapiPortalQuickLink0
+func (t *SvhelpPublicapiPortalQuickLink) MergeSvhelpPublicapiPortalQuickLink0(v SvhelpPublicapiPortalQuickLink0) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSvhelpPublicapiPortalQuickLink1 returns the union data inside the SvhelpPublicapiPortalQuickLink as a SvhelpPublicapiPortalQuickLink1
+func (t SvhelpPublicapiPortalQuickLink) AsSvhelpPublicapiPortalQuickLink1() (SvhelpPublicapiPortalQuickLink1, error) {
+	var body SvhelpPublicapiPortalQuickLink1
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSvhelpPublicapiPortalQuickLink1 overwrites any union data inside the SvhelpPublicapiPortalQuickLink as the provided SvhelpPublicapiPortalQuickLink1
+func (t *SvhelpPublicapiPortalQuickLink) FromSvhelpPublicapiPortalQuickLink1(v SvhelpPublicapiPortalQuickLink1) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSvhelpPublicapiPortalQuickLink1 performs a merge with any union data inside the SvhelpPublicapiPortalQuickLink, using the provided SvhelpPublicapiPortalQuickLink1
+func (t *SvhelpPublicapiPortalQuickLink) MergeSvhelpPublicapiPortalQuickLink1(v SvhelpPublicapiPortalQuickLink1) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t SvhelpPublicapiPortalQuickLink) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	object := make(map[string]json.RawMessage)
+	if t.union != nil {
+		err = runtime.JSONUnmarshal(b, &object)
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	if t.Icon != nil {
+		object["icon"], err = runtime.JSONMarshal(t.Icon)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'icon': %w", err)
+		}
+	}
+
+	if t.Label != nil {
+		object["label"], err = runtime.JSONMarshal(t.Label)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'label': %w", err)
+		}
+	}
+	b, err = runtime.JSONMarshal(object)
+	return b, err
+}
+
+func (t *SvhelpPublicapiPortalQuickLink) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	if err != nil {
+		return err
+	}
+	object := make(map[string]json.RawMessage)
+	err = runtime.JSONUnmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["icon"]; found {
+		err = runtime.JSONUnmarshal(raw, &t.Icon)
+		if err != nil {
+			return fmt.Errorf("error reading 'icon': %w", err)
+		}
+	}
+
+	if raw, found := object["label"]; found {
+		err = runtime.JSONUnmarshal(raw, &t.Label)
+		if err != nil {
+			return fmt.Errorf("error reading 'label': %w", err)
 		}
 	}
 
@@ -58779,6 +61045,32 @@ func (t *SvlogEventsEventType) MergeSvlogEventsEventTypeAlertCiMatchSet(v SvlogE
 	return err
 }
 
+// AsSvlogEventsEventTypeAlertGroupIncidentRequested returns the union data inside the SvlogEventsEventType as a SvlogEventsEventTypeAlertGroupIncidentRequested
+func (t SvlogEventsEventType) AsSvlogEventsEventTypeAlertGroupIncidentRequested() (SvlogEventsEventTypeAlertGroupIncidentRequested, error) {
+	var body SvlogEventsEventTypeAlertGroupIncidentRequested
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSvlogEventsEventTypeAlertGroupIncidentRequested overwrites any union data inside the SvlogEventsEventType as the provided SvlogEventsEventTypeAlertGroupIncidentRequested
+func (t *SvlogEventsEventType) FromSvlogEventsEventTypeAlertGroupIncidentRequested(v SvlogEventsEventTypeAlertGroupIncidentRequested) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSvlogEventsEventTypeAlertGroupIncidentRequested performs a merge with any union data inside the SvlogEventsEventType, using the provided SvlogEventsEventTypeAlertGroupIncidentRequested
+func (t *SvlogEventsEventType) MergeSvlogEventsEventTypeAlertGroupIncidentRequested(v SvlogEventsEventTypeAlertGroupIncidentRequested) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 // AsSvlogEventsEventTypeAlertGroupingPatternsReplaced returns the union data inside the SvlogEventsEventType as a SvlogEventsEventTypeAlertGroupingPatternsReplaced
 func (t SvlogEventsEventType) AsSvlogEventsEventTypeAlertGroupingPatternsReplaced() (SvlogEventsEventTypeAlertGroupingPatternsReplaced, error) {
 	var body SvlogEventsEventTypeAlertGroupingPatternsReplaced
@@ -58821,6 +61113,32 @@ func (t *SvlogEventsEventType) FromSvlogEventsEventTypeApiKeyCreated(v SvlogEven
 
 // MergeSvlogEventsEventTypeApiKeyCreated performs a merge with any union data inside the SvlogEventsEventType, using the provided SvlogEventsEventTypeApiKeyCreated
 func (t *SvlogEventsEventType) MergeSvlogEventsEventTypeApiKeyCreated(v SvlogEventsEventTypeApiKeyCreated) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSvlogEventsEventTypeApiKeyFederatedCredentialDeleted returns the union data inside the SvlogEventsEventType as a SvlogEventsEventTypeApiKeyFederatedCredentialDeleted
+func (t SvlogEventsEventType) AsSvlogEventsEventTypeApiKeyFederatedCredentialDeleted() (SvlogEventsEventTypeApiKeyFederatedCredentialDeleted, error) {
+	var body SvlogEventsEventTypeApiKeyFederatedCredentialDeleted
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSvlogEventsEventTypeApiKeyFederatedCredentialDeleted overwrites any union data inside the SvlogEventsEventType as the provided SvlogEventsEventTypeApiKeyFederatedCredentialDeleted
+func (t *SvlogEventsEventType) FromSvlogEventsEventTypeApiKeyFederatedCredentialDeleted(v SvlogEventsEventTypeApiKeyFederatedCredentialDeleted) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSvlogEventsEventTypeApiKeyFederatedCredentialDeleted performs a merge with any union data inside the SvlogEventsEventType, using the provided SvlogEventsEventTypeApiKeyFederatedCredentialDeleted
+func (t *SvlogEventsEventType) MergeSvlogEventsEventTypeApiKeyFederatedCredentialDeleted(v SvlogEventsEventTypeApiKeyFederatedCredentialDeleted) error {
 	b, err := runtime.JSONMarshal(v)
 	if err != nil {
 		return err
@@ -59367,6 +61685,32 @@ func (t *SvlogEventsEventType) FromSvlogEventsEventTypeAppResourceUpdated(v Svlo
 
 // MergeSvlogEventsEventTypeAppResourceUpdated performs a merge with any union data inside the SvlogEventsEventType, using the provided SvlogEventsEventTypeAppResourceUpdated
 func (t *SvlogEventsEventType) MergeSvlogEventsEventTypeAppResourceUpdated(v SvlogEventsEventTypeAppResourceUpdated) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSvlogEventsEventTypeAppUserConnectionDisconnected returns the union data inside the SvlogEventsEventType as a SvlogEventsEventTypeAppUserConnectionDisconnected
+func (t SvlogEventsEventType) AsSvlogEventsEventTypeAppUserConnectionDisconnected() (SvlogEventsEventTypeAppUserConnectionDisconnected, error) {
+	var body SvlogEventsEventTypeAppUserConnectionDisconnected
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSvlogEventsEventTypeAppUserConnectionDisconnected overwrites any union data inside the SvlogEventsEventType as the provided SvlogEventsEventTypeAppUserConnectionDisconnected
+func (t *SvlogEventsEventType) FromSvlogEventsEventTypeAppUserConnectionDisconnected(v SvlogEventsEventTypeAppUserConnectionDisconnected) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSvlogEventsEventTypeAppUserConnectionDisconnected performs a merge with any union data inside the SvlogEventsEventType, using the provided SvlogEventsEventTypeAppUserConnectionDisconnected
+func (t *SvlogEventsEventType) MergeSvlogEventsEventTypeAppUserConnectionDisconnected(v SvlogEventsEventTypeAppUserConnectionDisconnected) error {
 	b, err := runtime.JSONMarshal(v)
 	if err != nil {
 		return err
@@ -60745,6 +63089,32 @@ func (t *SvlogEventsEventType) FromSvlogEventsEventTypeChannelRoutingUpdated(v S
 
 // MergeSvlogEventsEventTypeChannelRoutingUpdated performs a merge with any union data inside the SvlogEventsEventType, using the provided SvlogEventsEventTypeChannelRoutingUpdated
 func (t *SvlogEventsEventType) MergeSvlogEventsEventTypeChannelRoutingUpdated(v SvlogEventsEventTypeChannelRoutingUpdated) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSvlogEventsEventTypeCliDeviceAuthorized returns the union data inside the SvlogEventsEventType as a SvlogEventsEventTypeCliDeviceAuthorized
+func (t SvlogEventsEventType) AsSvlogEventsEventTypeCliDeviceAuthorized() (SvlogEventsEventTypeCliDeviceAuthorized, error) {
+	var body SvlogEventsEventTypeCliDeviceAuthorized
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSvlogEventsEventTypeCliDeviceAuthorized overwrites any union data inside the SvlogEventsEventType as the provided SvlogEventsEventTypeCliDeviceAuthorized
+func (t *SvlogEventsEventType) FromSvlogEventsEventTypeCliDeviceAuthorized(v SvlogEventsEventTypeCliDeviceAuthorized) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSvlogEventsEventTypeCliDeviceAuthorized performs a merge with any union data inside the SvlogEventsEventType, using the provided SvlogEventsEventTypeCliDeviceAuthorized
+func (t *SvlogEventsEventType) MergeSvlogEventsEventTypeCliDeviceAuthorized(v SvlogEventsEventTypeCliDeviceAuthorized) error {
 	b, err := runtime.JSONMarshal(v)
 	if err != nil {
 		return err
@@ -64993,6 +67363,58 @@ func (t *SvlogEventsEventType) MergeSvlogEventsEventTypeHelpAgentSimulationStart
 	return err
 }
 
+// AsSvlogEventsEventTypeIgnoredResourceRuleAdded returns the union data inside the SvlogEventsEventType as a SvlogEventsEventTypeIgnoredResourceRuleAdded
+func (t SvlogEventsEventType) AsSvlogEventsEventTypeIgnoredResourceRuleAdded() (SvlogEventsEventTypeIgnoredResourceRuleAdded, error) {
+	var body SvlogEventsEventTypeIgnoredResourceRuleAdded
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSvlogEventsEventTypeIgnoredResourceRuleAdded overwrites any union data inside the SvlogEventsEventType as the provided SvlogEventsEventTypeIgnoredResourceRuleAdded
+func (t *SvlogEventsEventType) FromSvlogEventsEventTypeIgnoredResourceRuleAdded(v SvlogEventsEventTypeIgnoredResourceRuleAdded) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSvlogEventsEventTypeIgnoredResourceRuleAdded performs a merge with any union data inside the SvlogEventsEventType, using the provided SvlogEventsEventTypeIgnoredResourceRuleAdded
+func (t *SvlogEventsEventType) MergeSvlogEventsEventTypeIgnoredResourceRuleAdded(v SvlogEventsEventTypeIgnoredResourceRuleAdded) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSvlogEventsEventTypeIgnoredResourceRuleRemoved returns the union data inside the SvlogEventsEventType as a SvlogEventsEventTypeIgnoredResourceRuleRemoved
+func (t SvlogEventsEventType) AsSvlogEventsEventTypeIgnoredResourceRuleRemoved() (SvlogEventsEventTypeIgnoredResourceRuleRemoved, error) {
+	var body SvlogEventsEventTypeIgnoredResourceRuleRemoved
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSvlogEventsEventTypeIgnoredResourceRuleRemoved overwrites any union data inside the SvlogEventsEventType as the provided SvlogEventsEventTypeIgnoredResourceRuleRemoved
+func (t *SvlogEventsEventType) FromSvlogEventsEventTypeIgnoredResourceRuleRemoved(v SvlogEventsEventTypeIgnoredResourceRuleRemoved) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSvlogEventsEventTypeIgnoredResourceRuleRemoved performs a merge with any union data inside the SvlogEventsEventType, using the provided SvlogEventsEventTypeIgnoredResourceRuleRemoved
+func (t *SvlogEventsEventType) MergeSvlogEventsEventTypeIgnoredResourceRuleRemoved(v SvlogEventsEventTypeIgnoredResourceRuleRemoved) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 // AsSvlogEventsEventTypeImpersonationAccessGranted returns the union data inside the SvlogEventsEventType as a SvlogEventsEventTypeImpersonationAccessGranted
 func (t SvlogEventsEventType) AsSvlogEventsEventTypeImpersonationAccessGranted() (SvlogEventsEventTypeImpersonationAccessGranted, error) {
 	var body SvlogEventsEventTypeImpersonationAccessGranted
@@ -68867,6 +71289,32 @@ func (t *SvlogEventsEventType) MergeSvlogEventsEventTypeSlaDetachedFromTicket(v 
 	return err
 }
 
+// AsSvlogEventsEventTypeSlackAppCreatorAuthorized returns the union data inside the SvlogEventsEventType as a SvlogEventsEventTypeSlackAppCreatorAuthorized
+func (t SvlogEventsEventType) AsSvlogEventsEventTypeSlackAppCreatorAuthorized() (SvlogEventsEventTypeSlackAppCreatorAuthorized, error) {
+	var body SvlogEventsEventTypeSlackAppCreatorAuthorized
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSvlogEventsEventTypeSlackAppCreatorAuthorized overwrites any union data inside the SvlogEventsEventType as the provided SvlogEventsEventTypeSlackAppCreatorAuthorized
+func (t *SvlogEventsEventType) FromSvlogEventsEventTypeSlackAppCreatorAuthorized(v SvlogEventsEventTypeSlackAppCreatorAuthorized) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSvlogEventsEventTypeSlackAppCreatorAuthorized performs a merge with any union data inside the SvlogEventsEventType, using the provided SvlogEventsEventTypeSlackAppCreatorAuthorized
+func (t *SvlogEventsEventType) MergeSvlogEventsEventTypeSlackAppCreatorAuthorized(v SvlogEventsEventTypeSlackAppCreatorAuthorized) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 // AsSvlogEventsEventTypeSsoConfigChanged returns the union data inside the SvlogEventsEventType as a SvlogEventsEventTypeSsoConfigChanged
 func (t SvlogEventsEventType) AsSvlogEventsEventTypeSsoConfigChanged() (SvlogEventsEventTypeSsoConfigChanged, error) {
 	var body SvlogEventsEventTypeSsoConfigChanged
@@ -71519,6 +73967,32 @@ func (t *SvlogEventsEventType) MergeSvlogEventsEventTypeUserSessionRevoked(v Svl
 	return err
 }
 
+// AsSvlogEventsEventTypeUserSsoBindingUnlinked returns the union data inside the SvlogEventsEventType as a SvlogEventsEventTypeUserSsoBindingUnlinked
+func (t SvlogEventsEventType) AsSvlogEventsEventTypeUserSsoBindingUnlinked() (SvlogEventsEventTypeUserSsoBindingUnlinked, error) {
+	var body SvlogEventsEventTypeUserSsoBindingUnlinked
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSvlogEventsEventTypeUserSsoBindingUnlinked overwrites any union data inside the SvlogEventsEventType as the provided SvlogEventsEventTypeUserSsoBindingUnlinked
+func (t *SvlogEventsEventType) FromSvlogEventsEventTypeUserSsoBindingUnlinked(v SvlogEventsEventTypeUserSsoBindingUnlinked) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSvlogEventsEventTypeUserSsoBindingUnlinked performs a merge with any union data inside the SvlogEventsEventType, using the provided SvlogEventsEventTypeUserSsoBindingUnlinked
+func (t *SvlogEventsEventType) MergeSvlogEventsEventTypeUserSsoBindingUnlinked(v SvlogEventsEventTypeUserSsoBindingUnlinked) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 // AsSvlogEventsEventTypeUserTeamRoleChanged returns the union data inside the SvlogEventsEventType as a SvlogEventsEventTypeUserTeamRoleChanged
 func (t SvlogEventsEventType) AsSvlogEventsEventTypeUserTeamRoleChanged() (SvlogEventsEventTypeUserTeamRoleChanged, error) {
 	var body SvlogEventsEventTypeUserTeamRoleChanged
@@ -71665,6 +74139,84 @@ func (t *SvlogEventsEventType) FromSvlogEventsEventTypeUsersMerged(v SvlogEvents
 
 // MergeSvlogEventsEventTypeUsersMerged performs a merge with any union data inside the SvlogEventsEventType, using the provided SvlogEventsEventTypeUsersMerged
 func (t *SvlogEventsEventType) MergeSvlogEventsEventTypeUsersMerged(v SvlogEventsEventTypeUsersMerged) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSvlogEventsEventTypeViewAsSessionEnded returns the union data inside the SvlogEventsEventType as a SvlogEventsEventTypeViewAsSessionEnded
+func (t SvlogEventsEventType) AsSvlogEventsEventTypeViewAsSessionEnded() (SvlogEventsEventTypeViewAsSessionEnded, error) {
+	var body SvlogEventsEventTypeViewAsSessionEnded
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSvlogEventsEventTypeViewAsSessionEnded overwrites any union data inside the SvlogEventsEventType as the provided SvlogEventsEventTypeViewAsSessionEnded
+func (t *SvlogEventsEventType) FromSvlogEventsEventTypeViewAsSessionEnded(v SvlogEventsEventTypeViewAsSessionEnded) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSvlogEventsEventTypeViewAsSessionEnded performs a merge with any union data inside the SvlogEventsEventType, using the provided SvlogEventsEventTypeViewAsSessionEnded
+func (t *SvlogEventsEventType) MergeSvlogEventsEventTypeViewAsSessionEnded(v SvlogEventsEventTypeViewAsSessionEnded) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSvlogEventsEventTypeViewAsSessionStarted returns the union data inside the SvlogEventsEventType as a SvlogEventsEventTypeViewAsSessionStarted
+func (t SvlogEventsEventType) AsSvlogEventsEventTypeViewAsSessionStarted() (SvlogEventsEventTypeViewAsSessionStarted, error) {
+	var body SvlogEventsEventTypeViewAsSessionStarted
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSvlogEventsEventTypeViewAsSessionStarted overwrites any union data inside the SvlogEventsEventType as the provided SvlogEventsEventTypeViewAsSessionStarted
+func (t *SvlogEventsEventType) FromSvlogEventsEventTypeViewAsSessionStarted(v SvlogEventsEventTypeViewAsSessionStarted) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSvlogEventsEventTypeViewAsSessionStarted performs a merge with any union data inside the SvlogEventsEventType, using the provided SvlogEventsEventTypeViewAsSessionStarted
+func (t *SvlogEventsEventType) MergeSvlogEventsEventTypeViewAsSessionStarted(v SvlogEventsEventTypeViewAsSessionStarted) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSvlogEventsEventTypeViewAsWriteDenied returns the union data inside the SvlogEventsEventType as a SvlogEventsEventTypeViewAsWriteDenied
+func (t SvlogEventsEventType) AsSvlogEventsEventTypeViewAsWriteDenied() (SvlogEventsEventTypeViewAsWriteDenied, error) {
+	var body SvlogEventsEventTypeViewAsWriteDenied
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSvlogEventsEventTypeViewAsWriteDenied overwrites any union data inside the SvlogEventsEventType as the provided SvlogEventsEventTypeViewAsWriteDenied
+func (t *SvlogEventsEventType) FromSvlogEventsEventTypeViewAsWriteDenied(v SvlogEventsEventTypeViewAsWriteDenied) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSvlogEventsEventTypeViewAsWriteDenied performs a merge with any union data inside the SvlogEventsEventType, using the provided SvlogEventsEventTypeViewAsWriteDenied
+func (t *SvlogEventsEventType) MergeSvlogEventsEventTypeViewAsWriteDenied(v SvlogEventsEventTypeViewAsWriteDenied) error {
 	b, err := runtime.JSONMarshal(v)
 	if err != nil {
 		return err
@@ -72289,6 +74841,32 @@ func (t *SvlogEventsEventType) FromSvlogEventsEventTypeWorkflowSharesCopiedForBr
 
 // MergeSvlogEventsEventTypeWorkflowSharesCopiedForBranch performs a merge with any union data inside the SvlogEventsEventType, using the provided SvlogEventsEventTypeWorkflowSharesCopiedForBranch
 func (t *SvlogEventsEventType) MergeSvlogEventsEventTypeWorkflowSharesCopiedForBranch(v SvlogEventsEventTypeWorkflowSharesCopiedForBranch) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSvlogEventsEventTypeWorkflowSourceScanRequested returns the union data inside the SvlogEventsEventType as a SvlogEventsEventTypeWorkflowSourceScanRequested
+func (t SvlogEventsEventType) AsSvlogEventsEventTypeWorkflowSourceScanRequested() (SvlogEventsEventTypeWorkflowSourceScanRequested, error) {
+	var body SvlogEventsEventTypeWorkflowSourceScanRequested
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSvlogEventsEventTypeWorkflowSourceScanRequested overwrites any union data inside the SvlogEventsEventType as the provided SvlogEventsEventTypeWorkflowSourceScanRequested
+func (t *SvlogEventsEventType) FromSvlogEventsEventTypeWorkflowSourceScanRequested(v SvlogEventsEventTypeWorkflowSourceScanRequested) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSvlogEventsEventTypeWorkflowSourceScanRequested performs a merge with any union data inside the SvlogEventsEventType, using the provided SvlogEventsEventTypeWorkflowSourceScanRequested
+func (t *SvlogEventsEventType) MergeSvlogEventsEventTypeWorkflowSourceScanRequested(v SvlogEventsEventTypeWorkflowSourceScanRequested) error {
 	b, err := runtime.JSONMarshal(v)
 	if err != nil {
 		return err
@@ -72944,6 +75522,102 @@ func (t SvmetaPublicapiReviewItemApplyResult) MarshalJSON() ([]byte, error) {
 
 func (t *SvmetaPublicapiReviewItemApplyResult) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsSvmetaPublicapiUpdateBotAvatarRequest0 returns the union data inside the SvmetaPublicapiUpdateBotAvatarRequest as a SvmetaPublicapiUpdateBotAvatarRequest0
+func (t SvmetaPublicapiUpdateBotAvatarRequest) AsSvmetaPublicapiUpdateBotAvatarRequest0() (SvmetaPublicapiUpdateBotAvatarRequest0, error) {
+	var body SvmetaPublicapiUpdateBotAvatarRequest0
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSvmetaPublicapiUpdateBotAvatarRequest0 overwrites any union data inside the SvmetaPublicapiUpdateBotAvatarRequest as the provided SvmetaPublicapiUpdateBotAvatarRequest0
+func (t *SvmetaPublicapiUpdateBotAvatarRequest) FromSvmetaPublicapiUpdateBotAvatarRequest0(v SvmetaPublicapiUpdateBotAvatarRequest0) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSvmetaPublicapiUpdateBotAvatarRequest0 performs a merge with any union data inside the SvmetaPublicapiUpdateBotAvatarRequest, using the provided SvmetaPublicapiUpdateBotAvatarRequest0
+func (t *SvmetaPublicapiUpdateBotAvatarRequest) MergeSvmetaPublicapiUpdateBotAvatarRequest0(v SvmetaPublicapiUpdateBotAvatarRequest0) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSvmetaPublicapiUpdateBotAvatarRequest1 returns the union data inside the SvmetaPublicapiUpdateBotAvatarRequest as a SvmetaPublicapiUpdateBotAvatarRequest1
+func (t SvmetaPublicapiUpdateBotAvatarRequest) AsSvmetaPublicapiUpdateBotAvatarRequest1() (SvmetaPublicapiUpdateBotAvatarRequest1, error) {
+	var body SvmetaPublicapiUpdateBotAvatarRequest1
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSvmetaPublicapiUpdateBotAvatarRequest1 overwrites any union data inside the SvmetaPublicapiUpdateBotAvatarRequest as the provided SvmetaPublicapiUpdateBotAvatarRequest1
+func (t *SvmetaPublicapiUpdateBotAvatarRequest) FromSvmetaPublicapiUpdateBotAvatarRequest1(v SvmetaPublicapiUpdateBotAvatarRequest1) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSvmetaPublicapiUpdateBotAvatarRequest1 performs a merge with any union data inside the SvmetaPublicapiUpdateBotAvatarRequest, using the provided SvmetaPublicapiUpdateBotAvatarRequest1
+func (t *SvmetaPublicapiUpdateBotAvatarRequest) MergeSvmetaPublicapiUpdateBotAvatarRequest1(v SvmetaPublicapiUpdateBotAvatarRequest1) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t SvmetaPublicapiUpdateBotAvatarRequest) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	object := make(map[string]json.RawMessage)
+	if t.union != nil {
+		err = runtime.JSONUnmarshal(b, &object)
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	if t.BotId != nil {
+		object["botId"], err = runtime.JSONMarshal(t.BotId)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'botId': %w", err)
+		}
+	}
+	b, err = runtime.JSONMarshal(object)
+	return b, err
+}
+
+func (t *SvmetaPublicapiUpdateBotAvatarRequest) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	if err != nil {
+		return err
+	}
+	object := make(map[string]json.RawMessage)
+	err = runtime.JSONUnmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["botId"]; found {
+		err = runtime.JSONUnmarshal(raw, &t.BotId)
+		if err != nil {
+			return fmt.Errorf("error reading 'botId': %w", err)
+		}
+	}
+
 	return err
 }
 
@@ -74109,6 +76783,13 @@ func (t SvstoreEntityFieldFilter) MarshalJSON() ([]byte, error) {
 			return nil, fmt.Errorf("error marshaling 'fieldKey': %w", err)
 		}
 	}
+
+	if t.SourcePath != nil {
+		object["sourcePath"], err = runtime.JSONMarshal(t.SourcePath)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'sourcePath': %w", err)
+		}
+	}
 	b, err = runtime.JSONMarshal(object)
 	return b, err
 }
@@ -74135,6 +76816,13 @@ func (t *SvstoreEntityFieldFilter) UnmarshalJSON(b []byte) error {
 		err = runtime.JSONUnmarshal(raw, &t.FieldKey)
 		if err != nil {
 			return fmt.Errorf("error reading 'fieldKey': %w", err)
+		}
+	}
+
+	if raw, found := object["sourcePath"]; found {
+		err = runtime.JSONUnmarshal(raw, &t.SourcePath)
+		if err != nil {
+			return fmt.Errorf("error reading 'sourcePath': %w", err)
 		}
 	}
 
@@ -75125,6 +77813,32 @@ func (t *SvstoreSchemaMigrationDetails) FromSvstoreSchemaMigrationDetailsRenameF
 
 // MergeSvstoreSchemaMigrationDetailsRenameField performs a merge with any union data inside the SvstoreSchemaMigrationDetails, using the provided SvstoreSchemaMigrationDetailsRenameField
 func (t *SvstoreSchemaMigrationDetails) MergeSvstoreSchemaMigrationDetailsRenameField(v SvstoreSchemaMigrationDetailsRenameField) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSvstoreSchemaMigrationDetailsWipeTable returns the union data inside the SvstoreSchemaMigrationDetails as a SvstoreSchemaMigrationDetailsWipeTable
+func (t SvstoreSchemaMigrationDetails) AsSvstoreSchemaMigrationDetailsWipeTable() (SvstoreSchemaMigrationDetailsWipeTable, error) {
+	var body SvstoreSchemaMigrationDetailsWipeTable
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSvstoreSchemaMigrationDetailsWipeTable overwrites any union data inside the SvstoreSchemaMigrationDetails as the provided SvstoreSchemaMigrationDetailsWipeTable
+func (t *SvstoreSchemaMigrationDetails) FromSvstoreSchemaMigrationDetailsWipeTable(v SvstoreSchemaMigrationDetailsWipeTable) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSvstoreSchemaMigrationDetailsWipeTable performs a merge with any union data inside the SvstoreSchemaMigrationDetails, using the provided SvstoreSchemaMigrationDetailsWipeTable
+func (t *SvstoreSchemaMigrationDetails) MergeSvstoreSchemaMigrationDetailsWipeTable(v SvstoreSchemaMigrationDetailsWipeTable) error {
 	b, err := runtime.JSONMarshal(v)
 	if err != nil {
 		return err
@@ -77413,6 +80127,68 @@ func (t *SvstorePublicapiUserSearchSort) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsSvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody0 returns the union data inside the SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody as a SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody0
+func (t SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody) AsSvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody0() (SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody0, error) {
+	var body SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody0
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody0 overwrites any union data inside the SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody as the provided SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody0
+func (t *SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody) FromSvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody0(v SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody0) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody0 performs a merge with any union data inside the SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody, using the provided SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody0
+func (t *SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody) MergeSvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody0(v SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody0) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody1 returns the union data inside the SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody as a SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody1
+func (t SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody) AsSvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody1() (SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody1, error) {
+	var body SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody1
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody1 overwrites any union data inside the SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody as the provided SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody1
+func (t *SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody) FromSvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody1(v SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody1) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody1 performs a merge with any union data inside the SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody, using the provided SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody1
+func (t *SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody) MergeSvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody1(v SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody1) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsSvrelayPublicv2PublicAPIServiceV2RevealEntityFieldValueJSONBody0 returns the union data inside the SvrelayPublicv2PublicAPIServiceV2RevealEntityFieldValueJSONBody as a SvrelayPublicv2PublicAPIServiceV2RevealEntityFieldValueJSONBody0
 func (t SvrelayPublicv2PublicAPIServiceV2RevealEntityFieldValueJSONBody) AsSvrelayPublicv2PublicAPIServiceV2RevealEntityFieldValueJSONBody0() (SvrelayPublicv2PublicAPIServiceV2RevealEntityFieldValueJSONBody0, error) {
 	var body SvrelayPublicv2PublicAPIServiceV2RevealEntityFieldValueJSONBody0
@@ -77935,6 +80711,63 @@ func WithRequestEditorFn(fn RequestEditorFn) ClientOption {
 // The interface specification for the client above.
 type ClientInterface interface {
 
+	// SvrelayPublicv2PublicAPIServiceV2ListAccessBundles List Access Bundles
+	//
+	// List a workspace's access bundles.
+	//
+	// Corresponds with GET /v2/access-bundles (the `SvrelayPublicv2PublicAPIServiceV2ListAccessBundles` operationId).
+	SvrelayPublicv2PublicAPIServiceV2ListAccessBundles(ctx context.Context, params *SvrelayPublicv2PublicAPIServiceV2ListAccessBundlesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2CreateAccessBundleWithBody Create Access Bundle
+	//
+	// Create an access bundle: a set of roles requested, approved and granted together under one access policy.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/access-bundles (the `SvrelayPublicv2PublicAPIServiceV2CreateAccessBundle` operationId).
+	SvrelayPublicv2PublicAPIServiceV2CreateAccessBundleWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2CreateAccessBundle Create Access Bundle
+	//
+	// Create an access bundle: a set of roles requested, approved and granted together under one access policy.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/access-bundles (the `SvrelayPublicv2PublicAPIServiceV2CreateAccessBundle` operationId).
+	SvrelayPublicv2PublicAPIServiceV2CreateAccessBundle(ctx context.Context, body SvrelayPublicv2PublicAPIServiceV2CreateAccessBundleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2DeleteAccessBundle Delete Access Bundle
+	//
+	// Delete an access bundle.
+	//
+	// Corresponds with DELETE /v2/access-bundles/{id} (the `SvrelayPublicv2PublicAPIServiceV2DeleteAccessBundle` operationId).
+	SvrelayPublicv2PublicAPIServiceV2DeleteAccessBundle(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2GetAccessBundle Get Access Bundle
+	//
+	// Get an access bundle by ID, including the roles it grants.
+	//
+	// Corresponds with GET /v2/access-bundles/{id} (the `SvrelayPublicv2PublicAPIServiceV2GetAccessBundle` operationId).
+	SvrelayPublicv2PublicAPIServiceV2GetAccessBundle(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleWithBody Update Access Bundle
+	//
+	// Update an access bundle. Omitted fields are left unchanged; a present role list replaces the members.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /v2/access-bundles/{id} (the `SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundle` operationId).
+	SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundle Update Access Bundle
+	//
+	// Update an access bundle. Omitted fields are left unchanged; a present role list replaces the members.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /v2/access-bundles/{id} (the `SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundle` operationId).
+	SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundle(ctx context.Context, id string, body SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// SvrelayPublicv2PublicAPIServiceV2SearchAccessMembershipsWithBody Search Access Memberships
 	//
 	// List a user’s recorded Access Management role memberships within one workspace, matching the role Users rosters. Includes memberships recorded by provisioning, sync, or linked-group reconciliation. Does not query external applications or reconstruct standalone workflow effects. Requires membership-read permission on the workspace; workflow workers are restricted to their own workspace.
@@ -78430,6 +81263,20 @@ type ClientInterface interface {
 	// Corresponds with GET /v2/alert-groups/{group_id}/alerts (the `SvrelayPublicv2PublicAPIServiceV2ListAlertGroupAlerts` operationId).
 	SvrelayPublicv2PublicAPIServiceV2ListAlertGroupAlerts(ctx context.Context, groupId string, params *SvrelayPublicv2PublicAPIServiceV2ListAlertGroupAlertsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// SvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutions List Alert Group Past Resolutions
+	//
+	// List the notes operators recorded when resolving earlier alerts on the primary CI of one alert group. Empty when the group has no primary CI.
+	//
+	// Corresponds with GET /v2/alert-groups/{group_id}/past-resolutions (the `SvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutions` operationId).
+	SvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutions(ctx context.Context, groupId string, params *SvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidents List Alert Group Similar Incidents
+	//
+	// List up to five resolved alert groups on the same team that share CIs or checks with one alert group, most similar first, with how each was resolved.
+	//
+	// Corresponds with GET /v2/alert-groups/{group_id}/similar-incidents (the `SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidents` operationId).
+	SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidents(ctx context.Context, groupId string, params *SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidentsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSuspectChanges List Alert Group Suspect Changes
 	//
 	// List the deploys and other changes suspected of causing one alert group, highest score first. Each suspect carries a 0-100 score, a likely / possible / low band and a one-line reason built from its CI distance to the alerting CIs, how long before the first alert it happened and its kind. The score is a starting hypothesis to confirm or refute, not a verdict.
@@ -78727,7 +81574,7 @@ type ClientInterface interface {
 	// Get a specific app resource role by ID.
 	//
 	// Corresponds with GET /v2/app-resource-roles/{id} (the `SvrelayPublicv2PublicAPIServiceV2GetAppResourceRole` operationId).
-	SvrelayPublicv2PublicAPIServiceV2GetAppResourceRole(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	SvrelayPublicv2PublicAPIServiceV2GetAppResourceRole(ctx context.Context, id string, params *SvrelayPublicv2PublicAPIServiceV2GetAppResourceRoleParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SvrelayPublicv2PublicAPIServiceV2UpdateAppResourceRoleWithBody Update App Resource Role
 	//
@@ -78979,6 +81826,24 @@ type ClientInterface interface {
 	// Corresponds with PUT /v2/approval-procedures/{id} (the `SvrelayPublicv2PublicAPIServiceV2UpdateApprovalProcedure` operationId).
 	SvrelayPublicv2PublicAPIServiceV2UpdateApprovalProcedure(ctx context.Context, id string, body SvrelayPublicv2PublicAPIServiceV2UpdateApprovalProcedureJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepWithBody Decide Approval Request Step
+	//
+	// Approve or deny an approval request step on the signed-in user's own approver seat. Requires a user token.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/approval-request-step-approvers/{approver_id}/decision (the `SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStep` operationId).
+	SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepWithBody(ctx context.Context, approverId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStep Decide Approval Request Step
+	//
+	// Approve or deny an approval request step on the signed-in user's own approver seat. Requires a user token.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/approval-request-step-approvers/{approver_id}/decision (the `SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStep` operationId).
+	SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStep(ctx context.Context, approverId string, body SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// SvrelayPublicv2PublicAPIServiceV2ListApprovalRequests List Approval Requests
 	//
 	// List all approval requests for a workspace.
@@ -79038,6 +81903,42 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /v2/billing/credit-balance (the `SvrelayPublicv2PublicAPIServiceV2GetCreditBalance` operationId).
 	SvrelayPublicv2PublicAPIServiceV2GetCreditBalance(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2CreateBotWithBody Create Bot
+	//
+	// Propose a Bot for the user: a dedicated assistant with its own name, avatar, memory and Slack or Teams presence, which the user owns and can share. Offer it when the user describes a recurring job or a use case a team would message a dedicated assistant about (for example "I can build a dedicated Bot for this"). Give a short name and a one-sentence purpose. Before calling, ask whether they want a particular avatar and set avatar from their answer; when they have no preference, leave avatar out and Serval picks one. This does not create the Bot: Serval posts a card in the conversation where the user clicks Create Bot, and only that click creates it. Tell the user once where the card waits, as next_step says, then end your turn; their answer wakes you with the Bot's page, which you send as a link so they can connect it to Slack or Teams, share it, or change its avatar. Works from the user's own Personal Agent thread, where the user becomes its owner, and from a Bot, where the person whose message the Bot is answering becomes its owner.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/bots (the `SvrelayPublicv2PublicAPIServiceV2CreateBot` operationId).
+	SvrelayPublicv2PublicAPIServiceV2CreateBotWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2CreateBot Create Bot
+	//
+	// Propose a Bot for the user: a dedicated assistant with its own name, avatar, memory and Slack or Teams presence, which the user owns and can share. Offer it when the user describes a recurring job or a use case a team would message a dedicated assistant about (for example "I can build a dedicated Bot for this"). Give a short name and a one-sentence purpose. Before calling, ask whether they want a particular avatar and set avatar from their answer; when they have no preference, leave avatar out and Serval picks one. This does not create the Bot: Serval posts a card in the conversation where the user clicks Create Bot, and only that click creates it. Tell the user once where the card waits, as next_step says, then end your turn; their answer wakes you with the Bot's page, which you send as a link so they can connect it to Slack or Teams, share it, or change its avatar. Works from the user's own Personal Agent thread, where the user becomes its owner, and from a Bot, where the person whose message the Bot is answering becomes its owner.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/bots (the `SvrelayPublicv2PublicAPIServiceV2CreateBot` operationId).
+	SvrelayPublicv2PublicAPIServiceV2CreateBot(ctx context.Context, body SvrelayPublicv2PublicAPIServiceV2CreateBotJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarWithBody Update Bot Avatar
+	//
+	// Change the avatar of a Bot the user manages, for example right after create_bot when the user wants a different picture, or later when they ask. Set avatar to one of the pictures the Serval UI offers, or set image_description to what the user wants the picture to show, in their words, and Serval draws a custom image (this can take up to a minute). Ask the user which they want before calling, and send them the Bot's page link from the response so they can see it. Works from the user's own Personal Agent thread, or from a Bot for the person whose message it is answering.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/bots/{bot_id}/avatar (the `SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatar` operationId).
+	SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarWithBody(ctx context.Context, botId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatar Update Bot Avatar
+	//
+	// Change the avatar of a Bot the user manages, for example right after create_bot when the user wants a different picture, or later when they ask. Set avatar to one of the pictures the Serval UI offers, or set image_description to what the user wants the picture to show, in their words, and Serval draws a custom image (this can take up to a minute). Ask the user which they want before calling, and send them the Bot's page link from the response so they can see it. Works from the user's own Personal Agent thread, or from a Bot for the person whose message it is answering.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/bots/{bot_id}/avatar (the `SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatar` operationId).
+	SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatar(ctx context.Context, botId string, body SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SvrelayPublicv2PublicAPIServiceV2RebaseBranch Rebase Branch
 	//
@@ -79167,6 +82068,13 @@ type ClientInterface interface {
 	// Corresponds with PUT /v2/change-blackout-schedules/{change_blackout_schedule_id} (the `SvrelayPublicv2PublicAPIServiceV2UpdateChangeBlackoutSchedule` operationId).
 	SvrelayPublicv2PublicAPIServiceV2UpdateChangeBlackoutSchedule(ctx context.Context, changeBlackoutScheduleId string, body SvrelayPublicv2PublicAPIServiceV2UpdateChangeBlackoutScheduleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// SvrelayPublicv2PublicAPIServiceV2SearchChangeEvents Search Change Events
+	//
+	// Search a team's recorded changes, such as deploys, config changes and change tickets, newest first. Filter by time range, CI and text in the summary or entity. Defaults to the seven days before until. A text search spans at most 31 days.
+	//
+	// Corresponds with GET /v2/change-events (the `SvrelayPublicv2PublicAPIServiceV2SearchChangeEvents` operationId).
+	SvrelayPublicv2PublicAPIServiceV2SearchChangeEvents(ctx context.Context, params *SvrelayPublicv2PublicAPIServiceV2SearchChangeEventsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// SvrelayPublicv2PublicAPIServiceV2InstallChangeModelsWithBody Install Change Models
 	//
 	// Install ITIL change models for the workspace.
@@ -79227,6 +82135,24 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /v2/channel-teams (the `SvrelayPublicv2PublicAPIServiceV2ListChannelTeams` operationId).
 	SvrelayPublicv2PublicAPIServiceV2ListChannelTeams(ctx context.Context, params *SvrelayPublicv2PublicAPIServiceV2ListChannelTeamsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestWithBody Decide Confirmation Request
+	//
+	// Confirm or reject a confirmation request addressed to the signed-in user. Requires a user token.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/confirmation-requests/{confirmation_request_id}/decision (the `SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequest` operationId).
+	SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestWithBody(ctx context.Context, confirmationRequestId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequest Decide Confirmation Request
+	//
+	// Confirm or reject a confirmation request addressed to the signed-in user. Requires a user token.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/confirmation-requests/{confirmation_request_id}/decision (the `SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequest` operationId).
+	SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequest(ctx context.Context, confirmationRequestId string, body SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SvrelayPublicv2PublicAPIServiceV2ListCustomRoles2 List Custom Roles
 	//
@@ -79656,7 +82582,7 @@ type ClientInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2WipeEntityTableWithBody Wipe Entity Table
 	//
-	// Delete every record in one database table at once, for example to reset a table between test imports. First call it without expected_count: nothing is deleted and matched_count says how many records the table holds. Show that count to the user and get confirmation, then call it again with expected_count set to that count. If the table changed in between, the call fails with FAILED_PRECONDITION and nothing is deleted. Otherwise every record is deleted in one transaction and wiped_count is returned. The audit log gets one table-wiped event, not one event per record. Refused with FAILED_PRECONDITION for tables with workflow rules (use Delete Entities By Filter, or Delete Entities for before-save workflows), tables over 200,000 records or with validation checks on deletes (use Delete Entities By Filter), tables with child tables (empty the child tables first), and callers who may delete only some of the table's records.
+	// Delete every record in one database table, for example to reset a table between test imports. First call it without expected_count: nothing is deleted and matched_count says how many records the table holds. Show that count to the user and get confirmation, then call it again with expected_count set to that count. If the table changed in between, the call fails with FAILED_PRECONDITION and nothing is deleted. Otherwise the wipe starts in the background and schema_migration_id is returned: poll Get Schema Migration with it until its status is completed or failed. That is a read endpoint, so a key that can only write cannot poll. A write that was still in flight when the wipe started can change the count after this call returns; the wipe then ends failed and nothing is deleted. A table of any size can be wiped. Until the wipe ends, every other write to the table is refused. The audit log gets one table-wiped event, not one event per record. Refused with FAILED_PRECONDITION for tables with enabled workflow rules (use Delete Entities By Filter, or Delete Entities for before-save workflows), tables with validation checks on deletes (use Delete Entities By Filter), tables with child tables (empty the child tables first), tables with another change in progress, and callers who may delete only some of the table's records.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -79665,7 +82591,7 @@ type ClientInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2WipeEntityTable Wipe Entity Table
 	//
-	// Delete every record in one database table at once, for example to reset a table between test imports. First call it without expected_count: nothing is deleted and matched_count says how many records the table holds. Show that count to the user and get confirmation, then call it again with expected_count set to that count. If the table changed in between, the call fails with FAILED_PRECONDITION and nothing is deleted. Otherwise every record is deleted in one transaction and wiped_count is returned. The audit log gets one table-wiped event, not one event per record. Refused with FAILED_PRECONDITION for tables with workflow rules (use Delete Entities By Filter, or Delete Entities for before-save workflows), tables over 200,000 records or with validation checks on deletes (use Delete Entities By Filter), tables with child tables (empty the child tables first), and callers who may delete only some of the table's records.
+	// Delete every record in one database table, for example to reset a table between test imports. First call it without expected_count: nothing is deleted and matched_count says how many records the table holds. Show that count to the user and get confirmation, then call it again with expected_count set to that count. If the table changed in between, the call fails with FAILED_PRECONDITION and nothing is deleted. Otherwise the wipe starts in the background and schema_migration_id is returned: poll Get Schema Migration with it until its status is completed or failed. That is a read endpoint, so a key that can only write cannot poll. A write that was still in flight when the wipe started can change the count after this call returns; the wipe then ends failed and nothing is deleted. A table of any size can be wiped. Until the wipe ends, every other write to the table is refused. The audit log gets one table-wiped event, not one event per record. Refused with FAILED_PRECONDITION for tables with enabled workflow rules (use Delete Entities By Filter, or Delete Entities for before-save workflows), tables with validation checks on deletes (use Delete Entities By Filter), tables with child tables (empty the child tables first), tables with another change in progress, and callers who may delete only some of the table's records.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -79738,14 +82664,14 @@ type ClientInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2ArchiveEntity Archive Entity
 	//
-	// Archive an entity, hiding it from active browse while keeping its key reserved so the key cannot be reused. Reversible via Unarchive. Distinct from Delete, which is permanent and frees the key. Archived entities are excluded from Search Entities unless include_archived is set.
+	// Archive an entity. It leaves the active list, its sources stop updating it, and its key can be used by another entity. Reversible via Unarchive. Distinct from Delete, which is permanent. Archived entities are excluded from Search Entities unless include_archived is set.
 	//
 	// Corresponds with POST /v2/entities/{id}/archive (the `SvrelayPublicv2PublicAPIServiceV2ArchiveEntity` operationId).
 	SvrelayPublicv2PublicAPIServiceV2ArchiveEntity(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SvrelayPublicv2PublicAPIServiceV2UnarchiveEntity Unarchive Entity
 	//
-	// Restore an archived entity to active browse. The key was reserved throughout, so this can never collide.
+	// Restore an archived entity to the active list. Fails with already_exists while an active entity holds its key.
 	//
 	// Corresponds with POST /v2/entities/{id}/unarchive (the `SvrelayPublicv2PublicAPIServiceV2UnarchiveEntity` operationId).
 	SvrelayPublicv2PublicAPIServiceV2UnarchiveEntity(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -79823,7 +82749,7 @@ type ClientInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2CreateEntityIngestionConfigWithBody Create Entity Ingestion Config
 	//
-	// Create an entity ingestion config that links a workflow to an entity type for periodic data synchronization.
+	// Create an entity ingestion config that links a workflow to an entity type for periodic data synchronization. A workflow can fill several entity types: create one config per entity type, and set record_filter on each to the records it takes.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -79832,7 +82758,7 @@ type ClientInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2CreateEntityIngestionConfig Create Entity Ingestion Config
 	//
-	// Create an entity ingestion config that links a workflow to an entity type for periodic data synchronization.
+	// Create an entity ingestion config that links a workflow to an entity type for periodic data synchronization. A workflow can fill several entity types: create one config per entity type, and set record_filter on each to the records it takes.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -79891,7 +82817,7 @@ type ClientInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2GetEntityIngestionConfigSyncStatus Get Ingestion Config Sync Status
 	//
-	// Get the sync status for an entity ingestion config, including last sync time, current phase, and data availability flags.
+	// Get the sync status for an entity ingestion config, including last sync time, current phase, and data availability flags. has_published_entities is sampled from the oldest and newest synced records, so false on a config with more than 2,000 of them does not prove that nothing is published; confirm with the item counts of its runs.
 	//
 	// Corresponds with GET /v2/entity-ingestion-configs/{config_id}/sync-status (the `SvrelayPublicv2PublicAPIServiceV2GetEntityIngestionConfigSyncStatus` operationId).
 	SvrelayPublicv2PublicAPIServiceV2GetEntityIngestionConfigSyncStatus(ctx context.Context, configId string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -80344,7 +83270,7 @@ type ClientInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2SetFolderItemLocationWithBody Set Folder Item Location
 	//
-	// Set the folder location for a folder item, or move it to the root by leaving folder_id unset. The destination must be in the same workspace and compatible folder tree as the item.
+	// Set the folder location for a folder item, or move it to the root by leaving folder_id unset. The destination must be in the same workspace as the item.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -80353,7 +83279,7 @@ type ClientInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2SetFolderItemLocation Set Folder Item Location
 	//
-	// Set the folder location for a folder item, or move it to the root by leaving folder_id unset. The destination must be in the same workspace and compatible folder tree as the item.
+	// Set the folder location for a folder item, or move it to the root by leaving folder_id unset. The destination must be in the same workspace as the item.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -80362,14 +83288,14 @@ type ClientInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2ListFolders List Folders
 	//
-	// List a workspace's folders of a given item_type as a flat list (use parent_folder_id to reconstruct the tree).
+	// List a workspace's folders as a flat list (use parent_folder_id to reconstruct the tree). Every item_type returns the same shared tree.
 	//
 	// Corresponds with GET /v2/folders (the `SvrelayPublicv2PublicAPIServiceV2ListFolders` operationId).
 	SvrelayPublicv2PublicAPIServiceV2ListFolders(ctx context.Context, params *SvrelayPublicv2PublicAPIServiceV2ListFoldersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SvrelayPublicv2PublicAPIServiceV2CreateFolderWithBody Create Folder
 	//
-	// Create a folder to organize folder items. Set item_type to choose the item type; pass parent_folder_id to nest under an existing folder of the same type.
+	// Create a folder to organize folder items. Set item_type to the section the folder is created from; pass parent_folder_id to nest under any existing folder, since every section shares one tree.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -80378,7 +83304,7 @@ type ClientInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2CreateFolder Create Folder
 	//
-	// Create a folder to organize folder items. Set item_type to choose the item type; pass parent_folder_id to nest under an existing folder of the same type.
+	// Create a folder to organize folder items. Set item_type to the section the folder is created from; pass parent_folder_id to nest under any existing folder, since every section shares one tree.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -80497,7 +83423,7 @@ type ClientInterface interface {
 	// Get a specific form by ID, including the module source of the version currently shown in the builder (the latest draft, or the published version when there is no newer draft).
 	//
 	// Corresponds with GET /v2/forms/{id} (the `SvrelayPublicv2PublicAPIServiceV2GetForm` operationId).
-	SvrelayPublicv2PublicAPIServiceV2GetForm(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	SvrelayPublicv2PublicAPIServiceV2GetForm(ctx context.Context, id string, params *SvrelayPublicv2PublicAPIServiceV2GetFormParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SvrelayPublicv2PublicAPIServiceV2UpdateFormWithBody Update Form
 	//
@@ -80870,6 +83796,24 @@ type ClientInterface interface {
 	// Corresponds with GET /v2/help-agent/simulations/{id} (the `SvrelayPublicv2PublicAPIServiceV2GetHelpAgentSimulation` operationId).
 	SvrelayPublicv2PublicAPIServiceV2GetHelpAgentSimulation(ctx context.Context, id string, params *SvrelayPublicv2PublicAPIServiceV2GetHelpAgentSimulationParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// SvrelayPublicv2PublicAPIServiceV2CreateHelpRequestWithBody Create Help Request
+	//
+	// File a help request as the signed-in user; the message starts the help agent. Requires a user token.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/help-requests (the `SvrelayPublicv2PublicAPIServiceV2CreateHelpRequest` operationId).
+	SvrelayPublicv2PublicAPIServiceV2CreateHelpRequestWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2CreateHelpRequest Create Help Request
+	//
+	// File a help request as the signed-in user; the message starts the help agent. Requires a user token.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/help-requests (the `SvrelayPublicv2PublicAPIServiceV2CreateHelpRequest` operationId).
+	SvrelayPublicv2PublicAPIServiceV2CreateHelpRequest(ctx context.Context, body SvrelayPublicv2PublicAPIServiceV2CreateHelpRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// SvrelayPublicv2PublicAPIServiceV2CreateImprovementRequestWithBody Create Improvement Request
 	//
 	// Ask a team to improve how a recurring need is handled: with a workflow, a Help Desk Skill, a knowledge change, or a mix. The request is attached to a new message on ticket_id, or on a new ticket opened on team_id, whose body is the description. Filing it does not start a help desk agent turn; the team reviews a change drafted for it.
@@ -80894,6 +83838,59 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /v2/improvement-requests/{id} (the `SvrelayPublicv2PublicAPIServiceV2GetImprovementRequest` operationId).
 	SvrelayPublicv2PublicAPIServiceV2GetImprovementRequest(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2ListNotifications List Notifications
+	//
+	// List the signed-in user's Inbox notifications, newest first, with the same visibility as their Inbox. Requires a user token.
+	//
+	// Corresponds with GET /v2/inbox/notifications (the `SvrelayPublicv2PublicAPIServiceV2ListNotifications` operationId).
+	SvrelayPublicv2PublicAPIServiceV2ListNotifications(ctx context.Context, params *SvrelayPublicv2PublicAPIServiceV2ListNotificationsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2GetNotification Get Notification
+	//
+	// Get one of the signed-in user's Inbox notifications. Requires a user token.
+	//
+	// Corresponds with GET /v2/inbox/notifications/{notification_id} (the `SvrelayPublicv2PublicAPIServiceV2GetNotification` operationId).
+	SvrelayPublicv2PublicAPIServiceV2GetNotification(ctx context.Context, notificationId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2ArchiveNotification Archive Notification
+	//
+	// Archive one of the signed-in user's Inbox notifications. Requires a user token.
+	//
+	// Corresponds with POST /v2/inbox/notifications/{notification_id}/archive (the `SvrelayPublicv2PublicAPIServiceV2ArchiveNotification` operationId).
+	SvrelayPublicv2PublicAPIServiceV2ArchiveNotification(ctx context.Context, notificationId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2MarkNotificationRead Mark Notification Read
+	//
+	// Mark one of the signed-in user's Inbox notifications as read. Requires a user token.
+	//
+	// Corresponds with POST /v2/inbox/notifications/{notification_id}/read (the `SvrelayPublicv2PublicAPIServiceV2MarkNotificationRead` operationId).
+	SvrelayPublicv2PublicAPIServiceV2MarkNotificationRead(ctx context.Context, notificationId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeWithBody Set Notification Snooze
+	//
+	// Snooze one of the signed-in user's Inbox notifications until snoozed_until, or return it now when snoozed_until is omitted. Requires a user token.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/inbox/notifications/{notification_id}/snooze (the `SvrelayPublicv2PublicAPIServiceV2SetNotificationSnooze` operationId).
+	SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeWithBody(ctx context.Context, notificationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2SetNotificationSnooze Set Notification Snooze
+	//
+	// Snooze one of the signed-in user's Inbox notifications until snoozed_until, or return it now when snoozed_until is omitted. Requires a user token.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/inbox/notifications/{notification_id}/snooze (the `SvrelayPublicv2PublicAPIServiceV2SetNotificationSnooze` operationId).
+	SvrelayPublicv2PublicAPIServiceV2SetNotificationSnooze(ctx context.Context, notificationId string, body SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2UnarchiveNotification Unarchive Notification
+	//
+	// Unarchive one of the signed-in user's Inbox notifications. Requires a user token.
+	//
+	// Corresponds with POST /v2/inbox/notifications/{notification_id}/unarchive (the `SvrelayPublicv2PublicAPIServiceV2UnarchiveNotification` operationId).
+	SvrelayPublicv2PublicAPIServiceV2UnarchiveNotification(ctx context.Context, notificationId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SvrelayPublicv2PublicAPIServiceV2GetJourney Get Journey
 	//
@@ -81183,6 +84180,41 @@ type ClientInterface interface {
 	// Corresponds with GET /v2/me (the `SvrelayPublicv2PublicAPIServiceV2GetCurrentUser` operationId).
 	SvrelayPublicv2PublicAPIServiceV2GetCurrentUser(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogCategories List Viewer Catalog Categories
+	//
+	// List the organization catalog categories shown to the signed-in user. Requires a user token.
+	//
+	// Corresponds with GET /v2/me/catalog-categories (the `SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogCategories` operationId).
+	SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogCategories(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogWorkspaces List Viewer Catalog Workspaces
+	//
+	// List the workspaces whose catalog the help portal shows the signed-in user. Requires a user token.
+	//
+	// Corresponds with GET /v2/me/catalog-workspaces (the `SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogWorkspaces` operationId).
+	SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogWorkspaces(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2GetViewerPortalSettings Get Viewer Portal Settings
+	//
+	// Get the help portal quick links and published announcement the signed-in user sees. Requires a user token.
+	//
+	// Corresponds with GET /v2/me/portal-settings (the `SvrelayPublicv2PublicAPIServiceV2GetViewerPortalSettings` operationId).
+	SvrelayPublicv2PublicAPIServiceV2GetViewerPortalSettings(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItems List Viewer Service Catalog Items
+	//
+	// List the service catalog items the signed-in user can request. Requires a user token.
+	//
+	// Corresponds with GET /v2/me/service-catalog-items (the `SvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItems` operationId).
+	SvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItems(ctx context.Context, params *SvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItemsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2ListViewerTickets List Viewer Tickets
+	//
+	// List the tickets the signed-in user requested. Requires a user token.
+	//
+	// Corresponds with GET /v2/me/tickets (the `SvrelayPublicv2PublicAPIServiceV2ListViewerTickets` operationId).
+	SvrelayPublicv2PublicAPIServiceV2ListViewerTickets(ctx context.Context, params *SvrelayPublicv2PublicAPIServiceV2ListViewerTicketsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// SvrelayPublicv2PublicAPIServiceV2DeleteOneTimeWindow Delete One-Time Window
 	//
 	// Delete a one-time window.
@@ -81278,6 +84310,24 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /v2/personal-agent/approval-policy (the `SvrelayPublicv2PublicAPIServiceV2GetPersonalAgentApprovalPolicy` operationId).
 	SvrelayPublicv2PublicAPIServiceV2GetPersonalAgentApprovalPolicy(ctx context.Context, params *SvrelayPublicv2PublicAPIServiceV2GetPersonalAgentApprovalPolicyParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2StartPersonalConversationWithBody Start Personal Conversation
+	//
+	// Open a Personal Agent conversation for the signed-in user. Requires a user token.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/personal-agent/conversations (the `SvrelayPublicv2PublicAPIServiceV2StartPersonalConversation` operationId).
+	SvrelayPublicv2PublicAPIServiceV2StartPersonalConversationWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2StartPersonalConversation Start Personal Conversation
+	//
+	// Open a Personal Agent conversation for the signed-in user. Requires a user token.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/personal-agent/conversations (the `SvrelayPublicv2PublicAPIServiceV2StartPersonalConversation` operationId).
+	SvrelayPublicv2PublicAPIServiceV2StartPersonalConversation(ctx context.Context, body SvrelayPublicv2PublicAPIServiceV2StartPersonalConversationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SvrelayPublicv2PublicAPIServiceV2SetPersonalAgentDmRepliesWithBody Set Personal Agent DM Replies
 	//
@@ -82369,7 +85419,7 @@ type ClientInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2CancelSchemaMigration Cancel Schema Migration
 	//
-	// Cancel a still-pending schema migration. Once the worker has started applying it, the request fails with FailedPrecondition.
+	// Cancel a still-pending schema migration. Once the worker has started applying it, the request fails with FailedPrecondition. A table wipe cannot be cancelled: the request fails the same way.
 	//
 	// Corresponds with POST /v2/schema-migrations/{id}/cancel (the `SvrelayPublicv2PublicAPIServiceV2CancelSchemaMigration` operationId).
 	SvrelayPublicv2PublicAPIServiceV2CancelSchemaMigration(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -82429,7 +85479,7 @@ type ClientInterface interface {
 	// Get a skill by ID. Returns help desk and Catalyst skills; skill_type says which.
 	//
 	// Corresponds with GET /v2/skills/{id} (the `SvrelayPublicv2PublicAPIServiceV2GetSkill` operationId).
-	SvrelayPublicv2PublicAPIServiceV2GetSkill(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	SvrelayPublicv2PublicAPIServiceV2GetSkill(ctx context.Context, id string, params *SvrelayPublicv2PublicAPIServiceV2GetSkillParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SvrelayPublicv2PublicAPIServiceV2UpdateSkillWithBody Update Skill
 	//
@@ -83143,14 +86193,14 @@ type ClientInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2ListCatalogCategories List Catalog Categories
 	//
-	// Catalyst in the organization workspace only; pass that workspace's ID as team_id. The organization-wide categories that group every workspace's service catalog, in display order, each with the workflow, form, app and knowledge item IDs filed under it. An item in no category shows under Other. Refuses API keys and sessions a person signed in to directly.
+	// Catalyst in the organization workspace only; team_id is required but ignored. The organization-wide categories that group every workspace's service catalog, in display order, each with the workflow, form, app and knowledge item IDs filed under it. An item in no category shows under Other. Refuses API keys and sessions a person signed in to directly.
 	//
 	// Corresponds with GET /v2/teams/{team_id}/catalog-categories (the `SvrelayPublicv2PublicAPIServiceV2ListCatalogCategories` operationId).
 	SvrelayPublicv2PublicAPIServiceV2ListCatalogCategories(ctx context.Context, teamId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SvrelayPublicv2PublicAPIServiceV2CreateCatalogCategoryWithBody Create Catalog Category
 	//
-	// Catalyst in the organization workspace only; pass that workspace's ID as team_id. Creates an empty catalog category; names are unique in the organization. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
+	// Catalyst in the organization workspace only; team_id is required but ignored. Creates an empty catalog category; names are unique in the organization. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -83159,7 +86209,7 @@ type ClientInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2CreateCatalogCategory Create Catalog Category
 	//
-	// Catalyst in the organization workspace only; pass that workspace's ID as team_id. Creates an empty catalog category; names are unique in the organization. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
+	// Catalyst in the organization workspace only; team_id is required but ignored. Creates an empty catalog category; names are unique in the organization. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -83168,14 +86218,14 @@ type ClientInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2DeleteCatalogCategory Delete Catalog Category
 	//
-	// Catalyst in the organization workspace only; pass that workspace's ID as team_id. Deletes a catalog category; its items move to Other, and the response counts them. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Include how many items the category holds. Refuses API keys and sessions a person signed in to directly.
+	// Catalyst in the organization workspace only; team_id is required but ignored. Deletes a catalog category; its items move to Other, and the response counts them. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Include how many items the category holds. Refuses API keys and sessions a person signed in to directly.
 	//
 	// Corresponds with DELETE /v2/teams/{team_id}/catalog-categories/{id} (the `SvrelayPublicv2PublicAPIServiceV2DeleteCatalogCategory` operationId).
 	SvrelayPublicv2PublicAPIServiceV2DeleteCatalogCategory(ctx context.Context, teamId string, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SvrelayPublicv2PublicAPIServiceV2UpdateCatalogCategoryWithBody Update Catalog Category
 	//
-	// Catalyst in the organization workspace only; pass that workspace's ID as team_id. Renames a catalog category or moves it with sort_position. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
+	// Catalyst in the organization workspace only; team_id is required but ignored. Renames a catalog category or moves it with sort_position. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -83184,7 +86234,7 @@ type ClientInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2UpdateCatalogCategory Update Catalog Category
 	//
-	// Catalyst in the organization workspace only; pass that workspace's ID as team_id. Renames a catalog category or moves it with sort_position. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
+	// Catalyst in the organization workspace only; team_id is required but ignored. Renames a catalog category or moves it with sort_position. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -83193,7 +86243,7 @@ type ClientInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2SetCatalogItemsCategoryWithBody Set Catalog Items Category
 	//
-	// Catalyst in the organization workspace only; pass that workspace's ID as team_id. Files up to 100 workflows and forms under one catalog category in one change, moving each out of any other category; every catalog lists a category's items alphabetically, so don't describe where in the category they land; without category_id it takes them out of their categories. Use the IDs list_workflows returns, and ask the user for a form's ID; if two items share a name, ask the user which one. All items land or none do. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
+	// Catalyst in the organization workspace only; team_id is required but ignored. Files up to 100 workflows and forms under one catalog category in one change, moving each out of any other category; every catalog lists a category's items alphabetically, so don't describe where in the category they land; without category_id it takes them out of their categories. Use the IDs list_workflows returns, and ask the user for a form's ID; if two items share a name, ask the user which one. All items land or none do. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -83202,7 +86252,7 @@ type ClientInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2SetCatalogItemsCategory Set Catalog Items Category
 	//
-	// Catalyst in the organization workspace only; pass that workspace's ID as team_id. Files up to 100 workflows and forms under one catalog category in one change, moving each out of any other category; every catalog lists a category's items alphabetically, so don't describe where in the category they land; without category_id it takes them out of their categories. Use the IDs list_workflows returns, and ask the user for a form's ID; if two items share a name, ask the user which one. All items land or none do. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
+	// Catalyst in the organization workspace only; team_id is required but ignored. Files up to 100 workflows and forms under one catalog category in one change, moving each out of any other category; every catalog lists a category's items alphabetically, so don't describe where in the category they land; without category_id it takes them out of their categories. Use the IDs list_workflows returns, and ask the user for a form's ID; if two items share a name, ask the user which one. All items land or none do. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -83290,6 +86340,24 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /v2/teams/{team_id}/email-intake-configs (the `SvrelayPublicv2PublicAPIServiceV2ListEmailIntakeConfigs` operationId).
 	SvrelayPublicv2PublicAPIServiceV2ListEmailIntakeConfigs(ctx context.Context, teamId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsWithBody Update Email Intake Configs
+	//
+	// Change settings on one, several (config_ids, at most 500) or all (all_configs) of a team's email intake addresses in one transaction. Only the patch fields you set change; list fields replace the whole list. Every targeted address must belong to the team or nothing is written. Run with dry_run first to get each address's before and after values and a preview_token, then apply with expected_preview_token so the update fails if any address changed since the preview. A domain_whitelist or blocked_sender_emails write without dry_run must carry expected_preview_token. Without a token, the server previews and applies in two transactions, so an edit that lands between them fails the update as changed since the preview. A non-empty custom_from_address can only be set on one address at a time. Requires email-intake:write for scoped API keys.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /v2/teams/{team_id}/email-intake-configs (the `SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigs` operationId).
+	SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsWithBody(ctx context.Context, teamId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigs Update Email Intake Configs
+	//
+	// Change settings on one, several (config_ids, at most 500) or all (all_configs) of a team's email intake addresses in one transaction. Only the patch fields you set change; list fields replace the whole list. Every targeted address must belong to the team or nothing is written. Run with dry_run first to get each address's before and after values and a preview_token, then apply with expected_preview_token so the update fails if any address changed since the preview. A domain_whitelist or blocked_sender_emails write without dry_run must carry expected_preview_token. Without a token, the server previews and applies in two transactions, so an edit that lands between them fails the update as changed since the preview. A non-empty custom_from_address can only be set on one address at a time. Requires email-intake:write for scoped API keys.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /v2/teams/{team_id}/email-intake-configs (the `SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigs` operationId).
+	SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigs(ctx context.Context, teamId string, body SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SvrelayPublicv2PublicAPIServiceV2ListTeamGroups List Workspace Groups
 	//
@@ -85628,7 +88696,7 @@ type ClientInterface interface {
 	// Get a specific workflow by ID.
 	//
 	// Corresponds with GET /v2/workflows/{id} (the `SvrelayPublicv2PublicAPIServiceV2GetWorkflow` operationId).
-	SvrelayPublicv2PublicAPIServiceV2GetWorkflow(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	SvrelayPublicv2PublicAPIServiceV2GetWorkflow(ctx context.Context, id string, params *SvrelayPublicv2PublicAPIServiceV2GetWorkflowParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SvrelayPublicv2PublicAPIServiceV2UpdateWorkflowWithBody Update Workflow
 	//
@@ -85729,6 +88797,133 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /v2/workflows/{workflow_id}/versions (the `SvrelayPublicv2PublicAPIServiceV2ListWorkflowVersions` operationId).
 	SvrelayPublicv2PublicAPIServiceV2ListWorkflowVersions(ctx context.Context, workflowId string, params *SvrelayPublicv2PublicAPIServiceV2ListWorkflowVersionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2ListAccessBundles List Access Bundles
+//
+// List a workspace's access bundles.
+//
+// Corresponds with GET /v2/access-bundles (the `SvrelayPublicv2PublicAPIServiceV2ListAccessBundles` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2ListAccessBundles(ctx context.Context, params *SvrelayPublicv2PublicAPIServiceV2ListAccessBundlesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2ListAccessBundlesRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2CreateAccessBundleWithBody Create Access Bundle
+//
+// Create an access bundle: a set of roles requested, approved and granted together under one access policy.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v2/access-bundles (the `SvrelayPublicv2PublicAPIServiceV2CreateAccessBundle` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2CreateAccessBundleWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2CreateAccessBundleRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2CreateAccessBundle Create Access Bundle
+//
+// Create an access bundle: a set of roles requested, approved and granted together under one access policy.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v2/access-bundles (the `SvrelayPublicv2PublicAPIServiceV2CreateAccessBundle` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2CreateAccessBundle(ctx context.Context, body SvrelayPublicv2PublicAPIServiceV2CreateAccessBundleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2CreateAccessBundleRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2DeleteAccessBundle Delete Access Bundle
+//
+// Delete an access bundle.
+//
+// Corresponds with DELETE /v2/access-bundles/{id} (the `SvrelayPublicv2PublicAPIServiceV2DeleteAccessBundle` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2DeleteAccessBundle(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2DeleteAccessBundleRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2GetAccessBundle Get Access Bundle
+//
+// Get an access bundle by ID, including the roles it grants.
+//
+// Corresponds with GET /v2/access-bundles/{id} (the `SvrelayPublicv2PublicAPIServiceV2GetAccessBundle` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2GetAccessBundle(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2GetAccessBundleRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleWithBody Update Access Bundle
+//
+// Update an access bundle. Omitted fields are left unchanged; a present role list replaces the members.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /v2/access-bundles/{id} (the `SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundle` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundle Update Access Bundle
+//
+// Update an access bundle. Omitted fields are left unchanged; a present role list replaces the members.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /v2/access-bundles/{id} (the `SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundle` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundle(ctx context.Context, id string, body SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
 }
 
 // SvrelayPublicv2PublicAPIServiceV2SearchAccessMembershipsWithBody Search Access Memberships
@@ -86836,6 +90031,40 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2ListAlertGroupAlerts(ctx conte
 	return c.Client.Do(req)
 }
 
+// SvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutions List Alert Group Past Resolutions
+//
+// List the notes operators recorded when resolving earlier alerts on the primary CI of one alert group. Empty when the group has no primary CI.
+//
+// Corresponds with GET /v2/alert-groups/{group_id}/past-resolutions (the `SvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutions` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutions(ctx context.Context, groupId string, params *SvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutionsRequest(c.Server, groupId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidents List Alert Group Similar Incidents
+//
+// List up to five resolved alert groups on the same team that share CIs or checks with one alert group, most similar first, with how each was resolved.
+//
+// Corresponds with GET /v2/alert-groups/{group_id}/similar-incidents (the `SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidents` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidents(ctx context.Context, groupId string, params *SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidentsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidentsRequest(c.Server, groupId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSuspectChanges List Alert Group Suspect Changes
 //
 // List the deploys and other changes suspected of causing one alert group, highest score first. Each suspect carries a 0-100 score, a likely / possible / low band and a one-line reason built from its CI distance to the alerting CIs, how long before the first alert it happened and its kind. The score is a starting hypothesis to confirm or refute, not a verdict.
@@ -87493,8 +90722,8 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2DeleteAppResourceRole(ctx cont
 // Get a specific app resource role by ID.
 //
 // Corresponds with GET /v2/app-resource-roles/{id} (the `SvrelayPublicv2PublicAPIServiceV2GetAppResourceRole` operationId).
-func (c *Client) SvrelayPublicv2PublicAPIServiceV2GetAppResourceRole(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewSvrelayPublicv2PublicAPIServiceV2GetAppResourceRoleRequest(c.Server, id)
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2GetAppResourceRole(ctx context.Context, id string, params *SvrelayPublicv2PublicAPIServiceV2GetAppResourceRoleParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2GetAppResourceRoleRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -88055,6 +91284,44 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2UpdateApprovalProcedure(ctx co
 	return c.Client.Do(req)
 }
 
+// SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepWithBody Decide Approval Request Step
+//
+// Approve or deny an approval request step on the signed-in user's own approver seat. Requires a user token.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v2/approval-request-step-approvers/{approver_id}/decision (the `SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStep` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepWithBody(ctx context.Context, approverId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepRequestWithBody(c.Server, approverId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStep Decide Approval Request Step
+//
+// Approve or deny an approval request step on the signed-in user's own approver seat. Requires a user token.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v2/approval-request-step-approvers/{approver_id}/decision (the `SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStep` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStep(ctx context.Context, approverId string, body SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepRequest(c.Server, approverId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // SvrelayPublicv2PublicAPIServiceV2ListApprovalRequests List Approval Requests
 //
 // List all approval requests for a workspace.
@@ -88185,6 +91452,82 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2ListAuditLogs(ctx context.Cont
 // Corresponds with GET /v2/billing/credit-balance (the `SvrelayPublicv2PublicAPIServiceV2GetCreditBalance` operationId).
 func (c *Client) SvrelayPublicv2PublicAPIServiceV2GetCreditBalance(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSvrelayPublicv2PublicAPIServiceV2GetCreditBalanceRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2CreateBotWithBody Create Bot
+//
+// Propose a Bot for the user: a dedicated assistant with its own name, avatar, memory and Slack or Teams presence, which the user owns and can share. Offer it when the user describes a recurring job or a use case a team would message a dedicated assistant about (for example "I can build a dedicated Bot for this"). Give a short name and a one-sentence purpose. Before calling, ask whether they want a particular avatar and set avatar from their answer; when they have no preference, leave avatar out and Serval picks one. This does not create the Bot: Serval posts a card in the conversation where the user clicks Create Bot, and only that click creates it. Tell the user once where the card waits, as next_step says, then end your turn; their answer wakes you with the Bot's page, which you send as a link so they can connect it to Slack or Teams, share it, or change its avatar. Works from the user's own Personal Agent thread, where the user becomes its owner, and from a Bot, where the person whose message the Bot is answering becomes its owner.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v2/bots (the `SvrelayPublicv2PublicAPIServiceV2CreateBot` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2CreateBotWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2CreateBotRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2CreateBot Create Bot
+//
+// Propose a Bot for the user: a dedicated assistant with its own name, avatar, memory and Slack or Teams presence, which the user owns and can share. Offer it when the user describes a recurring job or a use case a team would message a dedicated assistant about (for example "I can build a dedicated Bot for this"). Give a short name and a one-sentence purpose. Before calling, ask whether they want a particular avatar and set avatar from their answer; when they have no preference, leave avatar out and Serval picks one. This does not create the Bot: Serval posts a card in the conversation where the user clicks Create Bot, and only that click creates it. Tell the user once where the card waits, as next_step says, then end your turn; their answer wakes you with the Bot's page, which you send as a link so they can connect it to Slack or Teams, share it, or change its avatar. Works from the user's own Personal Agent thread, where the user becomes its owner, and from a Bot, where the person whose message the Bot is answering becomes its owner.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v2/bots (the `SvrelayPublicv2PublicAPIServiceV2CreateBot` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2CreateBot(ctx context.Context, body SvrelayPublicv2PublicAPIServiceV2CreateBotJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2CreateBotRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarWithBody Update Bot Avatar
+//
+// Change the avatar of a Bot the user manages, for example right after create_bot when the user wants a different picture, or later when they ask. Set avatar to one of the pictures the Serval UI offers, or set image_description to what the user wants the picture to show, in their words, and Serval draws a custom image (this can take up to a minute). Ask the user which they want before calling, and send them the Bot's page link from the response so they can see it. Works from the user's own Personal Agent thread, or from a Bot for the person whose message it is answering.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v2/bots/{bot_id}/avatar (the `SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatar` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarWithBody(ctx context.Context, botId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarRequestWithBody(c.Server, botId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatar Update Bot Avatar
+//
+// Change the avatar of a Bot the user manages, for example right after create_bot when the user wants a different picture, or later when they ask. Set avatar to one of the pictures the Serval UI offers, or set image_description to what the user wants the picture to show, in their words, and Serval draws a custom image (this can take up to a minute). Ask the user which they want before calling, and send them the Bot's page link from the response so they can see it. Works from the user's own Personal Agent thread, or from a Bot for the person whose message it is answering.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v2/bots/{bot_id}/avatar (the `SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatar` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatar(ctx context.Context, botId string, body SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarRequest(c.Server, botId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -88483,6 +91826,23 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2UpdateChangeBlackoutSchedule(c
 	return c.Client.Do(req)
 }
 
+// SvrelayPublicv2PublicAPIServiceV2SearchChangeEvents Search Change Events
+//
+// Search a team's recorded changes, such as deploys, config changes and change tickets, newest first. Filter by time range, CI and text in the summary or entity. Defaults to the seven days before until. A text search spans at most 31 days.
+//
+// Corresponds with GET /v2/change-events (the `SvrelayPublicv2PublicAPIServiceV2SearchChangeEvents` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2SearchChangeEvents(ctx context.Context, params *SvrelayPublicv2PublicAPIServiceV2SearchChangeEventsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2SearchChangeEventsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // SvrelayPublicv2PublicAPIServiceV2InstallChangeModelsWithBody Install Change Models
 //
 // Install ITIL change models for the workspace.
@@ -88604,6 +91964,44 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2ListChangeScheduleConflicts(ct
 // Corresponds with GET /v2/channel-teams (the `SvrelayPublicv2PublicAPIServiceV2ListChannelTeams` operationId).
 func (c *Client) SvrelayPublicv2PublicAPIServiceV2ListChannelTeams(ctx context.Context, params *SvrelayPublicv2PublicAPIServiceV2ListChannelTeamsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSvrelayPublicv2PublicAPIServiceV2ListChannelTeamsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestWithBody Decide Confirmation Request
+//
+// Confirm or reject a confirmation request addressed to the signed-in user. Requires a user token.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v2/confirmation-requests/{confirmation_request_id}/decision (the `SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequest` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestWithBody(ctx context.Context, confirmationRequestId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestRequestWithBody(c.Server, confirmationRequestId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequest Decide Confirmation Request
+//
+// Confirm or reject a confirmation request addressed to the signed-in user. Requires a user token.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v2/confirmation-requests/{confirmation_request_id}/decision (the `SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequest` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequest(ctx context.Context, confirmationRequestId string, body SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestRequest(c.Server, confirmationRequestId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -89542,7 +92940,7 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2SearchEntities(ctx context.Con
 
 // SvrelayPublicv2PublicAPIServiceV2WipeEntityTableWithBody Wipe Entity Table
 //
-// Delete every record in one database table at once, for example to reset a table between test imports. First call it without expected_count: nothing is deleted and matched_count says how many records the table holds. Show that count to the user and get confirmation, then call it again with expected_count set to that count. If the table changed in between, the call fails with FAILED_PRECONDITION and nothing is deleted. Otherwise every record is deleted in one transaction and wiped_count is returned. The audit log gets one table-wiped event, not one event per record. Refused with FAILED_PRECONDITION for tables with workflow rules (use Delete Entities By Filter, or Delete Entities for before-save workflows), tables over 200,000 records or with validation checks on deletes (use Delete Entities By Filter), tables with child tables (empty the child tables first), and callers who may delete only some of the table's records.
+// Delete every record in one database table, for example to reset a table between test imports. First call it without expected_count: nothing is deleted and matched_count says how many records the table holds. Show that count to the user and get confirmation, then call it again with expected_count set to that count. If the table changed in between, the call fails with FAILED_PRECONDITION and nothing is deleted. Otherwise the wipe starts in the background and schema_migration_id is returned: poll Get Schema Migration with it until its status is completed or failed. That is a read endpoint, so a key that can only write cannot poll. A write that was still in flight when the wipe started can change the count after this call returns; the wipe then ends failed and nothing is deleted. A table of any size can be wiped. Until the wipe ends, every other write to the table is refused. The audit log gets one table-wiped event, not one event per record. Refused with FAILED_PRECONDITION for tables with enabled workflow rules (use Delete Entities By Filter, or Delete Entities for before-save workflows), tables with validation checks on deletes (use Delete Entities By Filter), tables with child tables (empty the child tables first), tables with another change in progress, and callers who may delete only some of the table's records.
 //
 // Takes any type of body and a specified content type.
 //
@@ -89561,7 +92959,7 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2WipeEntityTableWithBody(ctx co
 
 // SvrelayPublicv2PublicAPIServiceV2WipeEntityTable Wipe Entity Table
 //
-// Delete every record in one database table at once, for example to reset a table between test imports. First call it without expected_count: nothing is deleted and matched_count says how many records the table holds. Show that count to the user and get confirmation, then call it again with expected_count set to that count. If the table changed in between, the call fails with FAILED_PRECONDITION and nothing is deleted. Otherwise every record is deleted in one transaction and wiped_count is returned. The audit log gets one table-wiped event, not one event per record. Refused with FAILED_PRECONDITION for tables with workflow rules (use Delete Entities By Filter, or Delete Entities for before-save workflows), tables over 200,000 records or with validation checks on deletes (use Delete Entities By Filter), tables with child tables (empty the child tables first), and callers who may delete only some of the table's records.
+// Delete every record in one database table, for example to reset a table between test imports. First call it without expected_count: nothing is deleted and matched_count says how many records the table holds. Show that count to the user and get confirmation, then call it again with expected_count set to that count. If the table changed in between, the call fails with FAILED_PRECONDITION and nothing is deleted. Otherwise the wipe starts in the background and schema_migration_id is returned: poll Get Schema Migration with it until its status is completed or failed. That is a read endpoint, so a key that can only write cannot poll. A write that was still in flight when the wipe started can change the count after this call returns; the wipe then ends failed and nothing is deleted. A table of any size can be wiped. Until the wipe ends, every other write to the table is refused. The audit log gets one table-wiped event, not one event per record. Refused with FAILED_PRECONDITION for tables with enabled workflow rules (use Delete Entities By Filter, or Delete Entities for before-save workflows), tables with validation checks on deletes (use Delete Entities By Filter), tables with child tables (empty the child tables first), tables with another change in progress, and callers who may delete only some of the table's records.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -89724,7 +93122,7 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2UpdateEntity(ctx context.Conte
 
 // SvrelayPublicv2PublicAPIServiceV2ArchiveEntity Archive Entity
 //
-// Archive an entity, hiding it from active browse while keeping its key reserved so the key cannot be reused. Reversible via Unarchive. Distinct from Delete, which is permanent and frees the key. Archived entities are excluded from Search Entities unless include_archived is set.
+// Archive an entity. It leaves the active list, its sources stop updating it, and its key can be used by another entity. Reversible via Unarchive. Distinct from Delete, which is permanent. Archived entities are excluded from Search Entities unless include_archived is set.
 //
 // Corresponds with POST /v2/entities/{id}/archive (the `SvrelayPublicv2PublicAPIServiceV2ArchiveEntity` operationId).
 func (c *Client) SvrelayPublicv2PublicAPIServiceV2ArchiveEntity(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -89741,7 +93139,7 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2ArchiveEntity(ctx context.Cont
 
 // SvrelayPublicv2PublicAPIServiceV2UnarchiveEntity Unarchive Entity
 //
-// Restore an archived entity to active browse. The key was reserved throughout, so this can never collide.
+// Restore an archived entity to the active list. Fails with already_exists while an active entity holds its key.
 //
 // Corresponds with POST /v2/entities/{id}/unarchive (the `SvrelayPublicv2PublicAPIServiceV2UnarchiveEntity` operationId).
 func (c *Client) SvrelayPublicv2PublicAPIServiceV2UnarchiveEntity(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -89919,7 +93317,7 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2ListEntityIngestionConfigs(ctx
 
 // SvrelayPublicv2PublicAPIServiceV2CreateEntityIngestionConfigWithBody Create Entity Ingestion Config
 //
-// Create an entity ingestion config that links a workflow to an entity type for periodic data synchronization.
+// Create an entity ingestion config that links a workflow to an entity type for periodic data synchronization. A workflow can fill several entity types: create one config per entity type, and set record_filter on each to the records it takes.
 //
 // Takes any type of body and a specified content type.
 //
@@ -89938,7 +93336,7 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2CreateEntityIngestionConfigWit
 
 // SvrelayPublicv2PublicAPIServiceV2CreateEntityIngestionConfig Create Entity Ingestion Config
 //
-// Create an entity ingestion config that links a workflow to an entity type for periodic data synchronization.
+// Create an entity ingestion config that links a workflow to an entity type for periodic data synchronization. A workflow can fill several entity types: create one config per entity type, and set record_filter on each to the records it takes.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -90067,7 +93465,7 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2SyncEntityIngestionConfig(ctx 
 
 // SvrelayPublicv2PublicAPIServiceV2GetEntityIngestionConfigSyncStatus Get Ingestion Config Sync Status
 //
-// Get the sync status for an entity ingestion config, including last sync time, current phase, and data availability flags.
+// Get the sync status for an entity ingestion config, including last sync time, current phase, and data availability flags. has_published_entities is sampled from the oldest and newest synced records, so false on a config with more than 2,000 of them does not prove that nothing is published; confirm with the item counts of its runs.
 //
 // Corresponds with GET /v2/entity-ingestion-configs/{config_id}/sync-status (the `SvrelayPublicv2PublicAPIServiceV2GetEntityIngestionConfigSyncStatus` operationId).
 func (c *Client) SvrelayPublicv2PublicAPIServiceV2GetEntityIngestionConfigSyncStatus(ctx context.Context, configId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -91130,7 +94528,7 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2ListFolderContents(ctx context
 
 // SvrelayPublicv2PublicAPIServiceV2SetFolderItemLocationWithBody Set Folder Item Location
 //
-// Set the folder location for a folder item, or move it to the root by leaving folder_id unset. The destination must be in the same workspace and compatible folder tree as the item.
+// Set the folder location for a folder item, or move it to the root by leaving folder_id unset. The destination must be in the same workspace as the item.
 //
 // Takes any type of body and a specified content type.
 //
@@ -91149,7 +94547,7 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2SetFolderItemLocationWithBody(
 
 // SvrelayPublicv2PublicAPIServiceV2SetFolderItemLocation Set Folder Item Location
 //
-// Set the folder location for a folder item, or move it to the root by leaving folder_id unset. The destination must be in the same workspace and compatible folder tree as the item.
+// Set the folder location for a folder item, or move it to the root by leaving folder_id unset. The destination must be in the same workspace as the item.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -91168,7 +94566,7 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2SetFolderItemLocation(ctx cont
 
 // SvrelayPublicv2PublicAPIServiceV2ListFolders List Folders
 //
-// List a workspace's folders of a given item_type as a flat list (use parent_folder_id to reconstruct the tree).
+// List a workspace's folders as a flat list (use parent_folder_id to reconstruct the tree). Every item_type returns the same shared tree.
 //
 // Corresponds with GET /v2/folders (the `SvrelayPublicv2PublicAPIServiceV2ListFolders` operationId).
 func (c *Client) SvrelayPublicv2PublicAPIServiceV2ListFolders(ctx context.Context, params *SvrelayPublicv2PublicAPIServiceV2ListFoldersParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -91185,7 +94583,7 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2ListFolders(ctx context.Contex
 
 // SvrelayPublicv2PublicAPIServiceV2CreateFolderWithBody Create Folder
 //
-// Create a folder to organize folder items. Set item_type to choose the item type; pass parent_folder_id to nest under an existing folder of the same type.
+// Create a folder to organize folder items. Set item_type to the section the folder is created from; pass parent_folder_id to nest under any existing folder, since every section shares one tree.
 //
 // Takes any type of body and a specified content type.
 //
@@ -91204,7 +94602,7 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2CreateFolderWithBody(ctx conte
 
 // SvrelayPublicv2PublicAPIServiceV2CreateFolder Create Folder
 //
-// Create a folder to organize folder items. Set item_type to choose the item type; pass parent_folder_id to nest under an existing folder of the same type.
+// Create a folder to organize folder items. Set item_type to the section the folder is created from; pass parent_folder_id to nest under any existing folder, since every section shares one tree.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -91463,8 +94861,8 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2DeleteForm(ctx context.Context
 // Get a specific form by ID, including the module source of the version currently shown in the builder (the latest draft, or the published version when there is no newer draft).
 //
 // Corresponds with GET /v2/forms/{id} (the `SvrelayPublicv2PublicAPIServiceV2GetForm` operationId).
-func (c *Client) SvrelayPublicv2PublicAPIServiceV2GetForm(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewSvrelayPublicv2PublicAPIServiceV2GetFormRequest(c.Server, id)
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2GetForm(ctx context.Context, id string, params *SvrelayPublicv2PublicAPIServiceV2GetFormParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2GetFormRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -92296,6 +95694,44 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2GetHelpAgentSimulation(ctx con
 	return c.Client.Do(req)
 }
 
+// SvrelayPublicv2PublicAPIServiceV2CreateHelpRequestWithBody Create Help Request
+//
+// File a help request as the signed-in user; the message starts the help agent. Requires a user token.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v2/help-requests (the `SvrelayPublicv2PublicAPIServiceV2CreateHelpRequest` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2CreateHelpRequestWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2CreateHelpRequestRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2CreateHelpRequest Create Help Request
+//
+// File a help request as the signed-in user; the message starts the help agent. Requires a user token.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v2/help-requests (the `SvrelayPublicv2PublicAPIServiceV2CreateHelpRequest` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2CreateHelpRequest(ctx context.Context, body SvrelayPublicv2PublicAPIServiceV2CreateHelpRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2CreateHelpRequestRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // SvrelayPublicv2PublicAPIServiceV2CreateImprovementRequestWithBody Create Improvement Request
 //
 // Ask a team to improve how a recurring need is handled: with a workflow, a Help Desk Skill, a knowledge change, or a mix. The request is attached to a new message on ticket_id, or on a new ticket opened on team_id, whose body is the description. Filing it does not start a help desk agent turn; the team reviews a change drafted for it.
@@ -92341,6 +95777,129 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2CreateImprovementRequest(ctx c
 // Corresponds with GET /v2/improvement-requests/{id} (the `SvrelayPublicv2PublicAPIServiceV2GetImprovementRequest` operationId).
 func (c *Client) SvrelayPublicv2PublicAPIServiceV2GetImprovementRequest(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSvrelayPublicv2PublicAPIServiceV2GetImprovementRequestRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2ListNotifications List Notifications
+//
+// List the signed-in user's Inbox notifications, newest first, with the same visibility as their Inbox. Requires a user token.
+//
+// Corresponds with GET /v2/inbox/notifications (the `SvrelayPublicv2PublicAPIServiceV2ListNotifications` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2ListNotifications(ctx context.Context, params *SvrelayPublicv2PublicAPIServiceV2ListNotificationsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2ListNotificationsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2GetNotification Get Notification
+//
+// Get one of the signed-in user's Inbox notifications. Requires a user token.
+//
+// Corresponds with GET /v2/inbox/notifications/{notification_id} (the `SvrelayPublicv2PublicAPIServiceV2GetNotification` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2GetNotification(ctx context.Context, notificationId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2GetNotificationRequest(c.Server, notificationId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2ArchiveNotification Archive Notification
+//
+// Archive one of the signed-in user's Inbox notifications. Requires a user token.
+//
+// Corresponds with POST /v2/inbox/notifications/{notification_id}/archive (the `SvrelayPublicv2PublicAPIServiceV2ArchiveNotification` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2ArchiveNotification(ctx context.Context, notificationId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2ArchiveNotificationRequest(c.Server, notificationId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2MarkNotificationRead Mark Notification Read
+//
+// Mark one of the signed-in user's Inbox notifications as read. Requires a user token.
+//
+// Corresponds with POST /v2/inbox/notifications/{notification_id}/read (the `SvrelayPublicv2PublicAPIServiceV2MarkNotificationRead` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2MarkNotificationRead(ctx context.Context, notificationId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2MarkNotificationReadRequest(c.Server, notificationId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeWithBody Set Notification Snooze
+//
+// Snooze one of the signed-in user's Inbox notifications until snoozed_until, or return it now when snoozed_until is omitted. Requires a user token.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v2/inbox/notifications/{notification_id}/snooze (the `SvrelayPublicv2PublicAPIServiceV2SetNotificationSnooze` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeWithBody(ctx context.Context, notificationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeRequestWithBody(c.Server, notificationId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2SetNotificationSnooze Set Notification Snooze
+//
+// Snooze one of the signed-in user's Inbox notifications until snoozed_until, or return it now when snoozed_until is omitted. Requires a user token.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v2/inbox/notifications/{notification_id}/snooze (the `SvrelayPublicv2PublicAPIServiceV2SetNotificationSnooze` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2SetNotificationSnooze(ctx context.Context, notificationId string, body SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeRequest(c.Server, notificationId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2UnarchiveNotification Unarchive Notification
+//
+// Unarchive one of the signed-in user's Inbox notifications. Requires a user token.
+//
+// Corresponds with POST /v2/inbox/notifications/{notification_id}/unarchive (the `SvrelayPublicv2PublicAPIServiceV2UnarchiveNotification` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2UnarchiveNotification(ctx context.Context, notificationId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2UnarchiveNotificationRequest(c.Server, notificationId)
 	if err != nil {
 		return nil, err
 	}
@@ -92999,6 +96558,91 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2GetCurrentUser(ctx context.Con
 	return c.Client.Do(req)
 }
 
+// SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogCategories List Viewer Catalog Categories
+//
+// List the organization catalog categories shown to the signed-in user. Requires a user token.
+//
+// Corresponds with GET /v2/me/catalog-categories (the `SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogCategories` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogCategories(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2ListViewerCatalogCategoriesRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogWorkspaces List Viewer Catalog Workspaces
+//
+// List the workspaces whose catalog the help portal shows the signed-in user. Requires a user token.
+//
+// Corresponds with GET /v2/me/catalog-workspaces (the `SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogWorkspaces` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogWorkspaces(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2ListViewerCatalogWorkspacesRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2GetViewerPortalSettings Get Viewer Portal Settings
+//
+// Get the help portal quick links and published announcement the signed-in user sees. Requires a user token.
+//
+// Corresponds with GET /v2/me/portal-settings (the `SvrelayPublicv2PublicAPIServiceV2GetViewerPortalSettings` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2GetViewerPortalSettings(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2GetViewerPortalSettingsRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItems List Viewer Service Catalog Items
+//
+// List the service catalog items the signed-in user can request. Requires a user token.
+//
+// Corresponds with GET /v2/me/service-catalog-items (the `SvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItems` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItems(ctx context.Context, params *SvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItemsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItemsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2ListViewerTickets List Viewer Tickets
+//
+// List the tickets the signed-in user requested. Requires a user token.
+//
+// Corresponds with GET /v2/me/tickets (the `SvrelayPublicv2PublicAPIServiceV2ListViewerTickets` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2ListViewerTickets(ctx context.Context, params *SvrelayPublicv2PublicAPIServiceV2ListViewerTicketsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2ListViewerTicketsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // SvrelayPublicv2PublicAPIServiceV2DeleteOneTimeWindow Delete One-Time Window
 //
 // Delete a one-time window.
@@ -93205,6 +96849,44 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2UpdatePackage(ctx context.Cont
 // Corresponds with GET /v2/personal-agent/approval-policy (the `SvrelayPublicv2PublicAPIServiceV2GetPersonalAgentApprovalPolicy` operationId).
 func (c *Client) SvrelayPublicv2PublicAPIServiceV2GetPersonalAgentApprovalPolicy(ctx context.Context, params *SvrelayPublicv2PublicAPIServiceV2GetPersonalAgentApprovalPolicyParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSvrelayPublicv2PublicAPIServiceV2GetPersonalAgentApprovalPolicyRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2StartPersonalConversationWithBody Start Personal Conversation
+//
+// Open a Personal Agent conversation for the signed-in user. Requires a user token.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v2/personal-agent/conversations (the `SvrelayPublicv2PublicAPIServiceV2StartPersonalConversation` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2StartPersonalConversationWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2StartPersonalConversationRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2StartPersonalConversation Start Personal Conversation
+//
+// Open a Personal Agent conversation for the signed-in user. Requires a user token.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v2/personal-agent/conversations (the `SvrelayPublicv2PublicAPIServiceV2StartPersonalConversation` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2StartPersonalConversation(ctx context.Context, body SvrelayPublicv2PublicAPIServiceV2StartPersonalConversationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2StartPersonalConversationRequest(c.Server, body)
 	if err != nil {
 		return nil, err
 	}
@@ -95625,7 +99307,7 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2GetSchemaMigration(ctx context
 
 // SvrelayPublicv2PublicAPIServiceV2CancelSchemaMigration Cancel Schema Migration
 //
-// Cancel a still-pending schema migration. Once the worker has started applying it, the request fails with FailedPrecondition.
+// Cancel a still-pending schema migration. Once the worker has started applying it, the request fails with FailedPrecondition. A table wipe cannot be cancelled: the request fails the same way.
 //
 // Corresponds with POST /v2/schema-migrations/{id}/cancel (the `SvrelayPublicv2PublicAPIServiceV2CancelSchemaMigration` operationId).
 func (c *Client) SvrelayPublicv2PublicAPIServiceV2CancelSchemaMigration(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -95755,8 +99437,8 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2DeleteSkill(ctx context.Contex
 // Get a skill by ID. Returns help desk and Catalyst skills; skill_type says which.
 //
 // Corresponds with GET /v2/skills/{id} (the `SvrelayPublicv2PublicAPIServiceV2GetSkill` operationId).
-func (c *Client) SvrelayPublicv2PublicAPIServiceV2GetSkill(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewSvrelayPublicv2PublicAPIServiceV2GetSkillRequest(c.Server, id)
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2GetSkill(ctx context.Context, id string, params *SvrelayPublicv2PublicAPIServiceV2GetSkillParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2GetSkillRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -97339,7 +101021,7 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2UpdateCampaign(ctx context.Con
 
 // SvrelayPublicv2PublicAPIServiceV2ListCatalogCategories List Catalog Categories
 //
-// Catalyst in the organization workspace only; pass that workspace's ID as team_id. The organization-wide categories that group every workspace's service catalog, in display order, each with the workflow, form, app and knowledge item IDs filed under it. An item in no category shows under Other. Refuses API keys and sessions a person signed in to directly.
+// Catalyst in the organization workspace only; team_id is required but ignored. The organization-wide categories that group every workspace's service catalog, in display order, each with the workflow, form, app and knowledge item IDs filed under it. An item in no category shows under Other. Refuses API keys and sessions a person signed in to directly.
 //
 // Corresponds with GET /v2/teams/{team_id}/catalog-categories (the `SvrelayPublicv2PublicAPIServiceV2ListCatalogCategories` operationId).
 func (c *Client) SvrelayPublicv2PublicAPIServiceV2ListCatalogCategories(ctx context.Context, teamId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -97356,7 +101038,7 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2ListCatalogCategories(ctx cont
 
 // SvrelayPublicv2PublicAPIServiceV2CreateCatalogCategoryWithBody Create Catalog Category
 //
-// Catalyst in the organization workspace only; pass that workspace's ID as team_id. Creates an empty catalog category; names are unique in the organization. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
+// Catalyst in the organization workspace only; team_id is required but ignored. Creates an empty catalog category; names are unique in the organization. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
 //
 // Takes any type of body and a specified content type.
 //
@@ -97375,7 +101057,7 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2CreateCatalogCategoryWithBody(
 
 // SvrelayPublicv2PublicAPIServiceV2CreateCatalogCategory Create Catalog Category
 //
-// Catalyst in the organization workspace only; pass that workspace's ID as team_id. Creates an empty catalog category; names are unique in the organization. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
+// Catalyst in the organization workspace only; team_id is required but ignored. Creates an empty catalog category; names are unique in the organization. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -97394,7 +101076,7 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2CreateCatalogCategory(ctx cont
 
 // SvrelayPublicv2PublicAPIServiceV2DeleteCatalogCategory Delete Catalog Category
 //
-// Catalyst in the organization workspace only; pass that workspace's ID as team_id. Deletes a catalog category; its items move to Other, and the response counts them. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Include how many items the category holds. Refuses API keys and sessions a person signed in to directly.
+// Catalyst in the organization workspace only; team_id is required but ignored. Deletes a catalog category; its items move to Other, and the response counts them. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Include how many items the category holds. Refuses API keys and sessions a person signed in to directly.
 //
 // Corresponds with DELETE /v2/teams/{team_id}/catalog-categories/{id} (the `SvrelayPublicv2PublicAPIServiceV2DeleteCatalogCategory` operationId).
 func (c *Client) SvrelayPublicv2PublicAPIServiceV2DeleteCatalogCategory(ctx context.Context, teamId string, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -97411,7 +101093,7 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2DeleteCatalogCategory(ctx cont
 
 // SvrelayPublicv2PublicAPIServiceV2UpdateCatalogCategoryWithBody Update Catalog Category
 //
-// Catalyst in the organization workspace only; pass that workspace's ID as team_id. Renames a catalog category or moves it with sort_position. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
+// Catalyst in the organization workspace only; team_id is required but ignored. Renames a catalog category or moves it with sort_position. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
 //
 // Takes any type of body and a specified content type.
 //
@@ -97430,7 +101112,7 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2UpdateCatalogCategoryWithBody(
 
 // SvrelayPublicv2PublicAPIServiceV2UpdateCatalogCategory Update Catalog Category
 //
-// Catalyst in the organization workspace only; pass that workspace's ID as team_id. Renames a catalog category or moves it with sort_position. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
+// Catalyst in the organization workspace only; team_id is required but ignored. Renames a catalog category or moves it with sort_position. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -97449,7 +101131,7 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2UpdateCatalogCategory(ctx cont
 
 // SvrelayPublicv2PublicAPIServiceV2SetCatalogItemsCategoryWithBody Set Catalog Items Category
 //
-// Catalyst in the organization workspace only; pass that workspace's ID as team_id. Files up to 100 workflows and forms under one catalog category in one change, moving each out of any other category; every catalog lists a category's items alphabetically, so don't describe where in the category they land; without category_id it takes them out of their categories. Use the IDs list_workflows returns, and ask the user for a form's ID; if two items share a name, ask the user which one. All items land or none do. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
+// Catalyst in the organization workspace only; team_id is required but ignored. Files up to 100 workflows and forms under one catalog category in one change, moving each out of any other category; every catalog lists a category's items alphabetically, so don't describe where in the category they land; without category_id it takes them out of their categories. Use the IDs list_workflows returns, and ask the user for a form's ID; if two items share a name, ask the user which one. All items land or none do. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
 //
 // Takes any type of body and a specified content type.
 //
@@ -97468,7 +101150,7 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2SetCatalogItemsCategoryWithBod
 
 // SvrelayPublicv2PublicAPIServiceV2SetCatalogItemsCategory Set Catalog Items Category
 //
-// Catalyst in the organization workspace only; pass that workspace's ID as team_id. Files up to 100 workflows and forms under one catalog category in one change, moving each out of any other category; every catalog lists a category's items alphabetically, so don't describe where in the category they land; without category_id it takes them out of their categories. Use the IDs list_workflows returns, and ask the user for a form's ID; if two items share a name, ask the user which one. All items land or none do. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
+// Catalyst in the organization workspace only; team_id is required but ignored. Files up to 100 workflows and forms under one catalog category in one change, moving each out of any other category; every catalog lists a category's items alphabetically, so don't describe where in the category they land; without category_id it takes them out of their categories. Use the IDs list_workflows returns, and ask the user for a form's ID; if two items share a name, ask the user which one. All items land or none do. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -97657,6 +101339,44 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2CreateCustomRole(ctx context.C
 // Corresponds with GET /v2/teams/{team_id}/email-intake-configs (the `SvrelayPublicv2PublicAPIServiceV2ListEmailIntakeConfigs` operationId).
 func (c *Client) SvrelayPublicv2PublicAPIServiceV2ListEmailIntakeConfigs(ctx context.Context, teamId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSvrelayPublicv2PublicAPIServiceV2ListEmailIntakeConfigsRequest(c.Server, teamId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsWithBody Update Email Intake Configs
+//
+// Change settings on one, several (config_ids, at most 500) or all (all_configs) of a team's email intake addresses in one transaction. Only the patch fields you set change; list fields replace the whole list. Every targeted address must belong to the team or nothing is written. Run with dry_run first to get each address's before and after values and a preview_token, then apply with expected_preview_token so the update fails if any address changed since the preview. A domain_whitelist or blocked_sender_emails write without dry_run must carry expected_preview_token. Without a token, the server previews and applies in two transactions, so an edit that lands between them fails the update as changed since the preview. A non-empty custom_from_address can only be set on one address at a time. Requires email-intake:write for scoped API keys.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /v2/teams/{team_id}/email-intake-configs (the `SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigs` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsWithBody(ctx context.Context, teamId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsRequestWithBody(c.Server, teamId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigs Update Email Intake Configs
+//
+// Change settings on one, several (config_ids, at most 500) or all (all_configs) of a team's email intake addresses in one transaction. Only the patch fields you set change; list fields replace the whole list. Every targeted address must belong to the team or nothing is written. Run with dry_run first to get each address's before and after values and a preview_token, then apply with expected_preview_token so the update fails if any address changed since the preview. A domain_whitelist or blocked_sender_emails write without dry_run must carry expected_preview_token. Without a token, the server previews and applies in two transactions, so an edit that lands between them fails the update as changed since the preview. A non-empty custom_from_address can only be set on one address at a time. Requires email-intake:write for scoped API keys.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /v2/teams/{team_id}/email-intake-configs (the `SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigs` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigs(ctx context.Context, teamId string, body SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsRequest(c.Server, teamId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -102735,8 +106455,8 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2DeleteWorkflow(ctx context.Con
 // Get a specific workflow by ID.
 //
 // Corresponds with GET /v2/workflows/{id} (the `SvrelayPublicv2PublicAPIServiceV2GetWorkflow` operationId).
-func (c *Client) SvrelayPublicv2PublicAPIServiceV2GetWorkflow(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewSvrelayPublicv2PublicAPIServiceV2GetWorkflowRequest(c.Server, id)
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2GetWorkflow(ctx context.Context, id string, params *SvrelayPublicv2PublicAPIServiceV2GetWorkflowParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2GetWorkflowRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -102965,6 +106685,211 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2ListWorkflowVersions(ctx conte
 		return nil, err
 	}
 	return c.Client.Do(req)
+}
+
+// NewSvrelayPublicv2PublicAPIServiceV2ListAccessBundlesRequest constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2ListAccessBundles method
+func NewSvrelayPublicv2PublicAPIServiceV2ListAccessBundlesRequest(server string, params *SvrelayPublicv2PublicAPIServiceV2ListAccessBundlesParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v2/access-bundles"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "teamId", params.TeamId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSvrelayPublicv2PublicAPIServiceV2CreateAccessBundleRequest calls the generic SvrelayPublicv2PublicAPIServiceV2CreateAccessBundle builder with application/json body
+func NewSvrelayPublicv2PublicAPIServiceV2CreateAccessBundleRequest(server string, body SvrelayPublicv2PublicAPIServiceV2CreateAccessBundleJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSvrelayPublicv2PublicAPIServiceV2CreateAccessBundleRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewSvrelayPublicv2PublicAPIServiceV2CreateAccessBundleRequestWithBody constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2CreateAccessBundle method, with any body, and a specified content type
+func NewSvrelayPublicv2PublicAPIServiceV2CreateAccessBundleRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v2/access-bundles"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewSvrelayPublicv2PublicAPIServiceV2DeleteAccessBundleRequest constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2DeleteAccessBundle method
+func NewSvrelayPublicv2PublicAPIServiceV2DeleteAccessBundleRequest(server string, id string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v2/access-bundles/" + pathParam0
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSvrelayPublicv2PublicAPIServiceV2GetAccessBundleRequest constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2GetAccessBundle method
+func NewSvrelayPublicv2PublicAPIServiceV2GetAccessBundleRequest(server string, id string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v2/access-bundles/" + pathParam0
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleRequest calls the generic SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundle builder with application/json body
+func NewSvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleRequest(server string, id string, body SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewSvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleRequestWithBody constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundle method, with any body, and a specified content type
+func NewSvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v2/access-bundles/" + pathParam0
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
 }
 
 // NewSvrelayPublicv2PublicAPIServiceV2SearchAccessMembershipsRequest calls the generic SvrelayPublicv2PublicAPIServiceV2SearchAccessMemberships builder with application/json body
@@ -105257,6 +109182,120 @@ func NewSvrelayPublicv2PublicAPIServiceV2ListAlertGroupAlertsRequest(server stri
 	return req, nil
 }
 
+// NewSvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutionsRequest constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutions method
+func NewSvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutionsRequest(server string, groupId string, params *SvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutionsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "group_id", groupId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v2/alert-groups/" + pathParam0 + "/past-resolutions"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "teamId", params.TeamId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidentsRequest constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidents method
+func NewSvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidentsRequest(server string, groupId string, params *SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidentsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "group_id", groupId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v2/alert-groups/" + pathParam0 + "/similar-incidents"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "teamId", params.TeamId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewSvrelayPublicv2PublicAPIServiceV2ListAlertGroupSuspectChangesRequest constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSuspectChanges method
 func NewSvrelayPublicv2PublicAPIServiceV2ListAlertGroupSuspectChangesRequest(server string, groupId string, params *SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSuspectChangesParams) (*http.Request, error) {
 	var err error
@@ -106698,7 +110737,7 @@ func NewSvrelayPublicv2PublicAPIServiceV2DeleteAppResourceRoleRequest(server str
 }
 
 // NewSvrelayPublicv2PublicAPIServiceV2GetAppResourceRoleRequest constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2GetAppResourceRole method
-func NewSvrelayPublicv2PublicAPIServiceV2GetAppResourceRoleRequest(server string, id string) (*http.Request, error) {
+func NewSvrelayPublicv2PublicAPIServiceV2GetAppResourceRoleRequest(server string, id string, params *SvrelayPublicv2PublicAPIServiceV2GetAppResourceRoleParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -106721,6 +110760,33 @@ func NewSvrelayPublicv2PublicAPIServiceV2GetAppResourceRoleRequest(server string
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.IncludeDeleted != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "includeDeleted", *params.IncludeDeleted, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -107654,6 +111720,53 @@ func NewSvrelayPublicv2PublicAPIServiceV2UpdateApprovalProcedureRequestWithBody(
 	return req, nil
 }
 
+// NewSvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepRequest calls the generic SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStep builder with application/json body
+func NewSvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepRequest(server string, approverId string, body SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepRequestWithBody(server, approverId, "application/json", bodyReader)
+}
+
+// NewSvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepRequestWithBody constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStep method, with any body, and a specified content type
+func NewSvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepRequestWithBody(server string, approverId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "approver_id", approverId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v2/approval-request-step-approvers/" + pathParam0 + "/decision"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewSvrelayPublicv2PublicAPIServiceV2ListApprovalRequestsRequest constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2ListApprovalRequests method
 func NewSvrelayPublicv2PublicAPIServiceV2ListApprovalRequestsRequest(server string, params *SvrelayPublicv2PublicAPIServiceV2ListApprovalRequestsParams) (*http.Request, error) {
 	var err error
@@ -107994,6 +112107,93 @@ func NewSvrelayPublicv2PublicAPIServiceV2GetCreditBalanceRequest(server string) 
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewSvrelayPublicv2PublicAPIServiceV2CreateBotRequest calls the generic SvrelayPublicv2PublicAPIServiceV2CreateBot builder with application/json body
+func NewSvrelayPublicv2PublicAPIServiceV2CreateBotRequest(server string, body SvrelayPublicv2PublicAPIServiceV2CreateBotJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSvrelayPublicv2PublicAPIServiceV2CreateBotRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewSvrelayPublicv2PublicAPIServiceV2CreateBotRequestWithBody constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2CreateBot method, with any body, and a specified content type
+func NewSvrelayPublicv2PublicAPIServiceV2CreateBotRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v2/bots"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewSvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarRequest calls the generic SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatar builder with application/json body
+func NewSvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarRequest(server string, botId string, body SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarRequestWithBody(server, botId, "application/json", bodyReader)
+}
+
+// NewSvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarRequestWithBody constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatar method, with any body, and a specified content type
+func NewSvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarRequestWithBody(server string, botId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "bot_id", botId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v2/bots/" + pathParam0 + "/avatar"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -108562,6 +112762,116 @@ func NewSvrelayPublicv2PublicAPIServiceV2UpdateChangeBlackoutScheduleRequestWith
 	return req, nil
 }
 
+// NewSvrelayPublicv2PublicAPIServiceV2SearchChangeEventsRequest constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2SearchChangeEvents method
+func NewSvrelayPublicv2PublicAPIServiceV2SearchChangeEventsRequest(server string, params *SvrelayPublicv2PublicAPIServiceV2SearchChangeEventsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v2/change-events"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "teamId", params.TeamId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if params.Since != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "since", *params.Since, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Until != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "until", *params.Until, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.EntityId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "entityId", *params.EntityId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Search != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "search", *params.Search, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageSize != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageSize", *params.PageSize, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewSvrelayPublicv2PublicAPIServiceV2InstallChangeModelsRequest calls the generic SvrelayPublicv2PublicAPIServiceV2InstallChangeModels builder with application/json body
 func NewSvrelayPublicv2PublicAPIServiceV2InstallChangeModelsRequest(server string, body SvrelayPublicv2PublicAPIServiceV2InstallChangeModelsJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -108732,6 +113042,53 @@ func NewSvrelayPublicv2PublicAPIServiceV2ListChannelTeamsRequest(server string, 
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewSvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestRequest calls the generic SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequest builder with application/json body
+func NewSvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestRequest(server string, confirmationRequestId string, body SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestRequestWithBody(server, confirmationRequestId, "application/json", bodyReader)
+}
+
+// NewSvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestRequestWithBody constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequest method, with any body, and a specified content type
+func NewSvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestRequestWithBody(server string, confirmationRequestId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "confirmation_request_id", confirmationRequestId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v2/confirmation-requests/" + pathParam0 + "/decision"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -114182,7 +118539,7 @@ func NewSvrelayPublicv2PublicAPIServiceV2DeleteFormRequest(server string, id str
 }
 
 // NewSvrelayPublicv2PublicAPIServiceV2GetFormRequest constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2GetForm method
-func NewSvrelayPublicv2PublicAPIServiceV2GetFormRequest(server string, id string) (*http.Request, error) {
+func NewSvrelayPublicv2PublicAPIServiceV2GetFormRequest(server string, id string, params *SvrelayPublicv2PublicAPIServiceV2GetFormParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -114205,6 +118562,33 @@ func NewSvrelayPublicv2PublicAPIServiceV2GetFormRequest(server string, id string
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.IncludePublished != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "includePublished", *params.IncludePublished, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -115871,6 +120255,46 @@ func NewSvrelayPublicv2PublicAPIServiceV2GetHelpAgentSimulationRequest(server st
 	return req, nil
 }
 
+// NewSvrelayPublicv2PublicAPIServiceV2CreateHelpRequestRequest calls the generic SvrelayPublicv2PublicAPIServiceV2CreateHelpRequest builder with application/json body
+func NewSvrelayPublicv2PublicAPIServiceV2CreateHelpRequestRequest(server string, body SvrelayPublicv2PublicAPIServiceV2CreateHelpRequestJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSvrelayPublicv2PublicAPIServiceV2CreateHelpRequestRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewSvrelayPublicv2PublicAPIServiceV2CreateHelpRequestRequestWithBody constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2CreateHelpRequest method, with any body, and a specified content type
+func NewSvrelayPublicv2PublicAPIServiceV2CreateHelpRequestRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v2/help-requests"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewSvrelayPublicv2PublicAPIServiceV2CreateImprovementRequestRequest calls the generic SvrelayPublicv2PublicAPIServiceV2CreateImprovementRequest builder with application/json body
 func NewSvrelayPublicv2PublicAPIServiceV2CreateImprovementRequestRequest(server string, body SvrelayPublicv2PublicAPIServiceV2CreateImprovementRequestJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -115938,6 +120362,279 @@ func NewSvrelayPublicv2PublicAPIServiceV2GetImprovementRequestRequest(server str
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSvrelayPublicv2PublicAPIServiceV2ListNotificationsRequest constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2ListNotifications method
+func NewSvrelayPublicv2PublicAPIServiceV2ListNotificationsRequest(server string, params *SvrelayPublicv2PublicAPIServiceV2ListNotificationsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v2/inbox/notifications"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Status != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "status", *params.Status, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Snoozed != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "snoozed", *params.Snoozed, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageToken != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageToken", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageSize != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageSize", *params.PageSize, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSvrelayPublicv2PublicAPIServiceV2GetNotificationRequest constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2GetNotification method
+func NewSvrelayPublicv2PublicAPIServiceV2GetNotificationRequest(server string, notificationId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "notification_id", notificationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v2/inbox/notifications/" + pathParam0
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSvrelayPublicv2PublicAPIServiceV2ArchiveNotificationRequest constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2ArchiveNotification method
+func NewSvrelayPublicv2PublicAPIServiceV2ArchiveNotificationRequest(server string, notificationId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "notification_id", notificationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v2/inbox/notifications/" + pathParam0 + "/archive"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSvrelayPublicv2PublicAPIServiceV2MarkNotificationReadRequest constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2MarkNotificationRead method
+func NewSvrelayPublicv2PublicAPIServiceV2MarkNotificationReadRequest(server string, notificationId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "notification_id", notificationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v2/inbox/notifications/" + pathParam0 + "/read"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeRequest calls the generic SvrelayPublicv2PublicAPIServiceV2SetNotificationSnooze builder with application/json body
+func NewSvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeRequest(server string, notificationId string, body SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeRequestWithBody(server, notificationId, "application/json", bodyReader)
+}
+
+// NewSvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeRequestWithBody constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2SetNotificationSnooze method, with any body, and a specified content type
+func NewSvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeRequestWithBody(server string, notificationId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "notification_id", notificationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v2/inbox/notifications/" + pathParam0 + "/snooze"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewSvrelayPublicv2PublicAPIServiceV2UnarchiveNotificationRequest constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2UnarchiveNotification method
+func NewSvrelayPublicv2PublicAPIServiceV2UnarchiveNotificationRequest(server string, notificationId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "notification_id", notificationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v2/inbox/notifications/" + pathParam0 + "/unarchive"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -117309,6 +122006,207 @@ func NewSvrelayPublicv2PublicAPIServiceV2GetCurrentUserRequest(server string) (*
 	return req, nil
 }
 
+// NewSvrelayPublicv2PublicAPIServiceV2ListViewerCatalogCategoriesRequest constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogCategories method
+func NewSvrelayPublicv2PublicAPIServiceV2ListViewerCatalogCategoriesRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v2/me/catalog-categories"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSvrelayPublicv2PublicAPIServiceV2ListViewerCatalogWorkspacesRequest constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogWorkspaces method
+func NewSvrelayPublicv2PublicAPIServiceV2ListViewerCatalogWorkspacesRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v2/me/catalog-workspaces"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSvrelayPublicv2PublicAPIServiceV2GetViewerPortalSettingsRequest constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2GetViewerPortalSettings method
+func NewSvrelayPublicv2PublicAPIServiceV2GetViewerPortalSettingsRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v2/me/portal-settings"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItemsRequest constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItems method
+func NewSvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItemsRequest(server string, params *SvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItemsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v2/me/service-catalog-items"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.TeamIds != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "teamIds", *params.TeamIds, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSvrelayPublicv2PublicAPIServiceV2ListViewerTicketsRequest constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2ListViewerTickets method
+func NewSvrelayPublicv2PublicAPIServiceV2ListViewerTicketsRequest(server string, params *SvrelayPublicv2PublicAPIServiceV2ListViewerTicketsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v2/me/tickets"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.PageSize != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageSize", *params.PageSize, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageToken != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageToken", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewSvrelayPublicv2PublicAPIServiceV2DeleteOneTimeWindowRequest constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2DeleteOneTimeWindow method
 func NewSvrelayPublicv2PublicAPIServiceV2DeleteOneTimeWindowRequest(server string, id string) (*http.Request, error) {
 	var err error
@@ -117683,6 +122581,46 @@ func NewSvrelayPublicv2PublicAPIServiceV2GetPersonalAgentApprovalPolicyRequest(s
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewSvrelayPublicv2PublicAPIServiceV2StartPersonalConversationRequest calls the generic SvrelayPublicv2PublicAPIServiceV2StartPersonalConversation builder with application/json body
+func NewSvrelayPublicv2PublicAPIServiceV2StartPersonalConversationRequest(server string, body SvrelayPublicv2PublicAPIServiceV2StartPersonalConversationJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSvrelayPublicv2PublicAPIServiceV2StartPersonalConversationRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewSvrelayPublicv2PublicAPIServiceV2StartPersonalConversationRequestWithBody constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2StartPersonalConversation method, with any body, and a specified content type
+func NewSvrelayPublicv2PublicAPIServiceV2StartPersonalConversationRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v2/personal-agent/conversations"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -122626,7 +127564,7 @@ func NewSvrelayPublicv2PublicAPIServiceV2DeleteSkillRequest(server string, id st
 }
 
 // NewSvrelayPublicv2PublicAPIServiceV2GetSkillRequest constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2GetSkill method
-func NewSvrelayPublicv2PublicAPIServiceV2GetSkillRequest(server string, id string) (*http.Request, error) {
+func NewSvrelayPublicv2PublicAPIServiceV2GetSkillRequest(server string, id string, params *SvrelayPublicv2PublicAPIServiceV2GetSkillParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -122649,6 +127587,33 @@ func NewSvrelayPublicv2PublicAPIServiceV2GetSkillRequest(server string, id strin
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.IncludePublished != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "includePublished", *params.IncludePublished, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -126310,6 +131275,53 @@ func NewSvrelayPublicv2PublicAPIServiceV2ListEmailIntakeConfigsRequest(server st
 	return req, nil
 }
 
+// NewSvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsRequest calls the generic SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigs builder with application/json body
+func NewSvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsRequest(server string, teamId string, body SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsRequestWithBody(server, teamId, "application/json", bodyReader)
+}
+
+// NewSvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsRequestWithBody constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigs method, with any body, and a specified content type
+func NewSvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsRequestWithBody(server string, teamId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "team_id", teamId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v2/teams/" + pathParam0 + "/email-intake-configs"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewSvrelayPublicv2PublicAPIServiceV2ListTeamGroupsRequest constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2ListTeamGroups method
 func NewSvrelayPublicv2PublicAPIServiceV2ListTeamGroupsRequest(server string, teamId string, params *SvrelayPublicv2PublicAPIServiceV2ListTeamGroupsParams) (*http.Request, error) {
 	var err error
@@ -127223,6 +132235,18 @@ func NewSvrelayPublicv2PublicAPIServiceV2ListJourneys2Request(server string, tea
 		if params.FilterGroupsPredicatesCustomFieldsFiltersFieldKey != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "filterGroups.predicates.customFields.filters.fieldKey", *params.FilterGroupsPredicatesCustomFieldsFiltersFieldKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.FilterGroupsPredicatesCustomFieldsFiltersSourcePath != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "filterGroups.predicates.customFields.filters.sourcePath", *params.FilterGroupsPredicatesCustomFieldsFiltersSourcePath, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -137059,7 +142083,7 @@ func NewSvrelayPublicv2PublicAPIServiceV2DeleteWorkflowRequest(server string, id
 }
 
 // NewSvrelayPublicv2PublicAPIServiceV2GetWorkflowRequest constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2GetWorkflow method
-func NewSvrelayPublicv2PublicAPIServiceV2GetWorkflowRequest(server string, id string) (*http.Request, error) {
+func NewSvrelayPublicv2PublicAPIServiceV2GetWorkflowRequest(server string, id string, params *SvrelayPublicv2PublicAPIServiceV2GetWorkflowParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -137082,6 +142106,33 @@ func NewSvrelayPublicv2PublicAPIServiceV2GetWorkflowRequest(server string, id st
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.IncludePublished != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "includePublished", *params.IncludePublished, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -137531,6 +142582,69 @@ func WithBaseURL(baseURL string) ClientOption {
 
 // ClientWithResponsesInterface is the interface specification for the client with responses above.
 type ClientWithResponsesInterface interface {
+
+	// SvrelayPublicv2PublicAPIServiceV2ListAccessBundlesWithResponse List Access Bundles
+	//
+	// List a workspace's access bundles.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v2/access-bundles (the `SvrelayPublicv2PublicAPIServiceV2ListAccessBundles` operationId).
+	SvrelayPublicv2PublicAPIServiceV2ListAccessBundlesWithResponse(ctx context.Context, params *SvrelayPublicv2PublicAPIServiceV2ListAccessBundlesParams, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2ListAccessBundlesResponse, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2CreateAccessBundleWithBodyWithResponse Create Access Bundle
+	//
+	// Create an access bundle: a set of roles requested, approved and granted together under one access policy.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v2/access-bundles (the `SvrelayPublicv2PublicAPIServiceV2CreateAccessBundle` operationId).
+	SvrelayPublicv2PublicAPIServiceV2CreateAccessBundleWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2CreateAccessBundleResponse, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2CreateAccessBundleWithResponse Create Access Bundle
+	//
+	// Create an access bundle: a set of roles requested, approved and granted together under one access policy.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v2/access-bundles (the `SvrelayPublicv2PublicAPIServiceV2CreateAccessBundle` operationId).
+	SvrelayPublicv2PublicAPIServiceV2CreateAccessBundleWithResponse(ctx context.Context, body SvrelayPublicv2PublicAPIServiceV2CreateAccessBundleJSONRequestBody, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2CreateAccessBundleResponse, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2DeleteAccessBundleWithResponse Delete Access Bundle
+	//
+	// Delete an access bundle.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /v2/access-bundles/{id} (the `SvrelayPublicv2PublicAPIServiceV2DeleteAccessBundle` operationId).
+	SvrelayPublicv2PublicAPIServiceV2DeleteAccessBundleWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2DeleteAccessBundleResponse, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2GetAccessBundleWithResponse Get Access Bundle
+	//
+	// Get an access bundle by ID, including the roles it grants.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v2/access-bundles/{id} (the `SvrelayPublicv2PublicAPIServiceV2GetAccessBundle` operationId).
+	SvrelayPublicv2PublicAPIServiceV2GetAccessBundleWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2GetAccessBundleResponse, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleWithBodyWithResponse Update Access Bundle
+	//
+	// Update an access bundle. Omitted fields are left unchanged; a present role list replaces the members.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v2/access-bundles/{id} (the `SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundle` operationId).
+	SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleResponse, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleWithResponse Update Access Bundle
+	//
+	// Update an access bundle. Omitted fields are left unchanged; a present role list replaces the members.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v2/access-bundles/{id} (the `SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundle` operationId).
+	SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleWithResponse(ctx context.Context, id string, body SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleJSONRequestBody, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleResponse, error)
 
 	// SvrelayPublicv2PublicAPIServiceV2SearchAccessMembershipsWithBodyWithResponse Search Access Memberships
 	//
@@ -138081,6 +143195,24 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /v2/alert-groups/{group_id}/alerts (the `SvrelayPublicv2PublicAPIServiceV2ListAlertGroupAlerts` operationId).
 	SvrelayPublicv2PublicAPIServiceV2ListAlertGroupAlertsWithResponse(ctx context.Context, groupId string, params *SvrelayPublicv2PublicAPIServiceV2ListAlertGroupAlertsParams, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2ListAlertGroupAlertsResponse, error)
 
+	// SvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutionsWithResponse List Alert Group Past Resolutions
+	//
+	// List the notes operators recorded when resolving earlier alerts on the primary CI of one alert group. Empty when the group has no primary CI.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v2/alert-groups/{group_id}/past-resolutions (the `SvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutions` operationId).
+	SvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutionsWithResponse(ctx context.Context, groupId string, params *SvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutionsParams, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutionsResponse, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidentsWithResponse List Alert Group Similar Incidents
+	//
+	// List up to five resolved alert groups on the same team that share CIs or checks with one alert group, most similar first, with how each was resolved.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v2/alert-groups/{group_id}/similar-incidents (the `SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidents` operationId).
+	SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidentsWithResponse(ctx context.Context, groupId string, params *SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidentsParams, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidentsResponse, error)
+
 	// SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSuspectChangesWithResponse List Alert Group Suspect Changes
 	//
 	// List the deploys and other changes suspected of causing one alert group, highest score first. Each suspect carries a 0-100 score, a likely / possible / low band and a one-line reason built from its CI distance to the alerting CIs, how long before the first alert it happened and its kind. The score is a starting hypothesis to confirm or refute, not a verdict.
@@ -138412,7 +143544,7 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v2/app-resource-roles/{id} (the `SvrelayPublicv2PublicAPIServiceV2GetAppResourceRole` operationId).
-	SvrelayPublicv2PublicAPIServiceV2GetAppResourceRoleWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2GetAppResourceRoleResponse, error)
+	SvrelayPublicv2PublicAPIServiceV2GetAppResourceRoleWithResponse(ctx context.Context, id string, params *SvrelayPublicv2PublicAPIServiceV2GetAppResourceRoleParams, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2GetAppResourceRoleResponse, error)
 
 	// SvrelayPublicv2PublicAPIServiceV2UpdateAppResourceRoleWithBodyWithResponse Update App Resource Role
 	//
@@ -138684,6 +143816,24 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PUT /v2/approval-procedures/{id} (the `SvrelayPublicv2PublicAPIServiceV2UpdateApprovalProcedure` operationId).
 	SvrelayPublicv2PublicAPIServiceV2UpdateApprovalProcedureWithResponse(ctx context.Context, id string, body SvrelayPublicv2PublicAPIServiceV2UpdateApprovalProcedureJSONRequestBody, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2UpdateApprovalProcedureResponse, error)
 
+	// SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepWithBodyWithResponse Decide Approval Request Step
+	//
+	// Approve or deny an approval request step on the signed-in user's own approver seat. Requires a user token.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v2/approval-request-step-approvers/{approver_id}/decision (the `SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStep` operationId).
+	SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepWithBodyWithResponse(ctx context.Context, approverId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepResponse, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepWithResponse Decide Approval Request Step
+	//
+	// Approve or deny an approval request step on the signed-in user's own approver seat. Requires a user token.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v2/approval-request-step-approvers/{approver_id}/decision (the `SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStep` operationId).
+	SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepWithResponse(ctx context.Context, approverId string, body SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepJSONRequestBody, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepResponse, error)
+
 	// SvrelayPublicv2PublicAPIServiceV2ListApprovalRequestsWithResponse List Approval Requests
 	//
 	// List all approval requests for a workspace.
@@ -138755,6 +143905,42 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /v2/billing/credit-balance (the `SvrelayPublicv2PublicAPIServiceV2GetCreditBalance` operationId).
 	SvrelayPublicv2PublicAPIServiceV2GetCreditBalanceWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2GetCreditBalanceResponse, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2CreateBotWithBodyWithResponse Create Bot
+	//
+	// Propose a Bot for the user: a dedicated assistant with its own name, avatar, memory and Slack or Teams presence, which the user owns and can share. Offer it when the user describes a recurring job or a use case a team would message a dedicated assistant about (for example "I can build a dedicated Bot for this"). Give a short name and a one-sentence purpose. Before calling, ask whether they want a particular avatar and set avatar from their answer; when they have no preference, leave avatar out and Serval picks one. This does not create the Bot: Serval posts a card in the conversation where the user clicks Create Bot, and only that click creates it. Tell the user once where the card waits, as next_step says, then end your turn; their answer wakes you with the Bot's page, which you send as a link so they can connect it to Slack or Teams, share it, or change its avatar. Works from the user's own Personal Agent thread, where the user becomes its owner, and from a Bot, where the person whose message the Bot is answering becomes its owner.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v2/bots (the `SvrelayPublicv2PublicAPIServiceV2CreateBot` operationId).
+	SvrelayPublicv2PublicAPIServiceV2CreateBotWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2CreateBotResponse, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2CreateBotWithResponse Create Bot
+	//
+	// Propose a Bot for the user: a dedicated assistant with its own name, avatar, memory and Slack or Teams presence, which the user owns and can share. Offer it when the user describes a recurring job or a use case a team would message a dedicated assistant about (for example "I can build a dedicated Bot for this"). Give a short name and a one-sentence purpose. Before calling, ask whether they want a particular avatar and set avatar from their answer; when they have no preference, leave avatar out and Serval picks one. This does not create the Bot: Serval posts a card in the conversation where the user clicks Create Bot, and only that click creates it. Tell the user once where the card waits, as next_step says, then end your turn; their answer wakes you with the Bot's page, which you send as a link so they can connect it to Slack or Teams, share it, or change its avatar. Works from the user's own Personal Agent thread, where the user becomes its owner, and from a Bot, where the person whose message the Bot is answering becomes its owner.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v2/bots (the `SvrelayPublicv2PublicAPIServiceV2CreateBot` operationId).
+	SvrelayPublicv2PublicAPIServiceV2CreateBotWithResponse(ctx context.Context, body SvrelayPublicv2PublicAPIServiceV2CreateBotJSONRequestBody, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2CreateBotResponse, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarWithBodyWithResponse Update Bot Avatar
+	//
+	// Change the avatar of a Bot the user manages, for example right after create_bot when the user wants a different picture, or later when they ask. Set avatar to one of the pictures the Serval UI offers, or set image_description to what the user wants the picture to show, in their words, and Serval draws a custom image (this can take up to a minute). Ask the user which they want before calling, and send them the Bot's page link from the response so they can see it. Works from the user's own Personal Agent thread, or from a Bot for the person whose message it is answering.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v2/bots/{bot_id}/avatar (the `SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatar` operationId).
+	SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarWithBodyWithResponse(ctx context.Context, botId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarResponse, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarWithResponse Update Bot Avatar
+	//
+	// Change the avatar of a Bot the user manages, for example right after create_bot when the user wants a different picture, or later when they ask. Set avatar to one of the pictures the Serval UI offers, or set image_description to what the user wants the picture to show, in their words, and Serval draws a custom image (this can take up to a minute). Ask the user which they want before calling, and send them the Bot's page link from the response so they can see it. Works from the user's own Personal Agent thread, or from a Bot for the person whose message it is answering.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v2/bots/{bot_id}/avatar (the `SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatar` operationId).
+	SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarWithResponse(ctx context.Context, botId string, body SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONRequestBody, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarResponse, error)
 
 	// SvrelayPublicv2PublicAPIServiceV2RebaseBranchWithResponse Rebase Branch
 	//
@@ -138900,6 +144086,15 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PUT /v2/change-blackout-schedules/{change_blackout_schedule_id} (the `SvrelayPublicv2PublicAPIServiceV2UpdateChangeBlackoutSchedule` operationId).
 	SvrelayPublicv2PublicAPIServiceV2UpdateChangeBlackoutScheduleWithResponse(ctx context.Context, changeBlackoutScheduleId string, body SvrelayPublicv2PublicAPIServiceV2UpdateChangeBlackoutScheduleJSONRequestBody, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2UpdateChangeBlackoutScheduleResponse, error)
 
+	// SvrelayPublicv2PublicAPIServiceV2SearchChangeEventsWithResponse Search Change Events
+	//
+	// Search a team's recorded changes, such as deploys, config changes and change tickets, newest first. Filter by time range, CI and text in the summary or entity. Defaults to the seven days before until. A text search spans at most 31 days.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v2/change-events (the `SvrelayPublicv2PublicAPIServiceV2SearchChangeEvents` operationId).
+	SvrelayPublicv2PublicAPIServiceV2SearchChangeEventsWithResponse(ctx context.Context, params *SvrelayPublicv2PublicAPIServiceV2SearchChangeEventsParams, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2SearchChangeEventsResponse, error)
+
 	// SvrelayPublicv2PublicAPIServiceV2InstallChangeModelsWithBodyWithResponse Install Change Models
 	//
 	// Install ITIL change models for the workspace.
@@ -138962,6 +144157,24 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /v2/channel-teams (the `SvrelayPublicv2PublicAPIServiceV2ListChannelTeams` operationId).
 	SvrelayPublicv2PublicAPIServiceV2ListChannelTeamsWithResponse(ctx context.Context, params *SvrelayPublicv2PublicAPIServiceV2ListChannelTeamsParams, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2ListChannelTeamsResponse, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestWithBodyWithResponse Decide Confirmation Request
+	//
+	// Confirm or reject a confirmation request addressed to the signed-in user. Requires a user token.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v2/confirmation-requests/{confirmation_request_id}/decision (the `SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequest` operationId).
+	SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestWithBodyWithResponse(ctx context.Context, confirmationRequestId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestResponse, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestWithResponse Decide Confirmation Request
+	//
+	// Confirm or reject a confirmation request addressed to the signed-in user. Requires a user token.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v2/confirmation-requests/{confirmation_request_id}/decision (the `SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequest` operationId).
+	SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestWithResponse(ctx context.Context, confirmationRequestId string, body SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestResponse, error)
 
 	// SvrelayPublicv2PublicAPIServiceV2ListCustomRoles2WithResponse List Custom Roles
 	//
@@ -139415,7 +144628,7 @@ type ClientWithResponsesInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2WipeEntityTableWithBodyWithResponse Wipe Entity Table
 	//
-	// Delete every record in one database table at once, for example to reset a table between test imports. First call it without expected_count: nothing is deleted and matched_count says how many records the table holds. Show that count to the user and get confirmation, then call it again with expected_count set to that count. If the table changed in between, the call fails with FAILED_PRECONDITION and nothing is deleted. Otherwise every record is deleted in one transaction and wiped_count is returned. The audit log gets one table-wiped event, not one event per record. Refused with FAILED_PRECONDITION for tables with workflow rules (use Delete Entities By Filter, or Delete Entities for before-save workflows), tables over 200,000 records or with validation checks on deletes (use Delete Entities By Filter), tables with child tables (empty the child tables first), and callers who may delete only some of the table's records.
+	// Delete every record in one database table, for example to reset a table between test imports. First call it without expected_count: nothing is deleted and matched_count says how many records the table holds. Show that count to the user and get confirmation, then call it again with expected_count set to that count. If the table changed in between, the call fails with FAILED_PRECONDITION and nothing is deleted. Otherwise the wipe starts in the background and schema_migration_id is returned: poll Get Schema Migration with it until its status is completed or failed. That is a read endpoint, so a key that can only write cannot poll. A write that was still in flight when the wipe started can change the count after this call returns; the wipe then ends failed and nothing is deleted. A table of any size can be wiped. Until the wipe ends, every other write to the table is refused. The audit log gets one table-wiped event, not one event per record. Refused with FAILED_PRECONDITION for tables with enabled workflow rules (use Delete Entities By Filter, or Delete Entities for before-save workflows), tables with validation checks on deletes (use Delete Entities By Filter), tables with child tables (empty the child tables first), tables with another change in progress, and callers who may delete only some of the table's records.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -139424,7 +144637,7 @@ type ClientWithResponsesInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2WipeEntityTableWithResponse Wipe Entity Table
 	//
-	// Delete every record in one database table at once, for example to reset a table between test imports. First call it without expected_count: nothing is deleted and matched_count says how many records the table holds. Show that count to the user and get confirmation, then call it again with expected_count set to that count. If the table changed in between, the call fails with FAILED_PRECONDITION and nothing is deleted. Otherwise every record is deleted in one transaction and wiped_count is returned. The audit log gets one table-wiped event, not one event per record. Refused with FAILED_PRECONDITION for tables with workflow rules (use Delete Entities By Filter, or Delete Entities for before-save workflows), tables over 200,000 records or with validation checks on deletes (use Delete Entities By Filter), tables with child tables (empty the child tables first), and callers who may delete only some of the table's records.
+	// Delete every record in one database table, for example to reset a table between test imports. First call it without expected_count: nothing is deleted and matched_count says how many records the table holds. Show that count to the user and get confirmation, then call it again with expected_count set to that count. If the table changed in between, the call fails with FAILED_PRECONDITION and nothing is deleted. Otherwise the wipe starts in the background and schema_migration_id is returned: poll Get Schema Migration with it until its status is completed or failed. That is a read endpoint, so a key that can only write cannot poll. A write that was still in flight when the wipe started can change the count after this call returns; the wipe then ends failed and nothing is deleted. A table of any size can be wiped. Until the wipe ends, every other write to the table is refused. The audit log gets one table-wiped event, not one event per record. Refused with FAILED_PRECONDITION for tables with enabled workflow rules (use Delete Entities By Filter, or Delete Entities for before-save workflows), tables with validation checks on deletes (use Delete Entities By Filter), tables with child tables (empty the child tables first), tables with another change in progress, and callers who may delete only some of the table's records.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -139505,7 +144718,7 @@ type ClientWithResponsesInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2ArchiveEntityWithResponse Archive Entity
 	//
-	// Archive an entity, hiding it from active browse while keeping its key reserved so the key cannot be reused. Reversible via Unarchive. Distinct from Delete, which is permanent and frees the key. Archived entities are excluded from Search Entities unless include_archived is set.
+	// Archive an entity. It leaves the active list, its sources stop updating it, and its key can be used by another entity. Reversible via Unarchive. Distinct from Delete, which is permanent. Archived entities are excluded from Search Entities unless include_archived is set.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -139514,7 +144727,7 @@ type ClientWithResponsesInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2UnarchiveEntityWithResponse Unarchive Entity
 	//
-	// Restore an archived entity to active browse. The key was reserved throughout, so this can never collide.
+	// Restore an archived entity to the active list. Fails with already_exists while an active entity holds its key.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -139604,7 +144817,7 @@ type ClientWithResponsesInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2CreateEntityIngestionConfigWithBodyWithResponse Create Entity Ingestion Config
 	//
-	// Create an entity ingestion config that links a workflow to an entity type for periodic data synchronization.
+	// Create an entity ingestion config that links a workflow to an entity type for periodic data synchronization. A workflow can fill several entity types: create one config per entity type, and set record_filter on each to the records it takes.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -139613,7 +144826,7 @@ type ClientWithResponsesInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2CreateEntityIngestionConfigWithResponse Create Entity Ingestion Config
 	//
-	// Create an entity ingestion config that links a workflow to an entity type for periodic data synchronization.
+	// Create an entity ingestion config that links a workflow to an entity type for periodic data synchronization. A workflow can fill several entity types: create one config per entity type, and set record_filter on each to the records it takes.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -139676,7 +144889,7 @@ type ClientWithResponsesInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2GetEntityIngestionConfigSyncStatusWithResponse Get Ingestion Config Sync Status
 	//
-	// Get the sync status for an entity ingestion config, including last sync time, current phase, and data availability flags.
+	// Get the sync status for an entity ingestion config, including last sync time, current phase, and data availability flags. has_published_entities is sampled from the oldest and newest synced records, so false on a config with more than 2,000 of them does not prove that nothing is published; confirm with the item counts of its runs.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -140191,7 +145404,7 @@ type ClientWithResponsesInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2SetFolderItemLocationWithBodyWithResponse Set Folder Item Location
 	//
-	// Set the folder location for a folder item, or move it to the root by leaving folder_id unset. The destination must be in the same workspace and compatible folder tree as the item.
+	// Set the folder location for a folder item, or move it to the root by leaving folder_id unset. The destination must be in the same workspace as the item.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -140200,7 +145413,7 @@ type ClientWithResponsesInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2SetFolderItemLocationWithResponse Set Folder Item Location
 	//
-	// Set the folder location for a folder item, or move it to the root by leaving folder_id unset. The destination must be in the same workspace and compatible folder tree as the item.
+	// Set the folder location for a folder item, or move it to the root by leaving folder_id unset. The destination must be in the same workspace as the item.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -140209,7 +145422,7 @@ type ClientWithResponsesInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2ListFoldersWithResponse List Folders
 	//
-	// List a workspace's folders of a given item_type as a flat list (use parent_folder_id to reconstruct the tree).
+	// List a workspace's folders as a flat list (use parent_folder_id to reconstruct the tree). Every item_type returns the same shared tree.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -140218,7 +145431,7 @@ type ClientWithResponsesInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2CreateFolderWithBodyWithResponse Create Folder
 	//
-	// Create a folder to organize folder items. Set item_type to choose the item type; pass parent_folder_id to nest under an existing folder of the same type.
+	// Create a folder to organize folder items. Set item_type to the section the folder is created from; pass parent_folder_id to nest under any existing folder, since every section shares one tree.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -140227,7 +145440,7 @@ type ClientWithResponsesInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2CreateFolderWithResponse Create Folder
 	//
-	// Create a folder to organize folder items. Set item_type to choose the item type; pass parent_folder_id to nest under an existing folder of the same type.
+	// Create a folder to organize folder items. Set item_type to the section the folder is created from; pass parent_folder_id to nest under any existing folder, since every section shares one tree.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -140358,7 +145571,7 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v2/forms/{id} (the `SvrelayPublicv2PublicAPIServiceV2GetForm` operationId).
-	SvrelayPublicv2PublicAPIServiceV2GetFormWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2GetFormResponse, error)
+	SvrelayPublicv2PublicAPIServiceV2GetFormWithResponse(ctx context.Context, id string, params *SvrelayPublicv2PublicAPIServiceV2GetFormParams, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2GetFormResponse, error)
 
 	// SvrelayPublicv2PublicAPIServiceV2UpdateFormWithBodyWithResponse Update Form
 	//
@@ -140765,6 +145978,24 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /v2/help-agent/simulations/{id} (the `SvrelayPublicv2PublicAPIServiceV2GetHelpAgentSimulation` operationId).
 	SvrelayPublicv2PublicAPIServiceV2GetHelpAgentSimulationWithResponse(ctx context.Context, id string, params *SvrelayPublicv2PublicAPIServiceV2GetHelpAgentSimulationParams, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2GetHelpAgentSimulationResponse, error)
 
+	// SvrelayPublicv2PublicAPIServiceV2CreateHelpRequestWithBodyWithResponse Create Help Request
+	//
+	// File a help request as the signed-in user; the message starts the help agent. Requires a user token.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v2/help-requests (the `SvrelayPublicv2PublicAPIServiceV2CreateHelpRequest` operationId).
+	SvrelayPublicv2PublicAPIServiceV2CreateHelpRequestWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2CreateHelpRequestResponse, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2CreateHelpRequestWithResponse Create Help Request
+	//
+	// File a help request as the signed-in user; the message starts the help agent. Requires a user token.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v2/help-requests (the `SvrelayPublicv2PublicAPIServiceV2CreateHelpRequest` operationId).
+	SvrelayPublicv2PublicAPIServiceV2CreateHelpRequestWithResponse(ctx context.Context, body SvrelayPublicv2PublicAPIServiceV2CreateHelpRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2CreateHelpRequestResponse, error)
+
 	// SvrelayPublicv2PublicAPIServiceV2CreateImprovementRequestWithBodyWithResponse Create Improvement Request
 	//
 	// Ask a team to improve how a recurring need is handled: with a workflow, a Help Desk Skill, a knowledge change, or a mix. The request is attached to a new message on ticket_id, or on a new ticket opened on team_id, whose body is the description. Filing it does not start a help desk agent turn; the team reviews a change drafted for it.
@@ -140791,6 +146022,69 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /v2/improvement-requests/{id} (the `SvrelayPublicv2PublicAPIServiceV2GetImprovementRequest` operationId).
 	SvrelayPublicv2PublicAPIServiceV2GetImprovementRequestWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2GetImprovementRequestResponse, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2ListNotificationsWithResponse List Notifications
+	//
+	// List the signed-in user's Inbox notifications, newest first, with the same visibility as their Inbox. Requires a user token.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v2/inbox/notifications (the `SvrelayPublicv2PublicAPIServiceV2ListNotifications` operationId).
+	SvrelayPublicv2PublicAPIServiceV2ListNotificationsWithResponse(ctx context.Context, params *SvrelayPublicv2PublicAPIServiceV2ListNotificationsParams, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2ListNotificationsResponse, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2GetNotificationWithResponse Get Notification
+	//
+	// Get one of the signed-in user's Inbox notifications. Requires a user token.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v2/inbox/notifications/{notification_id} (the `SvrelayPublicv2PublicAPIServiceV2GetNotification` operationId).
+	SvrelayPublicv2PublicAPIServiceV2GetNotificationWithResponse(ctx context.Context, notificationId string, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2GetNotificationResponse, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2ArchiveNotificationWithResponse Archive Notification
+	//
+	// Archive one of the signed-in user's Inbox notifications. Requires a user token.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v2/inbox/notifications/{notification_id}/archive (the `SvrelayPublicv2PublicAPIServiceV2ArchiveNotification` operationId).
+	SvrelayPublicv2PublicAPIServiceV2ArchiveNotificationWithResponse(ctx context.Context, notificationId string, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2ArchiveNotificationResponse, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2MarkNotificationReadWithResponse Mark Notification Read
+	//
+	// Mark one of the signed-in user's Inbox notifications as read. Requires a user token.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v2/inbox/notifications/{notification_id}/read (the `SvrelayPublicv2PublicAPIServiceV2MarkNotificationRead` operationId).
+	SvrelayPublicv2PublicAPIServiceV2MarkNotificationReadWithResponse(ctx context.Context, notificationId string, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2MarkNotificationReadResponse, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeWithBodyWithResponse Set Notification Snooze
+	//
+	// Snooze one of the signed-in user's Inbox notifications until snoozed_until, or return it now when snoozed_until is omitted. Requires a user token.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v2/inbox/notifications/{notification_id}/snooze (the `SvrelayPublicv2PublicAPIServiceV2SetNotificationSnooze` operationId).
+	SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeWithBodyWithResponse(ctx context.Context, notificationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeResponse, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeWithResponse Set Notification Snooze
+	//
+	// Snooze one of the signed-in user's Inbox notifications until snoozed_until, or return it now when snoozed_until is omitted. Requires a user token.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v2/inbox/notifications/{notification_id}/snooze (the `SvrelayPublicv2PublicAPIServiceV2SetNotificationSnooze` operationId).
+	SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeWithResponse(ctx context.Context, notificationId string, body SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeJSONRequestBody, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeResponse, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2UnarchiveNotificationWithResponse Unarchive Notification
+	//
+	// Unarchive one of the signed-in user's Inbox notifications. Requires a user token.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v2/inbox/notifications/{notification_id}/unarchive (the `SvrelayPublicv2PublicAPIServiceV2UnarchiveNotification` operationId).
+	SvrelayPublicv2PublicAPIServiceV2UnarchiveNotificationWithResponse(ctx context.Context, notificationId string, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2UnarchiveNotificationResponse, error)
 
 	// SvrelayPublicv2PublicAPIServiceV2GetJourneyWithResponse Get Journey
 	//
@@ -141116,6 +146410,51 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /v2/me (the `SvrelayPublicv2PublicAPIServiceV2GetCurrentUser` operationId).
 	SvrelayPublicv2PublicAPIServiceV2GetCurrentUserWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2GetCurrentUserResponse, error)
 
+	// SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogCategoriesWithResponse List Viewer Catalog Categories
+	//
+	// List the organization catalog categories shown to the signed-in user. Requires a user token.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v2/me/catalog-categories (the `SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogCategories` operationId).
+	SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogCategoriesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogCategoriesResponse, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogWorkspacesWithResponse List Viewer Catalog Workspaces
+	//
+	// List the workspaces whose catalog the help portal shows the signed-in user. Requires a user token.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v2/me/catalog-workspaces (the `SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogWorkspaces` operationId).
+	SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogWorkspacesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogWorkspacesResponse, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2GetViewerPortalSettingsWithResponse Get Viewer Portal Settings
+	//
+	// Get the help portal quick links and published announcement the signed-in user sees. Requires a user token.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v2/me/portal-settings (the `SvrelayPublicv2PublicAPIServiceV2GetViewerPortalSettings` operationId).
+	SvrelayPublicv2PublicAPIServiceV2GetViewerPortalSettingsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2GetViewerPortalSettingsResponse, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItemsWithResponse List Viewer Service Catalog Items
+	//
+	// List the service catalog items the signed-in user can request. Requires a user token.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v2/me/service-catalog-items (the `SvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItems` operationId).
+	SvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItemsWithResponse(ctx context.Context, params *SvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItemsParams, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItemsResponse, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2ListViewerTicketsWithResponse List Viewer Tickets
+	//
+	// List the tickets the signed-in user requested. Requires a user token.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v2/me/tickets (the `SvrelayPublicv2PublicAPIServiceV2ListViewerTickets` operationId).
+	SvrelayPublicv2PublicAPIServiceV2ListViewerTicketsWithResponse(ctx context.Context, params *SvrelayPublicv2PublicAPIServiceV2ListViewerTicketsParams, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2ListViewerTicketsResponse, error)
+
 	// SvrelayPublicv2PublicAPIServiceV2DeleteOneTimeWindowWithResponse Delete One-Time Window
 	//
 	// Delete a one-time window.
@@ -141223,6 +146562,24 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /v2/personal-agent/approval-policy (the `SvrelayPublicv2PublicAPIServiceV2GetPersonalAgentApprovalPolicy` operationId).
 	SvrelayPublicv2PublicAPIServiceV2GetPersonalAgentApprovalPolicyWithResponse(ctx context.Context, params *SvrelayPublicv2PublicAPIServiceV2GetPersonalAgentApprovalPolicyParams, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2GetPersonalAgentApprovalPolicyResponse, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2StartPersonalConversationWithBodyWithResponse Start Personal Conversation
+	//
+	// Open a Personal Agent conversation for the signed-in user. Requires a user token.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v2/personal-agent/conversations (the `SvrelayPublicv2PublicAPIServiceV2StartPersonalConversation` operationId).
+	SvrelayPublicv2PublicAPIServiceV2StartPersonalConversationWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2StartPersonalConversationResponse, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2StartPersonalConversationWithResponse Start Personal Conversation
+	//
+	// Open a Personal Agent conversation for the signed-in user. Requires a user token.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v2/personal-agent/conversations (the `SvrelayPublicv2PublicAPIServiceV2StartPersonalConversation` operationId).
+	SvrelayPublicv2PublicAPIServiceV2StartPersonalConversationWithResponse(ctx context.Context, body SvrelayPublicv2PublicAPIServiceV2StartPersonalConversationJSONRequestBody, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2StartPersonalConversationResponse, error)
 
 	// SvrelayPublicv2PublicAPIServiceV2SetPersonalAgentDmRepliesWithBodyWithResponse Set Personal Agent DM Replies
 	//
@@ -142414,7 +147771,7 @@ type ClientWithResponsesInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2CancelSchemaMigrationWithResponse Cancel Schema Migration
 	//
-	// Cancel a still-pending schema migration. Once the worker has started applying it, the request fails with FailedPrecondition.
+	// Cancel a still-pending schema migration. Once the worker has started applying it, the request fails with FailedPrecondition. A table wipe cannot be cancelled: the request fails the same way.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -142482,7 +147839,7 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v2/skills/{id} (the `SvrelayPublicv2PublicAPIServiceV2GetSkill` operationId).
-	SvrelayPublicv2PublicAPIServiceV2GetSkillWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2GetSkillResponse, error)
+	SvrelayPublicv2PublicAPIServiceV2GetSkillWithResponse(ctx context.Context, id string, params *SvrelayPublicv2PublicAPIServiceV2GetSkillParams, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2GetSkillResponse, error)
 
 	// SvrelayPublicv2PublicAPIServiceV2UpdateSkillWithBodyWithResponse Update Skill
 	//
@@ -143260,7 +148617,7 @@ type ClientWithResponsesInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2ListCatalogCategoriesWithResponse List Catalog Categories
 	//
-	// Catalyst in the organization workspace only; pass that workspace's ID as team_id. The organization-wide categories that group every workspace's service catalog, in display order, each with the workflow, form, app and knowledge item IDs filed under it. An item in no category shows under Other. Refuses API keys and sessions a person signed in to directly.
+	// Catalyst in the organization workspace only; team_id is required but ignored. The organization-wide categories that group every workspace's service catalog, in display order, each with the workflow, form, app and knowledge item IDs filed under it. An item in no category shows under Other. Refuses API keys and sessions a person signed in to directly.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -143269,7 +148626,7 @@ type ClientWithResponsesInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2CreateCatalogCategoryWithBodyWithResponse Create Catalog Category
 	//
-	// Catalyst in the organization workspace only; pass that workspace's ID as team_id. Creates an empty catalog category; names are unique in the organization. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
+	// Catalyst in the organization workspace only; team_id is required but ignored. Creates an empty catalog category; names are unique in the organization. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -143278,7 +148635,7 @@ type ClientWithResponsesInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2CreateCatalogCategoryWithResponse Create Catalog Category
 	//
-	// Catalyst in the organization workspace only; pass that workspace's ID as team_id. Creates an empty catalog category; names are unique in the organization. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
+	// Catalyst in the organization workspace only; team_id is required but ignored. Creates an empty catalog category; names are unique in the organization. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -143287,7 +148644,7 @@ type ClientWithResponsesInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2DeleteCatalogCategoryWithResponse Delete Catalog Category
 	//
-	// Catalyst in the organization workspace only; pass that workspace's ID as team_id. Deletes a catalog category; its items move to Other, and the response counts them. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Include how many items the category holds. Refuses API keys and sessions a person signed in to directly.
+	// Catalyst in the organization workspace only; team_id is required but ignored. Deletes a catalog category; its items move to Other, and the response counts them. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Include how many items the category holds. Refuses API keys and sessions a person signed in to directly.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -143296,7 +148653,7 @@ type ClientWithResponsesInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2UpdateCatalogCategoryWithBodyWithResponse Update Catalog Category
 	//
-	// Catalyst in the organization workspace only; pass that workspace's ID as team_id. Renames a catalog category or moves it with sort_position. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
+	// Catalyst in the organization workspace only; team_id is required but ignored. Renames a catalog category or moves it with sort_position. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -143305,7 +148662,7 @@ type ClientWithResponsesInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2UpdateCatalogCategoryWithResponse Update Catalog Category
 	//
-	// Catalyst in the organization workspace only; pass that workspace's ID as team_id. Renames a catalog category or moves it with sort_position. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
+	// Catalyst in the organization workspace only; team_id is required but ignored. Renames a catalog category or moves it with sort_position. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -143314,7 +148671,7 @@ type ClientWithResponsesInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2SetCatalogItemsCategoryWithBodyWithResponse Set Catalog Items Category
 	//
-	// Catalyst in the organization workspace only; pass that workspace's ID as team_id. Files up to 100 workflows and forms under one catalog category in one change, moving each out of any other category; every catalog lists a category's items alphabetically, so don't describe where in the category they land; without category_id it takes them out of their categories. Use the IDs list_workflows returns, and ask the user for a form's ID; if two items share a name, ask the user which one. All items land or none do. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
+	// Catalyst in the organization workspace only; team_id is required but ignored. Files up to 100 workflows and forms under one catalog category in one change, moving each out of any other category; every catalog lists a category's items alphabetically, so don't describe where in the category they land; without category_id it takes them out of their categories. Use the IDs list_workflows returns, and ask the user for a form's ID; if two items share a name, ask the user which one. All items land or none do. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -143323,7 +148680,7 @@ type ClientWithResponsesInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2SetCatalogItemsCategoryWithResponse Set Catalog Items Category
 	//
-	// Catalyst in the organization workspace only; pass that workspace's ID as team_id. Files up to 100 workflows and forms under one catalog category in one change, moving each out of any other category; every catalog lists a category's items alphabetically, so don't describe where in the category they land; without category_id it takes them out of their categories. Use the IDs list_workflows returns, and ask the user for a form's ID; if two items share a name, ask the user which one. All items land or none do. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
+	// Catalyst in the organization workspace only; team_id is required but ignored. Files up to 100 workflows and forms under one catalog category in one change, moving each out of any other category; every catalog lists a category's items alphabetically, so don't describe where in the category they land; without category_id it takes them out of their categories. Use the IDs list_workflows returns, and ask the user for a form's ID; if two items share a name, ask the user which one. All items land or none do. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -143419,6 +148776,24 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /v2/teams/{team_id}/email-intake-configs (the `SvrelayPublicv2PublicAPIServiceV2ListEmailIntakeConfigs` operationId).
 	SvrelayPublicv2PublicAPIServiceV2ListEmailIntakeConfigsWithResponse(ctx context.Context, teamId string, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2ListEmailIntakeConfigsResponse, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsWithBodyWithResponse Update Email Intake Configs
+	//
+	// Change settings on one, several (config_ids, at most 500) or all (all_configs) of a team's email intake addresses in one transaction. Only the patch fields you set change; list fields replace the whole list. Every targeted address must belong to the team or nothing is written. Run with dry_run first to get each address's before and after values and a preview_token, then apply with expected_preview_token so the update fails if any address changed since the preview. A domain_whitelist or blocked_sender_emails write without dry_run must carry expected_preview_token. Without a token, the server previews and applies in two transactions, so an edit that lands between them fails the update as changed since the preview. A non-empty custom_from_address can only be set on one address at a time. Requires email-intake:write for scoped API keys.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v2/teams/{team_id}/email-intake-configs (the `SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigs` operationId).
+	SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsWithBodyWithResponse(ctx context.Context, teamId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsResponse, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsWithResponse Update Email Intake Configs
+	//
+	// Change settings on one, several (config_ids, at most 500) or all (all_configs) of a team's email intake addresses in one transaction. Only the patch fields you set change; list fields replace the whole list. Every targeted address must belong to the team or nothing is written. Run with dry_run first to get each address's before and after values and a preview_token, then apply with expected_preview_token so the update fails if any address changed since the preview. A domain_whitelist or blocked_sender_emails write without dry_run must carry expected_preview_token. Without a token, the server previews and applies in two transactions, so an edit that lands between them fails the update as changed since the preview. A non-empty custom_from_address can only be set on one address at a time. Requires email-intake:write for scoped API keys.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v2/teams/{team_id}/email-intake-configs (the `SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigs` operationId).
+	SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsWithResponse(ctx context.Context, teamId string, body SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsJSONRequestBody, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsResponse, error)
 
 	// SvrelayPublicv2PublicAPIServiceV2ListTeamGroupsWithResponse List Workspace Groups
 	//
@@ -145955,7 +151330,7 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v2/workflows/{id} (the `SvrelayPublicv2PublicAPIServiceV2GetWorkflow` operationId).
-	SvrelayPublicv2PublicAPIServiceV2GetWorkflowWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2GetWorkflowResponse, error)
+	SvrelayPublicv2PublicAPIServiceV2GetWorkflowWithResponse(ctx context.Context, id string, params *SvrelayPublicv2PublicAPIServiceV2GetWorkflowParams, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2GetWorkflowResponse, error)
 
 	// SvrelayPublicv2PublicAPIServiceV2UpdateWorkflowWithBodyWithResponse Update Workflow
 	//
@@ -146064,6 +151439,211 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /v2/workflows/{workflow_id}/versions (the `SvrelayPublicv2PublicAPIServiceV2ListWorkflowVersions` operationId).
 	SvrelayPublicv2PublicAPIServiceV2ListWorkflowVersionsWithResponse(ctx context.Context, workflowId string, params *SvrelayPublicv2PublicAPIServiceV2ListWorkflowVersionsParams, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2ListWorkflowVersionsResponse, error)
+}
+
+type SvrelayPublicv2PublicAPIServiceV2ListAccessBundlesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SvflowPublicapiListAccessBundlesResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SvrelayPublicv2PublicAPIServiceV2ListAccessBundlesResponse) GetJSON200() *SvflowPublicapiListAccessBundlesResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r SvrelayPublicv2PublicAPIServiceV2ListAccessBundlesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SvrelayPublicv2PublicAPIServiceV2ListAccessBundlesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SvrelayPublicv2PublicAPIServiceV2ListAccessBundlesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SvrelayPublicv2PublicAPIServiceV2ListAccessBundlesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SvrelayPublicv2PublicAPIServiceV2CreateAccessBundleResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SvflowPublicapiCreateAccessBundleResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SvrelayPublicv2PublicAPIServiceV2CreateAccessBundleResponse) GetJSON200() *SvflowPublicapiCreateAccessBundleResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r SvrelayPublicv2PublicAPIServiceV2CreateAccessBundleResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SvrelayPublicv2PublicAPIServiceV2CreateAccessBundleResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SvrelayPublicv2PublicAPIServiceV2CreateAccessBundleResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SvrelayPublicv2PublicAPIServiceV2CreateAccessBundleResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SvrelayPublicv2PublicAPIServiceV2DeleteAccessBundleResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SvflowPublicapiDeleteAccessBundleResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SvrelayPublicv2PublicAPIServiceV2DeleteAccessBundleResponse) GetJSON200() *SvflowPublicapiDeleteAccessBundleResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r SvrelayPublicv2PublicAPIServiceV2DeleteAccessBundleResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SvrelayPublicv2PublicAPIServiceV2DeleteAccessBundleResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SvrelayPublicv2PublicAPIServiceV2DeleteAccessBundleResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SvrelayPublicv2PublicAPIServiceV2DeleteAccessBundleResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SvrelayPublicv2PublicAPIServiceV2GetAccessBundleResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SvflowPublicapiGetAccessBundleResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SvrelayPublicv2PublicAPIServiceV2GetAccessBundleResponse) GetJSON200() *SvflowPublicapiGetAccessBundleResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r SvrelayPublicv2PublicAPIServiceV2GetAccessBundleResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SvrelayPublicv2PublicAPIServiceV2GetAccessBundleResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SvrelayPublicv2PublicAPIServiceV2GetAccessBundleResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SvrelayPublicv2PublicAPIServiceV2GetAccessBundleResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SvflowPublicapiUpdateAccessBundleResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleResponse) GetJSON200() *SvflowPublicapiUpdateAccessBundleResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
 }
 
 type SvrelayPublicv2PublicAPIServiceV2SearchAccessMembershipsResponse struct {
@@ -147864,6 +153444,88 @@ func (r SvrelayPublicv2PublicAPIServiceV2ListAlertGroupAlertsResponse) StatusCod
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r SvrelayPublicv2PublicAPIServiceV2ListAlertGroupAlertsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutionsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SveventPublicapiListAlertGroupPastResolutionsResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutionsResponse) GetJSON200() *SveventPublicapiListAlertGroupPastResolutionsResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r SvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutionsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutionsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutionsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutionsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidentsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SveventPublicapiListAlertGroupSimilarIncidentsResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidentsResponse) GetJSON200() *SveventPublicapiListAlertGroupSimilarIncidentsResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidentsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidentsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidentsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidentsResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -149797,6 +155459,47 @@ func (r SvrelayPublicv2PublicAPIServiceV2UpdateApprovalProcedureResponse) Conten
 	return ""
 }
 
+type SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SvflowPublicapiDecideApprovalRequestStepResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepResponse) GetJSON200() *SvflowPublicapiDecideApprovalRequestStepResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type SvrelayPublicv2PublicAPIServiceV2ListApprovalRequestsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -150078,6 +155781,88 @@ func (r SvrelayPublicv2PublicAPIServiceV2GetCreditBalanceResponse) StatusCode() 
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r SvrelayPublicv2PublicAPIServiceV2GetCreditBalanceResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SvrelayPublicv2PublicAPIServiceV2CreateBotResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SvmetaPublicapiCreateBotResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SvrelayPublicv2PublicAPIServiceV2CreateBotResponse) GetJSON200() *SvmetaPublicapiCreateBotResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r SvrelayPublicv2PublicAPIServiceV2CreateBotResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SvrelayPublicv2PublicAPIServiceV2CreateBotResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SvrelayPublicv2PublicAPIServiceV2CreateBotResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SvrelayPublicv2PublicAPIServiceV2CreateBotResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SvmetaPublicapiUpdateBotAvatarResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarResponse) GetJSON200() *SvmetaPublicapiUpdateBotAvatarResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -150576,6 +156361,47 @@ func (r SvrelayPublicv2PublicAPIServiceV2UpdateChangeBlackoutScheduleResponse) C
 	return ""
 }
 
+type SvrelayPublicv2PublicAPIServiceV2SearchChangeEventsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SveventPublicapiSearchChangeEventsResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SvrelayPublicv2PublicAPIServiceV2SearchChangeEventsResponse) GetJSON200() *SveventPublicapiSearchChangeEventsResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r SvrelayPublicv2PublicAPIServiceV2SearchChangeEventsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SvrelayPublicv2PublicAPIServiceV2SearchChangeEventsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SvrelayPublicv2PublicAPIServiceV2SearchChangeEventsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SvrelayPublicv2PublicAPIServiceV2SearchChangeEventsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type SvrelayPublicv2PublicAPIServiceV2InstallChangeModelsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -150734,6 +156560,47 @@ func (r SvrelayPublicv2PublicAPIServiceV2ListChannelTeamsResponse) StatusCode() 
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r SvrelayPublicv2PublicAPIServiceV2ListChannelTeamsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SvflowPublicapiDecideConfirmationRequestResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestResponse) GetJSON200() *SvflowPublicapiDecideConfirmationRequestResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -156562,6 +162429,47 @@ func (r SvrelayPublicv2PublicAPIServiceV2GetHelpAgentSimulationResponse) Content
 	return ""
 }
 
+type SvrelayPublicv2PublicAPIServiceV2CreateHelpRequestResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SvhelpPublicapiCreateHelpRequestResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SvrelayPublicv2PublicAPIServiceV2CreateHelpRequestResponse) GetJSON200() *SvhelpPublicapiCreateHelpRequestResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r SvrelayPublicv2PublicAPIServiceV2CreateHelpRequestResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SvrelayPublicv2PublicAPIServiceV2CreateHelpRequestResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SvrelayPublicv2PublicAPIServiceV2CreateHelpRequestResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SvrelayPublicv2PublicAPIServiceV2CreateHelpRequestResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type SvrelayPublicv2PublicAPIServiceV2CreateImprovementRequestResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -156638,6 +162546,252 @@ func (r SvrelayPublicv2PublicAPIServiceV2GetImprovementRequestResponse) StatusCo
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r SvrelayPublicv2PublicAPIServiceV2GetImprovementRequestResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SvrelayPublicv2PublicAPIServiceV2ListNotificationsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SvinboxPublicapiListNotificationsResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SvrelayPublicv2PublicAPIServiceV2ListNotificationsResponse) GetJSON200() *SvinboxPublicapiListNotificationsResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r SvrelayPublicv2PublicAPIServiceV2ListNotificationsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SvrelayPublicv2PublicAPIServiceV2ListNotificationsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SvrelayPublicv2PublicAPIServiceV2ListNotificationsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SvrelayPublicv2PublicAPIServiceV2ListNotificationsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SvrelayPublicv2PublicAPIServiceV2GetNotificationResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SvinboxPublicapiGetNotificationResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SvrelayPublicv2PublicAPIServiceV2GetNotificationResponse) GetJSON200() *SvinboxPublicapiGetNotificationResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r SvrelayPublicv2PublicAPIServiceV2GetNotificationResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SvrelayPublicv2PublicAPIServiceV2GetNotificationResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SvrelayPublicv2PublicAPIServiceV2GetNotificationResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SvrelayPublicv2PublicAPIServiceV2GetNotificationResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SvrelayPublicv2PublicAPIServiceV2ArchiveNotificationResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SvinboxPublicapiArchiveNotificationResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SvrelayPublicv2PublicAPIServiceV2ArchiveNotificationResponse) GetJSON200() *SvinboxPublicapiArchiveNotificationResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r SvrelayPublicv2PublicAPIServiceV2ArchiveNotificationResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SvrelayPublicv2PublicAPIServiceV2ArchiveNotificationResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SvrelayPublicv2PublicAPIServiceV2ArchiveNotificationResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SvrelayPublicv2PublicAPIServiceV2ArchiveNotificationResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SvrelayPublicv2PublicAPIServiceV2MarkNotificationReadResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SvinboxPublicapiMarkNotificationReadResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SvrelayPublicv2PublicAPIServiceV2MarkNotificationReadResponse) GetJSON200() *SvinboxPublicapiMarkNotificationReadResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r SvrelayPublicv2PublicAPIServiceV2MarkNotificationReadResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SvrelayPublicv2PublicAPIServiceV2MarkNotificationReadResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SvrelayPublicv2PublicAPIServiceV2MarkNotificationReadResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SvrelayPublicv2PublicAPIServiceV2MarkNotificationReadResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SvinboxPublicapiSetNotificationSnoozeResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeResponse) GetJSON200() *SvinboxPublicapiSetNotificationSnoozeResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SvrelayPublicv2PublicAPIServiceV2UnarchiveNotificationResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SvinboxPublicapiUnarchiveNotificationResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SvrelayPublicv2PublicAPIServiceV2UnarchiveNotificationResponse) GetJSON200() *SvinboxPublicapiUnarchiveNotificationResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r SvrelayPublicv2PublicAPIServiceV2UnarchiveNotificationResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SvrelayPublicv2PublicAPIServiceV2UnarchiveNotificationResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SvrelayPublicv2PublicAPIServiceV2UnarchiveNotificationResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SvrelayPublicv2PublicAPIServiceV2UnarchiveNotificationResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -157751,6 +163905,211 @@ func (r SvrelayPublicv2PublicAPIServiceV2GetCurrentUserResponse) ContentType() s
 	return ""
 }
 
+type SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogCategoriesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SvhelpPublicapiListViewerCatalogCategoriesResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogCategoriesResponse) GetJSON200() *SvhelpPublicapiListViewerCatalogCategoriesResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogCategoriesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogCategoriesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogCategoriesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogCategoriesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogWorkspacesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SvhelpPublicapiListViewerCatalogWorkspacesResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogWorkspacesResponse) GetJSON200() *SvhelpPublicapiListViewerCatalogWorkspacesResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogWorkspacesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogWorkspacesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogWorkspacesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogWorkspacesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SvrelayPublicv2PublicAPIServiceV2GetViewerPortalSettingsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SvhelpPublicapiGetViewerPortalSettingsResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SvrelayPublicv2PublicAPIServiceV2GetViewerPortalSettingsResponse) GetJSON200() *SvhelpPublicapiGetViewerPortalSettingsResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r SvrelayPublicv2PublicAPIServiceV2GetViewerPortalSettingsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SvrelayPublicv2PublicAPIServiceV2GetViewerPortalSettingsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SvrelayPublicv2PublicAPIServiceV2GetViewerPortalSettingsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SvrelayPublicv2PublicAPIServiceV2GetViewerPortalSettingsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItemsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SvflowPublicapiListViewerServiceCatalogItemsResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItemsResponse) GetJSON200() *SvflowPublicapiListViewerServiceCatalogItemsResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r SvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItemsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItemsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItemsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItemsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SvrelayPublicv2PublicAPIServiceV2ListViewerTicketsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SvhelpPublicapiListViewerTicketsResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SvrelayPublicv2PublicAPIServiceV2ListViewerTicketsResponse) GetJSON200() *SvhelpPublicapiListViewerTicketsResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r SvrelayPublicv2PublicAPIServiceV2ListViewerTicketsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SvrelayPublicv2PublicAPIServiceV2ListViewerTicketsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SvrelayPublicv2PublicAPIServiceV2ListViewerTicketsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SvrelayPublicv2PublicAPIServiceV2ListViewerTicketsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type SvrelayPublicv2PublicAPIServiceV2DeleteOneTimeWindowResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -158114,6 +164473,47 @@ func (r SvrelayPublicv2PublicAPIServiceV2GetPersonalAgentApprovalPolicyResponse)
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r SvrelayPublicv2PublicAPIServiceV2GetPersonalAgentApprovalPolicyResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SvrelayPublicv2PublicAPIServiceV2StartPersonalConversationResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SvhelpPublicapiStartPersonalConversationResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SvrelayPublicv2PublicAPIServiceV2StartPersonalConversationResponse) GetJSON200() *SvhelpPublicapiStartPersonalConversationResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r SvrelayPublicv2PublicAPIServiceV2StartPersonalConversationResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SvrelayPublicv2PublicAPIServiceV2StartPersonalConversationResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SvrelayPublicv2PublicAPIServiceV2StartPersonalConversationResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SvrelayPublicv2PublicAPIServiceV2StartPersonalConversationResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -165002,6 +171402,47 @@ func (r SvrelayPublicv2PublicAPIServiceV2ListEmailIntakeConfigsResponse) StatusC
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r SvrelayPublicv2PublicAPIServiceV2ListEmailIntakeConfigsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SvhelpPublicapiUpdateEmailIntakeConfigsResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsResponse) GetJSON200() *SvhelpPublicapiUpdateEmailIntakeConfigsResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -173184,6 +179625,111 @@ func (r SvrelayPublicv2PublicAPIServiceV2ListWorkflowVersionsResponse) ContentTy
 	return ""
 }
 
+// SvrelayPublicv2PublicAPIServiceV2ListAccessBundlesWithResponse List Access Bundles
+//
+// List a workspace's access bundles.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v2/access-bundles (the `SvrelayPublicv2PublicAPIServiceV2ListAccessBundles` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2ListAccessBundlesWithResponse(ctx context.Context, params *SvrelayPublicv2PublicAPIServiceV2ListAccessBundlesParams, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2ListAccessBundlesResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2ListAccessBundles(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2ListAccessBundlesResponse(rsp)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2CreateAccessBundleWithBodyWithResponse Create Access Bundle
+//
+// Create an access bundle: a set of roles requested, approved and granted together under one access policy.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v2/access-bundles (the `SvrelayPublicv2PublicAPIServiceV2CreateAccessBundle` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2CreateAccessBundleWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2CreateAccessBundleResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2CreateAccessBundleWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2CreateAccessBundleResponse(rsp)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2CreateAccessBundleWithResponse Create Access Bundle
+//
+// Create an access bundle: a set of roles requested, approved and granted together under one access policy.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v2/access-bundles (the `SvrelayPublicv2PublicAPIServiceV2CreateAccessBundle` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2CreateAccessBundleWithResponse(ctx context.Context, body SvrelayPublicv2PublicAPIServiceV2CreateAccessBundleJSONRequestBody, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2CreateAccessBundleResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2CreateAccessBundle(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2CreateAccessBundleResponse(rsp)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2DeleteAccessBundleWithResponse Delete Access Bundle
+//
+// Delete an access bundle.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /v2/access-bundles/{id} (the `SvrelayPublicv2PublicAPIServiceV2DeleteAccessBundle` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2DeleteAccessBundleWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2DeleteAccessBundleResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2DeleteAccessBundle(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2DeleteAccessBundleResponse(rsp)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2GetAccessBundleWithResponse Get Access Bundle
+//
+// Get an access bundle by ID, including the roles it grants.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v2/access-bundles/{id} (the `SvrelayPublicv2PublicAPIServiceV2GetAccessBundle` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2GetAccessBundleWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2GetAccessBundleResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2GetAccessBundle(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2GetAccessBundleResponse(rsp)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleWithBodyWithResponse Update Access Bundle
+//
+// Update an access bundle. Omitted fields are left unchanged; a present role list replaces the members.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v2/access-bundles/{id} (the `SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundle` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleResponse(rsp)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleWithResponse Update Access Bundle
+//
+// Update an access bundle. Omitted fields are left unchanged; a present role list replaces the members.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v2/access-bundles/{id} (the `SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundle` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleWithResponse(ctx context.Context, id string, body SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleJSONRequestBody, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundle(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleResponse(rsp)
+}
+
 // SvrelayPublicv2PublicAPIServiceV2SearchAccessMembershipsWithBodyWithResponse Search Access Memberships
 //
 // List a user’s recorded Access Management role memberships within one workspace, matching the role Users rosters. Includes memberships recorded by provisioning, sync, or linked-group reconciliation. Does not query external applications or reconstruct standalone workflow effects. Requires membership-read permission on the workspace; workflow workers are restricted to their own workspace.
@@ -174099,6 +180645,36 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2ListAlertGroupAle
 	return ParseSvrelayPublicv2PublicAPIServiceV2ListAlertGroupAlertsResponse(rsp)
 }
 
+// SvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutionsWithResponse List Alert Group Past Resolutions
+//
+// List the notes operators recorded when resolving earlier alerts on the primary CI of one alert group. Empty when the group has no primary CI.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v2/alert-groups/{group_id}/past-resolutions (the `SvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutions` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutionsWithResponse(ctx context.Context, groupId string, params *SvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutionsParams, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutionsResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutions(ctx, groupId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutionsResponse(rsp)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidentsWithResponse List Alert Group Similar Incidents
+//
+// List up to five resolved alert groups on the same team that share CIs or checks with one alert group, most similar first, with how each was resolved.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v2/alert-groups/{group_id}/similar-incidents (the `SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidents` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidentsWithResponse(ctx context.Context, groupId string, params *SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidentsParams, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidentsResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidents(ctx, groupId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidentsResponse(rsp)
+}
+
 // SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSuspectChangesWithResponse List Alert Group Suspect Changes
 //
 // List the deploys and other changes suspected of causing one alert group, highest score first. Each suspect carries a 0-100 score, a likely / possible / low band and a one-line reason built from its CI distance to the alerting CIs, how long before the first alert it happened and its kind. The score is a starting hypothesis to confirm or refute, not a verdict.
@@ -174646,8 +181222,8 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2DeleteAppResource
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /v2/app-resource-roles/{id} (the `SvrelayPublicv2PublicAPIServiceV2GetAppResourceRole` operationId).
-func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2GetAppResourceRoleWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2GetAppResourceRoleResponse, error) {
-	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2GetAppResourceRole(ctx, id, reqEditors...)
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2GetAppResourceRoleWithResponse(ctx context.Context, id string, params *SvrelayPublicv2PublicAPIServiceV2GetAppResourceRoleParams, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2GetAppResourceRoleResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2GetAppResourceRole(ctx, id, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -175104,6 +181680,36 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2UpdateApprovalPro
 	return ParseSvrelayPublicv2PublicAPIServiceV2UpdateApprovalProcedureResponse(rsp)
 }
 
+// SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepWithBodyWithResponse Decide Approval Request Step
+//
+// Approve or deny an approval request step on the signed-in user's own approver seat. Requires a user token.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v2/approval-request-step-approvers/{approver_id}/decision (the `SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStep` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepWithBodyWithResponse(ctx context.Context, approverId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepWithBody(ctx, approverId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepResponse(rsp)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepWithResponse Decide Approval Request Step
+//
+// Approve or deny an approval request step on the signed-in user's own approver seat. Requires a user token.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v2/approval-request-step-approvers/{approver_id}/decision (the `SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStep` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepWithResponse(ctx context.Context, approverId string, body SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepJSONRequestBody, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStep(ctx, approverId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepResponse(rsp)
+}
+
 // SvrelayPublicv2PublicAPIServiceV2ListApprovalRequestsWithResponse List Approval Requests
 //
 // List all approval requests for a workspace.
@@ -175222,6 +181828,66 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2GetCreditBalanceW
 		return nil, err
 	}
 	return ParseSvrelayPublicv2PublicAPIServiceV2GetCreditBalanceResponse(rsp)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2CreateBotWithBodyWithResponse Create Bot
+//
+// Propose a Bot for the user: a dedicated assistant with its own name, avatar, memory and Slack or Teams presence, which the user owns and can share. Offer it when the user describes a recurring job or a use case a team would message a dedicated assistant about (for example "I can build a dedicated Bot for this"). Give a short name and a one-sentence purpose. Before calling, ask whether they want a particular avatar and set avatar from their answer; when they have no preference, leave avatar out and Serval picks one. This does not create the Bot: Serval posts a card in the conversation where the user clicks Create Bot, and only that click creates it. Tell the user once where the card waits, as next_step says, then end your turn; their answer wakes you with the Bot's page, which you send as a link so they can connect it to Slack or Teams, share it, or change its avatar. Works from the user's own Personal Agent thread, where the user becomes its owner, and from a Bot, where the person whose message the Bot is answering becomes its owner.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v2/bots (the `SvrelayPublicv2PublicAPIServiceV2CreateBot` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2CreateBotWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2CreateBotResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2CreateBotWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2CreateBotResponse(rsp)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2CreateBotWithResponse Create Bot
+//
+// Propose a Bot for the user: a dedicated assistant with its own name, avatar, memory and Slack or Teams presence, which the user owns and can share. Offer it when the user describes a recurring job or a use case a team would message a dedicated assistant about (for example "I can build a dedicated Bot for this"). Give a short name and a one-sentence purpose. Before calling, ask whether they want a particular avatar and set avatar from their answer; when they have no preference, leave avatar out and Serval picks one. This does not create the Bot: Serval posts a card in the conversation where the user clicks Create Bot, and only that click creates it. Tell the user once where the card waits, as next_step says, then end your turn; their answer wakes you with the Bot's page, which you send as a link so they can connect it to Slack or Teams, share it, or change its avatar. Works from the user's own Personal Agent thread, where the user becomes its owner, and from a Bot, where the person whose message the Bot is answering becomes its owner.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v2/bots (the `SvrelayPublicv2PublicAPIServiceV2CreateBot` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2CreateBotWithResponse(ctx context.Context, body SvrelayPublicv2PublicAPIServiceV2CreateBotJSONRequestBody, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2CreateBotResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2CreateBot(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2CreateBotResponse(rsp)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarWithBodyWithResponse Update Bot Avatar
+//
+// Change the avatar of a Bot the user manages, for example right after create_bot when the user wants a different picture, or later when they ask. Set avatar to one of the pictures the Serval UI offers, or set image_description to what the user wants the picture to show, in their words, and Serval draws a custom image (this can take up to a minute). Ask the user which they want before calling, and send them the Bot's page link from the response so they can see it. Works from the user's own Personal Agent thread, or from a Bot for the person whose message it is answering.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v2/bots/{bot_id}/avatar (the `SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatar` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarWithBodyWithResponse(ctx context.Context, botId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarWithBody(ctx, botId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarResponse(rsp)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarWithResponse Update Bot Avatar
+//
+// Change the avatar of a Bot the user manages, for example right after create_bot when the user wants a different picture, or later when they ask. Set avatar to one of the pictures the Serval UI offers, or set image_description to what the user wants the picture to show, in their words, and Serval draws a custom image (this can take up to a minute). Ask the user which they want before calling, and send them the Bot's page link from the response so they can see it. Works from the user's own Personal Agent thread, or from a Bot for the person whose message it is answering.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v2/bots/{bot_id}/avatar (the `SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatar` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarWithResponse(ctx context.Context, botId string, body SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarJSONRequestBody, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatar(ctx, botId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarResponse(rsp)
 }
 
 // SvrelayPublicv2PublicAPIServiceV2RebaseBranchWithResponse Rebase Branch
@@ -175464,6 +182130,21 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2UpdateChangeBlack
 	return ParseSvrelayPublicv2PublicAPIServiceV2UpdateChangeBlackoutScheduleResponse(rsp)
 }
 
+// SvrelayPublicv2PublicAPIServiceV2SearchChangeEventsWithResponse Search Change Events
+//
+// Search a team's recorded changes, such as deploys, config changes and change tickets, newest first. Filter by time range, CI and text in the summary or entity. Defaults to the seven days before until. A text search spans at most 31 days.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v2/change-events (the `SvrelayPublicv2PublicAPIServiceV2SearchChangeEvents` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2SearchChangeEventsWithResponse(ctx context.Context, params *SvrelayPublicv2PublicAPIServiceV2SearchChangeEventsParams, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2SearchChangeEventsResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2SearchChangeEvents(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2SearchChangeEventsResponse(rsp)
+}
+
 // SvrelayPublicv2PublicAPIServiceV2InstallChangeModelsWithBodyWithResponse Install Change Models
 //
 // Install ITIL change models for the workspace.
@@ -175567,6 +182248,36 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2ListChannelTeamsW
 		return nil, err
 	}
 	return ParseSvrelayPublicv2PublicAPIServiceV2ListChannelTeamsResponse(rsp)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestWithBodyWithResponse Decide Confirmation Request
+//
+// Confirm or reject a confirmation request addressed to the signed-in user. Requires a user token.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v2/confirmation-requests/{confirmation_request_id}/decision (the `SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequest` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestWithBodyWithResponse(ctx context.Context, confirmationRequestId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestWithBody(ctx, confirmationRequestId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestResponse(rsp)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestWithResponse Decide Confirmation Request
+//
+// Confirm or reject a confirmation request addressed to the signed-in user. Requires a user token.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v2/confirmation-requests/{confirmation_request_id}/decision (the `SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequest` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestWithResponse(ctx context.Context, confirmationRequestId string, body SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequest(ctx, confirmationRequestId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestResponse(rsp)
 }
 
 // SvrelayPublicv2PublicAPIServiceV2ListCustomRoles2WithResponse List Custom Roles
@@ -176321,7 +183032,7 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2SearchEntitiesWit
 
 // SvrelayPublicv2PublicAPIServiceV2WipeEntityTableWithBodyWithResponse Wipe Entity Table
 //
-// Delete every record in one database table at once, for example to reset a table between test imports. First call it without expected_count: nothing is deleted and matched_count says how many records the table holds. Show that count to the user and get confirmation, then call it again with expected_count set to that count. If the table changed in between, the call fails with FAILED_PRECONDITION and nothing is deleted. Otherwise every record is deleted in one transaction and wiped_count is returned. The audit log gets one table-wiped event, not one event per record. Refused with FAILED_PRECONDITION for tables with workflow rules (use Delete Entities By Filter, or Delete Entities for before-save workflows), tables over 200,000 records or with validation checks on deletes (use Delete Entities By Filter), tables with child tables (empty the child tables first), and callers who may delete only some of the table's records.
+// Delete every record in one database table, for example to reset a table between test imports. First call it without expected_count: nothing is deleted and matched_count says how many records the table holds. Show that count to the user and get confirmation, then call it again with expected_count set to that count. If the table changed in between, the call fails with FAILED_PRECONDITION and nothing is deleted. Otherwise the wipe starts in the background and schema_migration_id is returned: poll Get Schema Migration with it until its status is completed or failed. That is a read endpoint, so a key that can only write cannot poll. A write that was still in flight when the wipe started can change the count after this call returns; the wipe then ends failed and nothing is deleted. A table of any size can be wiped. Until the wipe ends, every other write to the table is refused. The audit log gets one table-wiped event, not one event per record. Refused with FAILED_PRECONDITION for tables with enabled workflow rules (use Delete Entities By Filter, or Delete Entities for before-save workflows), tables with validation checks on deletes (use Delete Entities By Filter), tables with child tables (empty the child tables first), tables with another change in progress, and callers who may delete only some of the table's records.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -176336,7 +183047,7 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2WipeEntityTableWi
 
 // SvrelayPublicv2PublicAPIServiceV2WipeEntityTableWithResponse Wipe Entity Table
 //
-// Delete every record in one database table at once, for example to reset a table between test imports. First call it without expected_count: nothing is deleted and matched_count says how many records the table holds. Show that count to the user and get confirmation, then call it again with expected_count set to that count. If the table changed in between, the call fails with FAILED_PRECONDITION and nothing is deleted. Otherwise every record is deleted in one transaction and wiped_count is returned. The audit log gets one table-wiped event, not one event per record. Refused with FAILED_PRECONDITION for tables with workflow rules (use Delete Entities By Filter, or Delete Entities for before-save workflows), tables over 200,000 records or with validation checks on deletes (use Delete Entities By Filter), tables with child tables (empty the child tables first), and callers who may delete only some of the table's records.
+// Delete every record in one database table, for example to reset a table between test imports. First call it without expected_count: nothing is deleted and matched_count says how many records the table holds. Show that count to the user and get confirmation, then call it again with expected_count set to that count. If the table changed in between, the call fails with FAILED_PRECONDITION and nothing is deleted. Otherwise the wipe starts in the background and schema_migration_id is returned: poll Get Schema Migration with it until its status is completed or failed. That is a read endpoint, so a key that can only write cannot poll. A write that was still in flight when the wipe started can change the count after this call returns; the wipe then ends failed and nothing is deleted. A table of any size can be wiped. Until the wipe ends, every other write to the table is refused. The audit log gets one table-wiped event, not one event per record. Refused with FAILED_PRECONDITION for tables with enabled workflow rules (use Delete Entities By Filter, or Delete Entities for before-save workflows), tables with validation checks on deletes (use Delete Entities By Filter), tables with child tables (empty the child tables first), tables with another change in progress, and callers who may delete only some of the table's records.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -176471,7 +183182,7 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2UpdateEntityWithR
 
 // SvrelayPublicv2PublicAPIServiceV2ArchiveEntityWithResponse Archive Entity
 //
-// Archive an entity, hiding it from active browse while keeping its key reserved so the key cannot be reused. Reversible via Unarchive. Distinct from Delete, which is permanent and frees the key. Archived entities are excluded from Search Entities unless include_archived is set.
+// Archive an entity. It leaves the active list, its sources stop updating it, and its key can be used by another entity. Reversible via Unarchive. Distinct from Delete, which is permanent. Archived entities are excluded from Search Entities unless include_archived is set.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -176486,7 +183197,7 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2ArchiveEntityWith
 
 // SvrelayPublicv2PublicAPIServiceV2UnarchiveEntityWithResponse Unarchive Entity
 //
-// Restore an archived entity to active browse. The key was reserved throughout, so this can never collide.
+// Restore an archived entity to the active list. Fails with already_exists while an active entity holds its key.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -176636,7 +183347,7 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2ListEntityIngesti
 
 // SvrelayPublicv2PublicAPIServiceV2CreateEntityIngestionConfigWithBodyWithResponse Create Entity Ingestion Config
 //
-// Create an entity ingestion config that links a workflow to an entity type for periodic data synchronization.
+// Create an entity ingestion config that links a workflow to an entity type for periodic data synchronization. A workflow can fill several entity types: create one config per entity type, and set record_filter on each to the records it takes.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -176651,7 +183362,7 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2CreateEntityInges
 
 // SvrelayPublicv2PublicAPIServiceV2CreateEntityIngestionConfigWithResponse Create Entity Ingestion Config
 //
-// Create an entity ingestion config that links a workflow to an entity type for periodic data synchronization.
+// Create an entity ingestion config that links a workflow to an entity type for periodic data synchronization. A workflow can fill several entity types: create one config per entity type, and set record_filter on each to the records it takes.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -176756,7 +183467,7 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2SyncEntityIngesti
 
 // SvrelayPublicv2PublicAPIServiceV2GetEntityIngestionConfigSyncStatusWithResponse Get Ingestion Config Sync Status
 //
-// Get the sync status for an entity ingestion config, including last sync time, current phase, and data availability flags.
+// Get the sync status for an entity ingestion config, including last sync time, current phase, and data availability flags. has_published_entities is sampled from the oldest and newest synced records, so false on a config with more than 2,000 of them does not prove that nothing is published; confirm with the item counts of its runs.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -177637,7 +184348,7 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2ListFolderContent
 
 // SvrelayPublicv2PublicAPIServiceV2SetFolderItemLocationWithBodyWithResponse Set Folder Item Location
 //
-// Set the folder location for a folder item, or move it to the root by leaving folder_id unset. The destination must be in the same workspace and compatible folder tree as the item.
+// Set the folder location for a folder item, or move it to the root by leaving folder_id unset. The destination must be in the same workspace as the item.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -177652,7 +184363,7 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2SetFolderItemLoca
 
 // SvrelayPublicv2PublicAPIServiceV2SetFolderItemLocationWithResponse Set Folder Item Location
 //
-// Set the folder location for a folder item, or move it to the root by leaving folder_id unset. The destination must be in the same workspace and compatible folder tree as the item.
+// Set the folder location for a folder item, or move it to the root by leaving folder_id unset. The destination must be in the same workspace as the item.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -177667,7 +184378,7 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2SetFolderItemLoca
 
 // SvrelayPublicv2PublicAPIServiceV2ListFoldersWithResponse List Folders
 //
-// List a workspace's folders of a given item_type as a flat list (use parent_folder_id to reconstruct the tree).
+// List a workspace's folders as a flat list (use parent_folder_id to reconstruct the tree). Every item_type returns the same shared tree.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -177682,7 +184393,7 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2ListFoldersWithRe
 
 // SvrelayPublicv2PublicAPIServiceV2CreateFolderWithBodyWithResponse Create Folder
 //
-// Create a folder to organize folder items. Set item_type to choose the item type; pass parent_folder_id to nest under an existing folder of the same type.
+// Create a folder to organize folder items. Set item_type to the section the folder is created from; pass parent_folder_id to nest under any existing folder, since every section shares one tree.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -177697,7 +184408,7 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2CreateFolderWithB
 
 // SvrelayPublicv2PublicAPIServiceV2CreateFolderWithResponse Create Folder
 //
-// Create a folder to organize folder items. Set item_type to choose the item type; pass parent_folder_id to nest under an existing folder of the same type.
+// Create a folder to organize folder items. Set item_type to the section the folder is created from; pass parent_folder_id to nest under any existing folder, since every section shares one tree.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -177912,8 +184623,8 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2DeleteFormWithRes
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /v2/forms/{id} (the `SvrelayPublicv2PublicAPIServiceV2GetForm` operationId).
-func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2GetFormWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2GetFormResponse, error) {
-	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2GetForm(ctx, id, reqEditors...)
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2GetFormWithResponse(ctx context.Context, id string, params *SvrelayPublicv2PublicAPIServiceV2GetFormParams, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2GetFormResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2GetForm(ctx, id, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -178595,6 +185306,36 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2GetHelpAgentSimul
 	return ParseSvrelayPublicv2PublicAPIServiceV2GetHelpAgentSimulationResponse(rsp)
 }
 
+// SvrelayPublicv2PublicAPIServiceV2CreateHelpRequestWithBodyWithResponse Create Help Request
+//
+// File a help request as the signed-in user; the message starts the help agent. Requires a user token.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v2/help-requests (the `SvrelayPublicv2PublicAPIServiceV2CreateHelpRequest` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2CreateHelpRequestWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2CreateHelpRequestResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2CreateHelpRequestWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2CreateHelpRequestResponse(rsp)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2CreateHelpRequestWithResponse Create Help Request
+//
+// File a help request as the signed-in user; the message starts the help agent. Requires a user token.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v2/help-requests (the `SvrelayPublicv2PublicAPIServiceV2CreateHelpRequest` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2CreateHelpRequestWithResponse(ctx context.Context, body SvrelayPublicv2PublicAPIServiceV2CreateHelpRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2CreateHelpRequestResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2CreateHelpRequest(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2CreateHelpRequestResponse(rsp)
+}
+
 // SvrelayPublicv2PublicAPIServiceV2CreateImprovementRequestWithBodyWithResponse Create Improvement Request
 //
 // Ask a team to improve how a recurring need is handled: with a workflow, a Help Desk Skill, a knowledge change, or a mix. The request is attached to a new message on ticket_id, or on a new ticket opened on team_id, whose body is the description. Filing it does not start a help desk agent turn; the team reviews a change drafted for it.
@@ -178638,6 +185379,111 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2GetImprovementReq
 		return nil, err
 	}
 	return ParseSvrelayPublicv2PublicAPIServiceV2GetImprovementRequestResponse(rsp)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2ListNotificationsWithResponse List Notifications
+//
+// List the signed-in user's Inbox notifications, newest first, with the same visibility as their Inbox. Requires a user token.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v2/inbox/notifications (the `SvrelayPublicv2PublicAPIServiceV2ListNotifications` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2ListNotificationsWithResponse(ctx context.Context, params *SvrelayPublicv2PublicAPIServiceV2ListNotificationsParams, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2ListNotificationsResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2ListNotifications(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2ListNotificationsResponse(rsp)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2GetNotificationWithResponse Get Notification
+//
+// Get one of the signed-in user's Inbox notifications. Requires a user token.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v2/inbox/notifications/{notification_id} (the `SvrelayPublicv2PublicAPIServiceV2GetNotification` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2GetNotificationWithResponse(ctx context.Context, notificationId string, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2GetNotificationResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2GetNotification(ctx, notificationId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2GetNotificationResponse(rsp)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2ArchiveNotificationWithResponse Archive Notification
+//
+// Archive one of the signed-in user's Inbox notifications. Requires a user token.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v2/inbox/notifications/{notification_id}/archive (the `SvrelayPublicv2PublicAPIServiceV2ArchiveNotification` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2ArchiveNotificationWithResponse(ctx context.Context, notificationId string, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2ArchiveNotificationResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2ArchiveNotification(ctx, notificationId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2ArchiveNotificationResponse(rsp)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2MarkNotificationReadWithResponse Mark Notification Read
+//
+// Mark one of the signed-in user's Inbox notifications as read. Requires a user token.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v2/inbox/notifications/{notification_id}/read (the `SvrelayPublicv2PublicAPIServiceV2MarkNotificationRead` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2MarkNotificationReadWithResponse(ctx context.Context, notificationId string, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2MarkNotificationReadResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2MarkNotificationRead(ctx, notificationId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2MarkNotificationReadResponse(rsp)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeWithBodyWithResponse Set Notification Snooze
+//
+// Snooze one of the signed-in user's Inbox notifications until snoozed_until, or return it now when snoozed_until is omitted. Requires a user token.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v2/inbox/notifications/{notification_id}/snooze (the `SvrelayPublicv2PublicAPIServiceV2SetNotificationSnooze` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeWithBodyWithResponse(ctx context.Context, notificationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeWithBody(ctx, notificationId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeResponse(rsp)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeWithResponse Set Notification Snooze
+//
+// Snooze one of the signed-in user's Inbox notifications until snoozed_until, or return it now when snoozed_until is omitted. Requires a user token.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v2/inbox/notifications/{notification_id}/snooze (the `SvrelayPublicv2PublicAPIServiceV2SetNotificationSnooze` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeWithResponse(ctx context.Context, notificationId string, body SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeJSONRequestBody, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2SetNotificationSnooze(ctx, notificationId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeResponse(rsp)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2UnarchiveNotificationWithResponse Unarchive Notification
+//
+// Unarchive one of the signed-in user's Inbox notifications. Requires a user token.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v2/inbox/notifications/{notification_id}/unarchive (the `SvrelayPublicv2PublicAPIServiceV2UnarchiveNotification` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2UnarchiveNotificationWithResponse(ctx context.Context, notificationId string, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2UnarchiveNotificationResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2UnarchiveNotification(ctx, notificationId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2UnarchiveNotificationResponse(rsp)
 }
 
 // SvrelayPublicv2PublicAPIServiceV2GetJourneyWithResponse Get Journey
@@ -179180,6 +186026,81 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2GetCurrentUserWit
 	return ParseSvrelayPublicv2PublicAPIServiceV2GetCurrentUserResponse(rsp)
 }
 
+// SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogCategoriesWithResponse List Viewer Catalog Categories
+//
+// List the organization catalog categories shown to the signed-in user. Requires a user token.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v2/me/catalog-categories (the `SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogCategories` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogCategoriesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogCategoriesResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogCategories(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2ListViewerCatalogCategoriesResponse(rsp)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogWorkspacesWithResponse List Viewer Catalog Workspaces
+//
+// List the workspaces whose catalog the help portal shows the signed-in user. Requires a user token.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v2/me/catalog-workspaces (the `SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogWorkspaces` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogWorkspacesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogWorkspacesResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogWorkspaces(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2ListViewerCatalogWorkspacesResponse(rsp)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2GetViewerPortalSettingsWithResponse Get Viewer Portal Settings
+//
+// Get the help portal quick links and published announcement the signed-in user sees. Requires a user token.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v2/me/portal-settings (the `SvrelayPublicv2PublicAPIServiceV2GetViewerPortalSettings` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2GetViewerPortalSettingsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2GetViewerPortalSettingsResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2GetViewerPortalSettings(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2GetViewerPortalSettingsResponse(rsp)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItemsWithResponse List Viewer Service Catalog Items
+//
+// List the service catalog items the signed-in user can request. Requires a user token.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v2/me/service-catalog-items (the `SvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItems` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItemsWithResponse(ctx context.Context, params *SvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItemsParams, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItemsResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItems(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItemsResponse(rsp)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2ListViewerTicketsWithResponse List Viewer Tickets
+//
+// List the tickets the signed-in user requested. Requires a user token.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v2/me/tickets (the `SvrelayPublicv2PublicAPIServiceV2ListViewerTickets` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2ListViewerTicketsWithResponse(ctx context.Context, params *SvrelayPublicv2PublicAPIServiceV2ListViewerTicketsParams, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2ListViewerTicketsResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2ListViewerTickets(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2ListViewerTicketsResponse(rsp)
+}
+
 // SvrelayPublicv2PublicAPIServiceV2DeleteOneTimeWindowWithResponse Delete One-Time Window
 //
 // Delete a one-time window.
@@ -179358,6 +186279,36 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2GetPersonalAgentA
 		return nil, err
 	}
 	return ParseSvrelayPublicv2PublicAPIServiceV2GetPersonalAgentApprovalPolicyResponse(rsp)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2StartPersonalConversationWithBodyWithResponse Start Personal Conversation
+//
+// Open a Personal Agent conversation for the signed-in user. Requires a user token.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v2/personal-agent/conversations (the `SvrelayPublicv2PublicAPIServiceV2StartPersonalConversation` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2StartPersonalConversationWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2StartPersonalConversationResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2StartPersonalConversationWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2StartPersonalConversationResponse(rsp)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2StartPersonalConversationWithResponse Start Personal Conversation
+//
+// Open a Personal Agent conversation for the signed-in user. Requires a user token.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v2/personal-agent/conversations (the `SvrelayPublicv2PublicAPIServiceV2StartPersonalConversation` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2StartPersonalConversationWithResponse(ctx context.Context, body SvrelayPublicv2PublicAPIServiceV2StartPersonalConversationJSONRequestBody, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2StartPersonalConversationResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2StartPersonalConversation(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2StartPersonalConversationResponse(rsp)
 }
 
 // SvrelayPublicv2PublicAPIServiceV2SetPersonalAgentDmRepliesWithBodyWithResponse Set Personal Agent DM Replies
@@ -181342,7 +188293,7 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2GetSchemaMigratio
 
 // SvrelayPublicv2PublicAPIServiceV2CancelSchemaMigrationWithResponse Cancel Schema Migration
 //
-// Cancel a still-pending schema migration. Once the worker has started applying it, the request fails with FailedPrecondition.
+// Cancel a still-pending schema migration. Once the worker has started applying it, the request fails with FailedPrecondition. A table wipe cannot be cancelled: the request fails the same way.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -181452,8 +188403,8 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2DeleteSkillWithRe
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /v2/skills/{id} (the `SvrelayPublicv2PublicAPIServiceV2GetSkill` operationId).
-func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2GetSkillWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2GetSkillResponse, error) {
-	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2GetSkill(ctx, id, reqEditors...)
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2GetSkillWithResponse(ctx context.Context, id string, params *SvrelayPublicv2PublicAPIServiceV2GetSkillParams, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2GetSkillResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2GetSkill(ctx, id, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -182752,7 +189703,7 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2UpdateCampaignWit
 
 // SvrelayPublicv2PublicAPIServiceV2ListCatalogCategoriesWithResponse List Catalog Categories
 //
-// Catalyst in the organization workspace only; pass that workspace's ID as team_id. The organization-wide categories that group every workspace's service catalog, in display order, each with the workflow, form, app and knowledge item IDs filed under it. An item in no category shows under Other. Refuses API keys and sessions a person signed in to directly.
+// Catalyst in the organization workspace only; team_id is required but ignored. The organization-wide categories that group every workspace's service catalog, in display order, each with the workflow, form, app and knowledge item IDs filed under it. An item in no category shows under Other. Refuses API keys and sessions a person signed in to directly.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -182767,7 +189718,7 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2ListCatalogCatego
 
 // SvrelayPublicv2PublicAPIServiceV2CreateCatalogCategoryWithBodyWithResponse Create Catalog Category
 //
-// Catalyst in the organization workspace only; pass that workspace's ID as team_id. Creates an empty catalog category; names are unique in the organization. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
+// Catalyst in the organization workspace only; team_id is required but ignored. Creates an empty catalog category; names are unique in the organization. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -182782,7 +189733,7 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2CreateCatalogCate
 
 // SvrelayPublicv2PublicAPIServiceV2CreateCatalogCategoryWithResponse Create Catalog Category
 //
-// Catalyst in the organization workspace only; pass that workspace's ID as team_id. Creates an empty catalog category; names are unique in the organization. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
+// Catalyst in the organization workspace only; team_id is required but ignored. Creates an empty catalog category; names are unique in the organization. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -182797,7 +189748,7 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2CreateCatalogCate
 
 // SvrelayPublicv2PublicAPIServiceV2DeleteCatalogCategoryWithResponse Delete Catalog Category
 //
-// Catalyst in the organization workspace only; pass that workspace's ID as team_id. Deletes a catalog category; its items move to Other, and the response counts them. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Include how many items the category holds. Refuses API keys and sessions a person signed in to directly.
+// Catalyst in the organization workspace only; team_id is required but ignored. Deletes a catalog category; its items move to Other, and the response counts them. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Include how many items the category holds. Refuses API keys and sessions a person signed in to directly.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -182812,7 +189763,7 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2DeleteCatalogCate
 
 // SvrelayPublicv2PublicAPIServiceV2UpdateCatalogCategoryWithBodyWithResponse Update Catalog Category
 //
-// Catalyst in the organization workspace only; pass that workspace's ID as team_id. Renames a catalog category or moves it with sort_position. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
+// Catalyst in the organization workspace only; team_id is required but ignored. Renames a catalog category or moves it with sort_position. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -182827,7 +189778,7 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2UpdateCatalogCate
 
 // SvrelayPublicv2PublicAPIServiceV2UpdateCatalogCategoryWithResponse Update Catalog Category
 //
-// Catalyst in the organization workspace only; pass that workspace's ID as team_id. Renames a catalog category or moves it with sort_position. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
+// Catalyst in the organization workspace only; team_id is required but ignored. Renames a catalog category or moves it with sort_position. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -182842,7 +189793,7 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2UpdateCatalogCate
 
 // SvrelayPublicv2PublicAPIServiceV2SetCatalogItemsCategoryWithBodyWithResponse Set Catalog Items Category
 //
-// Catalyst in the organization workspace only; pass that workspace's ID as team_id. Files up to 100 workflows and forms under one catalog category in one change, moving each out of any other category; every catalog lists a category's items alphabetically, so don't describe where in the category they land; without category_id it takes them out of their categories. Use the IDs list_workflows returns, and ask the user for a form's ID; if two items share a name, ask the user which one. All items land or none do. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
+// Catalyst in the organization workspace only; team_id is required but ignored. Files up to 100 workflows and forms under one catalog category in one change, moving each out of any other category; every catalog lists a category's items alphabetically, so don't describe where in the category they land; without category_id it takes them out of their categories. Use the IDs list_workflows returns, and ask the user for a form's ID; if two items share a name, ask the user which one. All items land or none do. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -182857,7 +189808,7 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2SetCatalogItemsCa
 
 // SvrelayPublicv2PublicAPIServiceV2SetCatalogItemsCategoryWithResponse Set Catalog Items Category
 //
-// Catalyst in the organization workspace only; pass that workspace's ID as team_id. Files up to 100 workflows and forms under one catalog category in one change, moving each out of any other category; every catalog lists a category's items alphabetically, so don't describe where in the category they land; without category_id it takes them out of their categories. Use the IDs list_workflows returns, and ask the user for a form's ID; if two items share a name, ask the user which one. All items land or none do. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
+// Catalyst in the organization workspace only; team_id is required but ignored. Files up to 100 workflows and forms under one catalog category in one change, moving each out of any other category; every catalog lists a category's items alphabetically, so don't describe where in the category they land; without category_id it takes them out of their categories. Use the IDs list_workflows returns, and ask the user for a form's ID; if two items share a name, ask the user which one. All items land or none do. Every workspace's service catalog changes as soon as this runs, so first list the exact changes for the user and wait for them to say go ahead. Refuses API keys and sessions a person signed in to directly.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -183018,6 +189969,36 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2ListEmailIntakeCo
 		return nil, err
 	}
 	return ParseSvrelayPublicv2PublicAPIServiceV2ListEmailIntakeConfigsResponse(rsp)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsWithBodyWithResponse Update Email Intake Configs
+//
+// Change settings on one, several (config_ids, at most 500) or all (all_configs) of a team's email intake addresses in one transaction. Only the patch fields you set change; list fields replace the whole list. Every targeted address must belong to the team or nothing is written. Run with dry_run first to get each address's before and after values and a preview_token, then apply with expected_preview_token so the update fails if any address changed since the preview. A domain_whitelist or blocked_sender_emails write without dry_run must carry expected_preview_token. Without a token, the server previews and applies in two transactions, so an edit that lands between them fails the update as changed since the preview. A non-empty custom_from_address can only be set on one address at a time. Requires email-intake:write for scoped API keys.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v2/teams/{team_id}/email-intake-configs (the `SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigs` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsWithBodyWithResponse(ctx context.Context, teamId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsWithBody(ctx, teamId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsResponse(rsp)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsWithResponse Update Email Intake Configs
+//
+// Change settings on one, several (config_ids, at most 500) or all (all_configs) of a team's email intake addresses in one transaction. Only the patch fields you set change; list fields replace the whole list. Every targeted address must belong to the team or nothing is written. Run with dry_run first to get each address's before and after values and a preview_token, then apply with expected_preview_token so the update fails if any address changed since the preview. A domain_whitelist or blocked_sender_emails write without dry_run must carry expected_preview_token. Without a token, the server previews and applies in two transactions, so an edit that lands between them fails the update as changed since the preview. A non-empty custom_from_address can only be set on one address at a time. Requires email-intake:write for scoped API keys.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v2/teams/{team_id}/email-intake-configs (the `SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigs` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsWithResponse(ctx context.Context, teamId string, body SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsJSONRequestBody, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigs(ctx, teamId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsResponse(rsp)
 }
 
 // SvrelayPublicv2PublicAPIServiceV2ListTeamGroupsWithResponse List Workspace Groups
@@ -187200,8 +194181,8 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2DeleteWorkflowWit
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /v2/workflows/{id} (the `SvrelayPublicv2PublicAPIServiceV2GetWorkflow` operationId).
-func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2GetWorkflowWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2GetWorkflowResponse, error) {
-	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2GetWorkflow(ctx, id, reqEditors...)
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2GetWorkflowWithResponse(ctx context.Context, id string, params *SvrelayPublicv2PublicAPIServiceV2GetWorkflowParams, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2GetWorkflowResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2GetWorkflow(ctx, id, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -187386,6 +194367,136 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2ListWorkflowVersi
 		return nil, err
 	}
 	return ParseSvrelayPublicv2PublicAPIServiceV2ListWorkflowVersionsResponse(rsp)
+}
+
+// ParseSvrelayPublicv2PublicAPIServiceV2ListAccessBundlesResponse parses an HTTP response from a SvrelayPublicv2PublicAPIServiceV2ListAccessBundlesWithResponse call
+func ParseSvrelayPublicv2PublicAPIServiceV2ListAccessBundlesResponse(rsp *http.Response) (*SvrelayPublicv2PublicAPIServiceV2ListAccessBundlesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SvrelayPublicv2PublicAPIServiceV2ListAccessBundlesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SvflowPublicapiListAccessBundlesResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSvrelayPublicv2PublicAPIServiceV2CreateAccessBundleResponse parses an HTTP response from a SvrelayPublicv2PublicAPIServiceV2CreateAccessBundleWithResponse call
+func ParseSvrelayPublicv2PublicAPIServiceV2CreateAccessBundleResponse(rsp *http.Response) (*SvrelayPublicv2PublicAPIServiceV2CreateAccessBundleResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SvrelayPublicv2PublicAPIServiceV2CreateAccessBundleResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SvflowPublicapiCreateAccessBundleResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSvrelayPublicv2PublicAPIServiceV2DeleteAccessBundleResponse parses an HTTP response from a SvrelayPublicv2PublicAPIServiceV2DeleteAccessBundleWithResponse call
+func ParseSvrelayPublicv2PublicAPIServiceV2DeleteAccessBundleResponse(rsp *http.Response) (*SvrelayPublicv2PublicAPIServiceV2DeleteAccessBundleResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SvrelayPublicv2PublicAPIServiceV2DeleteAccessBundleResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SvflowPublicapiDeleteAccessBundleResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSvrelayPublicv2PublicAPIServiceV2GetAccessBundleResponse parses an HTTP response from a SvrelayPublicv2PublicAPIServiceV2GetAccessBundleWithResponse call
+func ParseSvrelayPublicv2PublicAPIServiceV2GetAccessBundleResponse(rsp *http.Response) (*SvrelayPublicv2PublicAPIServiceV2GetAccessBundleResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SvrelayPublicv2PublicAPIServiceV2GetAccessBundleResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SvflowPublicapiGetAccessBundleResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleResponse parses an HTTP response from a SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleWithResponse call
+func ParseSvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleResponse(rsp *http.Response) (*SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SvrelayPublicv2PublicAPIServiceV2UpdateAccessBundleResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SvflowPublicapiUpdateAccessBundleResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
 }
 
 // ParseSvrelayPublicv2PublicAPIServiceV2SearchAccessMembershipsResponse parses an HTTP response from a SvrelayPublicv2PublicAPIServiceV2SearchAccessMembershipsWithResponse call
@@ -188522,6 +195633,58 @@ func ParseSvrelayPublicv2PublicAPIServiceV2ListAlertGroupAlertsResponse(rsp *htt
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest SveventPublicapiListAlertGroupAlertsResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutionsResponse parses an HTTP response from a SvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutionsWithResponse call
+func ParseSvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutionsResponse(rsp *http.Response) (*SvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutionsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SvrelayPublicv2PublicAPIServiceV2ListAlertGroupPastResolutionsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SveventPublicapiListAlertGroupPastResolutionsResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidentsResponse parses an HTTP response from a SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidentsWithResponse call
+func ParseSvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidentsResponse(rsp *http.Response) (*SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidentsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SvrelayPublicv2PublicAPIServiceV2ListAlertGroupSimilarIncidentsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SveventPublicapiListAlertGroupSimilarIncidentsResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -189754,6 +196917,32 @@ func ParseSvrelayPublicv2PublicAPIServiceV2UpdateApprovalProcedureResponse(rsp *
 	return response, nil
 }
 
+// ParseSvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepResponse parses an HTTP response from a SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepWithResponse call
+func ParseSvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepResponse(rsp *http.Response) (*SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SvrelayPublicv2PublicAPIServiceV2DecideApprovalRequestStepResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SvflowPublicapiDecideApprovalRequestStepResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseSvrelayPublicv2PublicAPIServiceV2ListApprovalRequestsResponse parses an HTTP response from a SvrelayPublicv2PublicAPIServiceV2ListApprovalRequestsWithResponse call
 func ParseSvrelayPublicv2PublicAPIServiceV2ListApprovalRequestsResponse(rsp *http.Response) (*SvrelayPublicv2PublicAPIServiceV2ListApprovalRequestsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -189926,6 +197115,58 @@ func ParseSvrelayPublicv2PublicAPIServiceV2GetCreditBalanceResponse(rsp *http.Re
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest SvauthPublicGetCreditBalanceResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSvrelayPublicv2PublicAPIServiceV2CreateBotResponse parses an HTTP response from a SvrelayPublicv2PublicAPIServiceV2CreateBotWithResponse call
+func ParseSvrelayPublicv2PublicAPIServiceV2CreateBotResponse(rsp *http.Response) (*SvrelayPublicv2PublicAPIServiceV2CreateBotResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SvrelayPublicv2PublicAPIServiceV2CreateBotResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SvmetaPublicapiCreateBotResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarResponse parses an HTTP response from a SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarWithResponse call
+func ParseSvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarResponse(rsp *http.Response) (*SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SvrelayPublicv2PublicAPIServiceV2UpdateBotAvatarResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SvmetaPublicapiUpdateBotAvatarResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -190248,6 +197489,32 @@ func ParseSvrelayPublicv2PublicAPIServiceV2UpdateChangeBlackoutScheduleResponse(
 	return response, nil
 }
 
+// ParseSvrelayPublicv2PublicAPIServiceV2SearchChangeEventsResponse parses an HTTP response from a SvrelayPublicv2PublicAPIServiceV2SearchChangeEventsWithResponse call
+func ParseSvrelayPublicv2PublicAPIServiceV2SearchChangeEventsResponse(rsp *http.Response) (*SvrelayPublicv2PublicAPIServiceV2SearchChangeEventsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SvrelayPublicv2PublicAPIServiceV2SearchChangeEventsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SveventPublicapiSearchChangeEventsResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseSvrelayPublicv2PublicAPIServiceV2InstallChangeModelsResponse parses an HTTP response from a SvrelayPublicv2PublicAPIServiceV2InstallChangeModelsWithResponse call
 func ParseSvrelayPublicv2PublicAPIServiceV2InstallChangeModelsResponse(rsp *http.Response) (*SvrelayPublicv2PublicAPIServiceV2InstallChangeModelsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -190342,6 +197609,32 @@ func ParseSvrelayPublicv2PublicAPIServiceV2ListChannelTeamsResponse(rsp *http.Re
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest SvhelpPublicapiListChannelTeamsResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestResponse parses an HTTP response from a SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestWithResponse call
+func ParseSvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestResponse(rsp *http.Response) (*SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SvrelayPublicv2PublicAPIServiceV2DecideConfirmationRequestResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SvflowPublicapiDecideConfirmationRequestResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -194044,6 +201337,32 @@ func ParseSvrelayPublicv2PublicAPIServiceV2GetHelpAgentSimulationResponse(rsp *h
 	return response, nil
 }
 
+// ParseSvrelayPublicv2PublicAPIServiceV2CreateHelpRequestResponse parses an HTTP response from a SvrelayPublicv2PublicAPIServiceV2CreateHelpRequestWithResponse call
+func ParseSvrelayPublicv2PublicAPIServiceV2CreateHelpRequestResponse(rsp *http.Response) (*SvrelayPublicv2PublicAPIServiceV2CreateHelpRequestResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SvrelayPublicv2PublicAPIServiceV2CreateHelpRequestResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SvhelpPublicapiCreateHelpRequestResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseSvrelayPublicv2PublicAPIServiceV2CreateImprovementRequestResponse parses an HTTP response from a SvrelayPublicv2PublicAPIServiceV2CreateImprovementRequestWithResponse call
 func ParseSvrelayPublicv2PublicAPIServiceV2CreateImprovementRequestResponse(rsp *http.Response) (*SvrelayPublicv2PublicAPIServiceV2CreateImprovementRequestResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -194086,6 +201405,162 @@ func ParseSvrelayPublicv2PublicAPIServiceV2GetImprovementRequestResponse(rsp *ht
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest SvhelpPublicapiGetImprovementRequestResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSvrelayPublicv2PublicAPIServiceV2ListNotificationsResponse parses an HTTP response from a SvrelayPublicv2PublicAPIServiceV2ListNotificationsWithResponse call
+func ParseSvrelayPublicv2PublicAPIServiceV2ListNotificationsResponse(rsp *http.Response) (*SvrelayPublicv2PublicAPIServiceV2ListNotificationsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SvrelayPublicv2PublicAPIServiceV2ListNotificationsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SvinboxPublicapiListNotificationsResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSvrelayPublicv2PublicAPIServiceV2GetNotificationResponse parses an HTTP response from a SvrelayPublicv2PublicAPIServiceV2GetNotificationWithResponse call
+func ParseSvrelayPublicv2PublicAPIServiceV2GetNotificationResponse(rsp *http.Response) (*SvrelayPublicv2PublicAPIServiceV2GetNotificationResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SvrelayPublicv2PublicAPIServiceV2GetNotificationResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SvinboxPublicapiGetNotificationResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSvrelayPublicv2PublicAPIServiceV2ArchiveNotificationResponse parses an HTTP response from a SvrelayPublicv2PublicAPIServiceV2ArchiveNotificationWithResponse call
+func ParseSvrelayPublicv2PublicAPIServiceV2ArchiveNotificationResponse(rsp *http.Response) (*SvrelayPublicv2PublicAPIServiceV2ArchiveNotificationResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SvrelayPublicv2PublicAPIServiceV2ArchiveNotificationResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SvinboxPublicapiArchiveNotificationResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSvrelayPublicv2PublicAPIServiceV2MarkNotificationReadResponse parses an HTTP response from a SvrelayPublicv2PublicAPIServiceV2MarkNotificationReadWithResponse call
+func ParseSvrelayPublicv2PublicAPIServiceV2MarkNotificationReadResponse(rsp *http.Response) (*SvrelayPublicv2PublicAPIServiceV2MarkNotificationReadResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SvrelayPublicv2PublicAPIServiceV2MarkNotificationReadResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SvinboxPublicapiMarkNotificationReadResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeResponse parses an HTTP response from a SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeWithResponse call
+func ParseSvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeResponse(rsp *http.Response) (*SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SvrelayPublicv2PublicAPIServiceV2SetNotificationSnoozeResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SvinboxPublicapiSetNotificationSnoozeResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSvrelayPublicv2PublicAPIServiceV2UnarchiveNotificationResponse parses an HTTP response from a SvrelayPublicv2PublicAPIServiceV2UnarchiveNotificationWithResponse call
+func ParseSvrelayPublicv2PublicAPIServiceV2UnarchiveNotificationResponse(rsp *http.Response) (*SvrelayPublicv2PublicAPIServiceV2UnarchiveNotificationResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SvrelayPublicv2PublicAPIServiceV2UnarchiveNotificationResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SvinboxPublicapiUnarchiveNotificationResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -194798,6 +202273,136 @@ func ParseSvrelayPublicv2PublicAPIServiceV2GetCurrentUserResponse(rsp *http.Resp
 	return response, nil
 }
 
+// ParseSvrelayPublicv2PublicAPIServiceV2ListViewerCatalogCategoriesResponse parses an HTTP response from a SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogCategoriesWithResponse call
+func ParseSvrelayPublicv2PublicAPIServiceV2ListViewerCatalogCategoriesResponse(rsp *http.Response) (*SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogCategoriesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogCategoriesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SvhelpPublicapiListViewerCatalogCategoriesResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSvrelayPublicv2PublicAPIServiceV2ListViewerCatalogWorkspacesResponse parses an HTTP response from a SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogWorkspacesWithResponse call
+func ParseSvrelayPublicv2PublicAPIServiceV2ListViewerCatalogWorkspacesResponse(rsp *http.Response) (*SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogWorkspacesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SvrelayPublicv2PublicAPIServiceV2ListViewerCatalogWorkspacesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SvhelpPublicapiListViewerCatalogWorkspacesResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSvrelayPublicv2PublicAPIServiceV2GetViewerPortalSettingsResponse parses an HTTP response from a SvrelayPublicv2PublicAPIServiceV2GetViewerPortalSettingsWithResponse call
+func ParseSvrelayPublicv2PublicAPIServiceV2GetViewerPortalSettingsResponse(rsp *http.Response) (*SvrelayPublicv2PublicAPIServiceV2GetViewerPortalSettingsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SvrelayPublicv2PublicAPIServiceV2GetViewerPortalSettingsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SvhelpPublicapiGetViewerPortalSettingsResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItemsResponse parses an HTTP response from a SvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItemsWithResponse call
+func ParseSvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItemsResponse(rsp *http.Response) (*SvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItemsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SvrelayPublicv2PublicAPIServiceV2ListViewerServiceCatalogItemsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SvflowPublicapiListViewerServiceCatalogItemsResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSvrelayPublicv2PublicAPIServiceV2ListViewerTicketsResponse parses an HTTP response from a SvrelayPublicv2PublicAPIServiceV2ListViewerTicketsWithResponse call
+func ParseSvrelayPublicv2PublicAPIServiceV2ListViewerTicketsResponse(rsp *http.Response) (*SvrelayPublicv2PublicAPIServiceV2ListViewerTicketsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SvrelayPublicv2PublicAPIServiceV2ListViewerTicketsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SvhelpPublicapiListViewerTicketsResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseSvrelayPublicv2PublicAPIServiceV2DeleteOneTimeWindowResponse parses an HTTP response from a SvrelayPublicv2PublicAPIServiceV2DeleteOneTimeWindowWithResponse call
 func ParseSvrelayPublicv2PublicAPIServiceV2DeleteOneTimeWindowResponse(rsp *http.Response) (*SvrelayPublicv2PublicAPIServiceV2DeleteOneTimeWindowResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -195022,6 +202627,32 @@ func ParseSvrelayPublicv2PublicAPIServiceV2GetPersonalAgentApprovalPolicyRespons
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest SvmetaPublicapiGetPersonalAgentApprovalPolicyResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSvrelayPublicv2PublicAPIServiceV2StartPersonalConversationResponse parses an HTTP response from a SvrelayPublicv2PublicAPIServiceV2StartPersonalConversationWithResponse call
+func ParseSvrelayPublicv2PublicAPIServiceV2StartPersonalConversationResponse(rsp *http.Response) (*SvrelayPublicv2PublicAPIServiceV2StartPersonalConversationResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SvrelayPublicv2PublicAPIServiceV2StartPersonalConversationResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SvhelpPublicapiStartPersonalConversationResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -199390,6 +207021,32 @@ func ParseSvrelayPublicv2PublicAPIServiceV2ListEmailIntakeConfigsResponse(rsp *h
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest SvhelpPublicapiListEmailIntakeConfigsResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsResponse parses an HTTP response from a SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsWithResponse call
+func ParseSvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsResponse(rsp *http.Response) (*SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SvrelayPublicv2PublicAPIServiceV2UpdateEmailIntakeConfigsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SvhelpPublicapiUpdateEmailIntakeConfigsResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

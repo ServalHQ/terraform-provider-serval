@@ -11,7 +11,7 @@ func NewDataSource(client *tfruntime.ClientHolder) datasource.DataSource {
 	return tfruntime.NewDataSource(client, tfruntime.DataSourceDefinition[Model]{
 		Name: "user", Schema: Schema, Validators: ConfigValidators,
 		Read: tfruntime.Operation[Model]{Call: Read, Decode: DecodeRead, Fields: []tfruntime.Field{
-			{Name: "id", Mode: "required", Null: "reject", HasDefault: false},
+			{Name: "id", Mode: "required", Omitted: "error", Null: "reject", HasDefault: false},
 		}},
 	})
 }

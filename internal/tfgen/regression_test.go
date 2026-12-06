@@ -100,6 +100,7 @@ func TestNonBodyNullCannotBeSilentlyOmitted(t *testing.T) {
 	}{
 		{name: "send", presence: &catalog.CompiledPresence{Omitted: "omit", Null: "send", Empty: "send"}},
 		{name: "clear", presence: &catalog.CompiledPresence{Omitted: "omit", Null: "clear", Empty: "send", ClearValue: json.RawMessage("null")}},
+		{name: "omitted clear", presence: &catalog.CompiledPresence{Omitted: "clear", Null: "reject", Empty: "send", ClearValue: json.RawMessage("null")}},
 		{name: "constant", constant: json.RawMessage("null")},
 	} {
 		t.Run(test.name, func(t *testing.T) {

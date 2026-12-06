@@ -45,22 +45,67 @@ resources:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteAppResource
 
   app_resource_role:
+    schema_version: 1
+    state_upgrades:
+      - from_version: 0
+        moves:
+          provisioning_method.manual.assignees: provisioning_method.manual.named_assignees.assignees
+        json_decodes: [[provisioning_method, builtin_workflow]]
     identity: {attribute: id, import: [id]}
     fields:
       tagIds: {exclude: true}
       resourceId: {requires_replace: true}
-      scopedId: {requires_replace: true}
+      scopedId: {mode: optional_computed, requires_replace: true}
+      description: {mode: optional_computed, default: ""}
+      requestsEnabled: {mode: optional_computed}
+      requireFormConfirmation: {mode: optional_computed}
+      owners: {mode: optional_computed, collection: set}
+      provisioningMethod:
+        fields:
+          linkedRoles:
+            fields:
+              linkedRoleIds: {mode: optional_computed, collection: set, default: []}
+              linkedServalGroups:
+                mode: optional_computed
+                default: {ids: []}
+                fields:
+                  ids: {mode: optional_computed, collection: set, default: []}
+          customWorkflow:
+            fields:
+              provisionWorkflowId: {mode: optional_computed, default: ""}
+              deprovisionWorkflowId: {mode: optional_computed, default: ""}
       externalData: {mode: computed}
     operations:
       create:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateAppResourceRole
+        inputs:
+          - in: body
+            path: [accessPolicyId]
+            attribute: access_policy_id
+            presence: {omitted: clear, "null": reject, clear_value: "", empty: reject}
+          - in: body
+            path: [externalId]
+            attribute: external_id
+            presence: {omitted: omit, "null": reject, empty: reject}
         response: {status: "200", path: [data]}
       read:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.GetAppResourceRole
+        inputs:
+          - in: query
+            name: includeDeleted
+            constant: false
         response: {status: "200", path: [data], root_fields: {owners: [owners]}}
       update:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateAppResourceRole
         inputs:
+          - in: body
+            path: [accessPolicyId]
+            attribute: access_policy_id
+            presence: {omitted: omit, "null": clear, clear_value: "", empty: reject}
+          - in: body
+            path: [externalId]
+            attribute: external_id
+            presence: {omitted: omit, "null": clear, clear_value: "", empty: reject}
           - in: body
             path: [owners, owners]
             attribute: owners
@@ -350,8 +395,21 @@ data_sources:
     lookup: {mode: id, attribute: id}
     fields:
       tagIds: {exclude: true}
+      owners: {collection: set}
+      provisioningMethod:
+        fields:
+          linkedRoles:
+            fields:
+              linkedRoleIds: {collection: set}
+              linkedServalGroups:
+                fields:
+                  ids: {collection: set}
     read:
       operation_id: svrelay.publicv2.PublicAPIServiceV2.GetAppResourceRole
+      inputs:
+        - in: query
+          name: includeDeleted
+          constant: false
       response: {status: "200", path: [data], root_fields: {owners: [owners]}}
 
   access_policy:

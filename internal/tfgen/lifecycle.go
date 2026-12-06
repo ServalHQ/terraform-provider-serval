@@ -39,17 +39,24 @@ func renderLifecycle(item entry) ([]byte, error) {
 		field := GoName(item.identity)
 		fmt.Fprintf(&out, "Identity:%q, GetIdentity:func(model Model) types.String {return model.%s}, SetIdentity:func(model *Model,id types.String){model.%s=id},\nVersion:%d,\n", item.identity, field, field, item.version)
 		if len(item.upgrades) > 0 {
-			fmt.Fprintln(&out, "Upgrades:map[int64]map[string]string{")
+			fmt.Fprintln(&out, "Upgrades:map[int64]tfruntime.StateUpgrade{")
 			for _, upgrade := range item.upgrades {
 				fmt.Fprintf(&out, "%d:{", upgrade.FromVersion)
-				var names []string
-				for name := range upgrade.Renames {
-					names = append(names, name)
+				for _, binding := range []struct {
+					name   string
+					values map[string]string
+				}{{"Renames", upgrade.Renames}, {"Moves", upgrade.Moves}} {
+					fmt.Fprintf(&out, "%s:map[string]string{", binding.name)
+					for _, name := range sortedModelNames(binding.values) {
+						fmt.Fprintf(&out, "%q:%q,", name, binding.values[name])
+					}
+					fmt.Fprint(&out, "},")
 				}
-				slices.Sort(names)
-				for _, name := range names {
-					fmt.Fprintf(&out, "%q:%q,", name, upgrade.Renames[name])
+				fmt.Fprint(&out, "JSONDecodes:[][]string{")
+				for _, path := range upgrade.JSONDecodes {
+					fmt.Fprintf(&out, "%s,", stringSlice(path))
 				}
+				fmt.Fprint(&out, "},")
 				fmt.Fprintln(&out, "},")
 			}
 			fmt.Fprintln(&out, "},")
@@ -88,11 +95,12 @@ func renderLifecycle(item entry) ([]byte, error) {
 					hasDefault = len(attribute.Default) != 0
 				}
 			}
-			null := "reject"
+			omitted, null := "omit", "reject"
 			if input.Presence != nil {
+				omitted = input.Presence.Omitted
 				null = input.Presence.Null
 			}
-			fmt.Fprintf(&out, "{Name:%q,Mode:%q,Null:%q,HasDefault:%t},\n", input.Attribute, mode, null, hasDefault)
+			fmt.Fprintf(&out, "{Name:%q,Mode:%q,Omitted:%q,Null:%q,HasDefault:%t},\n", input.Attribute, mode, omitted, null, hasDefault)
 		}
 		fmt.Fprintln(&out, "}},")
 	}
