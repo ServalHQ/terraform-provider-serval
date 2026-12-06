@@ -31,6 +31,8 @@ type CompiledDataSource struct {
 }
 
 type CompiledAttribute struct {
+	Reference          *Reference                       `json:"reference,omitempty"`
+	Artifact           *Artifact                        `json:"artifact,omitempty"`
 	Name               string                           `json:"name"`
 	Mode               string                           `json:"mode"`
 	RequiresReplace    bool                             `json:"requires_replace,omitempty"`
@@ -45,6 +47,8 @@ type CompiledAttribute struct {
 }
 
 type CompiledFieldOverride struct {
+	Reference            *Reference                       `json:"reference,omitempty"`
+	Artifact             *Artifact                        `json:"artifact,omitempty"`
 	Name                 string                           `json:"name,omitempty"`
 	Exclude              bool                             `json:"exclude,omitempty"`
 	RequireConfiguration bool                             `json:"require_configuration,omitempty"`
