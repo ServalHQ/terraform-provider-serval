@@ -28,6 +28,22 @@ func TestTerraformGeneratedExportNoop(t *testing.T) {
 	if err = json.Unmarshal(raw, &fixtures); err != nil {
 		t.Fatal(err)
 	}
+	t.Run("all managed kinds", func(t *testing.T) { testGeneratedExportNoop(t, fixtures) })
+	var profile map[string]any
+	if err = json.Unmarshal(fixtures["access_profile"], &profile); err != nil {
+		t.Fatal(err)
+	}
+	profile["data"].(map[string]any)["birthright"] = nil
+	fixtures["access_profile"], err = json.Marshal(profile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Run("absent birthright", func(t *testing.T) { testGeneratedExportNoop(t, fixtures) })
+}
+
+func testGeneratedExportNoop(t *testing.T, fixtures map[string]json.RawMessage) {
+	t.Helper()
+	var err error
 	objects := map[string]json.RawMessage{}
 	resources := []providerexport.Resource{}
 	for _, kind := range providerexport.SupportedResourceTypes() {

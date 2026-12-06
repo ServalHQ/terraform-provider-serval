@@ -47,5 +47,28 @@ type ContentFieldDescription = generatedtf.ContentFieldDescription
 
 func DescribeResourceType(resourceType string) (ResourceDescription, bool) {
 	entry, ok := GetRegistryEntry(resourceType)
-	return entry.Description, ok
+	if !ok {
+		return ResourceDescription{}, false
+	}
+	result := entry.Description
+	result.References = slices.Clone(result.References)
+	for i := range result.References {
+		result.References[i].Path = slices.Clone(result.References[i].Path)
+		result.References[i].ResourceTypes = slices.Clone(result.References[i].ResourceTypes)
+	}
+	result.ContentFields = slices.Clone(result.ContentFields)
+	for i := range result.ContentFields {
+		result.ContentFields[i].Path = slices.Clone(result.ContentFields[i].Path)
+	}
+	result.Read.ResponsePath = slices.Clone(result.Read.ResponsePath)
+	result.Read.Inputs = slices.Clone(result.Read.Inputs)
+	for i := range result.Read.Inputs {
+		result.Read.Inputs[i].Path = slices.Clone(result.Read.Inputs[i].Path)
+		result.Read.Inputs[i].Constant = slices.Clone(result.Read.Inputs[i].Constant)
+	}
+	result.Read.ResponseFields = slices.Clone(result.Read.ResponseFields)
+	for i := range result.Read.ResponseFields {
+		result.Read.ResponseFields[i].Path = slices.Clone(result.Read.ResponseFields[i].Path)
+	}
+	return result, true
 }

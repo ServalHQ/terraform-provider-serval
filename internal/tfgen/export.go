@@ -78,7 +78,11 @@ func ExportBindings() map[string]ExportBinding {
 				if op.Role == "read" {
 					fmt.Fprintf(&output, "Read:ReadDescription{OperationID:%q, Method:%q, Path:%q, Inputs:[]ReadInput{", op.OperationID, op.Method, op.Path)
 					for _, in := range op.Inputs {
-						fmt.Fprintf(&output, "{In:%q,Name:%q,Path:%s,Attribute:%q,Constant:json.RawMessage(%q)},", in.In, in.Name, stringSlice(in.Path), in.Attribute, string(in.Constant))
+						constant := "nil"
+						if len(in.Constant) > 0 {
+							constant = fmt.Sprintf("json.RawMessage(%q)", string(in.Constant))
+						}
+						fmt.Fprintf(&output, "{In:%q,Name:%q,Path:%s,Attribute:%q,Constant:%s},", in.In, in.Name, stringSlice(in.Path), in.Attribute, constant)
 					}
 					fmt.Fprint(&output, "},")
 					if op.Response != nil {

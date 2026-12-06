@@ -118,6 +118,13 @@ resources:
                 default: {ids: []}
                 fields:
                   ids: {mode: optional_computed, collection: set, default: [], reference: {resource_types: [group]}}
+          manual:
+            fields:
+              namedAssignees:
+                fields:
+                  assignees:
+                    fields:
+                      assigneeId: {reference: {resource_types: [user, group]}}
           customWorkflow:
             fields:
               provisionWorkflowId: {mode: optional_computed, default: "", reference: {resource_types: [workflow]}}

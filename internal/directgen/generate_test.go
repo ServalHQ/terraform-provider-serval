@@ -75,6 +75,7 @@ func TestGeneratedExportCoverage(t *testing.T) {
 
 func TestExportRejectsIncompleteAndUnsupportedReads(t *testing.T) {
 	for _, tc := range []Resource{
+		{Type: ResourceTypeCustomService, Name: "invalid name", RawJSON: exportFixtures(t)["custom_service"]},
 		{Type: "serval_user", Name: "user", RawJSON: json.RawMessage(`{"data":{"id":"u"}}`)},
 		{Type: ResourceTypeCustomService, Name: "missing", RawJSON: json.RawMessage(`{"data":{"id":"s","name":"s"}}`)},
 		{Type: ResourceTypeCustomService, Name: "missing_id", RawJSON: json.RawMessage(`{"data":{"name":"s","domain":"s.test","teamId":"w"}}`)},

@@ -67,12 +67,18 @@ func DefaultOptions() GenerateOptions {
 
 func Generate(resources []Resource, opts GenerateOptions) (*GenerateResult, error) {
 	if opts.ProviderAddress == "" {
-		opts = DefaultOptions()
+		opts.ProviderAddress = DefaultOptions().ProviderAddress
+	}
+	if opts.TerraformVersion == "" {
+		opts.TerraformVersion = DefaultOptions().TerraformVersion
+	}
+	if opts.Lineage == "" {
+		opts.Lineage = DefaultOptions().Lineage
 	}
 
 	providerRef := fmt.Sprintf(`provider[%q]`, opts.ProviderAddress)
 
-	var stateResources []stateResource
+	stateResources := []stateResource{}
 	var hclBlocks []string
 
 	sorted := make([]Resource, len(resources))

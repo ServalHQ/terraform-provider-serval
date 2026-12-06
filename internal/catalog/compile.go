@@ -581,6 +581,15 @@ func (c *compiler) attributes(path string, definitions map[string]Attribute, ope
 		}
 		result = append(result, compiled)
 	}
+	artifacts := 0
+	for _, attribute := range result {
+		if attribute.Artifact != nil {
+			artifacts++
+		}
+	}
+	if artifacts > 1 {
+		c.error(path, "only one top-level artifact field is supported")
+	}
 	return result
 }
 
@@ -668,6 +677,9 @@ func (c *compiler) nestedFields(path string, definitions map[string]Attribute, v
 					c.error(location+".default", "nested optional_computed fields require a non-null default")
 				}
 			}
+		}
+		if definition.Artifact != nil {
+			c.error(location+".artifact", "only top-level artifact fields are supported")
 		}
 		c.validateExportField(location, definition, property)
 		compiled.AllowedValues, compiled.Minimum = c.fieldRules(location, definition, property, compiled.Default)

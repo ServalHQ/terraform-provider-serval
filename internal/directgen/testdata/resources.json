@@ -28,7 +28,7 @@
       "id": "00000000-0000-4000-8000-000000000002",
       "appInstanceId": "00000000-0000-4000-8000-000000000001",
       "name": "Engineering group",
-      "resourceType": "group",
+      "resourceType": "custom",
       "externalId": "external-group-42",
       "description": null,
       "scopedId": "ar_abcdefghijklmnopqrstuv"

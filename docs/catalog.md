@@ -122,6 +122,8 @@ infer required read inputs and computed outputs.
 | `mode` | Override required, optional, computed or optional_computed behavior |
 | `requires_replace: true` | A configuration change replaces the resource |
 | `collection: list` / `set` | Terraform ordering semantics; arrays default to lists |
+| `reference.resource_types` / `reference.parent` | Target catalog kinds for ID references; optional primary parent used for module placement. Nested collection paths are generated automatically. |
+| `artifact.path_pattern` | Relative content file path with a single `{slug}` placeholder, such as `workflow_content/{slug}/src/index.ts`; at most one top-level string field per kind |
 | `sensitive: true` | Terraform sensitivity metadata, not encryption or inspection redaction |
 | `default` | Typed default for optional_computed fields, validated against API inputs |
 | `allowed_values` | Explicit subset of API-valid string values, enforced by Framework's enum validator |

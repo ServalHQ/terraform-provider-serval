@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"sort"
 
+	"github.com/hashicorp/hcl/v2/hclsyntax"
 	"github.com/hashicorp/hcl/v2/hclwrite"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
@@ -18,10 +19,13 @@ type snapshot struct {
 	attributes    json.RawMessage
 	hcl           string
 	schemaVersion uint64
-	sensitive     [][]any
+	sensitive     [][]statePathStep
 }
 
 func decodeSnapshot(ctx context.Context, resource Resource) (snapshot, error) {
+	if !hclsyntax.ValidIdentifier(resource.Name) {
+		return snapshot{}, fmt.Errorf("invalid Terraform resource name %q", resource.Name)
+	}
 	entry, ok := GetRegistryEntry(resource.Type)
 	if !ok {
 		return snapshot{}, fmt.Errorf("unsupported resource type %q", resource.Type)
@@ -77,7 +81,11 @@ func decodeSnapshot(ctx context.Context, resource Resource) (snapshot, error) {
 	for _, name := range names {
 		block.Body().SetAttributeValue(name, config.GetAttr(name))
 	}
-	return snapshot{attributes: attributes, hcl: string(file.Bytes()), schemaVersion: uint64(entry.SchemaVersion), sensitive: sensitivePaths(value, resourceSchema.Attributes, nil)}, nil
+	sensitive, err := sensitivePaths(value, resourceSchema.Attributes, nil)
+	if err != nil {
+		return snapshot{}, err
+	}
+	return snapshot{attributes: attributes, hcl: string(file.Bytes()), schemaVersion: uint64(entry.SchemaVersion), sensitive: sensitive}, nil
 }
 
 func configurableObject(value cty.Value, attributes map[string]schema.Attribute) (cty.Value, error) {
@@ -148,10 +156,15 @@ func configurableValue(value cty.Value, attribute schema.Attribute) (cty.Value, 
 	return cty.TupleVal(list), nil
 }
 
-func sensitivePaths(value cty.Value, attributes map[string]schema.Attribute, prefix []any) [][]any {
-	result := [][]any{}
+type statePathStep struct {
+	Type  string `json:"type"`
+	Value any    `json:"value"`
+}
+
+func sensitivePaths(value cty.Value, attributes map[string]schema.Attribute, prefix []statePathStep) ([][]statePathStep, error) {
+	result := [][]statePathStep{}
 	for name, attribute := range attributes {
-		path := append(append([]any{}, prefix...), name)
+		path := append(append([]statePathStep{}, prefix...), statePathStep{Type: "get_attr", Value: name})
 		if attribute.IsSensitive() {
 			result = append(result, path)
 			continue
@@ -162,21 +175,28 @@ func sensitivePaths(value cty.Value, attributes map[string]schema.Attribute, pre
 			continue
 		}
 		if _, single := attribute.(schema.SingleNestedAttribute); single {
-			result = append(result, sensitivePaths(field, nested, path)...)
+			paths, err := sensitivePaths(field, nested, path)
+			if err != nil {
+				return nil, err
+			}
+			result = append(result, paths...)
 			continue
 		}
-		index := 0
 		for it := field.ElementIterator(); it.Next(); {
 			key, element := it.Element()
 			if element.IsNull() {
 				continue
 			}
-			var step any = index
-			if field.Type().IsMapType() {
-				step = key.AsString()
+			encoded, err := ctyjson.Marshal(key, cty.DynamicPseudoType)
+			if err != nil {
+				return nil, err
 			}
-			result = append(result, sensitivePaths(element, nested, append(append([]any{}, path...), step))...)
-			index++
+			child := append(append([]statePathStep{}, path...), statePathStep{Type: "index", Value: json.RawMessage(encoded)})
+			paths, err := sensitivePaths(element, nested, child)
+			if err != nil {
+				return nil, err
+			}
+			result = append(result, paths...)
 		}
 	}
 	sort.Slice(result, func(i, j int) bool {
@@ -184,5 +204,5 @@ func sensitivePaths(value cty.Value, attributes map[string]schema.Attribute, pre
 		b, _ := json.Marshal(result[j])
 		return string(a) < string(b)
 	})
-	return result
+	return result, nil
 }
