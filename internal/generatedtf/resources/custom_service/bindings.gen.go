@@ -18,32 +18,32 @@ func Create(ctx context.Context, client papi.ClientInterface, model Model, prese
 	}
 	var err error
 	body := json.RawMessage("{}")
-	present0 := !model.Domain.IsNull()
-	if override, exists := presence["domain"]; exists {
+	present0 := !model.Name.IsNull()
+	if override, exists := presence["name"]; exists {
 		present0 = override
 	}
-	raw0, included0, err := apijson.EncodeInput(ctx, model.Domain, present0, apijson.Presence{Omitted: "error", Null: "reject", Empty: "reject", ClearValue: json.RawMessage("")}, &apijson.Projection{})
-	if err != nil {
-		return nil, fmt.Errorf("domain: %w", err)
-	}
-	if included0 {
-		body, err = apijson.SetPath(body, []string{"domain"}, raw0)
-		if err != nil {
-			return nil, fmt.Errorf("%s", "domain: cannot encode API input")
-		}
-	}
-	present1 := !model.Name.IsNull()
-	if override, exists := presence["name"]; exists {
-		present1 = override
-	}
-	raw1, included1, err := apijson.EncodeInput(ctx, model.Name, present1, apijson.Presence{Omitted: "error", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{})
+	raw0, included0, err := apijson.EncodeInput(ctx, model.Name, present0, apijson.Presence{Omitted: "error", Null: "reject", Empty: "reject", ClearValue: json.RawMessage("")}, &apijson.Projection{})
 	if err != nil {
 		return nil, fmt.Errorf("name: %w", err)
 	}
-	if included1 {
-		body, err = apijson.SetPath(body, []string{"name"}, raw1)
+	if included0 {
+		body, err = apijson.SetPath(body, []string{"name"}, raw0)
 		if err != nil {
 			return nil, fmt.Errorf("%s", "name: cannot encode API input")
+		}
+	}
+	present1 := !model.Domain.IsNull()
+	if override, exists := presence["domain"]; exists {
+		present1 = override
+	}
+	raw1, included1, err := apijson.EncodeInput(ctx, model.Domain, present1, apijson.Presence{Omitted: "error", Null: "reject", Empty: "reject", ClearValue: json.RawMessage("")}, &apijson.Projection{})
+	if err != nil {
+		return nil, fmt.Errorf("domain: %w", err)
+	}
+	if included1 {
+		body, err = apijson.SetPath(body, []string{"domain"}, raw1)
+		if err != nil {
+			return nil, fmt.Errorf("%s", "domain: cannot encode API input")
 		}
 	}
 	present2 := !model.ScopedID.IsNull()
@@ -233,46 +233,46 @@ func Update(ctx context.Context, client papi.ClientInterface, model Model, prese
 	var err error
 	body := json.RawMessage("{}")
 	var path0 string
-	present0 := !model.Domain.IsNull()
-	if override, exists := presence["domain"]; exists {
+	present0 := !model.Name.IsNull()
+	if override, exists := presence["name"]; exists {
 		present0 = override
 	}
-	raw0, included0, err := apijson.EncodeInput(ctx, model.Domain, present0, apijson.Presence{Omitted: "error", Null: "reject", Empty: "reject", ClearValue: json.RawMessage("")}, &apijson.Projection{})
+	raw0, included0, err := apijson.EncodeInput(ctx, model.Name, present0, apijson.Presence{Omitted: "error", Null: "reject", Empty: "reject", ClearValue: json.RawMessage("")}, &apijson.Projection{})
+	if err != nil {
+		return nil, fmt.Errorf("name: %w", err)
+	}
+	if included0 {
+		body, err = apijson.SetPath(body, []string{"name"}, raw0)
+		if err != nil {
+			return nil, fmt.Errorf("%s", "name: cannot encode API input")
+		}
+	}
+	present1 := !model.Domain.IsNull()
+	if override, exists := presence["domain"]; exists {
+		present1 = override
+	}
+	raw1, included1, err := apijson.EncodeInput(ctx, model.Domain, present1, apijson.Presence{Omitted: "error", Null: "reject", Empty: "reject", ClearValue: json.RawMessage("")}, &apijson.Projection{})
 	if err != nil {
 		return nil, fmt.Errorf("domain: %w", err)
 	}
-	if included0 {
-		body, err = apijson.SetPath(body, []string{"domain"}, raw0)
+	if included1 {
+		body, err = apijson.SetPath(body, []string{"domain"}, raw1)
 		if err != nil {
 			return nil, fmt.Errorf("%s", "domain: cannot encode API input")
 		}
 	}
-	present1 := !model.ID.IsNull()
+	present2 := !model.ID.IsNull()
 	if override, exists := presence["id"]; exists {
-		present1 = override
+		present2 = override
 	}
-	raw1, included1, err := apijson.EncodeInput(ctx, model.ID, present1, apijson.Presence{Omitted: "error", Null: "reject", Empty: "reject", ClearValue: json.RawMessage("")}, &apijson.Projection{})
+	raw2, included2, err := apijson.EncodeInput(ctx, model.ID, present2, apijson.Presence{Omitted: "error", Null: "reject", Empty: "reject", ClearValue: json.RawMessage("")}, &apijson.Projection{})
 	if err != nil {
 		return nil, fmt.Errorf("id: %w", err)
 	}
-	if included1 {
-		err = json.Unmarshal(raw1, &path0)
+	if included2 {
+		err = json.Unmarshal(raw2, &path0)
 		if err != nil {
 			return nil, fmt.Errorf("%s", "id: cannot encode API input")
-		}
-	}
-	present2 := !model.Name.IsNull()
-	if override, exists := presence["name"]; exists {
-		present2 = override
-	}
-	raw2, included2, err := apijson.EncodeInput(ctx, model.Name, present2, apijson.Presence{Omitted: "error", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{})
-	if err != nil {
-		return nil, fmt.Errorf("name: %w", err)
-	}
-	if included2 {
-		body, err = apijson.SetPath(body, []string{"name"}, raw2)
-		if err != nil {
-			return nil, fmt.Errorf("%s", "name: cannot encode API input")
 		}
 	}
 	present3 := !model.ScopedID.IsNull()

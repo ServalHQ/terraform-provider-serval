@@ -3,8 +3,9 @@
 `terraform.yaml` declares the intended first-release inventory: 13 managed
 resources and 16 known-ID data sources. It includes fields from the selected
 public API schemas by default and records exclusions, renames and behavioral
-overrides. This is a compiler inventory, not a claim that generated lifecycle
-callbacks have shipped or that every API prerequisite is complete.
+overrides. Generated callbacks currently register only custom-service management
+and user-by-ID reads; other registrations retain legacy implementations. This
+inventory does not mean every API prerequisite or lifecycle is complete.
 
 ## Managed resources
 
@@ -53,9 +54,10 @@ mechanism when their coverage is selected.
 | Named workflow approval | Refresh the snapshot containing `CreateWorkflow.approvalProcedureId`, then make the field configurable. The pinned snapshot lacks it; newer public API definitions include it. |
 | Catalyst skills | Expose the skill kind on public creation and support both kinds consistently across lifecycle operations before claiming full skill coverage. |
 | Independent grants | Remove role-grant displacement behavior in PAPI and generate the declared exactly-one-target constraint. Knowledge-item grants remain read-only. |
-| Optional fields | Implement shared configuration/plan/state handling for omitted values, explicit empty values and clearing. An API omission policy does not itself define what removing an HCL attribute does. |
+| Optional fields | Shared lifecycle presence handling now covers omitted values, defaults, explicit empty values and declared root-field clearing. Verify each additional resource contract; arbitrary nested per-child clearing remains future work. |
 | Groups and synced objects | Verify native ownership before adoption/writes; do not treat `externally_managed` or `is_ingested` outputs as enforcement. Complete workspace-owned group mappings before advertising that variant. |
-| Compatibility | Migrate existing `team_id` names to workspace names deliberately, and migrate group membership from list to set. Verify import, readback, defaults and subsequent no-change plans. |
+| Compatibility | Custom-service `team_id` state now upgrades to `workspace_id`; HCL must be updated. Other workspace renames, group list-to-set migration and user lookup compatibility remain. Verify each with import/readback/no-change plans. |
+| Not-found classification | Fix GetCustomService database errors being reported as 404 before releasing generated refresh behavior. An operational failure must not remove Terraform state. |
 
 The `domain` requirement is intentional: the current custom-service create
 handler rejects an absent/empty domain, and update preserves the previous

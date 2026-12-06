@@ -12,10 +12,17 @@ type Definition struct {
 }
 
 type Resource struct {
-	Identity    Identity             `yaml:"identity"`
-	Attributes  map[string]Attribute `yaml:"fields,omitempty"`
-	Operations  Operations           `yaml:"operations"`
-	Constraints []Constraint         `yaml:"constraints,omitempty"`
+	SchemaVersion int64                `yaml:"schema_version,omitempty"`
+	StateUpgrades []StateUpgrade       `yaml:"state_upgrades,omitempty"`
+	Identity      Identity             `yaml:"identity"`
+	Attributes    map[string]Attribute `yaml:"fields,omitempty"`
+	Operations    Operations           `yaml:"operations"`
+	Constraints   []Constraint         `yaml:"constraints,omitempty"`
+}
+
+type StateUpgrade struct {
+	FromVersion int64             `yaml:"from_version" json:"from_version"`
+	Renames     map[string]string `yaml:"renames,omitempty" json:"renames,omitempty"`
 }
 
 type Constraint struct {

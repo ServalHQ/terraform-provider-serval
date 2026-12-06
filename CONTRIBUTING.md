@@ -40,13 +40,20 @@ To execute the schema and unit tests, run:
 $ ./scripts/test
 ```
 
-Note that this does not run [acceptance tests](https://developer.hashicorp.com/terraform/plugin/framework/acctests) by default, because
-those tests interact with real resources in the cloud and could incur fees.
+The successor lifecycle tests in `internal/acceptance` run the actual Terraform
+CLI against local HTTP fixtures by default; they need no Serval credentials.
+The harness installs pinned Terraform 1.13.5 with checksum/signature verification
+unless `TF_ACC_TERRAFORM_PATH` or `TF_ACC_TERRAFORM_VERSION` is supplied. Use
+`go test -short ./...` to skip CLI tests for a quick unit-only run.
 
-To enable the running of acceptance tests, use the `TF_ACC` environment variable:
+Live lifecycle tests require both `TF_ACC=1` and `SERVAL_TEST_LIVE=1`, plus explicit
+dev-cloud credentials and fixture identifiers. See
+[acceptance testing](internal/acceptance/README.md). Other legacy acceptance tests
+may also use `TF_ACC`; run only the intended package/test when targeting a live
+deployment:
 
 ```sh
-$ TF_ACC=1 ./scripts/test
+$ go test -mod=readonly ./internal/acceptance -count=1
 ```
 
 ## Generating the API client
@@ -89,9 +96,8 @@ pull requests using only public inputs.
 
 The client tests use local HTTP fixtures to exercise request construction,
 response decoding, and JSON representation. They do not verify live API CRUD or
-Terraform lifecycle behavior. These generated packages are not yet wired into
-Terraform resources or data sources; the provider continues to use its existing
-SDK and authentication path.
+Terraform lifecycle behavior. The generated custom-service resource and known-ID
+user data source use this client. Remaining registrations use their legacy SDK.
 
 ## Shared API transport
 
@@ -124,8 +130,9 @@ errors omit raw URLs, credentials and bodies; `errors.Is`/`errors.As` retain
 the underlying error for classification. Avoid logging request/response bodies
 or unwrapped causes, which can contain sensitive data.
 
-The factory is additive until generated resource/data-source callbacks adopt
-it. Existing provider callbacks keep their SDK, authentication and retry path.
+The provider resolves credentials once and constructs the generated client for
+generated callbacks. Remaining callbacks keep their SDK and retry path, with the
+same resolved credentials.
 No resource routing or pagination is implemented in this package.
 
 ```sh

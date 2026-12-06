@@ -14,11 +14,13 @@ type Catalog struct {
 }
 
 type CompiledResource struct {
-	Name        string              `json:"name"`
-	Identity    Identity            `json:"identity"`
-	Attributes  []CompiledAttribute `json:"attributes"`
-	Operations  []CompiledOperation `json:"operations"`
-	Constraints []Constraint        `json:"constraints,omitempty"`
+	Name          string              `json:"name"`
+	SchemaVersion int64               `json:"schema_version,omitempty"`
+	StateUpgrades []StateUpgrade      `json:"state_upgrades,omitempty"`
+	Identity      Identity            `json:"identity"`
+	Attributes    []CompiledAttribute `json:"attributes"`
+	Operations    []CompiledOperation `json:"operations"`
+	Constraints   []Constraint        `json:"constraints,omitempty"`
 }
 
 type CompiledDataSource struct {

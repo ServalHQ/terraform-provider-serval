@@ -194,14 +194,23 @@ resources:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteSkill
 
   custom_service:
+    schema_version: 1
+    state_upgrades:
+      - from_version: 0
+        renames: {team_id: workspace_id}
     identity: {attribute: id, import: [id]}
     fields:
       teamId: {name: workspace_id, requires_replace: true}
       domain: {mode: required}
+      scopedId: {mode: optional_computed}
     operations:
       create:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateCustomService
         inputs:
+          - in: body
+            path: [name]
+            attribute: name
+            presence: {omitted: error, "null": reject, empty: reject}
           - in: body
             path: [domain]
             attribute: domain
@@ -213,6 +222,10 @@ resources:
       update:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateCustomService
         inputs:
+          - in: body
+            path: [name]
+            attribute: name
+            presence: {omitted: error, "null": reject, empty: reject}
           - in: body
             path: [domain]
             attribute: domain

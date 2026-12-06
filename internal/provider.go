@@ -1,17 +1,16 @@
-// File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
-
 package internal
 
 import (
 	"context"
 	"fmt"
-	"os"
 	"sync"
 	"time"
 
 	"github.com/ServalHQ/serval-go"
 	"github.com/ServalHQ/serval-go/option"
+	"github.com/ServalHQ/terraform-provider-serval/internal/apiclient"
 	"github.com/ServalHQ/terraform-provider-serval/internal/cache"
+	"github.com/ServalHQ/terraform-provider-serval/internal/generatedtf"
 	"github.com/ServalHQ/terraform-provider-serval/internal/services/access_policy"
 	"github.com/ServalHQ/terraform-provider-serval/internal/services/access_policy_approval_procedure"
 	"github.com/ServalHQ/terraform-provider-serval/internal/services/access_request"
@@ -29,6 +28,7 @@ import (
 	"github.com/ServalHQ/terraform-provider-serval/internal/services/workflow"
 	"github.com/ServalHQ/terraform-provider-serval/internal/services/workflow_approval_procedure"
 	"github.com/ServalHQ/terraform-provider-serval/internal/services/workflow_run"
+	"github.com/ServalHQ/terraform-provider-serval/internal/tfruntime"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/provider"
 	"github.com/hashicorp/terraform-plugin-framework/provider/schema"
@@ -39,15 +39,14 @@ import (
 
 var _ provider.ProviderWithConfigValidators = (*ServalProvider)(nil)
 
-// ServalProvider defines the provider implementation.
 type ServalProvider struct {
 	// version is set to the provider version on release, "dev" when the
 	// provider is built and ran locally, and "test" when running acceptance
 	// testing.
 	version string
+	client  tfruntime.ClientHolder
 }
 
-// ServalProviderModel describes the provider data model.
 type ServalProviderModel struct {
 	BaseURL           types.String `tfsdk:"base_url" json:"base_url,optional"`
 	ClientID          types.String `tfsdk:"client_id" json:"client_id,optional"`
@@ -100,42 +99,39 @@ func (p *ServalProvider) Schema(ctx context.Context, req provider.SchemaRequest,
 }
 
 func (p *ServalProvider) Configure(ctx context.Context, req provider.ConfigureRequest, resp *provider.ConfigureResponse) {
+	p.client.Set(nil)
 
 	var data ServalProviderModel
 
 	resp.Diagnostics.Append(req.Config.Get(ctx, &data)...)
 
-	opts := []option.RequestOption{}
-
-	if !data.BaseURL.IsNull() && !data.BaseURL.IsUnknown() {
-		opts = append(opts, option.WithBaseURL(data.BaseURL.ValueString()))
-	} else if o, ok := os.LookupEnv("SERVAL_BASE_URL"); ok {
-		opts = append(opts, option.WithBaseURL(o))
+	if resp.Diagnostics.HasError() {
+		return
 	}
-
-	if !data.ClientID.IsNull() && !data.ClientID.IsUnknown() {
-		opts = append(opts, option.WithClientID(data.ClientID.ValueString()))
-	} else if o, ok := os.LookupEnv("SERVAL_CLIENT_ID"); ok {
-		opts = append(opts, option.WithClientID(o))
+	config, diags := resolveProviderSettings(data)
+	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
+		return
 	}
-
-	if !data.ClientSecret.IsNull() && !data.ClientSecret.IsUnknown() {
-		opts = append(opts, option.WithClientSecret(data.ClientSecret.ValueString()))
-	} else if o, ok := os.LookupEnv("SERVAL_CLIENT_SECRET"); ok {
-		opts = append(opts, option.WithClientSecret(o))
+	config.UserAgent = fmt.Sprintf("terraform-provider-serval/%s Terraform/%s", p.version, req.TerraformVersion)
+	generatedClient, err := apiclient.New(config)
+	if err != nil {
+		resp.Diagnostics.AddError("Invalid provider configuration", err.Error())
+		return
 	}
-
-	if !data.BearerToken.IsNull() && !data.BearerToken.IsUnknown() {
-		opts = append(opts, option.WithBearerToken(data.BearerToken.ValueString()))
-	} else if o, ok := os.LookupEnv("SERVAL_BEARER_TOKEN"); ok {
-		opts = append(opts, option.WithBearerToken(o))
+	legacyOptions := []option.RequestOption{
+		option.WithBaseURL(config.BaseURL),
+		option.WithClientID(config.ClientID),
+		option.WithClientSecret(config.ClientSecret),
 	}
+	if config.BearerToken != "" {
+		legacyOptions = append(legacyOptions, option.WithBearerToken(config.BearerToken))
+	} else {
+		// An empty Bearer header prevents the legacy SDK's client-credentials exchange.
+		legacyOptions = append(legacyOptions, option.WithBearerToken(""), option.WithHeaderDel("Authorization"))
+	}
+	client := serval.NewClient(legacyOptions...)
 
-	client := serval.NewClient(
-		opts...,
-	)
-
-	// Extract team IDs from prefetch_for_teams list attribute
 	var teamIDs []string
 	if !data.PrefetchForTeams.IsNull() && !data.PrefetchForTeams.IsUnknown() {
 		var ids []types.String
@@ -194,7 +190,6 @@ func (p *ServalProvider) Configure(ctx context.Context, req provider.ConfigureRe
 			len  func() int
 		}
 
-		// All resources prefetched in a single parallel phase (team-scoped endpoints)
 		jobs := []prefetchJob{
 			{"users", func() (int, error) { return user.Prefetch(ctx, &client) }, func() int { return user.Cache.Len() }},
 			{"groups", func() (int, error) { return group.Prefetch(ctx, &client) }, func() int { return group.Cache.Len() }},
@@ -238,7 +233,6 @@ func (p *ServalProvider) Configure(ctx context.Context, req provider.ConfigureRe
 			return
 		}
 
-		// Build and log the comprehensive prefetch report
 		totalDuration := time.Since(totalStart).Milliseconds()
 		totalAPICalls := 0
 		totalItems := 0
@@ -259,6 +253,7 @@ func (p *ServalProvider) Configure(ctx context.Context, req provider.ConfigureRe
 		tflog.Info(ctx, "prefetch: complete", report)
 	}
 
+	p.client.Set(generatedClient.PAPI)
 	resp.DataSourceData = &client
 	resp.ResourceData = &client
 }
@@ -268,7 +263,7 @@ func (p *ServalProvider) ConfigValidators(_ context.Context) []provider.ConfigVa
 }
 
 func (p *ServalProvider) Resources(ctx context.Context) []func() resource.Resource {
-	return []func() resource.Resource{
+	legacy := []func() resource.Resource{
 		access_policy.NewResource,
 		access_policy_approval_procedure.NewResource,
 		guidance.NewResource,
@@ -285,10 +280,11 @@ func (p *ServalProvider) Resources(ctx context.Context) []func() resource.Resour
 		tag.NewResource,
 		custom_service.NewResource,
 	}
+	return mergeResourceRegistrations(ctx, "serval", legacy, generatedtf.Resources(&p.client))
 }
 
 func (p *ServalProvider) DataSources(ctx context.Context) []func() datasource.DataSource {
-	return []func() datasource.DataSource{
+	legacy := []func() datasource.DataSource{
 		access_policy.NewAccessPolicyDataSource,
 		access_policy.NewAccessPoliciesDataSource,
 		access_policy_approval_procedure.NewAccessPolicyApprovalProcedureDataSource,
@@ -322,6 +318,7 @@ func (p *ServalProvider) DataSources(ctx context.Context) []func() datasource.Da
 		custom_service.NewCustomServiceDataSource,
 		custom_service.NewCustomServicesDataSource,
 	}
+	return mergeDataSourceRegistrations(ctx, "serval", legacy, generatedtf.DataSources(&p.client))
 }
 
 func NewProvider(version string) func() provider.Provider {

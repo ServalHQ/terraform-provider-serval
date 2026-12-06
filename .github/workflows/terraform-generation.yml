@@ -30,7 +30,7 @@ jobs:
             tools/oapi-codegen/go.sum
       - name: Check formatting
         run: |
-          unformatted="$(gofmt -l internal/tfgen internal/generatedtf internal/apijson cmd/tfgen tools/oapi-codegen/metadata)"
+          unformatted="$(gofmt -l internal/tfgen internal/tfruntime internal/acceptance internal/generatedtf internal/apijson internal/provider*.go cmd/tfgen tools/oapi-codegen/metadata)"
           if [ -n "$unformatted" ]; then
             echo "$unformatted"
             exit 1
@@ -41,6 +41,8 @@ jobs:
       - name: Check generated Terraform files
         run: ./scripts/generate-terraform --check
       - name: Test generation, Framework behavior and conversions
-        run: go test -mod=readonly -race ./internal/tfgen/... ./internal/apijson/... ./cmd/tfgen/...
+        run: go test -mod=readonly -race ./internal ./internal/tfruntime/... ./internal/tfgen/... ./internal/apijson/... ./cmd/tfgen/...
+      - name: Test Terraform lifecycle against HTTP fixtures
+        run: go test -mod=readonly -race ./internal/acceptance -run '^TestTerraform' -count=1
       - name: Build generated packages
         run: go build -mod=readonly ./internal/generatedtf/...
