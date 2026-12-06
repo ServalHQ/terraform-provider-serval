@@ -59,6 +59,13 @@ func TestStateUpgradeContractValidation(t *testing.T) {
 		{"identity target", 1, []StateUpgrade{{Renames: map[string]string{"old_id": "id"}}}, "preserve the identity"},
 		{"identity source", 1, []StateUpgrade{{Renames: map[string]string{"id": "name"}}}, "preserve the identity"},
 		{"colliding target", 1, []StateUpgrade{{Renames: map[string]string{"old": "name", "older": "name"}}}, "already used"},
+		{"empty JSON path", 1, []StateUpgrade{{JSONDecodes: [][]string{{}}}}, "requires an attribute path"},
+		{"identity JSON path", 1, []StateUpgrade{{JSONDecodes: [][]string{{"id"}}}}, "preserve the identity"},
+		{"unknown nested JSON path", 1, []StateUpgrade{{JSONDecodes: [][]string{{"name", "missing"}}}}, "does not name a current attribute"},
+		{"overlapping JSON paths", 1, []StateUpgrade{{JSONDecodes: [][]string{{"name"}, {"name"}}}}, "must not overlap"},
+		{"unknown nested move target", 1, []StateUpgrade{{Moves: map[string]string{"old": "name.missing"}}}, "does not name a current attribute"},
+		{"overlapping move", 1, []StateUpgrade{{Moves: map[string]string{"name": "name.child"}}}, "must not overlap"},
+		{"move identity", 1, []StateUpgrade{{Moves: map[string]string{"id": "name"}}}, "preserve the identity"},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -97,6 +104,35 @@ func TestStateUpgradeYAMLContract(t *testing.T) {
 		if err == nil {
 			t.Fatal("accepted unknown or duplicate migration settings")
 		}
+	}
+}
+
+func TestStateUpgradeTransformationOrder(t *testing.T) {
+	for _, test := range []struct {
+		name    string
+		upgrade StateUpgrade
+		want    string
+	}{
+		{"overlapping sources", StateUpgrade{Moves: map[string]string{"old": "container", "old.leaf": "label"}}, "move sources must not overlap"},
+		{"renamed source", StateUpgrade{Renames: map[string]string{"old": "container"}, Moves: map[string]string{"old.leaf": "label"}}, "consumed by an earlier rename"},
+		{"decode moved value", StateUpgrade{Moves: map[string]string{"old": "label"}, JSONDecodes: [][]string{{"label"}}}, "cannot decode a move destination"},
+		{"decode moved child", StateUpgrade{Moves: map[string]string{"old": "container"}, JSONDecodes: [][]string{{"container", "leaf"}}}, "cannot decode a move destination"},
+		{"rename then decode then move", StateUpgrade{Renames: map[string]string{"old": "container"}, JSONDecodes: [][]string{{"container"}}, Moves: map[string]string{"container.leaf": "label"}}, ""},
+		{"decode parent before inserting child", StateUpgrade{JSONDecodes: [][]string{{"container"}}, Moves: map[string]string{"old": "container.leaf"}}, ""},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			definition, _ := fixture(t)
+			c := &compiler{definition: definition}
+			resource := Resource{SchemaVersion: 1, Identity: Identity{Attribute: "id"}, Attributes: map[string]Attribute{"id": {}, "container": {}, "label": {}}, StateUpgrades: []StateUpgrade{test.upgrade}}
+			c.stateUpgrades("resources.example", resource)
+			if test.want == "" {
+				if len(c.errors) != 0 {
+					t.Fatal(c.errors)
+				}
+			} else if len(c.errors) == 0 || !strings.Contains(c.errors.Error(), test.want) {
+				t.Fatalf("wanted %q, got %v", test.want, c.errors)
+			}
+		})
 	}
 }
 

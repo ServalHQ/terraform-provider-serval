@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/ServalHQ/terraform-provider-serval/internal/catalog"
+	"github.com/getkin/kin-openapi/openapi3"
 )
 
 func renderBindings(item entry, metadata Metadata) ([]byte, error) {
@@ -77,7 +78,7 @@ func renderOperation(output *strings.Builder, item entry, operation catalog.Comp
 	}
 	bound := map[string]bool{}
 	for index, input := range operation.Inputs {
-		if input.In != "body" && (bytes.Equal(bytes.TrimSpace(input.Constant), []byte("null")) || input.Presence != nil && (input.Presence.Null == "send" || input.Presence.Null == "clear" && bytes.Equal(bytes.TrimSpace(input.Presence.ClearValue), []byte("null")))) {
+		if input.In != "body" && (bytes.Equal(bytes.TrimSpace(input.Constant), []byte("null")) || input.Presence != nil && (input.Presence.Null == "send" || (input.Presence.Null == "clear" || input.Presence.Omitted == "clear") && bytes.Equal(bytes.TrimSpace(input.Presence.ClearValue), []byte("null")))) {
 			return fmt.Errorf("%s parameter %s cannot represent explicit null with the generated client", input.In, input.Name)
 		}
 		label := input.Attribute
@@ -169,8 +170,24 @@ func renderResponse(output *strings.Builder, operation catalog.CompiledOperation
 }
 
 func renderProjection(value *catalog.TerraformType) (string, error) {
+	return renderProjectionActive(value, map[*openapi3.Schema]bool{})
+}
+
+func renderProjectionActive(value *catalog.TerraformType, active map[*openapi3.Schema]bool) (string, error) {
 	if value == nil {
 		return "nil", fmt.Errorf("missing input type")
+	}
+	if value.Schema != nil {
+		if active[value.Schema] {
+			return "", fmt.Errorf("recursive input requires an explicit supported projection")
+		}
+		active[value.Schema] = true
+		defer delete(active, value.Schema)
+	}
+	var err error
+	value, err = staticProjection(value)
+	if err != nil {
+		return "", err
 	}
 	metadata, err := effectiveTypeSchema(value)
 	if err != nil {
@@ -183,7 +200,7 @@ func renderProjection(value *catalog.TerraformType) (string, error) {
 	switch value.Kind {
 	case "string", "boolean", "integer", "number":
 	case "array":
-		child, err := renderProjection(value.Items)
+		child, err := renderProjectionActive(value.Items, active)
 		if err != nil {
 			return "", err
 		}
@@ -193,7 +210,7 @@ func renderProjection(value *catalog.TerraformType) (string, error) {
 			return "", fmt.Errorf("mixed object properties and additional properties are unsupported")
 		}
 		if value.AdditionalProperties != nil {
-			child, err := renderProjection(value.AdditionalProperties)
+			child, err := renderProjectionActive(value.AdditionalProperties, active)
 			if err != nil {
 				return "", err
 			}
@@ -208,7 +225,7 @@ func renderProjection(value *catalog.TerraformType) (string, error) {
 				if propertySchema != nil && propertySchema.ReadOnly {
 					continue
 				}
-				child, err := renderProjection(property.Type)
+				child, err := renderProjectionActive(property.Type, active)
 				if err != nil {
 					return "", fmt.Errorf("%s: %w", property.Name, err)
 				}

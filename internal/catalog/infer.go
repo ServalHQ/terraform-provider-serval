@@ -202,7 +202,7 @@ func (c *compiler) inferFields(path string, overrides map[string]Attribute, oper
 		if !seen[name] {
 			c.error(path+".fields."+name, "field override does not match an API field or explicit binding")
 		}
-		if override := overrides[name]; override.Exclude && (override.Name != "" || override.Mode != "" || override.RequiresReplace || override.Sensitive || override.Collection != "" || override.Default.Kind != 0) {
+		if override := overrides[name]; override.Exclude && (override.Name != "" || override.Mode != "" || override.RequiresReplace || override.Sensitive || override.Collection != "" || override.Default.Kind != 0 || len(override.Fields) != 0) {
 			c.error(path+".fields."+name, "excluded fields cannot declare Terraform behavior")
 		}
 	}

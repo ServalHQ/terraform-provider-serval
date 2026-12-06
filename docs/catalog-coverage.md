@@ -3,8 +3,9 @@
 `terraform.yaml` declares the intended first-release inventory: 13 managed
 resources and 16 known-ID data sources. It includes fields from the selected
 public API schemas by default and records exclusions, renames and behavioral
-overrides. Generated callbacks currently register only custom-service management
-and user-by-ID reads; other registrations retain legacy implementations. This
+overrides. Generated callbacks currently register custom-service and app-resource
+role management, plus user and role known-ID reads; other registrations retain
+legacy implementations. This
 inventory does not mean every API prerequisite or lifecycle is complete.
 
 ## Managed resources
@@ -16,10 +17,10 @@ except grants, which have Create/Get/Delete only.
 | --- | --- | --- |
 | `app_instance` | `AppInstance` | Workspace naming; service/custom-service selection requires replacement. Preserve the API's exclusive service variants. |
 | `app_resource` | `AppResource` | Parent app requires replacement. Owners are read from the response envelope and written as owner targets. Synced-object adoption remains a lifecycle concern. |
-| `app_resource_role` | `AppResourceRole` | Parent resource and scoped identity require replacement. Keep every provisioning variant, including linked roles. External data is computed. |
+| `app_resource_role` | `AppResourceRole` | Generated provisioning variants include linked roles, manual routing, custom workflows and built-in provisioning. Parent changes and configured scoped-identity changes require replacement. Omitted policy inherits the parent; removing an override clears it. External data is computed. |
 | `access_policy` | `AccessPolicy` | Use `approval_procedure_id`; exclude the legacy inline approval procedure. |
 | `approval_procedure` | `ApprovalProcedure` | First-class named procedures. Preserve ordered steps, alternative approvers and recursive fallback definitions. |
-| `workflow` | `Workflow` | Send `isPublished: true` on create/update. The pinned create schema cannot yet bind a named approval procedure, so that field is currently computed. Published configuration reads remain a release prerequisite. |
+| `workflow` | `Workflow` | Send `isPublished: true` on create/update. The refreshed API supports named approval procedures and published configuration reads; activating those catalog bindings is part of the remaining coverage work. |
 | `form` | `Form` | Send `isPublished: true` on create/update. Enabled state is currently computed because create cannot configure it. Published configuration reads remain a release prerequisite. |
 | `skill` | `Skill` | One Terraform resource is intended to support help-desk and Catalyst skills. The pinned write API exposes only help-desk behavior; the kind is currently computed. Published configuration reads remain a release prerequisite. |
 | `custom_service` | `CustomService` | Require a nonempty domain to match the handler. Workspace changes require replacement. |
@@ -50,14 +51,15 @@ mechanism when their coverage is selected.
 
 | Area | Required work |
 | --- | --- |
-| Published file configuration | Refresh the snapshot after the published-read API lands, then bind workflow/form/skill reads to that view. Current Get bindings must not be treated as publication-aware or released with draft-independent drift claims. Verify synchronous publish failures and authoritative readback. |
-| Named workflow approval | Refresh the snapshot containing `CreateWorkflow.approvalProcedureId`, then make the field configurable. The pinned snapshot lacks it; newer public API definitions include it. |
+| Published file configuration | Bind workflow/form/skill reads to the published view available in the refreshed snapshot. Current Get bindings must not be treated as publication-aware or released with draft-independent drift claims. Verify synchronous publish failures and authoritative readback. |
+| Named workflow approval | Make `CreateWorkflow.approvalProcedureId` configurable using the refreshed snapshot. |
 | Catalyst skills | Expose the skill kind on public creation and support both kinds consistently across lifecycle operations before claiming full skill coverage. |
-| Independent grants | Remove role-grant displacement behavior in PAPI and generate the declared exactly-one-target constraint. Knowledge-item grants remain read-only. |
+| Independent grants | Verify the additive grant API behavior is deployed and test the declared exactly-one-target constraint. Knowledge-item grants remain read-only. |
 | Optional fields | Shared lifecycle presence handling now covers omitted values, defaults, explicit empty values and declared root-field clearing. Verify each additional resource contract; arbitrary nested per-child clearing remains future work. |
 | Groups and synced objects | Verify native ownership before adoption/writes; do not treat `externally_managed` or `is_ingested` outputs as enforcement. Complete workspace-owned group mappings before advertising that variant. |
 | Compatibility | Custom-service `team_id` state now upgrades to `workspace_id`; HCL must be updated. Other workspace renames, group list-to-set migration and user lookup compatibility remain. Verify each with import/readback/no-change plans. |
-| Not-found classification | Fix GetCustomService database errors being reported as 404 before releasing generated refresh behavior. An operational failure must not remove Terraform state. |
+| Not-found classification | Verify the GetCustomService error-classification fix is deployed before release. An operational failure must not remove Terraform state. |
+| Role lifecycle API | Explicit empty create policy must select inheritance while omitted API policy retains its existing behavior. Role reads must opt out of deleted preview objects. The generated lifecycle depends on these additive API behaviors being deployed. |
 
 The `domain` requirement is intentional: the current custom-service create
 handler rejects an absent/empty domain, and update preserves the previous

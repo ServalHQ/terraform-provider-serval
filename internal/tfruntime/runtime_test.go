@@ -328,11 +328,33 @@ func TestPresenceDistinguishesRemovalFromServerComputed(t *testing.T) {
 	}
 }
 
+func TestPresenceAppliesOmittedClearOnUpdate(t *testing.T) {
+	ctx := context.Background()
+	for _, previousValue := range []types.String{types.StringValue("owned"), types.StringNull()} {
+		previous := fixtureState(t, fixtureModel{Optional: previousValue})
+		for _, configured := range []types.String{types.StringNull(), types.StringValue("configured")} {
+			model := fixtureModel{Optional: configured}
+			presence, d := inputPresence(ctx, fixtureConfig(t, model), fixturePlan(t, model), &previous, []Field{{Name: "optional", Mode: "optional", Omitted: "clear", Null: "reject"}})
+			if d.HasError() {
+				t.Fatal(d)
+			}
+			raw, included, err := apijson.EncodeInput(ctx, model.Optional, presence["optional"], apijson.Presence{Omitted: "clear", Null: "reject", Empty: "reject", ClearValue: json.RawMessage(`""`)}, nil)
+			want := `""`
+			if !configured.IsNull() {
+				want = `"configured"`
+			}
+			if err != nil || !included || string(raw) != want {
+				t.Fatalf("previous=%v configured=%v: %s included=%v err=%v", previousValue, configured, raw, included, err)
+			}
+		}
+	}
+}
+
 func TestDeclaredMigrationPreservesValuesAndRejectsDataLoss(t *testing.T) {
 	ctx := context.Background()
 	r := fixtureResource(t)
 	r.definition.Version = 1
-	r.definition.Upgrades = map[int64]map[string]string{0: {"old_name": "name"}}
+	r.definition.Upgrades = map[int64]StateUpgrade{0: {Renames: map[string]string{"old_name": "name"}}}
 	for _, test := range []struct {
 		raw     string
 		wantErr bool

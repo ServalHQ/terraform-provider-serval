@@ -36,6 +36,8 @@ func TestCatalogInputPresence(t *testing.T) {
 		{name: "null_sent", value: types.StringNull(), present: true, policy: Presence{Omitted: "omit", Null: "send", Empty: "send"}, want: "null", included: true},
 		{name: "null_clears", value: types.StringNull(), present: true, policy: Presence{Omitted: "omit", Null: "clear", Empty: "send", ClearValue: json.RawMessage(`{"values":[]}`)}, want: `{"values":[]}`, included: true},
 		{name: "invalid_clear", value: types.StringNull(), present: true, policy: Presence{Omitted: "omit", Null: "clear", Empty: "send"}, wantErr: "clear"},
+		{name: "omitted_clears", value: types.StringNull(), present: false, policy: Presence{Omitted: "clear", Null: "reject", Empty: "reject", ClearValue: json.RawMessage(`""`)}, want: `""`, included: true},
+		{name: "omitted_invalid_clear", value: types.StringNull(), present: false, policy: Presence{Omitted: "clear", Null: "reject", Empty: "reject"}, wantErr: "clear"},
 		{name: "unknown", value: types.StringUnknown(), present: true, policy: catalogPresence, wantErr: "unknown"},
 		{name: "false", value: types.BoolValue(false), present: true, policy: catalogPresence, want: "false", included: true},
 		{name: "zero", value: types.Int64Value(0), present: true, policy: catalogPresence, want: "0", included: true},

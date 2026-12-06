@@ -48,8 +48,9 @@ renders every selected entry before writing, removes stale generated output, and
 refuses to overwrite handwritten files. Check mode performs no writes and catches
 missing, modified and extra generated files.
 
-The current script selects the `custom_service` resource and `user` known-ID data
-source. Both are registered in the provider; other entries still use their legacy
+The current script selects the `custom_service` and `app_resource_role` resources
+and the `user` and `app_resource_role` known-ID data sources. These are registered
+in the provider; other entries still use their legacy
 implementations. These changes target the unreleased successor major version.
 The full catalog still compiles on every run. `--capabilities` reports structural
 generation support for every entry; it does not establish backend behavior or
@@ -99,11 +100,14 @@ optional-field ownership. Those decisions belong to the lifecycle runtime.
 
 ## Supported shapes and boundaries
 
-Generation supports static scalar, object, list, set and map shapes. Dynamic
-variants, recursive schemas, and objects mixing declared fields with arbitrary
-additional properties fail with an entry/field diagnostic. No JSON-string or
-dynamic fallback silently changes the HCL contract. Role provisioning variants
-and recursive approval procedures need the later complex-shape implementation.
+Generation supports scalar, object, list, set and map shapes, plus composed
+objects whose alternatives each select one distinct property. Framework enforces
+exclusive alternatives; catalog defaults can configure children within the
+selected alternative. Recursive schemas, ambiguous unions, and objects mixing
+declared fields with arbitrary additional properties fail with an entry/field
+diagnostic. No JSON-string or
+dynamic fallback silently changes the HCL contract. Recursive approval
+procedures still need a supported recursive representation.
 
 `internal/tfruntime` supplies CRUD, authoritative read-back, known-ID data-source
 reads, import and declarative state upgrades. It calls the generated bindings and

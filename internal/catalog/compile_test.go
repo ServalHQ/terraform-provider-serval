@@ -263,6 +263,42 @@ func TestTypedDefaultsAndClearSentinel(t *testing.T) {
 	}
 }
 
+func TestOmittedClearRequiresOrdinaryOptionalAttribute(t *testing.T) {
+	for _, test := range []struct {
+		name        string
+		mode        string
+		withDefault bool
+		valid       bool
+	}{
+		{"optional", "optional", false, true},
+		{"optional computed", "optional_computed", false, false},
+		{"defaulted optional computed", "optional_computed", true, false},
+		{"required", "required", false, false},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			d, s := fixture(t)
+			attribute := Attribute{Mode: test.mode, RequiresReplace: true}
+			if test.withDefault {
+				attribute.Default = literal(t, "default-name")
+			}
+			d.Resources["example"].Attributes["name"] = attribute
+			body := s.Paths.Value("/examples").Post.RequestBody.Value.Content["application/json"].Schema.Value
+			body.Required = nil
+			presence := d.Resources["example"].Operations.Create.Inputs[0].Presence
+			presence.Omitted = "clear"
+			presence.ClearValue = literal(t, "")
+			_, err := Compile(context.Background(), d, s)
+			if test.valid {
+				if err != nil {
+					t.Fatal(err)
+				}
+			} else if err == nil || !strings.Contains(err.Error(), "omitted: clear requires an ordinary optional attribute") {
+				t.Fatalf("unsafe clearing contract accepted: %v", err)
+			}
+		})
+	}
+}
+
 func TestConstantsPreserveIntegerPrecision(t *testing.T) {
 	d, s := fixture(t)
 	maximum := float64(9007199254740992)

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"go/format"
 	"go/token"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -55,6 +56,7 @@ type schemaRenderer struct {
 	schemaImports       map[string]bool
 	models              map[string]string
 	active              map[*catalog.TerraformType]bool
+	activeSchemas       map[*openapi3.Schema]bool
 }
 
 type renderedType struct {
@@ -67,6 +69,7 @@ type renderedType struct {
 	children    string
 	element     *renderedType
 	properties  []renderedProperty
+	validators  []string
 }
 
 type renderedProperty struct {
@@ -88,7 +91,7 @@ func renderSchemas(name string, dataSource bool, identity string, attributes []c
 	if !token.IsIdentifier(name) || token.Lookup(name).IsKeyword() {
 		return nil, nil, fmt.Errorf("invalid generated package name %q", name)
 	}
-	r := &schemaRenderer{dataSource: dataSource, modelImports: map[string]bool{}, schemaImports: map[string]bool{}, models: map[string]string{}, active: map[*catalog.TerraformType]bool{}}
+	r := &schemaRenderer{dataSource: dataSource, modelImports: map[string]bool{}, schemaImports: map[string]bool{}, models: map[string]string{}, active: map[*catalog.TerraformType]bool{}, activeSchemas: map[*openapi3.Schema]bool{}}
 	r.identity = identity
 	r.identityDescription = "The ID of the object."
 	for _, operation := range operations {
@@ -140,7 +143,7 @@ func renderSchemas(name string, dataSource bool, identity string, attributes []c
 				}
 			}
 		}
-		typeInfo, err := r.renderType(attribute.Type, "Model"+field, attribute.Name, attribute.Mode == "computed", attribute.Collection, writes)
+		typeInfo, err := r.renderType(attribute.Type, "Model"+field, attribute.Name, attribute.Mode == "computed", attribute.Collection, attribute.Fields, writes)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -218,21 +221,34 @@ func uniqueField(seen map[string]string, field, original string) error {
 	return nil
 }
 
-func (r *schemaRenderer) renderType(t *catalog.TerraformType, modelName, path string, computed bool, collection string, writes writeShapes) (renderedType, error) {
+func (r *schemaRenderer) renderType(t *catalog.TerraformType, modelName, path string, computed bool, collection string, overrides map[string]catalog.CompiledFieldOverride, writes writeShapes) (renderedType, error) {
 	if t == nil {
 		return renderedType{}, fmt.Errorf("%s: missing Terraform type", path)
 	}
-	if r.active[t] || t.Kind == "dynamic" {
+	if r.active[t] || t.Schema != nil && r.activeSchemas[t.Schema] {
 		return renderedType{}, fmt.Errorf("%s: dynamic or recursive schema requires an explicit supported projection", path)
 	}
 	r.active[t] = true
 	defer delete(r.active, t)
+	if t.Schema != nil {
+		r.activeSchemas[t.Schema] = true
+		defer delete(r.activeSchemas, t.Schema)
+	}
+	var err error
+	t, err = staticProjection(t)
+	if err != nil {
+		return renderedType{}, fmt.Errorf("%s: %w", path, err)
+	}
 	primitives := map[string]string{"string": "String", "boolean": "Bool", "integer": "Int64", "number": "Number"}
 	if primitive, ok := primitives[t.Kind]; ok {
 		r.modelImports[frameworkImport+"types"] = true
 		return renderedType{model: "types." + primitive, typeExpr: "types." + primitive + "Type", attribute: primitive + "Attribute", category: primitive}, nil
 	}
 	if t.Kind == "object" && t.AdditionalProperties == nil {
+		variants, err := objectVariantGroups(t.Schema)
+		if err != nil {
+			return renderedType{}, fmt.Errorf("%s: %w", path, err)
+		}
 		r.modelImports[customfieldImport] = true
 		r.schemaImports[customfieldImport] = true
 		var model, children strings.Builder
@@ -269,13 +285,49 @@ func (r *schemaRenderer) renderType(t *catalog.TerraformType, modelName, path st
 					mode = "required"
 				}
 			}
-			nested, err := r.renderType(property.Type, modelName+field, path+"."+tfName, mode == "computed", "", childWrites)
+			override := overrides[property.Name]
+			for _, group := range variants {
+				if slices.Contains(group, property.Name) && (override.Mode != "" || len(override.Default) > 0) {
+					return renderedType{}, fmt.Errorf("%s.%s: oneOf variant members cannot override mode or default; configure defaults inside the selected variant", path, tfName)
+				}
+			}
+			if override.Mode != "" {
+				if override.Mode == "computed" && mode != "computed" {
+					return renderedType{}, fmt.Errorf("%s.%s: writable nested fields cannot become computed without an explicit request projection", path, tfName)
+				}
+				if override.Mode == "optional_computed" && (len(override.Default) == 0 || bytes.Equal(bytes.TrimSpace(override.Default), []byte("null"))) {
+					return renderedType{}, fmt.Errorf("%s.%s: nested optional_computed fields require an explicit non-null default", path, tfName)
+				}
+				if mode == "computed" && override.Mode != "computed" {
+					return renderedType{}, fmt.Errorf("%s.%s: read-only field cannot be configurable", path, tfName)
+				}
+				if mode == "required" && override.Mode != "required" && len(override.Default) == 0 {
+					return renderedType{}, fmt.Errorf("%s.%s: required API input needs a required attribute or a validated default", path, tfName)
+				}
+				mode = override.Mode
+			}
+			nested, err := r.renderType(property.Type, modelName+field, path+"."+tfName, mode == "computed", override.Collection, override.Fields, childWrites)
 			if err != nil {
 				return renderedType{}, err
 			}
+			if mode != "computed" {
+				for _, group := range variants {
+					if group[0] != property.Name {
+						continue
+					}
+					packageName := strings.ToLower(nested.category) + "validator"
+					r.schemaImports["github.com/hashicorp/terraform-plugin-framework-validators/"+packageName] = true
+					r.schemaImports[frameworkImport+"path"] = true
+					var expressions []string
+					for _, name := range group[1:] {
+						expressions = append(expressions, "path.MatchRelative().AtParent().AtName("+strconv.Quote(TerraformName(name))+")")
+					}
+					nested.validators = append(nested.validators, packageName+".ExactlyOneOf("+strings.Join(expressions, ",")+")")
+				}
+			}
 			fmt.Fprintf(&model, "%s %s `tfsdk:%q json:%q`\n", field, nested.model, tfName, property.Name)
 			renderedProperties = append(renderedProperties, renderedProperty{name: property.Name, typeInfo: nested})
-			definition, err := r.renderAttribute(catalog.CompiledAttribute{Name: tfName, Mode: mode, Type: property.Type}, nested, path+"."+tfName)
+			definition, err := r.renderAttribute(catalog.CompiledAttribute{Name: tfName, Mode: mode, Default: override.Default, Type: property.Type}, nested, path+"."+tfName)
 			if err != nil {
 				return renderedType{}, err
 			}
@@ -311,7 +363,7 @@ func (r *schemaRenderer) renderType(t *catalog.TerraformType, modelName, path st
 	default:
 		return renderedType{}, fmt.Errorf("%s: unsupported Terraform kind %q", path, t.Kind)
 	}
-	child, err := r.renderType(element, modelName+"Item", path+"[]", computed, "", writes.element(category == "Map"))
+	child, err := r.renderType(element, modelName+"Item", path+"[]", computed, "", overrides, writes.element(category == "Map"))
 	if err != nil {
 		return renderedType{}, err
 	}
@@ -336,6 +388,11 @@ func (w writeShapes) property(name string) (writeShapes, bool, error) {
 		if shape == nil {
 			continue
 		}
+		var err error
+		shape, err = staticProjection(shape)
+		if err != nil {
+			return child, false, err
+		}
 		for _, property := range shape.Properties {
 			if property.Name == name {
 				metadata, err := effectiveTypeSchema(property.Type)
@@ -353,6 +410,11 @@ func (w writeShapes) property(name string) (writeShapes, bool, error) {
 	for _, shape := range w.update {
 		if shape == nil {
 			continue
+		}
+		var err error
+		shape, err = staticProjection(shape)
+		if err != nil {
+			return child, false, err
 		}
 		for _, property := range shape.Properties {
 			if property.Name == name {
@@ -427,8 +489,11 @@ func (r *schemaRenderer) renderAttribute(attribute catalog.CompiledAttribute, t 
 	}
 	if t.category == "Int64" && metadata != nil && metadata.Format == "int32" {
 		r.schemaImports["github.com/hashicorp/terraform-plugin-framework-validators/int64validator"] = true
+		t.validators = append(t.validators, "int64validator.Between(-2147483648, 2147483647)")
+	}
+	if len(t.validators) > 0 {
 		r.schemaImports[frameworkImport+"schema/validator"] = true
-		parts = append(parts, "Validators: []validator.Int64{int64validator.Between(-2147483648, 2147483647)}")
+		parts = append(parts, "Validators: []validator."+t.category+"{"+strings.Join(t.validators, ",")+"}")
 	}
 	if attribute.RequiresReplace {
 		if r.dataSource || attribute.Mode == "computed" {
@@ -437,7 +502,11 @@ func (r *schemaRenderer) renderAttribute(attribute catalog.CompiledAttribute, t 
 		modifier := strings.ToLower(t.category) + "planmodifier"
 		r.schemaImports[frameworkImport+"resource/schema/planmodifier"] = true
 		r.schemaImports[frameworkImport+"resource/schema/"+modifier] = true
-		parts = append(parts, fmt.Sprintf("PlanModifiers: []planmodifier.%s{%s.RequiresReplace()}", t.category, modifier))
+		function := "RequiresReplace"
+		if attribute.Mode == "optional_computed" {
+			function = "RequiresReplaceIfConfigured"
+		}
+		parts = append(parts, fmt.Sprintf("PlanModifiers: []planmodifier.%s{%s.%s()}", t.category, modifier, function))
 	}
 	if len(attribute.Default) != 0 {
 		if r.dataSource || attribute.Mode != "optional_computed" {

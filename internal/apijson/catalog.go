@@ -40,7 +40,7 @@ type ProjectionField struct {
 // present is supplied by the caller: a Terraform null alone cannot distinguish
 // omitted configuration from an explicit request to clear a remote field.
 func EncodeInput(ctx context.Context, value attr.Value, present bool, policy Presence, projection *Projection) (json.RawMessage, bool, error) {
-	if policy.Omitted != "omit" && policy.Omitted != "error" ||
+	if policy.Omitted != "omit" && policy.Omitted != "error" && policy.Omitted != "clear" ||
 		policy.Null != "reject" && policy.Null != "send" && policy.Null != "clear" ||
 		policy.Empty != "send" && policy.Empty != "reject" {
 		return nil, false, fmt.Errorf("apijson: invalid presence policy")
@@ -48,6 +48,12 @@ func EncodeInput(ctx context.Context, value attr.Value, present bool, policy Pre
 	if !present {
 		if policy.Omitted == "error" {
 			return nil, false, fmt.Errorf("apijson: required input is missing")
+		}
+		if policy.Omitted == "clear" {
+			if !json.Valid(policy.ClearValue) {
+				return nil, false, fmt.Errorf("apijson: clear value is not valid JSON")
+			}
+			return bytes.Clone(policy.ClearValue), true, nil
 		}
 		return nil, false, nil
 	}

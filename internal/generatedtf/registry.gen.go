@@ -3,7 +3,9 @@
 package generatedtf
 
 import (
+	datasources_app_resource_role "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/app_resource_role"
 	datasources_user "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/user"
+	resources_app_resource_role "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/app_resource_role"
 	resources_custom_service "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/custom_service"
 	"github.com/ServalHQ/terraform-provider-serval/internal/tfruntime"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
@@ -12,11 +14,13 @@ import (
 
 func Resources(client *tfruntime.ClientHolder) map[string]func() resource.Resource {
 	return map[string]func() resource.Resource{
-		"custom_service": func() resource.Resource { return resources_custom_service.NewResource(client) },
+		"app_resource_role": func() resource.Resource { return resources_app_resource_role.NewResource(client) },
+		"custom_service":    func() resource.Resource { return resources_custom_service.NewResource(client) },
 	}
 }
 func DataSources(client *tfruntime.ClientHolder) map[string]func() datasource.DataSource {
 	return map[string]func() datasource.DataSource{
-		"user": func() datasource.DataSource { return datasources_user.NewDataSource(client) },
+		"app_resource_role": func() datasource.DataSource { return datasources_app_resource_role.NewDataSource(client) },
+		"user":              func() datasource.DataSource { return datasources_user.NewDataSource(client) },
 	}
 }

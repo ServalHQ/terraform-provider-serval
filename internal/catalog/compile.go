@@ -75,6 +75,7 @@ func Compile(ctx context.Context, definition *Definition, spec *openapi3.T) (*Ca
 			compiled.Operations = append(compiled.Operations, op)
 		}
 		compiled.Attributes = c.attributes(path, resource.Attributes, compiled.Operations, false)
+		c.validateStateUpgradePaths(path, compiled)
 		c.validateLifecycle(path, resource, compiled)
 		c.validateConstraints(path, resource)
 		result.Resources = append(result.Resources, compiled)
@@ -297,6 +298,9 @@ func (c *compiler) operation(path, role string, definition Operation, attributes
 				c.error(location+".attribute", "request bodies cannot consume computed-only attributes")
 			}
 			compiled.Presence = c.presence(location, input.Presence, compiled.Type, target, compiled.Required)
+			if input.Presence != nil && input.Presence.Omitted == "clear" && attribute.Mode != "optional" {
+				c.error(location+".presence.omitted", "omitted: clear requires an ordinary optional attribute")
+			}
 			if attribute.Default.Kind != 0 {
 				c.constant(location+".attribute.default", attribute.Default, target)
 				if input.Presence != nil {
@@ -461,8 +465,8 @@ func (c *compiler) presence(path string, definition *Presence, kind *TerraformTy
 		return nil
 	}
 	result := &CompiledPresence{Omitted: definition.Omitted, Null: definition.Null, Empty: definition.Empty}
-	if definition.Omitted != "omit" && definition.Omitted != "error" {
-		c.error(path+".presence.omitted", "omitted must be omit or error")
+	if definition.Omitted != "omit" && definition.Omitted != "error" && definition.Omitted != "clear" {
+		c.error(path+".presence.omitted", "omitted must be omit, error, or clear")
 	}
 	if required && definition.Omitted != "error" {
 		c.error(path+".presence.omitted", "required API inputs must error when omitted")
@@ -474,16 +478,17 @@ func (c *compiler) presence(path string, definition *Presence, kind *TerraformTy
 			c.error(path+".presence.null", "null does not satisfy the API schema: %s", err)
 		}
 	case "clear":
+	default:
+		c.error(path+".presence.null", "null must be reject, send, or clear")
+	}
+	if definition.Null == "clear" || definition.Omitted == "clear" {
 		if definition.ClearValue.Kind == 0 {
 			c.error(path+".presence.clear_value", "clear requires an explicit clear_value")
 		} else {
 			result.ClearValue = c.constant(path+".presence.clear_value", definition.ClearValue, schema)
 		}
-	default:
-		c.error(path+".presence.null", "null must be reject, send, or clear")
-	}
-	if definition.Null != "clear" && definition.ClearValue.Kind != 0 {
-		c.error(path+".presence.clear_value", "clear_value requires null: clear")
+	} else if definition.ClearValue.Kind != 0 {
+		c.error(path+".presence.clear_value", "clear_value requires null: clear or omitted: clear")
 	}
 	if definition.Empty != "send" && definition.Empty != "reject" {
 		c.error(path+".presence.empty", "empty must be send or reject")
@@ -551,7 +556,78 @@ func (c *compiler) attributes(path string, definitions map[string]Attribute, ope
 				}
 			}
 		}
+		compiled.Fields = c.nestedFields(location+".fields", definition.Fields, compiled.Type)
 		result = append(result, compiled)
+	}
+	return result
+}
+
+func (c *compiler) nestedFields(path string, definitions map[string]Attribute, value *TerraformType) map[string]CompiledFieldOverride {
+	if len(definitions) == 0 || value == nil {
+		return nil
+	}
+	for value != nil && (value.Kind == "array" || value.Kind == "object" && value.AdditionalProperties != nil && len(value.Properties) == 0) {
+		if value.Kind == "array" {
+			value = value.Items
+		} else {
+			value = value.AdditionalProperties
+		}
+	}
+	if value != nil && value.Kind == "dynamic" {
+		var err error
+		value, err = ObjectProjection(value.Schema)
+		if err != nil {
+			c.error(path, "nested fields require object properties: %v", err)
+			return nil
+		}
+	}
+	if value == nil || value.Kind != "object" {
+		c.error(path, "nested fields require object properties")
+		return nil
+	}
+	properties := map[string]*TerraformType{}
+	for _, property := range value.Properties {
+		properties[property.Name] = property.Type
+	}
+	result := map[string]CompiledFieldOverride{}
+	for _, name := range sortedKeys(definitions) {
+		definition := definitions[name]
+		location := path + "." + name
+		property, exists := properties[name]
+		if !exists {
+			c.error(location, "nested field override does not match an API property")
+			continue
+		}
+		if definition.Name != "" || definition.Exclude || definition.RequiresReplace || definition.Sensitive {
+			c.error(location, "nested field overrides currently support only mode, default, collection, and fields")
+		}
+		if definition.Mode != "" && !slices.Contains([]string{"required", "optional", "computed", "optional_computed"}, definition.Mode) {
+			c.error(location+".mode", "mode must be required, optional, computed, or optional_computed")
+		}
+		if definition.Mode == "optional_computed" && definition.Default.Kind == 0 {
+			c.error(location+".default", "nested optional_computed fields require an explicit default")
+		}
+		if definition.Collection != "" {
+			if definition.Collection != "list" && definition.Collection != "set" {
+				c.error(location+".collection", "collection must be list or set")
+			}
+			if property == nil || property.Kind != "array" {
+				c.error(location+".collection", "collection applies only to array attributes")
+			}
+		}
+		compiled := CompiledFieldOverride{Mode: definition.Mode, Collection: definition.Collection, Fields: c.nestedFields(location+".fields", definition.Fields, property)}
+		if definition.Default.Kind != 0 {
+			if definition.Mode != "optional_computed" {
+				c.error(location+".default", "defaults require optional_computed mode")
+			}
+			if property != nil {
+				compiled.Default = c.constant(location+".default", definition.Default, property.Schema)
+				if bytes.Equal(compiled.Default, []byte("null")) {
+					c.error(location+".default", "nested optional_computed fields require a non-null default")
+				}
+			}
+		}
+		result[name] = compiled
 	}
 	return result
 }

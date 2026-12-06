@@ -20,6 +20,7 @@ import (
 type Field struct {
 	Name       string
 	Mode       string
+	Omitted    string
 	Null       string
 	HasDefault bool
 }
@@ -102,7 +103,7 @@ func inputPresence(ctx context.Context, config tfsdk.Config, plan tfsdk.Plan, st
 			}
 			present = !planned.IsNull()
 		}
-		if !present && field.Mode == "optional" && state != nil {
+		if !present && field.Mode == "optional" && state != nil && field.Omitted != "clear" {
 			var previous attr.Value
 			diagnostics.Append(state.GetAttribute(ctx, path.Root(field.Name), &previous)...)
 			if diagnostics.HasError() {
