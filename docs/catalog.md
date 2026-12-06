@@ -225,8 +225,9 @@ instead of its omission default. False and zero are values, not absence.
 These are wire policies. Terraform normally represents both omitted optional
 configuration and explicit HCL null as null. The shared runtime clears a removed
 `optional` field when its binding declares `null: clear` or `omitted: clear`;
-otherwise it rejects an unrepresentable removal. Omission of `optional_computed` fields
-relinquishes configuration of the field and accepts the API value. Explicit
+otherwise it rejects an unrepresentable removal. Omission of `optional_computed`
+fields without defaults relinquishes configuration and accepts the API value;
+fields with defaults apply those defaults instead. Explicit
 empty collections remain available when the API uses them to clear membership
 or owners. Framework supplies defaults, unknown values and plan modification.
 
