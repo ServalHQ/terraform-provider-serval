@@ -44,6 +44,8 @@ resource "serval_app_resource" "example_app_resource" {
 ### Read-Only
 
 - `id` (String) The ID of the resource.
+- `is_ingested` (Boolean) Whether the resource is owned by external ingestion, including resources
+ recreated by promotion before their first sync. Absent on older servers.
 
 <a id="nestedatt--owners"></a>
 ### Nested Schema for `owners`

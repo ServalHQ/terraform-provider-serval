@@ -94,6 +94,13 @@ func TestTerraformPublishedResourceLifecycles(t *testing.T) {
 	if len(fixture.unexpected) != 0 {
 		t.Fatalf("unexpected API requests: %v", fixture.unexpected)
 	}
+	for _, write := range fixture.writes {
+		if write.kind == "skills" && write.method == http.MethodPost {
+			if _, present := write.body["skillType"]; present {
+				t.Fatal("omitted skill type must let the API choose the help-desk default")
+			}
+		}
+	}
 }
 
 func publishedConfig(baseURL string, updated bool) string {
@@ -139,6 +146,12 @@ type publishedObject struct {
 	published map[string]any
 }
 
+type publishedWrite struct {
+	kind   string
+	method string
+	body   map[string]any
+}
+
 type publishedFixture struct {
 	mu                                  sync.Mutex
 	server                              *httptest.Server
@@ -147,6 +160,7 @@ type publishedFixture struct {
 	creates, updates, deletes, statuses map[string]int
 	missingWrappers                     map[string]bool
 	unexpected                          []string
+	writes                              []publishedWrite
 }
 
 func newPublishedFixture(t *testing.T) *publishedFixture {
@@ -218,6 +232,28 @@ func (f *publishedFixture) serveHTTP(w http.ResponseWriter, r *http.Request) {
 			f.reject(w, r, "description must not be empty")
 			return
 		}
+		f.writes = append(f.writes, publishedWrite{kind: kind, method: r.Method, body: clonePublishedMap(body)})
+		if kind == "skills" {
+			skillType := "SKILL_TYPE_HELP_DESK"
+			if r.Method == http.MethodPost {
+				if requested, ok := body["skillType"].(string); ok {
+					skillType = requested
+				}
+			} else {
+				skillType, _ = object.ordinary["skillType"].(string)
+				if _, present := body["skillType"]; present {
+					f.reject(w, r, "skillType is only accepted on create")
+					return
+				}
+			}
+			if filter, ok := body["channelFilter"].(map[string]any); ok && skillType == "SKILL_TYPE_CATALYST" {
+				if channels, ok := filter["channels"].([]any); ok && len(channels) > 0 {
+					w.WriteHeader(http.StatusBadRequest)
+					_, _ = w.Write([]byte(`{"message":"Catalyst skills do not support restricted channel filters"}`))
+					return
+				}
+			}
+		}
 		if r.Method == http.MethodPost {
 			if id != "" {
 				f.reject(w, r, "create must not include an ID")
@@ -235,6 +271,7 @@ func (f *publishedFixture) serveHTTP(w http.ResponseWriter, r *http.Request) {
 				copyCatalogFields(object.ordinary, body, "scopedId")
 			case "skills":
 				object.ordinary["scopedId"], object.ordinary["skillType"], object.ordinary["shouldAlwaysUse"], object.ordinary["channelFilter"] = "skill_abcdefghijklmnopqrstuv", "SKILL_TYPE_HELP_DESK", false, map[string]any{"channels": []any{}}
+				copyCatalogFields(object.ordinary, body, "skillType")
 			}
 			f.objects[kind][id] = object
 			f.creates[kind]++

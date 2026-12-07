@@ -4300,7 +4300,7 @@ paths:
       tags:
         - Alerts API
       summary: List Alert Group Alerts
-      description: List the alerts in one alert group, most recently joined first, each with how it joined the group (shared configuration item, grouping tag, Jev or singleton) and Jev's confidence. Paginate with page_token.
+      description: List the alerts in one alert group, most recently joined first, each with how it joined the group and the model's confidence for a model-assisted join. Paginate with page_token.
       operationId: svrelay.publicv2.PublicAPIServiceV2.ListAlertGroupAlerts
       parameters:
         - name: group_id
@@ -5643,6 +5643,15 @@ paths:
             type: string
             title: page_token
             description: Token for pagination. Leave empty for the first request.
+        - name: isIngested
+          in: query
+          schema:
+            type: boolean
+            title: is_ingested
+            description: |-
+              Filter by external ingestion ownership. False includes authored and built-in
+               app access resources. Omit to return both. Check the response acknowledgement
+               because older servers ignore this filter.
       responses:
         "200":
           description: Success
@@ -6135,6 +6144,14 @@ paths:
             type: string
             title: page_token
             description: Token for pagination. Leave empty for the first request.
+        - name: isIngested
+          in: query
+          schema:
+            type: boolean
+            title: is_ingested
+            description: |-
+              Filter by external ingestion ownership. Omit to return both. Check the
+               response acknowledgement because older servers ignore this filter.
       responses:
         "200":
           description: Success
@@ -16215,7 +16232,7 @@ paths:
                 - - groups:manage
             oauth: false
             anonymous: false
-            condition: Supply team_id for a workspace the key allows. List returns groups configured for that workspace. A lookup by group UUID returns any group the key's workspaces can see. Group reference inputs accept UUIDs only. The key must hold groups:manage; a full-access workspace key cannot.
+            condition: Supply team_id for a workspace the key allows, or omit it when the key allows a workspace that manages the group. The group must remain visible to the key's workspaces. Group reference inputs accept UUIDs only. The key must hold groups:manage; a full-access workspace key cannot.
       x-mint:
         content: |
           ## Authentication and permissions
@@ -16234,7 +16251,7 @@ paths:
 
           - **Read groups:** Group visibility rules still apply.
 
-          - **Read groups through a workspace:** Supply team_id for a workspace the key allows. List returns groups configured for that workspace. A lookup by group UUID returns any group the key's workspaces can see. Group reference inputs accept UUIDs only. The key must hold groups:manage; a full-access workspace key cannot.
+          - **Read groups through a workspace:** Supply team_id for a workspace the key allows, or omit it when the key allows a workspace that manages the group. The group must remain visible to the key's workspaces. Group reference inputs accept UUIDs only. The key must hold groups:manage; a full-access workspace key cannot.
     put:
       tags:
         - Group API
@@ -25286,7 +25303,7 @@ paths:
       tags:
         - Skills API
       summary: List Skills
-      description: List the help desk skills for a workspace.
+      description: List skills of one type for a workspace. Defaults to help desk skills; set skill_type to SKILL_TYPE_CATALYST to list Catalyst skills with permission to view them.
       operationId: svrelay.publicv2.PublicAPIServiceV2.ListSkills
       parameters:
         - name: teamId
@@ -25309,6 +25326,14 @@ paths:
             type: string
             title: page_token
             description: Token for pagination. Leave empty for the first request.
+        - name: skillType
+          in: query
+          schema:
+            title: skill_type
+            description: |-
+              Omitted or unspecified lists help desk skills. Catalyst skills require
+               permission to view Catalyst skills on the workspace.
+            $ref: '#/components/schemas/svflow.pubapimodels.Skill.SkillType'
       responses:
         "200":
           description: Success
@@ -25321,7 +25346,7 @@ paths:
       x-serval-authorization:
         version: 1
         cases:
-          - label: Default request
+          - label: Help desk skills
             resource: team
             organizationKey:
               supported: true
@@ -25333,6 +25358,20 @@ paths:
                 - - skills:read
             oauth: true
             anonymous: false
+            condition: Applies when skill_type is omitted, unspecified, or SKILL_TYPE_HELP_DESK.
+          - label: Catalyst skills
+            resource: team
+            organizationKey:
+              supported: true
+              permissionSets:
+                - - catalyst-skills:read
+            teamKey:
+              supported: true
+              permissionSets:
+                - - catalyst-skills:read
+            oauth: true
+            anonymous: false
+            condition: Applies when skill_type is SKILL_TYPE_CATALYST. API keys cannot access personal workspaces.
       x-mint:
         content: |
           ## Authentication and permissions
@@ -25343,16 +25382,20 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | `skills:read` |
-          | Workspace-scoped API key | `skills:read` |
+          | Organization-scoped API key | **Help desk skills:** `skills:read`<br/>**Catalyst skills:** `catalyst-skills:read` |
+          | Workspace-scoped API key | **Help desk skills:** `skills:read`<br/>**Catalyst skills:** `catalyst-skills:read` |
           | User-based token (OAuth) | Supported, subject to permissions |
 
           Permissions joined by **+** are all required; **or** separates alternatives. Full-access keys still cannot call endpoints marked unsupported. Workspace keys must allow every workspace checked by the request. OAuth access depends on the user’s roles and resource access.
+
+          - **Help desk skills:** Applies when skill_type is omitted, unspecified, or SKILL_TYPE_HELP_DESK.
+
+          - **Catalyst skills:** Applies when skill_type is SKILL_TYPE_CATALYST. API keys cannot access personal workspaces.
     post:
       tags:
         - Skills API
       summary: Create Skill
-      description: Create a help desk skill for a workspace. The skill is saved as an unpublished draft unless is_published is true.
+      description: Create a help desk or Catalyst skill for a workspace. The skill is saved as an unpublished draft unless is_published is true.
       operationId: svrelay.publicv2.PublicAPIServiceV2.CreateSkill
       requestBody:
         content:
@@ -25384,7 +25427,7 @@ paths:
                 - - skills:write
             oauth: true
             anonymous: false
-            condition: Applies to the documented help desk request schema.
+            condition: Applies when skill_type is omitted, unspecified, or SKILL_TYPE_HELP_DESK.
           - label: Publish a help desk skill
             resource: team
             organizationKey:
@@ -25397,7 +25440,33 @@ paths:
                 - - skills:write
             oauth: true
             anonymous: false
-            condition: Applies to the documented help desk request schema with is_published=true.
+            condition: Applies when skill_type is omitted, unspecified, or SKILL_TYPE_HELP_DESK. Also requires is_published=true.
+          - label: Save a Catalyst draft
+            resource: team
+            organizationKey:
+              supported: true
+              permissionSets:
+                - - catalyst-skills:write
+            teamKey:
+              supported: true
+              permissionSets:
+                - - catalyst-skills:write
+            oauth: true
+            anonymous: false
+            condition: Applies when skill_type is SKILL_TYPE_CATALYST. API keys cannot access personal workspaces.
+          - label: Publish a Catalyst skill
+            resource: team
+            organizationKey:
+              supported: true
+              permissionSets:
+                - - catalyst-skills:write
+            teamKey:
+              supported: true
+              permissionSets:
+                - - catalyst-skills:write
+            oauth: true
+            anonymous: false
+            condition: Applies when skill_type is SKILL_TYPE_CATALYST. Also requires is_published=true. API keys cannot access personal workspaces.
       x-mint:
         content: |
           ## Authentication and permissions
@@ -25408,15 +25477,19 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | `skills:write` |
-          | Workspace-scoped API key | `skills:write` |
+          | Organization-scoped API key | **Save a help desk draft, Publish a help desk skill:** `skills:write`<br/>**Save a Catalyst draft, Publish a Catalyst skill:** `catalyst-skills:write` |
+          | Workspace-scoped API key | **Save a help desk draft, Publish a help desk skill:** `skills:write`<br/>**Save a Catalyst draft, Publish a Catalyst skill:** `catalyst-skills:write` |
           | User-based token (OAuth) | Supported, subject to permissions |
 
           Permissions joined by **+** are all required; **or** separates alternatives. Full-access keys still cannot call endpoints marked unsupported. Workspace keys must allow every workspace checked by the request. OAuth access depends on the user’s roles and resource access.
 
-          - **Save a help desk draft:** Applies to the documented help desk request schema.
+          - **Save a help desk draft:** Applies when skill_type is omitted, unspecified, or SKILL_TYPE_HELP_DESK.
 
-          - **Publish a help desk skill:** Applies to the documented help desk request schema with is_published=true.
+          - **Publish a help desk skill:** Applies when skill_type is omitted, unspecified, or SKILL_TYPE_HELP_DESK. Also requires is_published=true.
+
+          - **Save a Catalyst draft:** Applies when skill_type is SKILL_TYPE_CATALYST. API keys cannot access personal workspaces.
+
+          - **Publish a Catalyst skill:** Applies when skill_type is SKILL_TYPE_CATALYST. Also requires is_published=true. API keys cannot access personal workspaces.
   /v2/skills/{id}:
     get:
       tags:
@@ -25468,14 +25541,16 @@ paths:
           - label: Catalyst skill
             resource: team
             organizationKey:
-              supported: false
-              permissionSets: []
+              supported: true
+              permissionSets:
+                - - catalyst-skills:read
             teamKey:
-              supported: false
-              permissionSets: []
+              supported: true
+              permissionSets:
+                - - catalyst-skills:read
             oauth: true
             anonymous: false
-            condition: Applies when the skill is a Catalyst skill.
+            condition: Applies when the skill is a Catalyst skill. API keys cannot access personal workspaces.
       x-mint:
         content: |
           ## Authentication and permissions
@@ -25486,20 +25561,20 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | **Help desk skill:** `skills:read`<br/>**Catalyst skill:** Unsupported |
-          | Workspace-scoped API key | **Help desk skill:** `skills:read`<br/>**Catalyst skill:** Unsupported |
+          | Organization-scoped API key | **Help desk skill:** `skills:read`<br/>**Catalyst skill:** `catalyst-skills:read` |
+          | Workspace-scoped API key | **Help desk skill:** `skills:read`<br/>**Catalyst skill:** `catalyst-skills:read` |
           | User-based token (OAuth) | Supported, subject to permissions |
 
           Permissions joined by **+** are all required; **or** separates alternatives. Full-access keys still cannot call endpoints marked unsupported. Workspace keys must allow every workspace checked by the request. OAuth access depends on the user’s roles and resource access.
 
           - **Help desk skill:** Applies when the skill is a help desk skill.
 
-          - **Catalyst skill:** Applies when the skill is a Catalyst skill.
+          - **Catalyst skill:** Applies when the skill is a Catalyst skill. API keys cannot access personal workspaces.
     put:
       tags:
         - Skills API
       summary: Update Skill
-      description: Update a help desk skill. Empty name, description, and content fields keep their current values. Set is_published to true to publish the skill after saving.
+      description: Update a help desk or Catalyst skill. Empty name, description, and content fields keep their current values. Set is_published to true to publish the skill after saving.
       operationId: svrelay.publicv2.PublicAPIServiceV2.UpdateSkill
       parameters:
         - name: id
@@ -25576,7 +25651,7 @@ paths:
       x-serval-authorization:
         version: 1
         cases:
-          - label: Save a draft
+          - label: Save a help desk draft
             resource: team
             organizationKey:
               supported: true
@@ -25588,7 +25663,8 @@ paths:
                 - - skills:write
             oauth: true
             anonymous: false
-          - label: Publish
+            condition: Applies when the skill is a help desk skill.
+          - label: Publish a help desk skill
             resource: team
             organizationKey:
               supported: true
@@ -25600,6 +25676,33 @@ paths:
                 - - skills:write
             oauth: true
             anonymous: false
+            condition: Applies when the skill is a help desk skill. Also requires is_published=true.
+          - label: Save a Catalyst draft
+            resource: team
+            organizationKey:
+              supported: true
+              permissionSets:
+                - - catalyst-skills:write
+            teamKey:
+              supported: true
+              permissionSets:
+                - - catalyst-skills:write
+            oauth: true
+            anonymous: false
+            condition: Applies when the skill is a Catalyst skill. API keys cannot access personal workspaces.
+          - label: Publish a Catalyst skill
+            resource: team
+            organizationKey:
+              supported: true
+              permissionSets:
+                - - catalyst-skills:write
+            teamKey:
+              supported: true
+              permissionSets:
+                - - catalyst-skills:write
+            oauth: true
+            anonymous: false
+            condition: Applies when the skill is a Catalyst skill. Also requires is_published=true. API keys cannot access personal workspaces.
       x-mint:
         content: |
           ## Authentication and permissions
@@ -25610,16 +25713,24 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | `skills:write` |
-          | Workspace-scoped API key | `skills:write` |
+          | Organization-scoped API key | **Save a help desk draft, Publish a help desk skill:** `skills:write`<br/>**Save a Catalyst draft, Publish a Catalyst skill:** `catalyst-skills:write` |
+          | Workspace-scoped API key | **Save a help desk draft, Publish a help desk skill:** `skills:write`<br/>**Save a Catalyst draft, Publish a Catalyst skill:** `catalyst-skills:write` |
           | User-based token (OAuth) | Supported, subject to permissions |
 
           Permissions joined by **+** are all required; **or** separates alternatives. Full-access keys still cannot call endpoints marked unsupported. Workspace keys must allow every workspace checked by the request. OAuth access depends on the user’s roles and resource access.
+
+          - **Save a help desk draft:** Applies when the skill is a help desk skill.
+
+          - **Publish a help desk skill:** Applies when the skill is a help desk skill. Also requires is_published=true.
+
+          - **Save a Catalyst draft:** Applies when the skill is a Catalyst skill. API keys cannot access personal workspaces.
+
+          - **Publish a Catalyst skill:** Applies when the skill is a Catalyst skill. Also requires is_published=true. API keys cannot access personal workspaces.
     delete:
       tags:
         - Skills API
       summary: Delete Skill
-      description: Delete a help desk skill.
+      description: Delete a help desk or Catalyst skill.
       operationId: svrelay.publicv2.PublicAPIServiceV2.DeleteSkill
       parameters:
         - name: id
@@ -25641,7 +25752,7 @@ paths:
       x-serval-authorization:
         version: 1
         cases:
-          - label: Default request
+          - label: Help desk skill
             resource: team
             organizationKey:
               supported: true
@@ -25653,6 +25764,20 @@ paths:
                 - - skills:write
             oauth: true
             anonymous: false
+            condition: Applies when the skill is a help desk skill.
+          - label: Catalyst skill
+            resource: team
+            organizationKey:
+              supported: true
+              permissionSets:
+                - - catalyst-skills:write
+            teamKey:
+              supported: true
+              permissionSets:
+                - - catalyst-skills:write
+            oauth: true
+            anonymous: false
+            condition: Applies when the skill is a Catalyst skill. API keys cannot access personal workspaces.
       x-mint:
         content: |
           ## Authentication and permissions
@@ -25663,11 +25788,15 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | `skills:write` |
-          | Workspace-scoped API key | `skills:write` |
+          | Organization-scoped API key | **Help desk skill:** `skills:write`<br/>**Catalyst skill:** `catalyst-skills:write` |
+          | Workspace-scoped API key | **Help desk skill:** `skills:write`<br/>**Catalyst skill:** `catalyst-skills:write` |
           | User-based token (OAuth) | Supported, subject to permissions |
 
           Permissions joined by **+** are all required; **or** separates alternatives. Full-access keys still cannot call endpoints marked unsupported. Workspace keys must allow every workspace checked by the request. OAuth access depends on the user’s roles and resource access.
+
+          - **Help desk skill:** Applies when the skill is a help desk skill.
+
+          - **Catalyst skill:** Applies when the skill is a Catalyst skill. API keys cannot access personal workspaces.
   /v2/skills/{skill_id}/versions:
     get:
       tags:
@@ -38140,6 +38269,15 @@ components:
           x-stainless-terraform-configurability: optional
       title: GroupReference
       additionalProperties: false
+    serval.resources.v1.SkillType:
+      type: string
+      title: SkillType
+      enum:
+        - SKILL_TYPE_UNSPECIFIED
+        - SKILL_TYPE_HELP_DESK
+        - help_desk
+        - SKILL_TYPE_CATALYST
+        - catalyst
     serval.resources.v1.UserReference:
       type: object
       properties:
@@ -40077,8 +40215,8 @@ components:
             - string
             - "null"
           title: prefix
-          description: Omit to generate a unique prefix from the name. A supplied prefix is stored unchanged.
-          x-stainless-terraform-configurability: optional
+          description: Defaults to a unique prefix generated from the name. A supplied prefix is stored unchanged.
+          x-stainless-terraform-configurability: computed_optional
         description:
           type:
             - string
@@ -41472,7 +41610,8 @@ components:
         prefix:
           type: string
           title: prefix
-          x-stainless-terraform-configurability: optional
+          description: Defaults to a unique prefix generated from the name on creation. A supplied prefix is stored unchanged.
+          x-stainless-terraform-configurability: computed_optional
         description:
           type:
             - string
@@ -42977,7 +43116,7 @@ components:
             - "null"
           title: confidence
           format: float
-          description: Jev's confidence from 0 to 1, when method is jev.
+          description: Model confidence from 0 to 1 for a model-assisted join.
           x-stainless-terraform-configurability: optional
         joinedAt:
           title: joined_at
@@ -42988,7 +43127,7 @@ components:
             - $ref: '#/components/schemas/svevent.publicapi.AlertGroupMembership.JoinReason'
             - type: "null"
           title: reason
-          description: Set when method is jev and a reason was recorded.
+          description: Set when a model-assisted join recorded a reason.
           x-stainless-terraform-configurability: optional
       title: AlertGroupMembership
       additionalProperties: false
@@ -43001,7 +43140,7 @@ components:
         - JOIN_REASON_SAME_COMPONENT
         - JOIN_REASON_SAME_FAILURE
         - JOIN_REASON_CAUSE_AND_EFFECT
-      description: What in the alerts' content links a Jev-joined alert to its group.
+      description: What in the alerts' content links a model-grouped alert to its group.
     svevent.publicapi.AlertGroupMethod:
       type: string
       title: AlertGroupMethod
@@ -43011,6 +43150,7 @@ components:
         - ALERT_GROUP_METHOD_GROUPING_TAG
         - ALERT_GROUP_METHOD_JEV
         - ALERT_GROUP_METHOD_SINGLETON
+        - ALERT_GROUP_METHOD_MODEL
     svevent.publicapi.AlertGroupOrder:
       type: string
       title: AlertGroupOrder
@@ -45722,7 +45862,9 @@ components:
             - "null"
           title: max_access_minutes
           format: int32
-          description: The maximum number of minutes that access can be granted for.
+          description: |-
+            The maximum number of minutes that access can be granted for. Zero means
+             there is no maximum duration.
           x-stainless-terraform-configurability: optional
         requireBusinessJustification:
           type:
@@ -48926,6 +49068,16 @@ components:
              settable on create and rekeyable via update only for custom resources.
              Empty for resources created before scoped ids existed, until backfilled.
           x-stainless-terraform-configurability: optional
+        isIngested:
+          type:
+            - boolean
+            - "null"
+          title: is_ingested
+          description: |-
+            Whether the resource is owned by external ingestion, including resources
+             recreated by promotion before their first sync. Absent on older servers.
+          readOnly: true
+          x-stainless-terraform-configurability: computed
       title: Resource
       additionalProperties: false
     svflow.pubapimodels.ResourceOwnerApprover:
@@ -51899,6 +52051,14 @@ components:
              empty selects every channel, including channels added later.
           $ref: '#/components/schemas/serval.resources.v1.agentchannels.AgentChannelFilter'
           x-stainless-terraform-configurability: optional
+        skillType:
+          title: skill_type
+          description: |-
+            Omitted or unspecified creates a help desk skill. Set to
+             SKILL_TYPE_CATALYST to create a Catalyst skill.
+             Catalyst skills do not support channel_filter.
+          $ref: '#/components/schemas/serval.resources.v1.SkillType'
+          x-stainless-terraform-configurability: optional
       title: CreateSkillRequest
       required:
         - teamId
@@ -54045,6 +54205,15 @@ components:
           title: page_token
           description: Token for pagination. Leave empty for the first request.
           x-stainless-terraform-configurability: optional
+        isIngested:
+          type:
+            - boolean
+            - "null"
+          title: is_ingested
+          description: |-
+            Filter by external ingestion ownership. Omit to return both. Check the
+             response acknowledgement because older servers ignore this filter.
+          x-stainless-terraform-configurability: optional
       title: ListAppResourceRolesRequest
       additionalProperties: false
     svflow.publicapi.ListAppResourceRolesResponse:
@@ -54063,6 +54232,15 @@ components:
             - "null"
           title: next_page_token
           description: Token for retrieving the next page of results. Empty if no more results.
+          x-stainless-terraform-configurability: optional
+        isIngested:
+          type:
+            - boolean
+            - "null"
+          title: is_ingested
+          description: |-
+            The applied is_ingested filter, including explicit false. Absent when
+             unrequested or when the server does not support ownership filtering.
           x-stainless-terraform-configurability: optional
       title: ListAppResourceRolesResponse
       additionalProperties: false
@@ -54098,6 +54276,16 @@ components:
           title: page_token
           description: Token for pagination. Leave empty for the first request.
           x-stainless-terraform-configurability: optional
+        isIngested:
+          type:
+            - boolean
+            - "null"
+          title: is_ingested
+          description: |-
+            Filter by external ingestion ownership. False includes authored and built-in
+             app access resources. Omit to return both. Check the response acknowledgement
+             because older servers ignore this filter.
+          x-stainless-terraform-configurability: optional
       title: ListAppResourcesRequest
       additionalProperties: false
     svflow.publicapi.ListAppResourcesResponse:
@@ -54116,6 +54304,15 @@ components:
             - "null"
           title: next_page_token
           description: Token for retrieving the next page of results. Empty if no more results.
+          x-stainless-terraform-configurability: optional
+        isIngested:
+          type:
+            - boolean
+            - "null"
+          title: is_ingested
+          description: |-
+            The applied is_ingested filter, including explicit false. Absent when
+             unrequested or when the server does not support ownership filtering.
           x-stainless-terraform-configurability: optional
       title: ListAppResourcesResponse
       additionalProperties: false
@@ -55001,6 +55198,13 @@ components:
             - "null"
           title: page_token
           description: Token for pagination. Leave empty for the first request.
+          x-stainless-terraform-configurability: optional
+        skillType:
+          title: skill_type
+          description: |-
+            Omitted or unspecified lists help desk skills. Catalyst skills require
+             permission to view Catalyst skills on the workspace.
+          $ref: '#/components/schemas/svflow.pubapimodels.Skill.SkillType'
           x-stainless-terraform-configurability: optional
       title: ListSkillsRequest
       required:
@@ -58753,6 +58957,16 @@ components:
           x-stainless-terraform-configurability: optional
       title: IntComparisonFilter
       additionalProperties: false
+    svhelp.models.JourneyConversationMode:
+      type: string
+      title: JourneyConversationMode
+      enum:
+        - JOURNEY_CONVERSATION_MODE_UNSPECIFIED
+        - JOURNEY_CONVERSATION_MODE_PER_USER_THREAD
+        - JOURNEY_CONVERSATION_MODE_JOURNEY_TICKET
+      description: |-
+        Where the journey page conversation lives. Journeys created before this
+         setting existed have UNSPECIFIED and behave as PER_USER_THREAD.
     svhelp.models.JourneyFilterGroup:
       type: object
       properties:
@@ -62520,6 +62734,18 @@ components:
              was not derived, or when that ticket is archived or deleted.
           readOnly: true
           x-stainless-terraform-configurability: computed
+        analyticsResolutionBucket:
+          type:
+            - string
+            - "null"
+          title: analytics_resolution_bucket
+          description: |-
+            Analytics resolution bucket on ticket get, list, and search responses: ai_resolved, ai_assisted, unassisted,
+             resolved_outside_serval, canceled, open, or excluded. Analytics omits
+             excluded tickets from its totals. Absent when the bucket is unavailable
+             or the caller cannot view it. Mutation responses omit this field.
+          readOnly: true
+          x-stainless-terraform-configurability: computed
       title: Ticket
       additionalProperties: false
     svhelp.pubapimodels.Ticket.DescriptionTranslationsEntry:
@@ -66040,6 +66266,22 @@ components:
              one of the workspace's priority options (see ListPriorities). Defaults to
              the workspace's "None" priority.
              Priority UUID. Resolve portable references with the workflow SDK before calling the public API.
+          x-stainless-terraform-configurability: computed_optional
+        journeyConversationMode:
+          oneOf:
+            - $ref: '#/components/schemas/svhelp.models.JourneyConversationMode'
+            - type: "null"
+          title: journey_conversation_mode
+          description: |-
+            Optional, journeys only. Where the journey page conversation lives. Set
+             once at creation; defaults to per-user threads.
+          x-stainless-terraform-configurability: computed_optional
+        notifyTaskAssignee:
+          type:
+            - boolean
+            - "null"
+          title: notify_task_assignee
+          description: Whether to send the automatic assignment notification to the individual task assignee. Defaults to true. Explicit channel sync messages are sent independently.
           x-stainless-terraform-configurability: computed_optional
       title: CreateTicketRequest
       additionalProperties: false
@@ -93190,6 +93432,20 @@ components:
             - "null"
           title: whatsapp_verification_failure_team_id
           x-stainless-terraform-configurability: optional
+        whatsappVerificationTrustMinutes:
+          type:
+            - integer
+            - "null"
+          title: whatsapp_verification_trust_minutes
+          format: int32
+          x-stainless-terraform-configurability: optional
+        whatsappVerificationMaxCheckIntervalMinutes:
+          type:
+            - integer
+            - "null"
+          title: whatsapp_verification_max_check_interval_minutes
+          format: int32
+          x-stainless-terraform-configurability: optional
         channelBehavior:
           title: channel_behavior
           $ref: '#/components/schemas/svlog.events.PersonalHelpDeskSettingsChangedEvent.ChannelBehavior'
@@ -100440,7 +100696,7 @@ components:
           x-stainless-terraform-configurability: optional
         configDiagnostics:
           title: config_diagnostics
-          description: Current failed-item reports; absence does not prove complete validation.
+          description: Item findings and rebase preflight failures. PROMOTION_USER_PREFLIGHT_STOPPED means the apply attempt stopped before writing changes. The review can still be pending. An empty report does not prove complete validation.
           $ref: '#/components/schemas/serval.configuration.v1.ConfigurationDiagnosticReport'
           x-stainless-terraform-configurability: optional
         ci:

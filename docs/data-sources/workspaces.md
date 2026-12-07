@@ -37,4 +37,4 @@ Read-Only:
 - `id` (String)
 - `name` (String)
 - `organization_id` (String)
-- `prefix` (String)
+- `prefix` (String) Defaults to a unique prefix generated from the name on creation. A supplied prefix is stored unchanged.

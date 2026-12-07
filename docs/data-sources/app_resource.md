@@ -31,6 +31,8 @@ data "serval_app_resource" "example_app_resource" {
 - `app_instance_id` (String) The ID of the app instance that the resource belongs to.
 - `description` (String) A description of the resource.
 - `external_id` (String) The external ID of the resource.
+- `is_ingested` (Boolean) Whether the resource is owned by external ingestion, including resources
+ recreated by promotion before their first sync. Absent on older servers.
 - `name` (String) The name of the resource.
 - `owners` (Attributes List) The resource's owners (users/groups with relationship_type=OWNER). (see [below for nested schema](#nestedatt--owners))
 - `resource_type` (String) The type of the resource.

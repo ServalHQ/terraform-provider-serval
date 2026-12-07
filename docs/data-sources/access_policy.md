@@ -34,7 +34,8 @@ data "serval_access_policy" "example_access_policy" {
  procedure from ListAccessPolicyApprovalProcedures. Omitted from
  ListRequestableRoles responses.
 - `description` (String) A description of the access policy.
-- `max_access_minutes` (Number) The maximum number of minutes that access can be granted for.
+- `max_access_minutes` (Number) The maximum number of minutes that access can be granted for. Zero means
+ there is no maximum duration.
 - `name` (String) The name of the access policy.
 - `recommended_access_minutes` (Number) The recommended duration in minutes for access requests (optional).
 - `require_business_justification` (Boolean) Whether a business justification is required when requesting access.

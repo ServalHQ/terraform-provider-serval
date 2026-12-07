@@ -141,8 +141,29 @@ Workflow, form and skill create/update calls always publish. Reads use the
 published configuration: UI draft edits do not cause drift, publishing different
 content does, and unpublishing an existing object retains its ID so the next
 apply republishes it. A missing published-view envelope is an API compatibility
-error. The generated skill write contract currently supports help-desk skills;
-Catalyst lifecycle support still needs the public API change and snapshot refresh.
+error. Both help-desk and Catalyst skills use `serval_skill`:
+
+```hcl
+resource "serval_skill" "catalyst" {
+  workspace_id      = "existing-shared-workspace-id"
+  skill_type        = "SKILL_TYPE_CATALYST"
+  name              = "Review workflow changes"
+  description       = "Use when reviewing a workflow before deployment."
+  content           = "Check permissions, references and error handling before publishing."
+  should_always_use = false
+}
+```
+
+Omitting `skill_type` creates a help-desk skill. For existing or imported skills,
+omission preserves their kind. Changing an explicit kind replaces the object;
+the API cannot convert an existing skill. Both kinds support `should_always_use`,
+but Catalyst does not support channel restrictions. Catalyst API keys require
+`catalyst-skills:read` and `catalyst-skills:write` on a shared workspace. The typed
+Catalyst lifecycle API must be deployed before using this configuration.
+
+Use names without surrounding whitespace. For Catalyst, also trim description
+whitespace and omit leading blank lines in content: the API normalizes these
+values, which otherwise causes Terraform's read-back consistency check to fail.
 
 State upgrades rename `team_id` for app instances, access policies and workflows,
 convert group membership to a set, and remove workflow's obsolete execution-scope,

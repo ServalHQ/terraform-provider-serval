@@ -165,34 +165,44 @@ func DecodeCreate(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw3, &result.ID); err != nil {
 		return Model{}, fmt.Errorf("id: %w", err)
 	}
-	raw4, exists4, err := apijson.GetPath(view, []string{"name"})
+	raw4, exists4, err := apijson.GetPath(view, []string{"isIngested"})
 	if err != nil {
-		return Model{}, fmt.Errorf("name: %w", err)
+		return Model{}, fmt.Errorf("is_ingested: %w", err)
 	}
 	if !exists4 {
 		raw4 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw4, &result.Name); err != nil {
-		return Model{}, fmt.Errorf("name: %w", err)
+	if err := apijson.DecodeValue(raw4, &result.IsIngested); err != nil {
+		return Model{}, fmt.Errorf("is_ingested: %w", err)
 	}
-	raw5, exists5, err := apijson.GetPath(view, []string{"resourceType"})
+	raw5, exists5, err := apijson.GetPath(view, []string{"name"})
 	if err != nil {
-		return Model{}, fmt.Errorf("resource_type: %w", err)
+		return Model{}, fmt.Errorf("name: %w", err)
 	}
 	if !exists5 {
 		raw5 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw5, &result.ResourceType); err != nil {
-		return Model{}, fmt.Errorf("resource_type: %w", err)
+	if err := apijson.DecodeValue(raw5, &result.Name); err != nil {
+		return Model{}, fmt.Errorf("name: %w", err)
 	}
-	raw6, exists6, err := apijson.GetPath(view, []string{"scopedId"})
+	raw6, exists6, err := apijson.GetPath(view, []string{"resourceType"})
 	if err != nil {
-		return Model{}, fmt.Errorf("scoped_id: %w", err)
+		return Model{}, fmt.Errorf("resource_type: %w", err)
 	}
 	if !exists6 {
 		raw6 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw6, &result.ScopedID); err != nil {
+	if err := apijson.DecodeValue(raw6, &result.ResourceType); err != nil {
+		return Model{}, fmt.Errorf("resource_type: %w", err)
+	}
+	raw7, exists7, err := apijson.GetPath(view, []string{"scopedId"})
+	if err != nil {
+		return Model{}, fmt.Errorf("scoped_id: %w", err)
+	}
+	if !exists7 {
+		raw7 = json.RawMessage("null")
+	}
+	if err := apijson.DecodeValue(raw7, &result.ScopedID); err != nil {
 		return Model{}, fmt.Errorf("scoped_id: %w", err)
 	}
 	return result, nil
@@ -267,44 +277,54 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw3, &result.ID); err != nil {
 		return Model{}, fmt.Errorf("id: %w", err)
 	}
-	raw4, exists4, err := apijson.GetPath(view, []string{"name"})
+	raw4, exists4, err := apijson.GetPath(view, []string{"isIngested"})
 	if err != nil {
-		return Model{}, fmt.Errorf("name: %w", err)
+		return Model{}, fmt.Errorf("is_ingested: %w", err)
 	}
 	if !exists4 {
 		raw4 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw4, &result.Name); err != nil {
-		return Model{}, fmt.Errorf("name: %w", err)
+	if err := apijson.DecodeValue(raw4, &result.IsIngested); err != nil {
+		return Model{}, fmt.Errorf("is_ingested: %w", err)
 	}
-	raw5, exists5, err := apijson.GetPath(view, []string{"resourceType"})
+	raw5, exists5, err := apijson.GetPath(view, []string{"name"})
 	if err != nil {
-		return Model{}, fmt.Errorf("resource_type: %w", err)
+		return Model{}, fmt.Errorf("name: %w", err)
 	}
 	if !exists5 {
 		raw5 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw5, &result.ResourceType); err != nil {
-		return Model{}, fmt.Errorf("resource_type: %w", err)
+	if err := apijson.DecodeValue(raw5, &result.Name); err != nil {
+		return Model{}, fmt.Errorf("name: %w", err)
 	}
-	raw6, exists6, err := apijson.GetPath(view, []string{"scopedId"})
+	raw6, exists6, err := apijson.GetPath(view, []string{"resourceType"})
 	if err != nil {
-		return Model{}, fmt.Errorf("scoped_id: %w", err)
+		return Model{}, fmt.Errorf("resource_type: %w", err)
 	}
 	if !exists6 {
 		raw6 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw6, &result.ScopedID); err != nil {
-		return Model{}, fmt.Errorf("scoped_id: %w", err)
+	if err := apijson.DecodeValue(raw6, &result.ResourceType); err != nil {
+		return Model{}, fmt.Errorf("resource_type: %w", err)
 	}
-	raw7, exists7, err := apijson.GetPath(data, []string{"owners"})
+	raw7, exists7, err := apijson.GetPath(view, []string{"scopedId"})
 	if err != nil {
-		return Model{}, fmt.Errorf("owners: %w", err)
+		return Model{}, fmt.Errorf("scoped_id: %w", err)
 	}
 	if !exists7 {
 		raw7 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw7, &result.Owners); err != nil {
+	if err := apijson.DecodeValue(raw7, &result.ScopedID); err != nil {
+		return Model{}, fmt.Errorf("scoped_id: %w", err)
+	}
+	raw8, exists8, err := apijson.GetPath(data, []string{"owners"})
+	if err != nil {
+		return Model{}, fmt.Errorf("owners: %w", err)
+	}
+	if !exists8 {
+		raw8 = json.RawMessage("null")
+	}
+	if err := apijson.DecodeValue(raw8, &result.Owners); err != nil {
 		return Model{}, fmt.Errorf("owners: %w", err)
 	}
 	return result, nil
@@ -464,34 +484,44 @@ func DecodeUpdate(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw3, &result.ID); err != nil {
 		return Model{}, fmt.Errorf("id: %w", err)
 	}
-	raw4, exists4, err := apijson.GetPath(view, []string{"name"})
+	raw4, exists4, err := apijson.GetPath(view, []string{"isIngested"})
 	if err != nil {
-		return Model{}, fmt.Errorf("name: %w", err)
+		return Model{}, fmt.Errorf("is_ingested: %w", err)
 	}
 	if !exists4 {
 		raw4 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw4, &result.Name); err != nil {
-		return Model{}, fmt.Errorf("name: %w", err)
+	if err := apijson.DecodeValue(raw4, &result.IsIngested); err != nil {
+		return Model{}, fmt.Errorf("is_ingested: %w", err)
 	}
-	raw5, exists5, err := apijson.GetPath(view, []string{"resourceType"})
+	raw5, exists5, err := apijson.GetPath(view, []string{"name"})
 	if err != nil {
-		return Model{}, fmt.Errorf("resource_type: %w", err)
+		return Model{}, fmt.Errorf("name: %w", err)
 	}
 	if !exists5 {
 		raw5 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw5, &result.ResourceType); err != nil {
-		return Model{}, fmt.Errorf("resource_type: %w", err)
+	if err := apijson.DecodeValue(raw5, &result.Name); err != nil {
+		return Model{}, fmt.Errorf("name: %w", err)
 	}
-	raw6, exists6, err := apijson.GetPath(view, []string{"scopedId"})
+	raw6, exists6, err := apijson.GetPath(view, []string{"resourceType"})
 	if err != nil {
-		return Model{}, fmt.Errorf("scoped_id: %w", err)
+		return Model{}, fmt.Errorf("resource_type: %w", err)
 	}
 	if !exists6 {
 		raw6 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw6, &result.ScopedID); err != nil {
+	if err := apijson.DecodeValue(raw6, &result.ResourceType); err != nil {
+		return Model{}, fmt.Errorf("resource_type: %w", err)
+	}
+	raw7, exists7, err := apijson.GetPath(view, []string{"scopedId"})
+	if err != nil {
+		return Model{}, fmt.Errorf("scoped_id: %w", err)
+	}
+	if !exists7 {
+		raw7 = json.RawMessage("null")
+	}
+	if err := apijson.DecodeValue(raw7, &result.ScopedID); err != nil {
 		return Model{}, fmt.Errorf("scoped_id: %w", err)
 	}
 	return result, nil

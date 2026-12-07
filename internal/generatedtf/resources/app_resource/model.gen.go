@@ -12,6 +12,7 @@ type Model struct {
 	Description   types.String                                               `tfsdk:"description" json:"description"`
 	ExternalID    types.String                                               `tfsdk:"external_id" json:"external_id"`
 	ID            types.String                                               `tfsdk:"id" json:"id"`
+	IsIngested    types.Bool                                                 `tfsdk:"is_ingested" json:"is_ingested"`
 	Name          types.String                                               `tfsdk:"name" json:"name"`
 	Owners        customfield.Set[customfield.NestedObject[ModelOwnersItem]] `tfsdk:"owners" json:"owners"`
 	ResourceType  types.String                                               `tfsdk:"resource_type" json:"resource_type"`

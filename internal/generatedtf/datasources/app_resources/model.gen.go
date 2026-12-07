@@ -17,6 +17,7 @@ type ModelItemsItem struct {
 	Description   types.String `tfsdk:"description" json:"description"`
 	ExternalID    types.String `tfsdk:"external_id" json:"externalId"`
 	ID            types.String `tfsdk:"id" json:"id"`
+	IsIngested    types.Bool   `tfsdk:"is_ingested" json:"isIngested"`
 	Name          types.String `tfsdk:"name" json:"name"`
 	ResourceType  types.String `tfsdk:"resource_type" json:"resourceType"`
 	ScopedID      types.String `tfsdk:"scoped_id" json:"scopedId"`
