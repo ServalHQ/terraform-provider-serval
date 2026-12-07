@@ -39,6 +39,16 @@ func TestTerraformGeneratedExportNoop(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Run("absent birthright", func(t *testing.T) { testGeneratedExportNoop(t, fixtures) })
+	var group map[string]any
+	if err = json.Unmarshal(fixtures["group"], &group); err != nil {
+		t.Fatal(err)
+	}
+	group["data"].(map[string]any)["configurationTeamId"] = "00000000-0000-4000-8000-000000000010"
+	fixtures["group"], err = json.Marshal(group)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Run("workspace-owned group", func(t *testing.T) { testGeneratedExportNoop(t, fixtures) })
 }
 
 func testGeneratedExportNoop(t *testing.T, fixtures map[string]json.RawMessage) {

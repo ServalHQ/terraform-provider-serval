@@ -551,7 +551,7 @@ resources:
       scopedId: {mode: optional_computed}
       managerTeamIds: {name: manager_workspace_ids, collection: set, reference: {resource_types: [workspace]}}
       configurationTeamId: {name: configuration_workspace_id, reference: {resource_types: [workspace], parent: true}}
-      managerTeamId: {exclude: true}
+      managerTeamId: {name: manager_workspace_id, mode: optional_computed, requires_replace: true, reference: {resource_types: [workspace]}}
       teamId: {exclude: true}
       access: {exclude: true}
     operations:
@@ -562,10 +562,10 @@ resources:
             path: [members, userIds]
             attribute: user_ids
             presence: {omitted: omit, "null": reject, empty: send}
-        response: {status: "200", path: [data]}
+        response: {status: "200", path: [data], fields: {manager_workspace_id: [configurationTeamId]}}
       read:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.GetGroup
-        response: {status: "200", path: [data]}
+        response: {status: "200", path: [data], fields: {manager_workspace_id: [configurationTeamId]}}
       update:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateGroup
         inputs:
@@ -573,7 +573,7 @@ resources:
             path: [members, userIds]
             attribute: user_ids
             presence: {omitted: omit, "null": reject, empty: send}
-        response: {status: "200", path: [data]}
+        response: {status: "200", path: [data], fields: {manager_workspace_id: [configurationTeamId]}}
       delete:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteGroup
 

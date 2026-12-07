@@ -4,10 +4,43 @@ import (
 	"encoding/json"
 	"reflect"
 	"slices"
+	"strings"
 	"testing"
 
 	providerexport "github.com/ServalHQ/terraform-provider-serval/pkg/export"
 )
+
+func TestWorkspaceOwnedGroupExport(t *testing.T) {
+	const workspaceID = "00000000-0000-4000-8000-000000000010"
+	raw := json.RawMessage(`{"data":{"id":"00000000-0000-4000-8000-000000000011","name":"Workspace group","configurationTeamId":"` + workspaceID + `","managerTeamIds":["00000000-0000-4000-8000-000000000012","` + workspaceID + `"],"userIds":[]}}`)
+	state, hcl, err := providerexport.GenerateForSingleResource(providerexport.ResourceTypeGroup, "test", raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var attributes map[string]json.RawMessage
+	if err = json.Unmarshal(state, &attributes); err != nil {
+		t.Fatal(err)
+	}
+	if string(attributes["manager_workspace_id"]) != `"`+workspaceID+`"` {
+		t.Fatalf("exported group lost its owning workspace: %s", state)
+	}
+	if !strings.Contains(hcl, `manager_workspace_id = "`+workspaceID+`"`) {
+		t.Fatalf("exported group configuration lost its owning workspace:\n%s", hcl)
+	}
+	if strings.Contains(hcl, "configuration_workspace_id") || strings.Contains(hcl, "manager_workspace_ids") {
+		t.Fatalf("computed ownership fields leaked into configuration:\n%s", hcl)
+	}
+	description, ok := providerexport.DescribeResourceType(providerexport.ResourceTypeGroup)
+	if !ok {
+		t.Fatal("group export description missing")
+	}
+	if !slices.ContainsFunc(description.References, func(ref providerexport.ReferenceDescription) bool {
+		return slices.Equal(ref.Path, []string{"manager_workspace_id"}) &&
+			slices.Equal(ref.ResourceTypes, []string{providerexport.ResourceTypeWorkspace}) && ref.TargetAttribute == "id"
+	}) {
+		t.Fatalf("owning workspace cannot be resolved as an export reference: %+v", description.References)
+	}
+}
 
 func TestPublicDescriptions(t *testing.T) {
 	for _, kind := range providerexport.SupportedResourceTypes() {

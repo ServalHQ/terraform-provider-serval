@@ -18,6 +18,7 @@ func NewResource(client *tfruntime.ClientHolder) resource.Resource {
 		},
 		Create: tfruntime.Operation[Model]{Call: Create, Decode: DecodeCreate, IdentityPath: []string{"data", "id"}, Fields: []tfruntime.Field{
 			{Name: "user_ids", Mode: "optional_computed", Omitted: "omit", Null: "reject", HasDefault: false},
+			{Name: "manager_workspace_id", Mode: "optional_computed", Omitted: "omit", Null: "reject", HasDefault: false},
 			{Name: "name", Mode: "required", Omitted: "error", Null: "reject", HasDefault: false},
 			{Name: "scoped_id", Mode: "optional_computed", Omitted: "omit", Null: "reject", HasDefault: false},
 		}},
