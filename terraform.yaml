@@ -298,6 +298,7 @@ resources:
       content: {artifact: {path_pattern: "workflow_content/{slug}/src/index.ts"}}
       approvalProcedureId: {reference: {resource_types: [approval_procedure]}}
       description: {mode: required}
+      scopedId: {use_state_for_unknown: true}
       requireFormConfirmation: {mode: optional_computed, default: false}
       showInServiceCatalog: {mode: optional_computed, default: false}
       serviceCatalogDescription: {mode: optional_computed, default: ""}
