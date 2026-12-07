@@ -249,6 +249,7 @@ type profileFixture struct {
 	server                                                     *httptest.Server
 	stage                                                      string
 	grants                                                     map[string]map[string]any
+	grantTargets                                               map[string][]any
 	reversed                                                   bool
 	omitOptionalSettings                                       bool
 	emptyBundles                                               bool
@@ -371,6 +372,9 @@ func (f *profileFixture) serveHTTP(w http.ResponseWriter, r *http.Request) {
 				"workflowId":        {"00000000-0000-4000-8000-000000000510", "00000000-0000-4000-8000-000000000519"},
 				"formId":            {"00000000-0000-4000-8000-000000000511"},
 				"skillId":           {"00000000-0000-4000-8000-000000000512"},
+			}
+			if f.grantTargets != nil {
+				expectedTargets = f.grantTargets
 			}
 			if target == "" || !slices.Contains(expectedTargets[target], body[target]) {
 				f.reject(w, r, "unexpected grant target")

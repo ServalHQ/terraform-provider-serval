@@ -279,6 +279,7 @@ resources:
     identity: {attribute: id, import: [id]}
     fields:
       description: {mode: required}
+      scopedId: {use_state_for_unknown: true}
       requireFormConfirmation: {mode: optional_computed, default: false}
       showInServiceCatalog: {mode: optional_computed, default: false}
       serviceCatalogDescription: {mode: optional_computed, default: ""}
