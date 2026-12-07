@@ -45,6 +45,8 @@ go test -mod=readonly ./internal/acceptance -run '^TestTerraform' -count=1 -time
 The standard `terraform-plugin-testing` harness installs Terraform 1.13.5 by
 default, verifying the release signature. Set `TF_ACC_TERRAFORM_PATH` to an
 existing binary, or `TF_ACC_TERRAFORM_VERSION` to test another supported version.
+CI installs the pinned binary once and supplies its path so individual test cases
+do not repeat the download.
 `go test -short` skips CLI acceptance. The pinned `hc-install` version contains
 the renewed HashiCorp release-signing key.
 
