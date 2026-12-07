@@ -1,0 +1,73 @@
+// Frozen v0.26.0 schema: migration tests must not evolve with the current catalog.
+
+package legacy
+
+import (
+	"context"
+
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
+	"github.com/hashicorp/terraform-plugin-framework/types"
+)
+
+func WorkflowSchema(ctx context.Context) schema.Schema {
+	return schema.Schema{
+		Attributes: map[string]schema.Attribute{
+			"id": schema.StringAttribute{
+				Description:   "The ID of the workflow.",
+				Computed:      true,
+				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
+			},
+			"team_id": schema.StringAttribute{
+				Description:   "The ID of the team.",
+				Required:      true,
+				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
+			},
+			"content": schema.StringAttribute{
+				Description: "The content/code of the workflow.",
+				Required:    true,
+			},
+			"name": schema.StringAttribute{
+				Description: "The name of the workflow.",
+				Required:    true,
+			},
+			"description": schema.StringAttribute{
+				Description: "A description of the workflow.",
+				Optional:    true,
+			},
+			"execution_scope": schema.StringAttribute{
+				Description: "The execution scope of the workflow.\nAvailable values: \"WORKFLOW_EXECUTION_SCOPE_UNSPECIFIED\", \"TEAM_PRIVATE\", \"TEAM_PUBLIC\".",
+				Optional:    true,
+				Validators: []validator.String{
+					stringvalidator.OneOfCaseInsensitive(
+						"WORKFLOW_EXECUTION_SCOPE_UNSPECIFIED",
+						"TEAM_PRIVATE",
+						"TEAM_PUBLIC",
+					),
+				},
+			},
+			"tag_ids": schema.ListAttribute{
+				Description: "The IDs of the tags to associate with the workflow.",
+				Optional:    true,
+				ElementType: types.StringType,
+			},
+			"is_published": schema.BoolAttribute{
+				Description: "Whether to publish the workflow after creation (optional).",
+				Computed:    true,
+				Optional:    true,
+			},
+			"require_form_confirmation": schema.BoolAttribute{
+				Description: "Whether the workflow requires form confirmation (optional).",
+				Computed:    true,
+				Optional:    true,
+			},
+			"has_unpublished_changes": schema.BoolAttribute{
+				Description: "Whether there are unpublished changes to the workflow (computed by server).",
+				Computed:    true,
+			},
+		},
+	}
+}

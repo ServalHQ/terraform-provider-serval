@@ -1,9 +1,9 @@
 # First-release catalog coverage
 
-`terraform.yaml` generates 13 managed resources and 16 known-ID data sources.
-Their generated callbacks are registered in the provider. Legacy types outside
-the catalog remain registered pending release cleanup; this is an unreleased
-major-version implementation, not a compatible patch to the released provider.
+`terraform.yaml` generates 13 managed resources and 25 data sources: 16 known-ID
+reads and nine paginated lists. Only catalog entries are registered. This is an
+unreleased major-version implementation, not a compatible patch to the released
+provider.
 
 ## Managed resources
 
@@ -37,7 +37,28 @@ Each managed kind also has an independent known-ID data source, alongside `user`
 `access_request` and `workflow_run`. Every read calls its typed Get operation and
 returns computed attributes. Reads do not adopt, mutate, discover or export.
 Read-only outputs can include fields that the managed resource cannot configure.
-List/search selectors, pagination and bounded waiting remain separate extensions.
+Nine list data sources expose `items`: `app_instances`, `app_resources`,
+`app_resource_roles`, `users`, `groups`, `workspaces`, `access_policies`,
+`custom_services` and `workflows`. The shared runtime follows every cursor with
+1,000-item pages and sorts the complete result by object ID. There is no silent
+total-result cutoff. Page failures, repeated cursors and duplicate identities
+return diagnostics instead of partial results.
+
+Filters bind to the existing API query parameters. App resources require a
+workspace or app instance; roles require a workspace, app instance or resource.
+App instances, access policies, custom services and workflows require
+`workspace_id`, matching server validation even where OpenAPI marks it optional.
+Users support `emails` and `include_deactivated`; groups support `workspace_id`,
+`user_id` and `omit_members`. Group-ID batch selection is excluded because its API
+mode cannot be paginated. Workspace terminology maps to the existing Team API.
+Synced objects remain available for read-only discovery. These reads do not adopt
+objects or trigger sync.
+
+List output follows the List response contract. Workflow lists are summaries and
+do not expose the Get-only named approval, package or folder fields. Use the
+known-ID workflow source for published configuration. The list runtime does not
+fetch every object's Get response. External-ID search, single-result selector
+lookups and bounded sync waiting remain separate extensions.
 
 Workflow/form/skill reads select the published view. An existing unpublished
 object returns its ID/scope with null configuration. A missing publication
@@ -66,8 +87,9 @@ deployment has the corresponding implementation. Before release, verify:
   sources for synced objects and manage separate authored objects where possible.
 - **Migration:** workspace field renames, group sets, workflow obsolete-field
   removals and role shape upgrades are declared. HCL renames, resource-type
-  moves (`team`/`guidance`), selector compatibility and legacy SDK/registration
-  cleanup still need an explicit release migration plan.
+  moves (`team`/`guidance`) and selector compatibility require the migration
+  instructions in `successor-lifecycle.md`. Legacy registrations and the old SDK
+  are removed; deferred types are not silently preserved in the release.
 
 Requiring `matching_criteria` is a Terraform ownership choice stricter than the
 API's optional create field. The owning service continues to validate audiences,

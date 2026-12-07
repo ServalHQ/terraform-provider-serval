@@ -3,23 +3,20 @@
 page_title: "serval_access_policy Resource - Serval"
 subcategory: ""
 description: |-
-  
+  Manages Serval access policy configuration.
 ---
 
 # serval_access_policy (Resource)
 
-
+Manages Serval access policy configuration.
 
 ## Example Usage
 
 ```terraform
+# Generated from terraform.yaml and the provider schema. DO NOT EDIT.
 resource "serval_access_policy" "example_access_policy" {
-  name = "name"
-  team_id = "teamId"
-  description = "description"
-  max_access_minutes = 0
-  recommended_access_minutes = 0
-  require_business_justification = true
+  name         = "Temporary engineering access"
+  workspace_id = "00000000-0000-4000-8000-000000000001"
 }
 ```
 
@@ -29,14 +26,27 @@ resource "serval_access_policy" "example_access_policy" {
 ### Required
 
 - `name` (String) The name of the access policy.
-- `team_id` (String) The ID of the team.
+- `workspace_id` (String) The ID of the workspace that the access policy belongs to.
 
 ### Optional
 
+- `approval_procedure_id` (String) The ID of the named approval procedure that must approve requests for
+ roles governed by the policy. Unset when the policy has no named
+ approval procedure, including when it uses a per-policy approval
+ procedure from ListAccessPolicyApprovalProcedures. Omitted from
+ ListRequestableRoles responses.
 - `description` (String) A description of the access policy.
-- `max_access_minutes` (Number) The maximum number of minutes that access can be granted for (optional).
+- `max_access_minutes` (Number) The maximum number of minutes that access can be granted for.
 - `recommended_access_minutes` (Number) The recommended duration in minutes for access requests (optional).
-- `require_business_justification` (Boolean) Whether a business justification is required when requesting access (optional).
+- `require_business_justification` (Boolean) Whether a business justification is required when requesting access.
+- `require_form_confirmation` (Boolean) Whether access requests are collected with a form rather than chat.
+- `require_on_behalf_of_confirmation` (Boolean) Whether requests made on behalf of others require the target user's
+ confirmation.
+- `scoped_id` (String) Stable, workspace-scoped identity of the policy (apo_ + 22 chars).
+ Minted at create when not supplied; preserved verbatim when the policy
+ is copied to another workspace, so cross-workspace tooling can match copies to
+ their origin. Settable on create and rekeyable via update, except for
+ the workspace-default policy, whose sentinel scoped id is server-managed.
 
 ### Read-Only
 
@@ -49,5 +59,6 @@ Import is supported using the following syntax:
 The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
 
 ```shell
-$ terraform import serval_access_policy.example '<id>'
+# Generated from terraform.yaml. DO NOT EDIT.
+terraform import serval_access_policy.example_access_policy '00000000-0000-4000-8000-000000000001'
 ```

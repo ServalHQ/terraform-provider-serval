@@ -5,16 +5,12 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/ServalHQ/terraform-provider-serval/internal/acceptance/testfixtures/legacy"
 	generatedpolicy "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/access_policy"
 	generatedapp "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/app_instance"
 	generatedresource "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/app_resource"
 	generatedgroup "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/group"
 	generatedworkflow "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/workflow"
-	legacypolicy "github.com/ServalHQ/terraform-provider-serval/internal/services/access_policy"
-	legacyapp "github.com/ServalHQ/terraform-provider-serval/internal/services/app_instance"
-	legacyresource "github.com/ServalHQ/terraform-provider-serval/internal/services/app_resource"
-	legacygroup "github.com/ServalHQ/terraform-provider-serval/internal/services/group"
-	legacyworkflow "github.com/ServalHQ/terraform-provider-serval/internal/services/workflow"
 	"github.com/ServalHQ/terraform-provider-serval/internal/tfruntime"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -34,26 +30,26 @@ func TestCatalogLegacyStateUpgrades(t *testing.T) {
 		sets     []string
 	}{
 		{
-			name: "app_instance", legacy: legacyapp.ResourceSchema, current: generatedapp.NewResource,
+			name: "app_instance", legacy: legacy.AppInstanceSchema, current: generatedapp.NewResource,
 			raw:     `{"id":"11111111-1111-4111-8111-111111111111","team_id":"workspace-1","service":"okta","custom_service_id":null,"external_service_instance_id":"example.okta.com","name":"Example","default_access_policy_id":"policy-1","access_requests_enabled":false}`,
 			renames: map[string]string{"team_id": "workspace_id"},
 		},
 		{
-			name: "app_resource", legacy: legacyresource.ResourceSchema, current: generatedresource.NewResource,
+			name: "app_resource", legacy: legacy.AppResourceSchema, current: generatedresource.NewResource,
 			raw: `{"id":"22222222-2222-4222-8222-222222222222","app_instance_id":"app-1","name":"Example","resource_type":"group","description":"Description","external_id":"external-1"}`,
 		},
 		{
-			name: "access_policy", legacy: legacypolicy.ResourceSchema, current: generatedpolicy.NewResource,
+			name: "access_policy", legacy: legacy.AccessPolicySchema, current: generatedpolicy.NewResource,
 			raw:     `{"id":"33333333-3333-4333-8333-333333333333","team_id":"workspace-1","name":"Example","description":"Description","max_access_minutes":60,"recommended_access_minutes":30,"require_business_justification":true}`,
 			renames: map[string]string{"team_id": "workspace_id"},
 		},
 		{
-			name: "group", legacy: legacygroup.ResourceSchema, current: generatedgroup.NewResource,
+			name: "group", legacy: legacy.GroupSchema, current: generatedgroup.NewResource,
 			raw:  `{"id":"44444444-4444-4444-8444-444444444444","name":"Example","user_ids":["second-user","first-user"],"created_at":"2026-01-01T00:00:00Z","deleted_at":null,"organization_id":"org-1"}`,
 			sets: []string{"user_ids"},
 		},
 		{
-			name: "workflow", legacy: legacyworkflow.ResourceSchema, current: generatedworkflow.NewResource,
+			name: "workflow", legacy: legacy.WorkflowSchema, current: generatedworkflow.NewResource,
 			raw:      `{"id":"55555555-5555-4555-8555-555555555555","team_id":"workspace-1","name":"Example","content":"workflow code","description":"Description","execution_scope":"TEAM_PRIVATE","tag_ids":["tag-1"],"is_published":true,"require_form_confirmation":true,"has_unpublished_changes":true}`,
 			renames:  map[string]string{"team_id": "workspace_id"},
 			removals: []string{"execution_scope", "tag_ids", "is_published", "has_unpublished_changes"},

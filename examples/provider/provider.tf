@@ -1,5 +1,2 @@
-provider "serval" {
-  client_id = "My Client ID"
-  client_secret = "My Client Secret"
-  bearer_token = "My Bearer Token"
-}
+# Set SERVAL_BEARER_TOKEN, or both SERVAL_CLIENT_ID and SERVAL_CLIENT_SECRET.
+provider "serval" {}

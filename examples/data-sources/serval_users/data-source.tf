@@ -1,3 +1,4 @@
+# Generated from terraform.yaml and the provider schema. DO NOT EDIT.
 data "serval_users" "example_users" {
-  include_deactivated = true
+  emails = ["owner@example.com"]
 }

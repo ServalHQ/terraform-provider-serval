@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+mode="${1:-}"
+if [[ "$#" -gt 1 || ( -n "$mode" && "$mode" != "--check" ) ]]; then
+  echo "Usage: $0 [--check]" >&2
+  exit 2
+fi
+
+repository_root="$(cd "$(dirname "$0")/.." && pwd)"
+temporary_directory="$(mktemp -d)"
+trap 'rm -rf "$temporary_directory"' EXIT
+export GOWORK=off
+export GOTOOLCHAIN=go1.26.1
+cd "$repository_root"
+
+go run -mod=readonly ./cmd/examplegen -output "$temporary_directory"
+for kind in resources data-sources; do
+  if [[ "$mode" == "--check" ]]; then
+    diff -ru "examples/$kind" "$temporary_directory/$kind"
+  else
+    mkdir -p "examples/$kind"
+    rsync -a --delete "$temporary_directory/$kind/" "examples/$kind/"
+  fi
+done

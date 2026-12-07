@@ -10,7 +10,7 @@ import (
 )
 
 func Schema(ctx context.Context) schema.Schema {
-	return schema.Schema{Attributes: map[string]schema.Attribute{
+	return schema.Schema{MarkdownDescription: "Reads Serval access profile grant data.", Attributes: map[string]schema.Attribute{
 		"access_profile_id": schema.StringAttribute{Computed: true,
 			MarkdownDescription: "The ID of the access profile."},
 		"app_resource_role_id": schema.StringAttribute{Computed: true,

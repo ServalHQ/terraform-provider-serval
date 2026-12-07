@@ -12,7 +12,7 @@ import (
 )
 
 func Schema(ctx context.Context) schema.Schema {
-	return schema.Schema{Attributes: map[string]schema.Attribute{
+	return schema.Schema{MarkdownDescription: "Reads Serval access policy data.", Attributes: map[string]schema.Attribute{
 		"approval_procedure_id": schema.StringAttribute{Computed: true,
 			MarkdownDescription: "The ID of the named approval procedure that must approve requests for\n roles governed by the policy. Unset when the policy has no named\n approval procedure, including when it uses a per-policy approval\n procedure from ListAccessPolicyApprovalProcedures. Omitted from\n ListRequestableRoles responses."},
 		"description": schema.StringAttribute{Computed: true,

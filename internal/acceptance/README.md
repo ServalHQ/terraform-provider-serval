@@ -26,6 +26,12 @@ failed-read state retention. All 16 known-ID reads have HTTP fixtures, including
 operational records, exact int64 values and both skill kinds. Managed Catalyst
 skill writes still require their API prerequisite.
 
+List cases exercise all nine generated list data sources through real Terraform
+reads. They cover filters, opaque cursors, more than 1,000 results, stable ordering,
+empty and intermediate pages, synced-object outputs and scope validation before
+HTTP calls. Later-page failures, repeated cursors, duplicate identities and
+malformed responses fail the read, followed by a successful recovery read.
+
 Ownership regressions refresh externally changed omitted fields and assert
 both an empty plan and omission from unrelated updates. Explicit nested-field
 validation is exercised before HTTP calls. State-upgrade cases use the actual

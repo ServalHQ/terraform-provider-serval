@@ -3,25 +3,19 @@
 page_title: "serval_group Resource - Serval"
 subcategory: ""
 description: |-
-  
+  Manages Serval group configuration.
 ---
 
 # serval_group (Resource)
 
-
+Manages Serval group configuration.
 
 ## Example Usage
 
 ```terraform
+# Generated from terraform.yaml and the provider schema. DO NOT EDIT.
 resource "serval_group" "example_group" {
-  name     = "Organization group"
-  user_ids = []
-}
-
-resource "serval_group" "workspace_group" {
-  name                 = "Workspace group"
-  manager_workspace_id = var.workspace_id
-  user_ids             = []
+  name = "Engineering approvers"
 }
 ```
 
@@ -58,5 +52,6 @@ Import is supported using the following syntax:
 The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
 
 ```shell
-$ terraform import serval_group.example '<id>'
+# Generated from terraform.yaml. DO NOT EDIT.
+terraform import serval_group.example_group '00000000-0000-4000-8000-000000000001'
 ```

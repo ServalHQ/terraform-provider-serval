@@ -1,23 +1,44 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-set -e
-
-cd -- "$(dirname -- "$0")/.."
-
-echo "==> Generating Terraform provider documentation"
-
-EXEC='tfplugindocs'
-if ! command -v -- "$EXEC" &> /dev/null; then
-  go install github.com/hashicorp/terraform-plugin-docs/cmd/tfplugindocs
-  EXEC="$(go env -- GOPATH)/bin/$EXEC"
+mode="${1:-}"
+if [[ "$#" -gt 1 || ( -n "$mode" && "$mode" != "--check" ) ]]; then
+  echo "Usage: $0 [--check]" >&2
+  exit 2
 fi
 
-case "$OSTYPE" in
-linux*)
-  export -- TMPDIR=/var/tmp
-  ;;
-*) ;;
-esac
+repository_root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$repository_root"
+temporary_directory="$(mktemp -d "$repository_root/.docs.XXXXXX")"
+trap 'rm -rf "$temporary_directory"' EXIT
+relative_directory="${temporary_directory##*/}"
+export GOWORK=off
+export GOTOOLCHAIN=go1.26.1
+export GOFLAGS="${GOFLAGS:-} -mod=readonly"
+export TF_CLI_CONFIG_FILE="$temporary_directory/terraform.rc"
+export TF_IN_AUTOMATION=1
+export CHECKPOINT_DISABLE=1
+unset TF_DATA_DIR
+touch "$TF_CLI_CONFIG_FILE"
 
-go mod tidy
-exec -- "$EXEC" generate -rendered-provider-name "Serval" -provider-name="serval"
+./scripts/generate-examples ${mode:+"$mode"}
+go run -mod=readonly github.com/hashicorp/terraform-plugin-docs/cmd/tfplugindocs generate \
+  --provider-name serval --rendered-provider-name Serval --tf-version 1.13.5 \
+  --rendered-website-dir "$relative_directory/docs"
+
+for kind in resources data-sources; do
+  if [[ "$mode" == "--check" ]]; then
+    diff -ru "docs/$kind" "$temporary_directory/docs/$kind"
+  else
+    mkdir -p "docs/$kind"
+    rsync -a --delete "$temporary_directory/docs/$kind/" "docs/$kind/"
+  fi
+done
+if [[ "$mode" == "--check" ]]; then
+  diff -u docs/index.md "$temporary_directory/docs/index.md"
+else
+  cp "$temporary_directory/docs/index.md" docs/index.md
+fi
+
+go run -mod=readonly github.com/hashicorp/terraform-plugin-docs/cmd/tfplugindocs validate \
+  --provider-name serval --tf-version 1.13.5

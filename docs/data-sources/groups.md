@@ -3,18 +3,19 @@
 page_title: "serval_groups Data Source - Serval"
 subcategory: ""
 description: |-
-  
+  Reads Serval groups data.
 ---
 
 # serval_groups (Data Source)
 
-
+Reads Serval groups data.
 
 ## Example Usage
 
 ```terraform
+# Generated from terraform.yaml and the provider schema. DO NOT EDIT.
 data "serval_groups" "example_groups" {
-
+  omit_members = true
 }
 ```
 
@@ -23,20 +24,42 @@ data "serval_groups" "example_groups" {
 
 ### Optional
 
-- `max_items` (Number) Max items to fetch, default: 1000
+- `omit_members` (Boolean) Omit the user roster when only group identity and configuration are needed.
+ Each group then has members_omitted set and an empty user_ids.
+- `user_id` (String) Filter to the groups this user is a member of. Each returned group still
+ carries its full user_ids roster, not just this user.
+- `workspace_id` (String) Configuration-workspace namespace, not manager ACL. Unset lists org-visible groups.
 
 ### Read-Only
 
-- `items` (Attributes List) The items returned by the data source (see [below for nested schema](#nestedatt--items))
+- `items` (Attributes List) The list of groups. (see [below for nested schema](#nestedatt--items))
 
 <a id="nestedatt--items"></a>
 ### Nested Schema for `items`
 
 Read-Only:
 
+- `access` (Attributes) (see [below for nested schema](#nestedatt--items--access))
+- `configuration_workspace_id` (String)
 - `created_at` (String) A timestamp in RFC 3339 format (e.g., "2025-01-15T01:30:15Z").
 - `deleted_at` (String) A timestamp in RFC 3339 format (e.g., "2025-01-15T01:30:15Z").
+- `externally_managed` (Boolean)
 - `id` (String)
+- `manager_workspace_ids` (List of String) Workspaces whose group-managers manage this group. Empty = org-wide visibility
+ (the group may still carry individual owners; see access).
+- `members_omitted` (Boolean) True when the request set omit_members: user_ids was not loaded and says
+ nothing about membership.
 - `name` (String)
 - `organization_id` (String)
+- `scoped_id` (String)
 - `user_ids` (List of String)
+
+<a id="nestedatt--items--access"></a>
+### Nested Schema for `items.access`
+
+Read-Only:
+
+- `manager_team_ids` (List of String)
+- `manager_user_ids` (List of String)
+- `viewer_team_ids` (List of String)
+- `viewer_user_ids` (List of String)

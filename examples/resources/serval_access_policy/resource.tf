@@ -1,8 +1,5 @@
+# Generated from terraform.yaml and the provider schema. DO NOT EDIT.
 resource "serval_access_policy" "example_access_policy" {
-  name = "name"
-  team_id = "teamId"
-  description = "description"
-  max_access_minutes = 0
-  recommended_access_minutes = 0
-  require_business_justification = true
+  name         = "Temporary engineering access"
+  workspace_id = "00000000-0000-4000-8000-000000000001"
 }

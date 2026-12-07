@@ -3,18 +3,19 @@
 page_title: "serval_user Data Source - Serval"
 subcategory: ""
 description: |-
-  
+  Reads Serval user data.
 ---
 
 # serval_user (Data Source)
 
-
+Reads Serval user data.
 
 ## Example Usage
 
 ```terraform
-data "serval_user" "example_user_by_id" {
-  id = "id"
+# Generated from terraform.yaml and the provider schema. DO NOT EDIT.
+data "serval_user" "example_user" {
+  id = "00000000-0000-4000-8000-000000000001"
 }
 ```
 

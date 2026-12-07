@@ -3,25 +3,28 @@
 page_title: "serval_workflow Resource - Serval"
 subcategory: ""
 description: |-
-  
+  Manages Serval workflow configuration.
 ---
 
 # serval_workflow (Resource)
 
-
+Manages Serval workflow configuration.
 
 ## Example Usage
 
 ```terraform
+# Generated from terraform.yaml and the provider schema. DO NOT EDIT.
 resource "serval_workflow" "example_workflow" {
-  content = "content"
-  name = "name"
-  team_id = "teamId"
-  description = "description"
-  execution_scope = "WORKFLOW_EXECUTION_SCOPE_UNSPECIFIED"
-  is_published = true
-  require_form_confirmation = true
-  tag_ids = ["string"]
+  content      = <<EOT
+import { workflow } from "serval/core";
+
+export const main = workflow({
+  fn: async () => ({ message: "Hello from Terraform" }),
+});
+EOT
+  description  = "Return a greeting."
+  name         = "Hello world"
+  workspace_id = "00000000-0000-4000-8000-000000000001"
 }
 ```
 
@@ -31,22 +34,34 @@ resource "serval_workflow" "example_workflow" {
 ### Required
 
 - `content` (String) The content/code of the workflow.
+- `description` (String) A description of the workflow.
 - `name` (String) The name of the workflow.
-- `team_id` (String) The ID of the team.
+- `workspace_id` (String) The ID of the workspace that the workflow belongs to.
 
 ### Optional
 
-- `description` (String) A description of the workflow.
-- `execution_scope` (String) The execution scope of the workflow.
-Available values: "WORKFLOW_EXECUTION_SCOPE_UNSPECIFIED", "TEAM_PRIVATE", "TEAM_PUBLIC".
-- `is_published` (Boolean) Whether to publish the workflow after creation (optional).
-- `require_form_confirmation` (Boolean) Whether the workflow requires form confirmation (optional).
-- `tag_ids` (List of String) The IDs of the tags to associate with the workflow.
+- `approval_procedure_id` (String) The ID of the named approval procedure that must approve each run of the
+ workflow; change it with UpdateWorkflow. Unset when the workflow has no
+ named approval procedure, including when it uses a per-workflow approval
+ procedure from ListWorkflowApprovalProcedures. Populated on the
+ single-workflow responses (Get/Create/Update); omitted from ListWorkflows
+ responses.
+- `package` (String) The access package, by name, whose connections the workflow's runs use:
+ the published version's package, or the only version's when never
+ published. Empty for the workspace's default package. A move made with
+ UpdateWorkflow shows here once it is published. Populated on the
+ single-workflow responses (Get/Create/Update); omitted from ListWorkflows
+ responses and when the workspace is off Integration Access.
+- `require_form_confirmation` (Boolean) Whether the workflow requires form confirmation.
+- `service_catalog_description` (String) Description shown at the top of the Service Catalog run form.
+- `show_in_service_catalog` (Boolean) Whether this workflow is listed in the Service Catalog.
 
 ### Read-Only
 
-- `has_unpublished_changes` (Boolean) Whether there are unpublished changes to the workflow (computed by server).
 - `id` (String) The ID of the workflow.
+- `is_enabled` (Boolean) Whether the workflow is enabled. A disabled workflow keeps its published
+ version but cannot be started. Publishing a workflow enables it.
+- `scoped_id` (String) The copy-invariant scoped ID of the workflow (e.g. "wf_..."), stable across cross-workspace copies.
 
 ## Import
 
@@ -55,5 +70,6 @@ Import is supported using the following syntax:
 The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
 
 ```shell
-$ terraform import serval_workflow.example '<id>'
+# Generated from terraform.yaml. DO NOT EDIT.
+terraform import serval_workflow.example_workflow '00000000-0000-4000-8000-000000000001'
 ```

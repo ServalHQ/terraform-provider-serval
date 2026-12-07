@@ -14,7 +14,7 @@ import (
 	"testing"
 
 	providerimpl "github.com/ServalHQ/terraform-provider-serval/internal"
-	legacy "github.com/ServalHQ/terraform-provider-serval/internal/services/custom_service"
+	"github.com/ServalHQ/terraform-provider-serval/internal/acceptance/testfixtures/legacy"
 	"github.com/hashicorp/terraform-plugin-framework/provider"
 	"github.com/hashicorp/terraform-plugin-framework/providerserver"
 	frameworkresource "github.com/hashicorp/terraform-plugin-framework/resource"
@@ -125,13 +125,20 @@ func TestTerraformConfiguredScopedIdentity(t *testing.T) {
 func TestTerraformStateUpgrade(t *testing.T) {
 	terraformExecutable(t)
 	fixture := newFixture(t)
+	fixture.services["legacy-service"] = map[string]string{
+		"id": "legacy-service", "teamId": "team-abc-123", "name": "Internal API Gateway",
+		"domain": "api.internal.example.com", "scopedId": "csvc_abcdefghijklmnopqrstuv",
+	}
+	const priorState = `{"id":"legacy-service","team_id":"team-abc-123","name":"Internal API Gateway","domain":"api.internal.example.com"}`
 	oldConfig := strings.ReplaceAll(serviceConfig(fixture.server.URL, "team-abc-123", "Internal API Gateway", "api.internal.example.com"), "workspace_id", "team_id")
 	newConfig := serviceConfig(fixture.server.URL, "team-abc-123", "Internal API Gateway", "api.internal.example.com")
 	var originalID string
 	resource.Test(t, resource.TestCase{
 		IsUnitTest: true, CheckDestroy: fixture.checkDestroyed,
 		Steps: []resource.TestStep{
-			{Config: oldConfig, ProtoV6ProviderFactories: legacyFactories(), Check: captureID(&originalID)},
+			{Config: oldConfig, ProtoV6ProviderFactories: legacyFactories(func() frameworkresource.Resource {
+				return legacy.NewStateResource("custom_service", legacy.CustomServiceSchema(context.Background()), priorState)
+			}), Check: captureID(&originalID)},
 			{Config: newConfig, ProtoV6ProviderFactories: factories(),
 				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()}},
 				Check: resource.ComposeTestCheckFunc(
@@ -141,6 +148,11 @@ func TestTerraformStateUpgrade(t *testing.T) {
 				)},
 		},
 	})
+	fixture.mu.Lock()
+	defer fixture.mu.Unlock()
+	if fixture.creates != 0 || fixture.updates != 0 || fixture.deletes != 1 {
+		t.Fatalf("state migration mutated the remote object: creates=%d updates=%d deletes=%d", fixture.creates, fixture.updates, fixture.deletes)
+	}
 }
 
 func TestTerraformUserRead(t *testing.T) {
@@ -274,16 +286,19 @@ func factories() map[string]func() (tfprotov6.ProviderServer, error) {
 	}
 }
 
-type legacyProvider struct{ provider.Provider }
-
-func (legacyProvider) Resources(context.Context) []func() frameworkresource.Resource {
-	return []func() frameworkresource.Resource{legacy.NewResource}
+type legacyProvider struct {
+	provider.Provider
+	newResource func() frameworkresource.Resource
 }
 
-func legacyFactories() map[string]func() (tfprotov6.ProviderServer, error) {
+func (p legacyProvider) Resources(context.Context) []func() frameworkresource.Resource {
+	return []func() frameworkresource.Resource{p.newResource}
+}
+
+func legacyFactories(newResource func() frameworkresource.Resource) map[string]func() (tfprotov6.ProviderServer, error) {
 	return map[string]func() (tfprotov6.ProviderServer, error){
 		"serval": func() (tfprotov6.ProviderServer, error) {
-			return providerserver.NewProtocol6WithError(legacyProvider{Provider: providerimpl.NewProvider("test")()})()
+			return providerserver.NewProtocol6WithError(legacyProvider{Provider: providerimpl.NewProvider("test")(), newResource: newResource})()
 		},
 	}
 }

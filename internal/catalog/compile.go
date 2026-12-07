@@ -75,6 +75,7 @@ func Compile(ctx context.Context, definition *Definition, spec *openapi3.T) (*Ca
 			compiled.Operations = append(compiled.Operations, op)
 		}
 		compiled.Attributes = c.attributes(path, resource.Attributes, compiled.Operations, false)
+		compiled.Example = c.compileExample(path, resource.Example, compiled.Attributes)
 		c.validateStateUpgradePaths(path, compiled)
 		c.validateLifecycle(path, resource, compiled)
 		c.validateConstraints(path, resource)
@@ -91,15 +92,15 @@ func Compile(ctx context.Context, definition *Definition, spec *openapi3.T) (*Ca
 			c.error(path, "invalid data-source name")
 		}
 		c.validateAttributes(path, source.Attributes, true)
-		if source.Lookup.Mode != "id" {
-			c.error(path+".lookup.mode", "only known-ID lookup mode is supported")
+		if source.Lookup.Mode != "id" && source.Lookup.Mode != "list" {
+			c.error(path+".lookup.mode", "lookup mode must be id or list")
 		}
 		lookup, exists := source.Attributes[source.Lookup.Attribute]
-		if !exists || lookup.Mode != "required" {
+		if source.Lookup.Mode == "id" && (!exists || lookup.Mode != "required") {
 			c.error(path+".lookup.attribute", "known-ID lookup must name a required attribute")
 		}
 		for attribute, config := range source.Attributes {
-			if config.Mode != "computed" && config.Mode != "required" {
+			if config.Mode != "computed" && config.Mode != "required" && !(source.Lookup.Mode == "list" && config.Mode == "optional") {
 				c.error(path+".fields."+attribute, "known-ID data sources support only required inputs and computed outputs")
 			}
 		}
@@ -109,15 +110,18 @@ func Compile(ctx context.Context, definition *Definition, spec *openapi3.T) (*Ca
 			if input.Attribute == source.Lookup.Attribute && input.Required {
 				found = true
 			}
-			if input.Attribute != "" && source.Attributes[input.Attribute].Mode != "required" {
+			if source.Lookup.Mode == "id" && input.Attribute != "" && source.Attributes[input.Attribute].Mode != "required" {
 				c.error(path+".read.inputs", "known-ID reads may only use required inputs or constants")
 			}
 		}
-		if !found {
+		if source.Lookup.Mode == "id" && !found {
 			c.error(path+".lookup.attribute", "lookup attribute must supply a required read parameter")
 		}
-		compiled := CompiledDataSource{Name: name, Lookup: source.Lookup, Read: operation}
+		compiled := CompiledDataSource{Name: name, Lookup: source.Lookup, Read: operation, Pagination: source.Pagination, Constraints: source.Constraints}
 		compiled.Attributes = c.attributes(path, source.Attributes, []CompiledOperation{operation}, true)
+		compiled.Example = c.compileExample(path, source.Example, compiled.Attributes)
+		c.validateConstraints(path, Resource{Attributes: source.Attributes, Constraints: source.Constraints})
+		c.validatePagination(path, source, compiled)
 		for _, attribute := range compiled.Attributes {
 			if attribute.Name == source.Lookup.Attribute && attribute.Type != nil && attribute.Type.Kind != "string" {
 				c.error(path+".lookup.attribute", "v1 known-ID lookups require a string attribute")
@@ -518,7 +522,7 @@ func (c *compiler) attributes(path string, definitions map[string]Attribute, ope
 		for _, operation := range operations {
 			if operation.Role == "read" {
 				for _, input := range operation.Inputs {
-					if input.Attribute != "" && definitions[input.Attribute].Mode == "required" && types[input.Attribute] == nil {
+					if input.Attribute != "" && definitions[input.Attribute].Mode != "computed" && types[input.Attribute] == nil {
 						types[input.Attribute] = input.Type
 					}
 				}
@@ -760,13 +764,20 @@ func (c *compiler) validateLifecycle(path string, definition Resource, compiled 
 
 func (c *compiler) validateConstraints(path string, definition Resource) {
 	for index, constraint := range definition.Constraints {
-		location := fmt.Sprintf("%s.constraints[%d].exactly_one_of", path, index)
-		if len(constraint.ExactlyOneOf) < 2 {
-			c.error(location, "exactly_one_of needs at least two configurable fields")
+		kind, names := "exactly_one_of", constraint.ExactlyOneOf
+		if len(constraint.AtLeastOneOf) > 0 {
+			kind, names = "at_least_one_of", constraint.AtLeastOneOf
+			if len(constraint.ExactlyOneOf) > 0 {
+				c.error(fmt.Sprintf("%s.constraints[%d]", path, index), "declare exactly one constraint kind")
+			}
+		}
+		location := fmt.Sprintf("%s.constraints[%d].%s", path, index, kind)
+		if len(names) < 2 {
+			c.error(location, "%s needs at least two configurable fields", kind)
 		}
 		seen := map[string]bool{}
 		guaranteed := 0
-		for _, name := range constraint.ExactlyOneOf {
+		for _, name := range names {
 			attribute, exists := definition.Attributes[name]
 			if !exists || attribute.Mode == "computed" {
 				c.error(location, "unknown or computed-only field %q", name)
@@ -783,7 +794,7 @@ func (c *compiler) validateConstraints(path string, definition Resource) {
 				guaranteed++
 			}
 		}
-		if guaranteed > 1 {
+		if kind == "exactly_one_of" && guaranteed > 1 {
 			c.error(location, "exactly_one_of cannot contain multiple required or defaulted fields")
 		}
 	}

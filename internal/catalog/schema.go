@@ -12,6 +12,7 @@ type Definition struct {
 }
 
 type Resource struct {
+	Example       Example              `yaml:"example,omitempty"`
 	SchemaVersion int64                `yaml:"schema_version,omitempty"`
 	StateUpgrades []StateUpgrade       `yaml:"state_upgrades,omitempty"`
 	Identity      Identity             `yaml:"identity"`
@@ -29,13 +30,26 @@ type StateUpgrade struct {
 }
 
 type Constraint struct {
-	ExactlyOneOf []string `yaml:"exactly_one_of" json:"exactly_one_of"`
+	ExactlyOneOf []string `yaml:"exactly_one_of,omitempty" json:"exactly_one_of,omitempty"`
+	AtLeastOneOf []string `yaml:"at_least_one_of,omitempty" json:"at_least_one_of,omitempty"`
 }
 
 type DataSource struct {
-	Lookup     Lookup               `yaml:"lookup"`
-	Attributes map[string]Attribute `yaml:"fields,omitempty"`
-	Read       Operation            `yaml:"read"`
+	Example     Example              `yaml:"example,omitempty"`
+	Lookup      Lookup               `yaml:"lookup"`
+	Pagination  *Pagination          `yaml:"pagination,omitempty"`
+	Constraints []Constraint         `yaml:"constraints,omitempty"`
+	Attributes  map[string]Attribute `yaml:"fields,omitempty"`
+	Read        Operation            `yaml:"read"`
+}
+
+type Pagination struct {
+	RequestToken    string   `yaml:"request_token" json:"request_token"`
+	RequestPageSize string   `yaml:"request_page_size" json:"request_page_size"`
+	PageSize        int      `yaml:"page_size" json:"page_size"`
+	ResponseToken   []string `yaml:"response_token" json:"response_token"`
+	ItemsAttribute  string   `yaml:"items_attribute" json:"items_attribute"`
+	ItemIdentity    []string `yaml:"item_identity" json:"item_identity"`
 }
 
 type Identity struct {

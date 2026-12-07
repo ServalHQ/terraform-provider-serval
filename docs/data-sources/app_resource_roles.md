@@ -3,20 +3,19 @@
 page_title: "serval_app_resource_roles Data Source - Serval"
 subcategory: ""
 description: |-
-  
+  Reads Serval app resource roles data.
 ---
 
 # serval_app_resource_roles (Data Source)
 
-
+Reads Serval app resource roles data.
 
 ## Example Usage
 
 ```terraform
+# Generated from terraform.yaml and the provider schema. DO NOT EDIT.
 data "serval_app_resource_roles" "example_app_resource_roles" {
-  app_instance_id = "appInstanceId"
-  resource_id = "resourceId"
-  team_id = "teamId"
+  resource_id = "00000000-0000-4000-8000-000000000001"
 }
 ```
 
@@ -26,13 +25,12 @@ data "serval_app_resource_roles" "example_app_resource_roles" {
 ### Optional
 
 - `app_instance_id` (String) Filter by app instance ID. At least one of team_id, app_instance_id, or resource_id must be provided.
-- `max_items` (Number) Max items to fetch, default: 1000
 - `resource_id` (String) Filter by resource ID. At least one of team_id, app_instance_id, or resource_id must be provided.
-- `team_id` (String) Filter by team ID. At least one of team_id, app_instance_id, or resource_id must be provided.
+- `workspace_id` (String) Filter by workspace ID. At least one of team_id, app_instance_id, or resource_id must be provided.
 
 ### Read-Only
 
-- `items` (Attributes List) The items returned by the data source (see [below for nested schema](#nestedatt--items))
+- `items` (Attributes List) The list of roles. (see [below for nested schema](#nestedatt--items))
 
 <a id="nestedatt--items"></a>
 ### Nested Schema for `items`
@@ -44,20 +42,33 @@ Read-Only:
 - `external_data` (String) Data from the external system as a JSON string (computed by server).
 - `external_id` (String) The external ID of the role in the external system (optional).
 - `id` (String) The ID of the role.
+- `is_ingested` (Boolean) Whether the role was ingested from an external system. Ingested roles'
+ name, description, external_id, and external_data are owned by that
+ system and cannot be edited here.
 - `name` (String) The name of the role.
 - `provisioning_method` (Attributes) Provisioning configuration. **Exactly one method should be set.** (see [below for nested schema](#nestedatt--items--provisioning_method))
 - `requests_enabled` (Boolean) Whether requests are enabled for the role.
+- `require_form_confirmation` (Boolean)
 - `resource_id` (String) The ID of the resource that the role belongs to.
+- `scoped_id` (String) The immutable scoped ID of the role (e.g. "role_..."), retained across
+ copies and editable-role renames. Ingested roles and fixed connector
+ defaults have deterministic IDs and protected names. Other roles get
+ random IDs unless an ID is supplied on create. Existing IDs remain
+ unchanged during updates.
 
 <a id="nestedatt--items--provisioning_method"></a>
 ### Nested Schema for `items.provisioning_method`
 
 Read-Only:
 
-- `builtin_workflow` (String) Provisioning is handled by the service's builtin workflow integration.
+- `builtin_workflow` (Attributes) Provisioning is handled by the service's builtin workflow integration. (see [below for nested schema](#nestedatt--items--provisioning_method--builtin_workflow))
 - `custom_workflow` (Attributes) Provisioning is handled by custom workflows for provision + deprovision. (see [below for nested schema](#nestedatt--items--provisioning_method--custom_workflow))
 - `linked_roles` (Attributes) Provisioning depends on prerequisite roles being provisioned first. (see [below for nested schema](#nestedatt--items--provisioning_method--linked_roles))
 - `manual` (Attributes) Provisioning is handled manually by assigned users/groups. (see [below for nested schema](#nestedatt--items--provisioning_method--manual))
+
+<a id="nestedatt--items--provisioning_method--builtin_workflow"></a>
+### Nested Schema for `items.provisioning_method.builtin_workflow`
+
 
 <a id="nestedatt--items--provisioning_method--custom_workflow"></a>
 ### Nested Schema for `items.provisioning_method.custom_workflow`
@@ -73,7 +84,17 @@ Read-Only:
 
 Read-Only:
 
-- `linked_role_ids` (List of String) The IDs of prerequisite roles.
+- `linked_role_ids` (List of String)
+- `linked_serval_groups` (Attributes) Locally managed Serval groups whose membership is manageable by the role's owning workspace.
+ Omission preserves existing group links; a present empty wrapper clears them. (see [below for nested schema](#nestedatt--items--provisioning_method--linked_roles--linked_serval_groups))
+
+<a id="nestedatt--items--provisioning_method--linked_roles--linked_serval_groups"></a>
+### Nested Schema for `items.provisioning_method.linked_roles.linked_serval_groups`
+
+Read-Only:
+
+- `ids` (List of String)
+
 
 
 <a id="nestedatt--items--provisioning_method--manual"></a>
@@ -81,13 +102,28 @@ Read-Only:
 
 Read-Only:
 
-- `assignees` (Attributes List) Users and groups that should be assigned/notified for manual provisioning. (see [below for nested schema](#nestedatt--items--provisioning_method--manual--assignees))
+- `named_assignees` (Attributes) (see [below for nested schema](#nestedatt--items--provisioning_method--manual--named_assignees))
+- `team_queue` (Attributes) The provisioning task is created unassigned so the workspace's ticket assignment
+ rules route it. A message rather than a bool so it can carry fields later
+ without adding a routing variant. (see [below for nested schema](#nestedatt--items--provisioning_method--manual--team_queue))
 
-<a id="nestedatt--items--provisioning_method--manual--assignees"></a>
-### Nested Schema for `items.provisioning_method.manual.assignees`
+<a id="nestedatt--items--provisioning_method--manual--named_assignees"></a>
+### Nested Schema for `items.provisioning_method.manual.named_assignees`
+
+Read-Only:
+
+- `assignees` (Attributes List) Users and groups assigned/notified for manual provisioning. Must name at
+ least one; to leave the task unassigned, use team_queue instead. (see [below for nested schema](#nestedatt--items--provisioning_method--manual--named_assignees--assignees))
+
+<a id="nestedatt--items--provisioning_method--manual--named_assignees--assignees"></a>
+### Nested Schema for `items.provisioning_method.manual.named_assignees.assignees`
 
 Read-Only:
 
 - `assignee_id` (String) The ID of the user or group.
 - `assignee_type` (String) The type of assignee.
-Available values: "MANUAL_PROVISIONING_ASSIGNEE_TYPE_UNSPECIFIED", "MANUAL_PROVISIONING_ASSIGNEE_TYPE_USER", "MANUAL_PROVISIONING_ASSIGNEE_TYPE_GROUP".
+
+
+
+<a id="nestedatt--items--provisioning_method--manual--team_queue"></a>
+### Nested Schema for `items.provisioning_method.manual.team_queue`

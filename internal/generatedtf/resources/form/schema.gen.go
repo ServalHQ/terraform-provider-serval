@@ -15,7 +15,7 @@ import (
 )
 
 func Schema(ctx context.Context) schema.Schema {
-	return schema.Schema{Attributes: map[string]schema.Attribute{
+	return schema.Schema{MarkdownDescription: "Manages Serval form configuration.", Attributes: map[string]schema.Attribute{
 		"content": schema.StringAttribute{Required: true,
 			MarkdownDescription: "The form module source: TSX importing \"serval/forms\", exporting\n `main = view({ fn })`. Compiled when the form is published."},
 		"description": schema.StringAttribute{Optional: true,

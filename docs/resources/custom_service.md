@@ -3,20 +3,21 @@
 page_title: "serval_custom_service Resource - Serval"
 subcategory: ""
 description: |-
-  
+  Manages Serval custom service configuration.
 ---
 
 # serval_custom_service (Resource)
 
-
+Manages Serval custom service configuration.
 
 ## Example Usage
 
 ```terraform
+# Generated from terraform.yaml and the provider schema. DO NOT EDIT.
 resource "serval_custom_service" "example_custom_service" {
-  name         = "Internal service"
-  workspace_id = "workspace-id"
   domain       = "internal.example.com"
+  name         = "Internal service"
+  workspace_id = "00000000-0000-4000-8000-000000000001"
 }
 ```
 
@@ -46,5 +47,6 @@ Import is supported using the following syntax:
 The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
 
 ```shell
-$ terraform import serval_custom_service.example '<id>'
+# Generated from terraform.yaml. DO NOT EDIT.
+terraform import serval_custom_service.example_custom_service '00000000-0000-4000-8000-000000000001'
 ```

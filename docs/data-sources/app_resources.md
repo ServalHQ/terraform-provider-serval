@@ -3,19 +3,19 @@
 page_title: "serval_app_resources Data Source - Serval"
 subcategory: ""
 description: |-
-  
+  Reads Serval app resources data.
 ---
 
 # serval_app_resources (Data Source)
 
-
+Reads Serval app resources data.
 
 ## Example Usage
 
 ```terraform
+# Generated from terraform.yaml and the provider schema. DO NOT EDIT.
 data "serval_app_resources" "example_app_resources" {
-  app_instance_id = "appInstanceId"
-  team_id = "teamId"
+  app_instance_id = "00000000-0000-4000-8000-000000000001"
 }
 ```
 
@@ -25,12 +25,11 @@ data "serval_app_resources" "example_app_resources" {
 ### Optional
 
 - `app_instance_id` (String) Filter by app instance ID. At least one of team_id or app_instance_id must be provided.
-- `max_items` (Number) Max items to fetch, default: 1000
-- `team_id` (String) Filter by team ID. At least one of team_id or app_instance_id must be provided.
+- `workspace_id` (String) Filter by workspace ID. At least one of team_id or app_instance_id must be provided.
 
 ### Read-Only
 
-- `items` (Attributes List) The items returned by the data source (see [below for nested schema](#nestedatt--items))
+- `items` (Attributes List) The list of resources. (see [below for nested schema](#nestedatt--items))
 
 <a id="nestedatt--items"></a>
 ### Nested Schema for `items`
@@ -43,3 +42,8 @@ Read-Only:
 - `id` (String) The ID of the resource.
 - `name` (String) The name of the resource.
 - `resource_type` (String) The type of the resource.
+- `scoped_id` (String) The copy-invariant scoped ID of the resource (e.g. "ar_..."), stable
+ across cross-workspace copies. Server-derived from the resource's external
+ identity for ingested resources and the built-in access resource;
+ settable on create and rekeyable via update only for custom resources.
+ Empty for resources created before scoped ids existed, until backfilled.

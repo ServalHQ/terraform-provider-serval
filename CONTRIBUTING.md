@@ -49,9 +49,7 @@ those tests separately from the full CLI suite in the Terraform Generation workf
 
 Live lifecycle tests require both `TF_ACC=1` and `SERVAL_TEST_LIVE=1`, plus explicit
 dev-cloud credentials and fixture identifiers. See
-[acceptance testing](internal/acceptance/README.md). Other legacy acceptance tests
-may also use `TF_ACC`; run only the intended package/test when targeting a live
-deployment:
+[acceptance testing](internal/acceptance/README.md). Run only the intended package/test when targeting a live deployment:
 
 ```sh
 $ go test -mod=readonly ./internal/acceptance -count=1 -timeout=15m
@@ -97,8 +95,8 @@ pull requests using only public inputs.
 
 The client tests use local HTTP fixtures to exercise request construction,
 response decoding, and JSON representation. They do not verify live API CRUD or
-Terraform lifecycle behavior. All 13 generated resources and 16 generated data
-sources use this client. Registrations outside the catalog use their legacy SDK.
+Terraform lifecycle behavior. All registered resources and data sources use this client, including known-ID
+reads and paginated lists. No separately maintained Go SDK is required.
 
 ## Shared API transport
 
@@ -132,9 +130,8 @@ the underlying error for classification. Avoid logging request/response bodies
 or unwrapped causes, which can contain sensitive data.
 
 The provider resolves credentials once and constructs the generated client for
-generated callbacks. Remaining callbacks keep their SDK and retry path, with the
-same resolved credentials.
-No resource routing or pagination is implemented in this package.
+all callbacks. Pagination belongs to the shared Terraform runtime and generated
+operation bindings; the transport does not route resources.
 
 ```sh
 go test -mod=readonly -race ./internal/apiclient
@@ -149,10 +146,25 @@ Run `./scripts/generate-terraform` after changing `terraform.yaml`, its pinned
 OpenAPI input, or the Terraform generator. Commit the generated output alongside
 the inputs. `./scripts/generate-terraform --check` detects drift without writing;
 `--capabilities` reports structural support across the full catalog. Generated
-artifacts cover all 13 managed resources and 16 known-ID data sources. Matching
-legacy registrations are replaced; release cleanup and API prerequisites remain.
+artifacts cover all 13 managed resources, 16 known-ID data sources and nine list
+data sources. The generated registry defines the entire provider inventory.
 See [Terraform code generation](docs/terraform-generation.md) for the input/output
 contract, shared-library reuse and tests.
+
+## Generating documentation and examples
+
+`./scripts/generate` regenerates the client, Terraform code, examples and Registry
+docs in order. `./scripts/generate --check` detects stale output without writing.
+For documentation-only changes, run `./scripts/generate-docs`; this also
+regenerates examples. Sample values belong in `terraform.yaml` under each entry's
+`example.values`, using the final Terraform attribute names. Do not edit generated
+`.tf`, import scripts, or Registry pages by hand.
+
+`./scripts/validate-examples` builds the provider and runs Terraform configuration
+validation in isolated temporary directories, without API calls. Set
+`TERRAFORM_BIN` when Terraform is not on `PATH`. See
+[documentation generation](docs/documentation-generation.md) for what is inferred
+and what requires explicit sample values.
 
 ## Formatting
 
@@ -161,7 +173,3 @@ This library uses the standard gofmt code formatter:
 ```sh
 $ ./scripts/format
 ```
-
-## Running Tests
-
-To run schema tests,

@@ -26,6 +26,18 @@ func renderLifecycle(item entry) ([]byte, error) {
 	fmt.Fprintln(&out, ")")
 	fmt.Fprintf(&out, "func New%s(client *tfruntime.ClientHolder) %s.%s {\n", kind, frameworkKind, kind)
 	fmt.Fprintf(&out, "return tfruntime.New%s(client, tfruntime.%sDefinition[Model]{\nName:%q, Schema:Schema, Validators:ConfigValidators,\n", kind, kind, item.name)
+	if item.pagination != nil {
+		var itemsPath []string
+		for _, field := range item.operations[0].Response.Fields {
+			if field.Attribute == item.pagination.ItemsAttribute {
+				itemsPath = field.Path
+			}
+		}
+		if len(itemsPath) == 0 {
+			return nil, fmt.Errorf("list items must have a response field mapping")
+		}
+		fmt.Fprintf(&out, "Pagination:&tfruntime.Pagination[Model]{Call:ReadPage, ItemsPath:%s, NextTokenPath:%s, IdentityPath:%s},\n", stringSlice(itemsPath), stringSlice(item.pagination.ResponseToken), stringSlice(item.pagination.ItemIdentity))
+	}
 	if !item.dataSource {
 		valid := false
 		for _, attribute := range item.attributes {

@@ -11,7 +11,7 @@ import (
 )
 
 func Schema(ctx context.Context) schema.Schema {
-	return schema.Schema{Attributes: map[string]schema.Attribute{
+	return schema.Schema{MarkdownDescription: "Reads Serval app resource data.", Attributes: map[string]schema.Attribute{
 		"app_instance_id": schema.StringAttribute{Computed: true,
 			MarkdownDescription: "The ID of the app instance that the resource belongs to."},
 		"description": schema.StringAttribute{Computed: true,

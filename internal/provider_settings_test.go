@@ -11,7 +11,6 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/ServalHQ/serval-go"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/provider"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -45,7 +44,7 @@ func TestProviderRegistrationBeforeConfiguration(t *testing.T) {
 	p := NewProvider("test")()
 	resources := p.Resources(ctx)
 	sources := p.DataSources(ctx)
-	if len(resources) != 21 || len(sources) != 38 {
+	if len(resources) != 13 || len(sources) != 25 {
 		t.Fatalf("registrations: %d resources, %d data sources", len(resources), len(sources))
 	}
 	seen := map[string]bool{}
@@ -68,6 +67,14 @@ func TestProviderRegistrationBeforeConfiguration(t *testing.T) {
 			}
 		}
 	}
+	for _, name := range []string{
+		"access_policy", "access_profile", "access_profile_grant", "app_instance", "app_resource",
+		"app_resource_role", "approval_procedure", "custom_service", "form", "group", "skill", "workflow", "workspace",
+	} {
+		if !seen["serval_"+name] {
+			t.Errorf("missing managed resource %s", name)
+		}
+	}
 	seen = map[string]bool{}
 	for _, factory := range sources {
 		d := factory()
@@ -85,6 +92,19 @@ func TestProviderRegistrationBeforeConfiguration(t *testing.T) {
 		if metadata.TypeName == "serval_user" && (!schema.Schema.Attributes["id"].IsRequired() || schema.Schema.Attributes["find_one_by"] != nil) {
 			t.Fatal("user data source did not use the generated known-ID schema")
 		}
+	}
+	for _, name := range []string{
+		"access_policy", "access_profile", "access_profile_grant", "access_request", "app_instance", "app_resource",
+		"app_resource_role", "approval_procedure", "custom_service", "form", "group", "skill", "user", "workflow", "workflow_run", "workspace",
+		"access_policies", "app_instances", "app_resources", "app_resource_roles", "custom_services", "groups", "users", "workflows", "workspaces",
+	} {
+		if !seen["serval_"+name] {
+			t.Errorf("missing data source %s", name)
+		}
+	}
+	attributes := ProviderSchema(ctx).Attributes
+	if attributes["prefetch_for_teams"] != nil || attributes["prefetch_cache_path"] != nil {
+		t.Fatal("legacy prefetch settings remain available")
 	}
 }
 
@@ -132,12 +152,6 @@ func TestProviderClientsAreIsolatedAndResetOnFailure(t *testing.T) {
 		if response.Diagnostics.HasError() {
 			t.Fatal(response.Diagnostics)
 		}
-		if _, ok := response.ResourceData.(*serval.Client); !ok {
-			t.Fatalf("legacy resource client changed: %T", response.ResourceData)
-		}
-		if _, ok := response.DataSourceData.(*serval.Client); !ok {
-			t.Fatalf("legacy data-source client changed: %T", response.DataSourceData)
-		}
 		client, err := p.client.Get()
 		if err != nil {
 			t.Fatal(err)
@@ -165,7 +179,7 @@ func TestProviderClientsAreIsolatedAndResetOnFailure(t *testing.T) {
 	}
 }
 
-func TestProviderPreservesLegacyClientCredentials(t *testing.T) {
+func TestProviderClientCredentialsOverrideEnvironmentBearer(t *testing.T) {
 	t.Setenv("SERVAL_BEARER_TOKEN", "environment-token-must-not-be-used")
 	clientID := t.Name() + t.TempDir()
 	var exchanges atomic.Int32
@@ -174,17 +188,17 @@ func TestProviderPreservesLegacyClientCredentials(t *testing.T) {
 		switch r.URL.Path {
 		case "/v2/auth/token":
 			exchanges.Add(1)
-			if id, secret, ok := r.BasicAuth(); !ok || id != clientID || secret != "legacy-secret" {
-				t.Error("legacy token exchange did not receive resolved credentials")
+			if id, secret, ok := r.BasicAuth(); !ok || id != clientID || secret != "configured-secret" {
+				t.Error("token exchange did not receive resolved credentials")
 			}
-			io.WriteString(w, `{"access_token":"legacy-exchanged-token","expires_in":3600,"token_type":"Bearer"}`)
+			io.WriteString(w, `{"access_token":"exchanged-token","expires_in":3600,"token_type":"Bearer"}`)
 		case "/v2/users/user-1":
-			if r.Header.Get("Authorization") != "Bearer legacy-exchanged-token" {
-				t.Errorf("unexpected legacy Authorization header")
+			if r.Header.Get("Authorization") != "Bearer exchanged-token" {
+				t.Errorf("unexpected Authorization header")
 			}
 			io.WriteString(w, `{"data":{"id":"user-1","name":"Test"}}`)
 		default:
-			t.Errorf("unexpected legacy request %s", r.URL.Path)
+			t.Errorf("unexpected request %s", r.URL.Path)
 			w.WriteHeader(http.StatusNotFound)
 		}
 	}))
@@ -192,14 +206,21 @@ func TestProviderPreservesLegacyClientCredentials(t *testing.T) {
 	p := &ServalProvider{version: "test"}
 	var response provider.ConfigureResponse
 	p.Configure(context.Background(), provider.ConfigureRequest{Config: providerConfig(t, map[string]interface{}{
-		"base_url": server.URL, "bearer_token": "", "client_id": clientID, "client_secret": "legacy-secret",
+		"base_url": server.URL, "bearer_token": "", "client_id": clientID, "client_secret": "configured-secret",
 	})}, &response)
 	if response.Diagnostics.HasError() {
 		t.Fatal(response.Diagnostics)
 	}
-	client := response.ResourceData.(*serval.Client)
-	if _, err := client.Users.Get(context.Background(), "user-1"); err != nil {
+	client, err := p.client.Get()
+	if err != nil {
 		t.Fatal(err)
+	}
+	for range 2 {
+		result, err := client.SvrelayPublicv2PublicAPIServiceV2GetUser(context.Background(), "user-1")
+		if err != nil {
+			t.Fatal(err)
+		}
+		result.Body.Close()
 	}
 	if exchanges.Load() != 1 {
 		t.Fatalf("token exchanges = %d", exchanges.Load())

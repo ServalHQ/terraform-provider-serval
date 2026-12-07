@@ -13,7 +13,7 @@ import (
 )
 
 func Schema(ctx context.Context) schema.Schema {
-	return schema.Schema{Attributes: map[string]schema.Attribute{
+	return schema.Schema{MarkdownDescription: "Reads Serval access request data.", Attributes: map[string]schema.Attribute{
 		"created_at": schema.StringAttribute{Computed: true,
 			MarkdownDescription: "The timestamp when the access request was created."},
 		"expires_at": schema.StringAttribute{Computed: true,

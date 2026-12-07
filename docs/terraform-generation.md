@@ -41,8 +41,8 @@ Each selected entry produces four files:
 `internal/generatedtf/export.gen.go` binds each managed kind to its existing schema and read decoder and exposes read, reference and content-file metadata through `pkg/export`. Data sources do not become managed exports.
 
 `internal/generatedtf/registry.gen.go` registers the selected constructors. The
-provider overlays these registrations on the legacy inventory, so each Terraform
-type is registered once.
+provider uses only these registrations, so the catalog defines the complete
+resource and data-source inventory.
 
 Output lives under `internal/generatedtf/resources/<name>/` and
 `internal/generatedtf/datasources/<name>/`. Do not edit generated files. Generation
@@ -50,10 +50,9 @@ renders every selected entry before writing, removes stale generated output, and
 refuses to overwrite handwritten files. Check mode performs no writes and catches
 missing, modified and extra generated files.
 
-The script generates all 13 managed resources and 16 known-ID data sources in
-the catalog. These registrations override matching legacy types; legacy types
-outside the catalog remain registered pending release cleanup. These changes
-target the unreleased successor major version. `--capabilities` reports structural
+The script generates all 13 managed resources, 16 known-ID data sources and nine
+list data sources in the catalog. These changes target the unreleased successor
+major version. `--capabilities` reports structural
 generation support for every entry; it does not establish backend behavior or
 release readiness. The CLI supports other explicit selections with `-resources`
 and `-data-sources`, using the same generator.
@@ -125,12 +124,11 @@ dynamic fallback silently changes the HCL contract. Terraform discards extra
 properties during nested object conversion: exclusion removes a field from
 schema, state and requests, but cannot guarantee an error for an extra HCL key.
 
-`internal/tfruntime` supplies CRUD, authoritative read-back, known-ID data-source
-reads, import and declarative state upgrades. It calls the generated bindings and
+`internal/tfruntime` supplies CRUD, authoritative read-back, known-ID reads,
+paginated list data sources, import and declarative state upgrades. It calls the generated bindings and
 reuses the existing transport, JSON conversions, import parser and Framework
 state machinery. There are no resource-name branches in this runtime. Authentication
-settings are resolved once per provider instance; remaining legacy callbacks keep
-their existing SDK client interface.
+settings are resolved once per provider instance for all generated callbacks.
 
 Successful creates checkpoint the returned ID before decoding or read-back can
 fail. A failed update/read retains prior identity; only a resource-read 404 removes
@@ -166,3 +164,13 @@ go build -mod=readonly ./...
 
 The metadata package is in a separate tool module; run its tests from
 `tools/oapi-codegen` with `go test -mod=readonly ./metadata`.
+
+## Examples and Registry pages
+
+`./scripts/generate` runs client generation, Terraform generation and documentation
+generation together. `./scripts/generate-docs` generates examples from the
+compiled catalog plus the actual Framework schema, validates each configuration,
+and runs the existing pinned `tfplugindocs` tool. The documentation workflow checks
+reproducibility and validates examples with Terraform. See
+[documentation generation](documentation-generation.md) for `example.values`
+overrides and authored guide boundaries.

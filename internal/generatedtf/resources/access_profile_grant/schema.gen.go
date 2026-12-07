@@ -14,7 +14,7 @@ import (
 )
 
 func Schema(ctx context.Context) schema.Schema {
-	return schema.Schema{Attributes: map[string]schema.Attribute{
+	return schema.Schema{MarkdownDescription: "Manages Serval access profile grant configuration.", Attributes: map[string]schema.Attribute{
 		"access_profile_id": schema.StringAttribute{Required: true,
 			MarkdownDescription: "The ID of the access profile.",
 			PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()}},

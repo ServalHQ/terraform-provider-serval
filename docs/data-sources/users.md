@@ -3,18 +3,19 @@
 page_title: "serval_users Data Source - Serval"
 subcategory: ""
 description: |-
-  
+  Reads Serval users data.
 ---
 
 # serval_users (Data Source)
 
-
+Reads Serval users data.
 
 ## Example Usage
 
 ```terraform
+# Generated from terraform.yaml and the provider schema. DO NOT EDIT.
 data "serval_users" "example_users" {
-  include_deactivated = true
+  emails = ["owner@example.com"]
 }
 ```
 
@@ -23,12 +24,17 @@ data "serval_users" "example_users" {
 
 ### Optional
 
+- `emails` (List of String) Return only the users with these email addresses, matched exactly and
+ case-insensitively. Repeat the parameter to resolve a batch
+ (?emails=a@corp.com&emails=b@corp.com), up to 1000 per request.
+ Addresses that match no user are simply absent from the response.
+ Combines with include_deactivated: a deactivated user matches only when
+ include_deactivated is true.
 - `include_deactivated` (Boolean) Whether to include deactivated users in the response.
-- `max_items` (Number) Max items to fetch, default: 1000
 
 ### Read-Only
 
-- `items` (Attributes List) The items returned by the data source (see [below for nested schema](#nestedatt--items))
+- `items` (Attributes List) The list of users. (see [below for nested schema](#nestedatt--items))
 
 <a id="nestedatt--items"></a>
 ### Nested Schema for `items`
@@ -37,14 +43,17 @@ Read-Only:
 
 - `auth_method` (String) Specifies the authentication method for a user. If unset, the org default applies.
  Set to MAGIC_LINK to allow the user to bypass SSO (e.g. guest or break-glass accounts).
-Available values: "USER_AUTH_METHOD_UNSPECIFIED", "USER_AUTH_METHOD_MAGIC_LINK".
 - `avatar_url` (String)
 - `created_at` (String) A timestamp in RFC 3339 format (e.g., "2025-01-15T01:30:15Z").
 - `deactivated_at` (String) A timestamp in RFC 3339 format (e.g., "2025-01-15T01:30:15Z").
+- `department` (String)
 - `email` (String)
 - `first_name` (String)
 - `id` (String)
+- `job_title` (String)
 - `last_name` (String)
+- `live_agent_availability` (String)
+- `locale` (String) BCP 47 language tag
 - `name` (String)
-- `role` (String) Available values: "USER_ROLE_UNSPECIFIED", "USER_ROLE_ORG_MEMBER", "USER_ROLE_ORG_ADMIN", "USER_ROLE_ORG_GUEST".
+- `role` (String)
 - `timezone` (String) IANA timezone, e.g., "America/New_York"

@@ -1,7 +1,4 @@
-data "serval_group" "example_group_by_id" {
-  id = "id"
-}
-
-data "serval_group" "example_group_by_name" {
-  name = "IT Admins"
+# Generated from terraform.yaml and the provider schema. DO NOT EDIT.
+data "serval_group" "example_group" {
+  id = "00000000-0000-4000-8000-000000000001"
 }

@@ -4,8 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/ServalHQ/terraform-provider-serval/internal/services/custom_service"
-	"github.com/ServalHQ/terraform-provider-serval/internal/test_helpers"
+	"github.com/ServalHQ/terraform-provider-serval/internal/acceptance/testfixtures/legacy"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -15,9 +14,7 @@ func TestCustomServiceCatalogPreservesExistingFieldsAndCorrectsDomainRequirement
 	if err != nil {
 		t.Fatal(err)
 	}
-	existing := custom_service.ResourceSchema(ctx)
-	errors := test_helpers.ValidateResourceModelSchemaIntegrity((*custom_service.CustomServiceModel)(nil), existing)
-	errors.Report(t)
+	existing := legacy.CustomServiceSchema(ctx)
 	for _, resource := range compiled.Resources {
 		if resource.Name != "custom_service" {
 			continue

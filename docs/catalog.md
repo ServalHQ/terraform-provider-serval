@@ -78,8 +78,9 @@ Terraform schema or inferred request/response bindings.
 | `schema_version` / `state_upgrades` | Terraform state version and declarative upgrades from previous versions |
 | `fields` | Overrides keyed by exact API property name, or an explicitly mapped field |
 | `operations` | Exact create/read/update/delete operation IDs and response views |
-| `constraints` | Cross-field Terraform rules, currently `exactly_one_of` |
-| `data_sources` | Independent known-ID read contracts |
+| `example.values` | Optional example literals keyed by final Terraform attribute names; required inputs are otherwise inferred from the built schema and API metadata |
+| `constraints` | Cross-field Terraform rules: `exactly_one_of` or `at_least_one_of` |
+| `data_sources` | Independent known-ID or paginated list read contracts |
 
 There is no `scope` or `export` setting. Required API parameters are represented
 by operation inputs, and the compiler checks which identifiers import needs.
@@ -239,7 +240,45 @@ Known-ID sources declare `lookup: {mode: id, attribute: id}` and a `read`
 operation. Required additional parameters are inferred without a scope label.
 Inputs may retain their parameter type when the response does not echo them.
 All other output fields are computed. No matching managed resource is required.
-List/Search, pagination, exact matching and waiting are future shared extensions.
+
+List sources declare `lookup: {mode: list}` and bind to an existing List operation.
+Optional query filters are inferred; field overrides rename or exclude them.
+The catalog declares the API's cursor fields and the returned item identity:
+
+```yaml
+app_resources:
+  lookup: {mode: list}
+  pagination:
+    request_token: pageToken
+    request_page_size: pageSize
+    page_size: 1000
+    response_token: [nextPageToken]
+    items_attribute: items
+    item_identity: [id]
+  constraints:
+    - at_least_one_of: [workspace_id, app_instance_id]
+  fields:
+    teamId: {name: workspace_id, mode: optional}
+    appInstanceId: {mode: optional}
+    nextPageToken: {exclude: true}
+    data: {name: items}
+  read:
+    operation_id: svrelay.publicv2.PublicAPIServiceV2.ListAppResources
+    response: {status: "200"}
+```
+
+The shared runtime follows every cursor, combines the pages, sorts by item
+identity and passes the result through the generated read codec. An empty
+result is an empty list. Page failures, duplicate identities and repeated
+cursors produce diagnostics instead of partial results. Page size controls
+each request, not the total number of results. Cursor fields are internal and
+do not appear in HCL. List responses expose only the aggregated item list;
+page-level response metadata must be excluded.
+
+These reads use the List response schema, without issuing a Get for each item.
+They neither adopt objects nor trigger synchronization. Exact-match search,
+bounded waiting and batch selectors incompatible with cursor pagination remain
+separate extensions.
 
 Primitive, object, array and map projections retain their API schemas. Field
 discovery can traverse composed object views without merging API validation
@@ -253,7 +292,8 @@ projections of recursive schemas. General recursive conversions remain unsupport
 
 ## Coverage and remaining work
 
-The catalog includes 13 managed resources and 16 known-ID data sources. See
+The catalog includes 13 managed resources, 16 known-ID data sources and nine
+list data sources. See
 [catalog coverage](catalog-coverage.md) for the exact inventory, deliberate field
 choices and API prerequisites. Tags, folder/placement resources, workspace
 memberships and approval delegations remain deferred.
@@ -261,5 +301,5 @@ memberships and approval delegations remain deferred.
 Compilation proves structural consistency with the pinned contract. It does
 not prove deployed API behavior, safe adoption, publication semantics, state
 migration or a clean Terraform plan. Selected resources now run generated code
-through shared callbacks; the coverage document tracks activation. Live
+through shared callbacks; no legacy factories are registered. Live
 customer-scenario tests and export migration remain separate work.

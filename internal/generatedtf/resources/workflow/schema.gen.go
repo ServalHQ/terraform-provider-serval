@@ -14,7 +14,7 @@ import (
 )
 
 func Schema(ctx context.Context) schema.Schema {
-	return schema.Schema{Attributes: map[string]schema.Attribute{
+	return schema.Schema{MarkdownDescription: "Manages Serval workflow configuration.", Attributes: map[string]schema.Attribute{
 		"approval_procedure_id": schema.StringAttribute{Optional: true,
 			MarkdownDescription: "The ID of the named approval procedure that must approve each run of the\n workflow; change it with UpdateWorkflow. Unset when the workflow has no\n named approval procedure, including when it uses a per-workflow approval\n procedure from ListWorkflowApprovalProcedures. Populated on the\n single-workflow responses (Get/Create/Update); omitted from ListWorkflows\n responses."},
 		"content": schema.StringAttribute{Required: true,

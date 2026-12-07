@@ -1,9 +1,48 @@
 # Successor lifecycle and migration
 
-All 13 managed resources and 16 known-ID data sources in `terraform.yaml` run
-through the shared lifecycle runtime. Legacy registrations outside that catalog
-remain pending release cleanup. This targets the next
-major provider version, not a compatible patch release of the existing provider.
+The provider registers only the resources and data sources in `terraform.yaml`:
+13 managed resources, 16 known-ID data sources and nine list data sources. The
+legacy SDK, registrations and prefetch settings are removed. This is a breaking
+major-version migration from v0.26.0; existing configuration needs review before
+upgrading.
+
+## Before upgrading
+
+Back up state with `terraform state pull`, record the remote IDs and review the
+current configuration while still using v0.26.0. Update HCL field names and
+record existing approval references and managed settings before changing the
+provider version. Remove `prefetch_for_teams` and `prefetch_cache_path` from the
+provider configuration.
+
+These resource types are no longer registered:
+
+| Previous type | Successor or migration decision |
+| --- | --- |
+| `serval_team` | Use `serval_workspace` with the same remote ID. |
+| `serval_guidance` | Use `serval_skill` for the same help-desk skill. The successor always publishes and reads the published configuration. |
+| `serval_access_policy_approval_procedure` | Create a named `serval_approval_procedure` and attach its ID to the policy. |
+| `serval_workflow_approval_procedure` | Create a named `serval_approval_procedure` and attach its ID to the workflow. |
+| `serval_user`, `serval_team_user`, `serval_tag`, `serval_approval_delegation` | No managed replacement is included. Decide how these objects will be managed before upgrading. Known-ID user reads remain available. |
+
+There is no automatic cross-type state migration. For team and guidance
+resources, first forget the old address with `terraform state rm` while still
+using v0.26.0. Then upgrade the provider, change the configuration and import the
+existing ID at the new address. Do not apply between forgetting and importing.
+Forgetting an address does not delete its remote object. Do not leave both
+addresses managing the same object, and inspect the plan before any apply.
+
+Parent-bound approval procedures are not interchangeable with named procedures.
+Preserve the existing gate while creating and attaching its named replacement;
+do not destroy the old approval resource as an intermediate migration step.
+Remove its obsolete state address without deleting the remote procedure before
+using the successor provider. Apply the explicit named reference and verify the
+resulting gate. Removing an approval procedure can allow requests to proceed
+without approval.
+
+For types with no replacement, removing only their HCL would ordinarily request
+destruction under the old provider. If management is being handed off while the
+object must remain, remove its state address explicitly and verify the handoff.
+Complete these decisions before the successor's first plan.
 
 ## Custom services
 
@@ -38,10 +77,16 @@ data "serval_user" "owner" {
 ```
 
 This calls GetUser and exposes computed public response fields. It does not
-create users or list/filter users. Legacy email/`find_one_by` lookup configuration
-is not accepted by this schema. Selector-based compatibility must be resolved in
-the planned lookup work before a customer rollout; no single-page lookup is
-silently substituted.
+create users. Legacy email/`find_one_by` configuration on a singular data source
+is not accepted. Use an explicit ID or the generated `serval_users` list data
+source and select the intended result in HCL. List data sources read every API
+page before returning their collection; they do not choose a first match.
+
+The other list data sources are `serval_groups`, `serval_workspaces`,
+`serval_app_instances`, `serval_app_resources`, `serval_app_resource_roles`,
+`serval_access_policies`, `serval_custom_services` and `serval_workflows`.
+Legacy list names outside this set and the old `find_one_by` shape are removed.
+Review each list's required scope and response fields when rewriting a lookup.
 
 ## App resource roles
 
@@ -89,9 +134,8 @@ The owning-service fix is implemented; verify it is deployed to the target
 environment. The provider cannot distinguish those cases when both arrive as
 HTTP 404, and ordinary CRUD acceptance does not prove database-failure handling.
 
-Nested per-child clear policies, selector lookups, complete legacy migration and
-removal of the legacy SDK remain separate implementation work. Export stays with the
-existing exporter; this change does not rewrite its configuration format.
+Nested per-child clear policies and additional discovery endpoints remain outside
+the catalog. Export discovery stays with the exporter.
 
 Workflow, form and skill create/update calls always publish. Reads use the
 published configuration: UI draft edits do not cause drift, publishing different
@@ -114,6 +158,11 @@ and workflow catalog settings. Record the intended live values explicitly and
 review the successor plan before applying. Workflow description is now required
 and nonempty to match the create API. State migration preserves identities and
 representation; it cannot infer these configuration choices.
+
+Migration tests retain frozen prior schemas and raw state without linking the
+legacy SDK. They verify declared state upgrades, including actual Terraform
+upgrades that preserve IDs and produce no-change plans after HCL is migrated.
+They do not prove that unchanged v0.26.0 configuration is compatible.
 
 See [catalog coverage](catalog-coverage.md) for required API behavior and the
 remaining release boundaries. Local HTTP acceptance proves Terraform behavior

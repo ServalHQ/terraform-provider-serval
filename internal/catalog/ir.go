@@ -14,6 +14,7 @@ type Catalog struct {
 }
 
 type CompiledResource struct {
+	Example       CompiledExample     `json:"example,omitempty"`
 	Name          string              `json:"name"`
 	SchemaVersion int64               `json:"schema_version,omitempty"`
 	StateUpgrades []StateUpgrade      `json:"state_upgrades,omitempty"`
@@ -24,10 +25,13 @@ type CompiledResource struct {
 }
 
 type CompiledDataSource struct {
-	Name       string              `json:"name"`
-	Lookup     Lookup              `json:"lookup"`
-	Attributes []CompiledAttribute `json:"attributes"`
-	Read       CompiledOperation   `json:"read"`
+	Example     CompiledExample     `json:"example,omitempty"`
+	Name        string              `json:"name"`
+	Lookup      Lookup              `json:"lookup"`
+	Pagination  *Pagination         `json:"pagination,omitempty"`
+	Constraints []Constraint        `json:"constraints,omitempty"`
+	Attributes  []CompiledAttribute `json:"attributes"`
+	Read        CompiledOperation   `json:"read"`
 }
 
 type CompiledAttribute struct {

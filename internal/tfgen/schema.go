@@ -124,7 +124,11 @@ func renderSchemas(name string, dataSource bool, identity string, attributes []c
 	sort.Slice(attributes, func(i, j int) bool { return attributes[i].Name < attributes[j].Name })
 	var model, schema strings.Builder
 	model.WriteString("type Model struct {\n")
-	schema.WriteString("func Schema(ctx context.Context) schema.Schema {\nreturn schema.Schema{Attributes: map[string]schema.Attribute{\n")
+	description := "Manages Serval " + strings.ReplaceAll(name, "_", " ") + " configuration."
+	if dataSource {
+		description = "Reads Serval " + strings.ReplaceAll(name, "_", " ") + " data."
+	}
+	fmt.Fprintf(&schema, "func Schema(ctx context.Context) schema.Schema {\nreturn schema.Schema{MarkdownDescription: %q, Attributes: map[string]schema.Attribute{\n", description)
 	seen := map[string]string{}
 	for _, attribute := range attributes {
 		field := GoName(attribute.Name)
@@ -743,19 +747,26 @@ func (r *schemaRenderer) renderConstraints(kind string, attributes []catalog.Com
 		known[attribute.Name] = attribute.Mode != "computed"
 	}
 	for _, constraint := range constraints {
-		if len(constraint.ExactlyOneOf) < 2 {
-			return "", fmt.Errorf("exactly_one_of requires at least two attributes")
+		method, names := "ExactlyOneOf", constraint.ExactlyOneOf
+		if len(constraint.AtLeastOneOf) > 0 {
+			method, names = "AtLeastOneOf", constraint.AtLeastOneOf
+			if len(constraint.ExactlyOneOf) > 0 {
+				return "", fmt.Errorf("declare exactly one constraint kind")
+			}
+		}
+		if len(names) < 2 {
+			return "", fmt.Errorf("%s requires at least two attributes", method)
 		}
 		var expressions []string
 		seen := map[string]bool{}
-		for _, name := range constraint.ExactlyOneOf {
+		for _, name := range names {
 			if !known[name] || seen[name] {
-				return "", fmt.Errorf("exactly_one_of references an unavailable or duplicate configurable attribute %q", name)
+				return "", fmt.Errorf("%s references an unavailable or duplicate configurable attribute %q", method, name)
 			}
 			seen[name] = true
 			expressions = append(expressions, "path.MatchRoot("+strconv.Quote(name)+")")
 		}
-		fmt.Fprintf(&code, "%svalidator.ExactlyOneOf(%s),\n", kind, strings.Join(expressions, ","))
+		fmt.Fprintf(&code, "%svalidator.%s(%s),\n", kind, method, strings.Join(expressions, ","))
 	}
 	code.WriteString("}}\n")
 	return code.String(), nil
