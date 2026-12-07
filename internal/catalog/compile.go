@@ -543,7 +543,7 @@ func (c *compiler) attributes(path string, definitions map[string]Attribute, ope
 		if kind != nil && kind.Kind == "array" && collection == "" {
 			collection = "list"
 		}
-		compiled := CompiledAttribute{Name: name, Mode: definition.Mode, RequiresReplace: definition.RequiresReplace, UseStateForUnknown: definition.UseStateForUnknown, Sensitive: definition.Sensitive, Collection: collection, Type: kind}
+		compiled := CompiledAttribute{Reference: definition.Reference, Artifact: definition.Artifact, Name: name, Mode: definition.Mode, RequiresReplace: definition.RequiresReplace, UseStateForUnknown: definition.UseStateForUnknown, Sensitive: definition.Sensitive, Collection: collection, Type: kind}
 		if definition.Default.Kind != 0 {
 			var value any
 			if err := definition.Default.Decode(&value); err == nil {
@@ -568,6 +568,7 @@ func (c *compiler) attributes(path string, definitions map[string]Attribute, ope
 				}
 			}
 		}
+		c.validateExportField(location, definition, compiled.Type)
 		compiled.Fields = c.nestedFields(location+".fields", definition.Fields, compiled.Type)
 		compiled.AllowedValues, compiled.Minimum = c.fieldRules(location, definition, compiled.Type, compiled.Default)
 		c.nestedDefaultRules(location+".default", compiled.Type, compiled.Fields, compiled.Default)
@@ -579,6 +580,15 @@ func (c *compiler) attributes(path string, definitions map[string]Attribute, ope
 			}
 		}
 		result = append(result, compiled)
+	}
+	artifacts := 0
+	for _, attribute := range result {
+		if attribute.Artifact != nil {
+			artifacts++
+		}
+	}
+	if artifacts > 1 {
+		c.error(path, "only one top-level artifact field is supported")
 	}
 	return result
 }
@@ -621,7 +631,7 @@ func (c *compiler) nestedFields(path string, definitions map[string]Attribute, v
 		}
 		property := propertyInfo.Type
 		if definition.Exclude {
-			if definition.Name != "" || definition.Mode != "" || definition.RequiresReplace || definition.RequireConfiguration || definition.UseStateForUnknown || definition.Sensitive || definition.Collection != "" || definition.Default.Kind != 0 || len(definition.Fields) > 0 || definition.AllowedValues != nil || definition.Minimum != nil {
+			if definition.Name != "" || definition.Mode != "" || definition.RequiresReplace || definition.RequireConfiguration || definition.UseStateForUnknown || definition.Sensitive || definition.Collection != "" || definition.Default.Kind != 0 || len(definition.Fields) > 0 || definition.AllowedValues != nil || definition.Minimum != nil || definition.Reference != nil || definition.Artifact != nil {
 				c.error(location, "excluded nested fields cannot have other settings")
 			}
 			if propertyInfo.Required || variantProperty(value.Schema, name, map[*openapi3.Schema]bool{}) {
@@ -656,7 +666,7 @@ func (c *compiler) nestedFields(path string, definitions map[string]Attribute, v
 				c.error(location+".collection", "collection applies only to array attributes")
 			}
 		}
-		compiled := CompiledFieldOverride{Name: definition.Name, Mode: definition.Mode, Collection: definition.Collection, RequireConfiguration: definition.RequireConfiguration, Fields: c.nestedFields(location+".fields", definition.Fields, property)}
+		compiled := CompiledFieldOverride{Reference: definition.Reference, Artifact: definition.Artifact, Name: definition.Name, Mode: definition.Mode, Collection: definition.Collection, RequireConfiguration: definition.RequireConfiguration, Fields: c.nestedFields(location+".fields", definition.Fields, property)}
 		if definition.Default.Kind != 0 {
 			if definition.Mode != "optional_computed" {
 				c.error(location+".default", "defaults require optional_computed mode")
@@ -668,6 +678,10 @@ func (c *compiler) nestedFields(path string, definitions map[string]Attribute, v
 				}
 			}
 		}
+		if definition.Artifact != nil {
+			c.error(location+".artifact", "only top-level artifact fields are supported")
+		}
+		c.validateExportField(location, definition, property)
 		compiled.AllowedValues, compiled.Minimum = c.fieldRules(location, definition, property, compiled.Default)
 		c.nestedDefaultRules(location+".default", property, compiled.Fields, compiled.Default)
 		result[name] = compiled

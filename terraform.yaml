@@ -9,19 +9,19 @@ resources:
         renames: {team_id: workspace_id}
     identity: {attribute: id, import: [id]}
     fields:
-      teamId: {name: workspace_id, requires_replace: true}
+      teamId: {name: workspace_id, requires_replace: true, reference: {resource_types: [workspace], parent: true}}
       tagIds: {exclude: true}
-      customServiceId: {requires_replace: true}
+      customServiceId: {requires_replace: true, reference: {resource_types: [custom_service]}}
       service: {requires_replace: true}
       externalServiceInstanceId: {requires_replace: true}
       accessRequestsEnabled: {mode: optional_computed, default: true}
-      defaultAccessPolicyId: {mode: optional_computed}
+      defaultAccessPolicyId: {mode: optional_computed, reference: {resource_types: [access_policy]}}
       integrationIds: {collection: set}
       owners:
         mode: optional_computed
         fields:
-          userIds: {mode: optional_computed, collection: set, require_configuration: true}
-          groupIds: {mode: optional_computed, collection: set, require_configuration: true}
+          userIds: {mode: optional_computed, collection: set, require_configuration: true, reference: {resource_types: [user]}}
+          groupIds: {mode: optional_computed, collection: set, require_configuration: true, reference: {resource_types: [group]}}
     constraints:
       - {exactly_one_of: [service, custom_service_id]}
     operations:
@@ -45,10 +45,14 @@ resources:
     identity: {attribute: id, import: [id]}
     fields:
       tagIds: {exclude: true}
-      appInstanceId: {requires_replace: true}
+      appInstanceId: {requires_replace: true, reference: {resource_types: [app_instance], parent: true}}
       resourceType: {requires_replace: true}
       scopedId: {mode: optional_computed}
-      owners: {mode: optional_computed, collection: set}
+      owners:
+        mode: optional_computed
+        collection: set
+        fields:
+          targetId: {reference: {resource_types: [user, group]}}
     operations:
       create:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateAppResource
@@ -92,27 +96,39 @@ resources:
         json_decodes: [[provisioning_method, builtin_workflow]]
     identity: {attribute: id, import: [id]}
     fields:
+      accessPolicyId: {reference: {resource_types: [access_policy]}}
       tagIds: {exclude: true}
-      resourceId: {requires_replace: true}
+      resourceId: {requires_replace: true, reference: {resource_types: [app_resource], parent: true}}
       scopedId: {mode: optional_computed, requires_replace: true}
       description: {mode: optional_computed, default: ""}
       requestsEnabled: {mode: optional_computed}
       requireFormConfirmation: {mode: optional_computed}
-      owners: {mode: optional_computed, collection: set}
+      owners:
+        mode: optional_computed
+        collection: set
+        fields:
+          targetId: {reference: {resource_types: [user, group]}}
       provisioningMethod:
         fields:
           linkedRoles:
             fields:
-              linkedRoleIds: {mode: optional_computed, collection: set, default: []}
+              linkedRoleIds: {mode: optional_computed, collection: set, default: [], reference: {resource_types: [app_resource_role]}}
               linkedServalGroups:
                 mode: optional_computed
                 default: {ids: []}
                 fields:
-                  ids: {mode: optional_computed, collection: set, default: []}
+                  ids: {mode: optional_computed, collection: set, default: [], reference: {resource_types: [group]}}
+          manual:
+            fields:
+              namedAssignees:
+                fields:
+                  assignees:
+                    fields:
+                      assigneeId: {reference: {resource_types: [user, group]}}
           customWorkflow:
             fields:
-              provisionWorkflowId: {mode: optional_computed, default: ""}
-              deprovisionWorkflowId: {mode: optional_computed, default: ""}
+              provisionWorkflowId: {mode: optional_computed, default: "", reference: {resource_types: [workflow]}}
+              deprovisionWorkflowId: {mode: optional_computed, default: "", reference: {resource_types: [workflow]}}
       externalData: {mode: computed}
     operations:
       create:
@@ -159,7 +175,8 @@ resources:
         renames: {team_id: workspace_id}
     identity: {attribute: id, import: [id]}
     fields:
-      teamId: {name: workspace_id, requires_replace: true}
+      approvalProcedureId: {reference: {resource_types: [approval_procedure]}}
+      teamId: {name: workspace_id, requires_replace: true, reference: {resource_types: [workspace], parent: true}}
       approvalProcedure: {exclude: true}
       scopedId: {mode: optional_computed}
       description: {mode: optional_computed, default: ""}
@@ -209,10 +226,10 @@ resources:
               teamOwner: {name: workspace_owner}
               user:
                 fields:
-                  userId: {mode: required}
+                  userId: {mode: required, reference: {resource_types: [user]}}
               group:
                 fields:
-                  groupId: {mode: required}
+                  groupId: {mode: required, reference: {resource_types: [group]}}
                   minApprovals: {minimum: 2}
               channel:
                 fields:
@@ -220,7 +237,7 @@ resources:
                   minApprovals: {minimum: 2}
           customWorkflow:
             fields:
-              workflowId: {mode: required}
+              workflowId: {mode: required, reference: {resource_types: [workflow]}}
           fallback:
             fields:
               escalateAfterSeconds: {mode: required}
@@ -243,10 +260,10 @@ resources:
                       teamOwner: {name: workspace_owner}
                       user:
                         fields:
-                          userId: {mode: required}
+                          userId: {mode: required, reference: {resource_types: [user]}}
                       group:
                         fields:
-                          groupId: {mode: required}
+                          groupId: {mode: required, reference: {resource_types: [group]}}
                           minApprovals: {minimum: 2}
                       channel:
                         fields:
@@ -254,8 +271,8 @@ resources:
                           minApprovals: {minimum: 2}
                   customWorkflow:
                     fields:
-                      workflowId: {mode: required}
-      teamId: {name: workspace_id, requires_replace: true}
+                      workflowId: {mode: required, reference: {resource_types: [workflow]}}
+      teamId: {name: workspace_id, requires_replace: true, reference: {resource_types: [workspace], parent: true}}
       scopedId: {mode: optional_computed, requires_replace: true}
     operations:
       create:
@@ -278,12 +295,14 @@ resources:
         removals: [execution_scope, tag_ids, is_published, has_unpublished_changes]
     identity: {attribute: id, import: [id]}
     fields:
+      content: {artifact: {path_pattern: "workflow_content/{slug}/src/index.ts"}}
+      approvalProcedureId: {reference: {resource_types: [approval_procedure]}}
       description: {mode: required}
       requireFormConfirmation: {mode: optional_computed, default: false}
       showInServiceCatalog: {mode: optional_computed, default: false}
       serviceCatalogDescription: {mode: optional_computed, default: ""}
       package: {mode: optional_computed}
-      teamId: {name: workspace_id, requires_replace: true}
+      teamId: {name: workspace_id, requires_replace: true, reference: {resource_types: [workspace], parent: true}}
       tagIds: {exclude: true}
       isPublished: {exclude: true}
       hasUnpublishedChanges: {exclude: true}
@@ -348,8 +367,9 @@ resources:
   form:
     identity: {attribute: id, import: [id]}
     fields:
+      content: {artifact: {path_pattern: "form_content/{slug}/src/index.ts"}}
       description: {mode: optional_computed, default: ""}
-      teamId: {name: workspace_id, requires_replace: true}
+      teamId: {name: workspace_id, requires_replace: true, reference: {resource_types: [workspace], parent: true}}
       isPublished: {exclude: true}
       hasUnpublishedChanges: {exclude: true}
       folderId: {exclude: true}
@@ -411,13 +431,14 @@ resources:
   skill:
     identity: {attribute: id, import: [id]}
     fields:
+      content: {artifact: {path_pattern: "skill_content/{slug}.md"}}
       shouldAlwaysUse: {mode: optional_computed, default: false}
       channelFilter:
         mode: optional_computed
         default: {channels: []}
         fields:
           channels: {mode: optional_computed, collection: set, default: []}
-      teamId: {name: workspace_id, requires_replace: true}
+      teamId: {name: workspace_id, requires_replace: true, reference: {resource_types: [workspace], parent: true}}
       isPublished: {exclude: true}
       hasUnpublishedChanges: {exclude: true}
       folderId: {exclude: true}
@@ -458,7 +479,7 @@ resources:
         renames: {team_id: workspace_id}
     identity: {attribute: id, import: [id]}
     fields:
-      teamId: {name: workspace_id, requires_replace: true}
+      teamId: {name: workspace_id, requires_replace: true, reference: {resource_types: [workspace], parent: true}}
       domain: {mode: required}
       scopedId: {mode: optional_computed}
     operations:
@@ -526,11 +547,11 @@ resources:
       - from_version: 0
     identity: {attribute: id, import: [id]}
     fields:
-      userIds: {mode: optional_computed, collection: set}
+      userIds: {mode: optional_computed, collection: set, reference: {resource_types: [user]}}
       scopedId: {mode: optional_computed}
-      managerTeamIds: {name: manager_workspace_ids, collection: set}
-      configurationTeamId: {name: configuration_workspace_id}
-      managerTeamId: {name: manager_workspace_id, mode: optional_computed, requires_replace: true}
+      managerTeamIds: {name: manager_workspace_ids, collection: set, reference: {resource_types: [workspace]}}
+      configurationTeamId: {name: configuration_workspace_id, reference: {resource_types: [workspace], parent: true}}
+      managerTeamId: {name: manager_workspace_id, mode: optional_computed, requires_replace: true, reference: {resource_types: [workspace]}}
       teamId: {exclude: true}
       access: {exclude: true}
     operations:
@@ -559,7 +580,7 @@ resources:
   access_profile:
     identity: {attribute: id, import: [id]}
     fields:
-      teamId: {name: workspace_id, requires_replace: true}
+      teamId: {name: workspace_id, requires_replace: true, reference: {resource_types: [workspace], parent: true}}
       grants: {exclude: true}
       isTeamDefault: {name: is_workspace_default, use_state_for_unknown: true}
       scopedId: {mode: optional_computed, use_state_for_unknown: true}
@@ -573,8 +594,8 @@ resources:
             default: {matchType: ACCESS_PROFILE_GROUP_MATCH_TYPE_ANY, includedGroupIds: [], excludedGroupIds: []}
             fields:
               matchType: {mode: optional_computed, default: ACCESS_PROFILE_GROUP_MATCH_TYPE_ANY, allowed_values: [ACCESS_PROFILE_GROUP_MATCH_TYPE_ANY, ACCESS_PROFILE_GROUP_MATCH_TYPE_ALL]}
-              includedGroupIds: {mode: optional_computed, collection: set, default: []}
-              excludedGroupIds: {mode: optional_computed, collection: set, default: []}
+              includedGroupIds: {mode: optional_computed, collection: set, default: [], reference: {resource_types: [group]}}
+              excludedGroupIds: {mode: optional_computed, collection: set, default: [], reference: {resource_types: [group]}}
           currentTeam:
             name: current_workspace
             fields:
@@ -615,7 +636,7 @@ resources:
             collection: set
             require_configuration: true
             fields:
-              appResourceRoleId: {mode: optional_computed, require_configuration: true}
+              appResourceRoleId: {mode: optional_computed, require_configuration: true, reference: {resource_types: [app_resource_role]}}
               useTeamDefaultAccessProfile: {exclude: true}
           matchingCriteria:
             mode: optional_computed
@@ -626,8 +647,8 @@ resources:
                 require_configuration: true
                 fields:
                   matchType: {mode: optional_computed, require_configuration: true, allowed_values: [ACCESS_PROFILE_GROUP_MATCH_TYPE_ANY, ACCESS_PROFILE_GROUP_MATCH_TYPE_ALL]}
-                  includedGroupIds: {mode: optional_computed, collection: set, require_configuration: true}
-                  excludedGroupIds: {mode: optional_computed, collection: set, require_configuration: true}
+                  includedGroupIds: {mode: optional_computed, collection: set, require_configuration: true, reference: {resource_types: [group]}}
+                  excludedGroupIds: {mode: optional_computed, collection: set, require_configuration: true, reference: {resource_types: [group]}}
               currentTeam:
                 name: current_workspace
                 mode: optional
@@ -681,11 +702,11 @@ resources:
   access_profile_grant:
     identity: {attribute: id, import: [id]}
     fields:
-      accessProfileId: {requires_replace: true}
-      workflowId: {requires_replace: true}
-      appResourceRoleId: {requires_replace: true}
-      formId: {requires_replace: true}
-      skillId: {requires_replace: true}
+      accessProfileId: {requires_replace: true, reference: {resource_types: [access_profile], parent: true}}
+      workflowId: {requires_replace: true, reference: {resource_types: [workflow]}}
+      appResourceRoleId: {requires_replace: true, reference: {resource_types: [app_resource_role]}}
+      formId: {requires_replace: true, reference: {resource_types: [form]}}
+      skillId: {requires_replace: true, reference: {resource_types: [skill]}}
       tracksTeamDefaultAccessProfile: {name: tracks_workspace_default_access_profile}
     constraints:
       - {exactly_one_of: [workflow_id, app_resource_role_id, form_id, skill_id]}
