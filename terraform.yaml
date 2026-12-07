@@ -488,6 +488,7 @@ resources:
     example:
       values:
         name: Troubleshoot a VPN connection
+        skill_type: SKILL_TYPE_HELP_DESK
         description: Use when someone cannot connect to the company VPN.
         workspace_id: "00000000-0000-4000-8000-000000000001"
         content: |
@@ -507,7 +508,11 @@ resources:
       isPublished: {exclude: true}
       hasUnpublishedChanges: {exclude: true}
       folderId: {exclude: true}
-      skillType: {mode: computed}
+      skillType:
+        mode: optional_computed
+        requires_replace: true
+        use_state_for_unknown: true
+        allowed_values: [SKILL_TYPE_HELP_DESK, SKILL_TYPE_CATALYST]
     operations:
       create:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateSkill
@@ -526,7 +531,7 @@ resources:
           status: "200"
           path: [publishedConfiguration, data]
           null_view: empty
-          root_fields: {id: [data, id], workspace_id: [data, teamId], scoped_id: [data, scopedId]}
+          root_fields: {id: [data, id], workspace_id: [data, teamId], scoped_id: [data, scopedId], skill_type: [data, skillType]}
       update:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateSkill
         inputs:
@@ -1025,6 +1030,7 @@ data_sources:
     fields:
       teamId: {name: workspace_id, mode: optional}
       appInstanceId: {mode: optional}
+      isIngested: {exclude: true}
       nextPageToken: {exclude: true}
       data:
         name: items
@@ -1045,6 +1051,7 @@ data_sources:
       teamId: {name: workspace_id, mode: optional}
       appInstanceId: {mode: optional}
       resourceId: {mode: optional}
+      isIngested: {exclude: true}
       nextPageToken: {exclude: true}
       data:
         name: items

@@ -25,6 +25,8 @@ func Schema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The external ID of the resource."},
 			"id": schema.StringAttribute{Computed: true,
 				MarkdownDescription: "The ID of the resource."},
+			"is_ingested": schema.BoolAttribute{Computed: true,
+				MarkdownDescription: "Whether the resource is owned by external ingestion, including resources\n recreated by promotion before their first sync. Absent on older servers."},
 			"name": schema.StringAttribute{Computed: true,
 				MarkdownDescription: "The name of the resource."},
 			"resource_type": schema.StringAttribute{Computed: true,

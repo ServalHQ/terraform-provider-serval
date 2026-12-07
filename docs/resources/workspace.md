@@ -30,7 +30,7 @@ resource "serval_workspace" "example_workspace" {
 ### Optional
 
 - `description` (String)
-- `prefix` (String)
+- `prefix` (String) Defaults to a unique prefix generated from the name on creation. A supplied prefix is stored unchanged.
 
 ### Read-Only
 

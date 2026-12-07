@@ -40,6 +40,8 @@ Read-Only:
 - `description` (String) A description of the resource.
 - `external_id` (String) The external ID of the resource.
 - `id` (String) The ID of the resource.
+- `is_ingested` (Boolean) Whether the resource is owned by external ingestion, including resources
+ recreated by promotion before their first sync. Absent on older servers.
 - `name` (String) The name of the resource.
 - `resource_type` (String) The type of the resource.
 - `scoped_id` (String) The copy-invariant scoped ID of the resource (e.g. "ar_..."), stable

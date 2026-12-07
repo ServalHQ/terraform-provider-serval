@@ -23,8 +23,12 @@ cases cover mixed approvers, one fallback, workflow references and canonical
 input validation. File-backed cases verify publishing on writes, draft-independent
 refresh, publication drift, unpublish/republish without replacing the ID, and
 failed-read state retention. All 16 known-ID reads have HTTP fixtures, including
-operational records, exact int64 values and both skill kinds. Managed Catalyst
-skill writes still require their API prerequisite.
+operational records, exact int64 values and both skill kinds. Managed skill cases
+cover explicit Catalyst creation, default help-desk creation, updates that omit
+the immutable kind, import without a configured kind, omitted-kind retention,
+unpublish/republish with the same ID, kind-change replacement plans and propagation
+of API errors for restricted Catalyst channel filters. The corresponding typed
+skill API behavior must be deployed; these fixtures do not establish live support.
 
 List cases exercise all nine generated list data sources through real Terraform
 reads. They cover filters, opaque cursors, more than 1,000 results, stable ordering,

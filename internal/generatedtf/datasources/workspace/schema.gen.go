@@ -21,7 +21,8 @@ func Schema(ctx context.Context) schema.Schema {
 			MarkdownDescription: "The ID of the object."},
 		"name":            schema.StringAttribute{Computed: true},
 		"organization_id": schema.StringAttribute{Computed: true},
-		"prefix":          schema.StringAttribute{Computed: true},
+		"prefix": schema.StringAttribute{Computed: true,
+			MarkdownDescription: "Defaults to a unique prefix generated from the name on creation. A supplied prefix is stored unchanged."},
 	}}
 }
 func Attributes(ctx context.Context) map[string]attr.Type {

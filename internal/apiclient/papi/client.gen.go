@@ -221,6 +221,33 @@ func (e ServalResourcesV1ApproverType) Valid() bool {
 	}
 }
 
+// Defines values for ServalResourcesV1SkillType.
+const (
+	ServalResourcesV1SkillTypeCatalyst             ServalResourcesV1SkillType = "catalyst"
+	ServalResourcesV1SkillTypeHelpDesk             ServalResourcesV1SkillType = "help_desk"
+	ServalResourcesV1SkillTypeSKILLTYPECATALYST    ServalResourcesV1SkillType = "SKILL_TYPE_CATALYST"
+	ServalResourcesV1SkillTypeSKILLTYPEHELPDESK    ServalResourcesV1SkillType = "SKILL_TYPE_HELP_DESK"
+	ServalResourcesV1SkillTypeSKILLTYPEUNSPECIFIED ServalResourcesV1SkillType = "SKILL_TYPE_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the ServalResourcesV1SkillType enum.
+func (e ServalResourcesV1SkillType) Valid() bool {
+	switch e {
+	case ServalResourcesV1SkillTypeCatalyst:
+		return true
+	case ServalResourcesV1SkillTypeHelpDesk:
+		return true
+	case ServalResourcesV1SkillTypeSKILLTYPECATALYST:
+		return true
+	case ServalResourcesV1SkillTypeSKILLTYPEHELPDESK:
+		return true
+	case ServalResourcesV1SkillTypeSKILLTYPEUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ServalResourcesV1AgentchannelsAgentChannel.
 const (
 	AGENTCHANNELCHAT        ServalResourcesV1AgentchannelsAgentChannel = "AGENT_CHANNEL_CHAT"
@@ -1209,6 +1236,7 @@ func (e SveventPublicapiAlertGroupMembershipJoinReason) Valid() bool {
 const (
 	ALERTGROUPMETHODGROUPINGTAG SveventPublicapiAlertGroupMethod = "ALERT_GROUP_METHOD_GROUPING_TAG"
 	ALERTGROUPMETHODJEV         SveventPublicapiAlertGroupMethod = "ALERT_GROUP_METHOD_JEV"
+	ALERTGROUPMETHODMODEL       SveventPublicapiAlertGroupMethod = "ALERT_GROUP_METHOD_MODEL"
 	ALERTGROUPMETHODSHAREDCI    SveventPublicapiAlertGroupMethod = "ALERT_GROUP_METHOD_SHARED_CI"
 	ALERTGROUPMETHODSINGLETON   SveventPublicapiAlertGroupMethod = "ALERT_GROUP_METHOD_SINGLETON"
 	ALERTGROUPMETHODUNSPECIFIED SveventPublicapiAlertGroupMethod = "ALERT_GROUP_METHOD_UNSPECIFIED"
@@ -1220,6 +1248,8 @@ func (e SveventPublicapiAlertGroupMethod) Valid() bool {
 	case ALERTGROUPMETHODGROUPINGTAG:
 		return true
 	case ALERTGROUPMETHODJEV:
+		return true
+	case ALERTGROUPMETHODMODEL:
 		return true
 	case ALERTGROUPMETHODSHAREDCI:
 		return true
@@ -2614,19 +2644,19 @@ func (e SvflowPubapimodelsRoleSyncRunState) Valid() bool {
 
 // Defines values for SvflowPubapimodelsSkillSkillType.
 const (
-	SKILLTYPECATALYST    SvflowPubapimodelsSkillSkillType = "SKILL_TYPE_CATALYST"
-	SKILLTYPEHELPDESK    SvflowPubapimodelsSkillSkillType = "SKILL_TYPE_HELP_DESK"
-	SKILLTYPEUNSPECIFIED SvflowPubapimodelsSkillSkillType = "SKILL_TYPE_UNSPECIFIED"
+	SvflowPubapimodelsSkillSkillTypeSKILLTYPECATALYST    SvflowPubapimodelsSkillSkillType = "SKILL_TYPE_CATALYST"
+	SvflowPubapimodelsSkillSkillTypeSKILLTYPEHELPDESK    SvflowPubapimodelsSkillSkillType = "SKILL_TYPE_HELP_DESK"
+	SvflowPubapimodelsSkillSkillTypeSKILLTYPEUNSPECIFIED SvflowPubapimodelsSkillSkillType = "SKILL_TYPE_UNSPECIFIED"
 )
 
 // Valid indicates whether the value is a known member of the SvflowPubapimodelsSkillSkillType enum.
 func (e SvflowPubapimodelsSkillSkillType) Valid() bool {
 	switch e {
-	case SKILLTYPECATALYST:
+	case SvflowPubapimodelsSkillSkillTypeSKILLTYPECATALYST:
 		return true
-	case SKILLTYPEHELPDESK:
+	case SvflowPubapimodelsSkillSkillTypeSKILLTYPEHELPDESK:
 		return true
-	case SKILLTYPEUNSPECIFIED:
+	case SvflowPubapimodelsSkillSkillTypeSKILLTYPEUNSPECIFIED:
 		return true
 	default:
 		return false
@@ -3005,6 +3035,27 @@ func (e SvhelpModelsImprovementRequestStatus) Valid() bool {
 	case IMPROVEMENTREQUESTSTATUSPENDING:
 		return true
 	case IMPROVEMENTREQUESTSTATUSUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SvhelpModelsJourneyConversationMode.
+const (
+	JOURNEYCONVERSATIONMODEJOURNEYTICKET SvhelpModelsJourneyConversationMode = "JOURNEY_CONVERSATION_MODE_JOURNEY_TICKET"
+	JOURNEYCONVERSATIONMODEPERUSERTHREAD SvhelpModelsJourneyConversationMode = "JOURNEY_CONVERSATION_MODE_PER_USER_THREAD"
+	JOURNEYCONVERSATIONMODEUNSPECIFIED   SvhelpModelsJourneyConversationMode = "JOURNEY_CONVERSATION_MODE_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the SvhelpModelsJourneyConversationMode enum.
+func (e SvhelpModelsJourneyConversationMode) Valid() bool {
+	switch e {
+	case JOURNEYCONVERSATIONMODEJOURNEYTICKET:
+		return true
+	case JOURNEYCONVERSATIONMODEPERUSERTHREAD:
+		return true
+	case JOURNEYCONVERSATIONMODEUNSPECIFIED:
 		return true
 	default:
 		return false
@@ -7078,6 +7129,9 @@ type ServalResourcesV1GroupReference struct {
 	Id *string `json:"id,omitempty"`
 }
 
+// ServalResourcesV1SkillType defines model for serval.resources.v1.SkillType.
+type ServalResourcesV1SkillType string
+
 // ServalResourcesV1UserReference defines model for serval.resources.v1.UserReference.
 type ServalResourcesV1UserReference struct {
 	Id *string `json:"id,omitempty"`
@@ -8049,7 +8103,7 @@ type SvauthPublicCreateTeamRequest struct {
 	Description nullable.Nullable[string] `json:"description,omitempty"`
 	Name        string                    `json:"name"`
 
-	// Prefix Omit to generate a unique prefix from the name. A supplied prefix is stored unchanged.
+	// Prefix Defaults to a unique prefix generated from the name. A supplied prefix is stored unchanged.
 	Prefix nullable.Nullable[string] `json:"prefix,omitempty"`
 }
 
@@ -8703,7 +8757,9 @@ type SvauthPublicTeam struct {
 	Id             *string                   `json:"id,omitempty"`
 	Name           *string                   `json:"name,omitempty"`
 	OrganizationId *string                   `json:"organizationId,omitempty"`
-	Prefix         *string                   `json:"prefix,omitempty"`
+
+	// Prefix Defaults to a unique prefix generated from the name on creation. A supplied prefix is stored unchanged.
+	Prefix *string `json:"prefix,omitempty"`
 }
 
 // SvauthPublicTeamGroup defines model for svauth.public.TeamGroup.
@@ -9346,7 +9402,7 @@ type SveventPublicapiAlertGroupMember struct {
 
 // SveventPublicapiAlertGroupMembership How an alert joined its group.
 type SveventPublicapiAlertGroupMembership struct {
-	// Confidence Jev's confidence from 0 to 1, when method is jev.
+	// Confidence Model confidence from 0 to 1 for a model-assisted join.
 	Confidence nullable.Nullable[float32] `json:"confidence,omitempty"`
 	GroupId    *string                    `json:"groupId,omitempty"`
 
@@ -9356,11 +9412,11 @@ type SveventPublicapiAlertGroupMembership struct {
 	JoinedAt *GoogleProtobufTimestamp          `json:"joinedAt,omitempty"`
 	Method   *SveventPublicapiAlertGroupMethod `json:"method,omitempty"`
 
-	// Reason Set when method is jev and a reason was recorded.
+	// Reason Set when a model-assisted join recorded a reason.
 	Reason nullable.Nullable[SveventPublicapiAlertGroupMembershipJoinReason] `json:"reason,omitempty"`
 }
 
-// SveventPublicapiAlertGroupMembershipJoinReason What in the alerts' content links a Jev-joined alert to its group.
+// SveventPublicapiAlertGroupMembershipJoinReason What in the alerts' content links a model-grouped alert to its group.
 type SveventPublicapiAlertGroupMembershipJoinReason string
 
 // SveventPublicapiAlertGroupMethod defines model for svevent.publicapi.AlertGroupMethod.
@@ -10553,7 +10609,8 @@ type SvflowPubapimodelsAccessPolicy struct {
 	// Id The ID of the access policy.
 	Id *string `json:"id,omitempty"`
 
-	// MaxAccessMinutes The maximum number of minutes that access can be granted for.
+	// MaxAccessMinutes The maximum number of minutes that access can be granted for. Zero means
+	//  there is no maximum duration.
 	MaxAccessMinutes nullable.Nullable[int32] `json:"maxAccessMinutes,omitempty"`
 
 	// Name The name of the access policy.
@@ -12274,6 +12331,10 @@ type SvflowPubapimodelsResource struct {
 	// Id The ID of the resource.
 	Id *string `json:"id,omitempty"`
 
+	// IsIngested Whether the resource is owned by external ingestion, including resources
+	//  recreated by promotion before their first sync. Absent on older servers.
+	IsIngested nullable.Nullable[bool] `json:"isIngested,omitempty"`
+
 	// Name The name of the resource.
 	Name *string `json:"name,omitempty"`
 
@@ -13877,6 +13938,11 @@ type SvflowPublicapiCreateSkillRequest struct {
 	//  selecting it by its description. Defaults to false.
 	ShouldAlwaysUse nullable.Nullable[bool] `json:"shouldAlwaysUse,omitempty"`
 
+	// SkillType Omitted or unspecified creates a help desk skill. Set to
+	//  SKILL_TYPE_CATALYST to create a Catalyst skill.
+	//  Catalyst skills do not support channel_filter.
+	SkillType *ServalResourcesV1SkillType `json:"skillType,omitempty"`
+
 	// TeamId The ID of the workspace.
 	TeamId string `json:"teamId"`
 }
@@ -15034,6 +15100,10 @@ type SvflowPublicapiListAppResourceRolesRequest struct {
 	// AppInstanceId Filter by app instance ID. At least one of team_id, app_instance_id, or resource_id must be provided.
 	AppInstanceId nullable.Nullable[string] `json:"appInstanceId,omitempty"`
 
+	// IsIngested Filter by external ingestion ownership. Omit to return both. Check the
+	//  response acknowledgement because older servers ignore this filter.
+	IsIngested nullable.Nullable[bool] `json:"isIngested,omitempty"`
+
 	// PageSize Maximum number of results to return. Default is 10000, maximum is 10000.
 	PageSize nullable.Nullable[int32] `json:"pageSize,omitempty"`
 
@@ -15052,6 +15122,10 @@ type SvflowPublicapiListAppResourceRolesResponse struct {
 	// Data The list of roles.
 	Data *[]SvflowPubapimodelsRole `json:"data,omitempty"`
 
+	// IsIngested The applied is_ingested filter, including explicit false. Absent when
+	//  unrequested or when the server does not support ownership filtering.
+	IsIngested nullable.Nullable[bool] `json:"isIngested,omitempty"`
+
 	// NextPageToken Token for retrieving the next page of results. Empty if no more results.
 	NextPageToken nullable.Nullable[string] `json:"nextPageToken,omitempty"`
 }
@@ -15060,6 +15134,11 @@ type SvflowPublicapiListAppResourceRolesResponse struct {
 type SvflowPublicapiListAppResourcesRequest struct {
 	// AppInstanceId Filter by app instance ID. At least one of team_id or app_instance_id must be provided.
 	AppInstanceId nullable.Nullable[string] `json:"appInstanceId,omitempty"`
+
+	// IsIngested Filter by external ingestion ownership. False includes authored and built-in
+	//  app access resources. Omit to return both. Check the response acknowledgement
+	//  because older servers ignore this filter.
+	IsIngested nullable.Nullable[bool] `json:"isIngested,omitempty"`
 
 	// PageSize Maximum number of results to return. Default is 10000, maximum is 10000.
 	PageSize nullable.Nullable[int32] `json:"pageSize,omitempty"`
@@ -15075,6 +15154,10 @@ type SvflowPublicapiListAppResourcesRequest struct {
 type SvflowPublicapiListAppResourcesResponse struct {
 	// Data The list of resources.
 	Data *[]SvflowPubapimodelsResource `json:"data,omitempty"`
+
+	// IsIngested The applied is_ingested filter, including explicit false. Absent when
+	//  unrequested or when the server does not support ownership filtering.
+	IsIngested nullable.Nullable[bool] `json:"isIngested,omitempty"`
 
 	// NextPageToken Token for retrieving the next page of results. Empty if no more results.
 	NextPageToken nullable.Nullable[string] `json:"nextPageToken,omitempty"`
@@ -15492,6 +15575,10 @@ type SvflowPublicapiListSkillsRequest struct {
 
 	// PageToken Token for pagination. Leave empty for the first request.
 	PageToken nullable.Nullable[string] `json:"pageToken,omitempty"`
+
+	// SkillType Omitted or unspecified lists help desk skills. Catalyst skills require
+	//  permission to view Catalyst skills on the workspace.
+	SkillType *SvflowPubapimodelsSkillSkillType `json:"skillType,omitempty"`
 
 	// TeamId The ID of the workspace.
 	TeamId string `json:"teamId"`
@@ -17404,6 +17491,11 @@ type SvhelpModelsIntComparisonFilter struct {
 	Operator *SvhelpModelsComparisonOperator `json:"operator,omitempty"`
 	Value    *int32                          `json:"value,omitempty"`
 }
+
+// SvhelpModelsJourneyConversationMode Where the journey page conversation lives. Journeys created before this
+//
+//	setting existed have UNSPECIFIED and behave as PER_USER_THREAD.
+type SvhelpModelsJourneyConversationMode string
 
 // SvhelpModelsJourneyFilterGroup All predicates within a group are ANDed together.
 //
@@ -19370,6 +19462,12 @@ type SvhelpPubapimodelsThumbsFeedback struct {
 
 // SvhelpPubapimodelsTicket defines model for svhelp.pubapimodels.Ticket.
 type SvhelpPubapimodelsTicket struct {
+	// AnalyticsResolutionBucket Analytics resolution bucket on ticket get, list, and search responses: ai_resolved, ai_assisted, unassisted,
+	//  resolved_outside_serval, canceled, open, or excluded. Analytics omits
+	//  excluded tickets from its totals. Absent when the bucket is unavailable
+	//  or the caller cannot view it. Mutation responses omit this field.
+	AnalyticsResolutionBucket nullable.Nullable[string] `json:"analyticsResolutionBucket,omitempty"`
+
 	// AssignedToGroupId The svauth group ID that owns the ticket (its assignment group),
 	//  independent of the individual assignee. Absent when no group owns the
 	//  ticket.
@@ -21355,10 +21453,17 @@ type SvhelpPublicapiCreateTicketRequest struct {
 	//  person completes the form itself instead of a workflow-argument form.
 	//  Mutually exclusive with workflow_relationship.
 	FormRelationship nullable.Nullable[SvhelpPubapimodelsFormRelationship] `json:"formRelationship,omitempty"`
-	Name             *string                                               `json:"name,omitempty"`
+
+	// JourneyConversationMode Optional, journeys only. Where the journey page conversation lives. Set
+	//  once at creation; defaults to per-user threads.
+	JourneyConversationMode nullable.Nullable[SvhelpModelsJourneyConversationMode] `json:"journeyConversationMode,omitempty"`
+	Name                    *string                                                `json:"name,omitempty"`
 
 	// NameTranslations Per-language translations. Key = BCP 47 language code, value = translated string.
 	NameTranslations *map[string]string `json:"nameTranslations,omitempty"`
+
+	// NotifyTaskAssignee Whether to send the automatic assignment notification to the individual task assignee. Defaults to true. Explicit channel sync messages are sent independently.
+	NotifyTaskAssignee nullable.Nullable[bool] `json:"notifyTaskAssignee,omitempty"`
 
 	// ParentTicketId Optional. The ID of the parent ticket (this is a special relationship type)
 	ParentTicketId nullable.Nullable[string] `json:"parentTicketId,omitempty"`
@@ -39280,18 +39385,20 @@ type SvlogEventsPersonalConversationRenamedEvent struct {
 type SvlogEventsPersonalHelpDeskSettingsChangedEvent struct {
 	// ChannelBehavior A Slack channel member changed how Serval behaves in that channel.
 	//  Carries whether the instructions changed, never their text.
-	ChannelBehavior                       *SvlogEventsPersonalHelpDeskSettingsChangedEventChannelBehavior   `json:"channelBehavior,omitempty"`
-	ComposerStartsConversation            nullable.Nullable[bool]                                           `json:"composerStartsConversation,omitempty"`
-	ConnectionRouting                     *SvlogEventsPersonalHelpDeskSettingsChangedEventConnectionRouting `json:"connectionRouting,omitempty"`
-	Enabled                               *bool                                                             `json:"enabled,omitempty"`
-	Organization                          *SvlogEventsOrganization                                          `json:"organization,omitempty"`
-	SlackEnabled                          nullable.Nullable[bool]                                           `json:"slackEnabled,omitempty"`
-	WhatsappEnabled                       nullable.Nullable[bool]                                           `json:"whatsappEnabled,omitempty"`
-	WhatsappVerificationEnabled           nullable.Nullable[bool]                                           `json:"whatsappVerificationEnabled,omitempty"`
-	WhatsappVerificationFailureTeamId     nullable.Nullable[string]                                         `json:"whatsappVerificationFailureTeamId,omitempty"`
-	WhatsappVerificationMaxVerifyAttempts nullable.Nullable[int32]                                          `json:"whatsappVerificationMaxVerifyAttempts,omitempty"`
-	WhatsappVerificationTriggerWorkflowId nullable.Nullable[string]                                         `json:"whatsappVerificationTriggerWorkflowId,omitempty"`
-	WhatsappVerificationVerifyWorkflowId  nullable.Nullable[string]                                         `json:"whatsappVerificationVerifyWorkflowId,omitempty"`
+	ChannelBehavior                             *SvlogEventsPersonalHelpDeskSettingsChangedEventChannelBehavior   `json:"channelBehavior,omitempty"`
+	ComposerStartsConversation                  nullable.Nullable[bool]                                           `json:"composerStartsConversation,omitempty"`
+	ConnectionRouting                           *SvlogEventsPersonalHelpDeskSettingsChangedEventConnectionRouting `json:"connectionRouting,omitempty"`
+	Enabled                                     *bool                                                             `json:"enabled,omitempty"`
+	Organization                                *SvlogEventsOrganization                                          `json:"organization,omitempty"`
+	SlackEnabled                                nullable.Nullable[bool]                                           `json:"slackEnabled,omitempty"`
+	WhatsappEnabled                             nullable.Nullable[bool]                                           `json:"whatsappEnabled,omitempty"`
+	WhatsappVerificationEnabled                 nullable.Nullable[bool]                                           `json:"whatsappVerificationEnabled,omitempty"`
+	WhatsappVerificationFailureTeamId           nullable.Nullable[string]                                         `json:"whatsappVerificationFailureTeamId,omitempty"`
+	WhatsappVerificationMaxCheckIntervalMinutes nullable.Nullable[int32]                                          `json:"whatsappVerificationMaxCheckIntervalMinutes,omitempty"`
+	WhatsappVerificationMaxVerifyAttempts       nullable.Nullable[int32]                                          `json:"whatsappVerificationMaxVerifyAttempts,omitempty"`
+	WhatsappVerificationTriggerWorkflowId       nullable.Nullable[string]                                         `json:"whatsappVerificationTriggerWorkflowId,omitempty"`
+	WhatsappVerificationTrustMinutes            nullable.Nullable[int32]                                          `json:"whatsappVerificationTrustMinutes,omitempty"`
+	WhatsappVerificationVerifyWorkflowId        nullable.Nullable[string]                                         `json:"whatsappVerificationVerifyWorkflowId,omitempty"`
 }
 
 // SvlogEventsPersonalHelpDeskSettingsChangedEventChannelBehavior A Slack channel member changed how Serval behaves in that channel.
@@ -42804,7 +42911,7 @@ type SvmetaPublicapiReviewDetail struct {
 	// CiRuns Current revision's attempt history, requested with include_ci_runs.
 	CiRuns *SvmetaPublicapiListReviewCIRunsResponse `json:"ciRuns,omitempty"`
 
-	// ConfigDiagnostics Current failed-item reports; absence does not prove complete validation.
+	// ConfigDiagnostics Item findings and rebase preflight failures. PROMOTION_USER_PREFLIGHT_STOPPED means the apply attempt stopped before writing changes. The review can still be pending. An empty report does not prove complete validation.
 	ConfigDiagnostics *ServalConfigurationV1ConfigurationDiagnosticReport `json:"configDiagnostics,omitempty"`
 
 	// Discussion First threads and replies; follow next_page_token and comments_next_page_token for the rest.
@@ -48528,6 +48635,7 @@ type SvrelayPublicv2PublicAPIServiceV2ListAppResourceRolesParams struct {
 	ResourceId    *string `form:"resourceId,omitempty" json:"resourceId,omitempty"`
 	PageSize      *int32  `form:"pageSize,omitempty" json:"pageSize,omitempty"`
 	PageToken     *string `form:"pageToken,omitempty" json:"pageToken,omitempty"`
+	IsIngested    *bool   `form:"isIngested,omitempty" json:"isIngested,omitempty"`
 }
 
 // SvrelayPublicv2PublicAPIServiceV2GetAppResourceRoleParams defines parameters for SvrelayPublicv2PublicAPIServiceV2GetAppResourceRole.
@@ -48574,6 +48682,7 @@ type SvrelayPublicv2PublicAPIServiceV2ListAppResourcesParams struct {
 	AppInstanceId *string `form:"appInstanceId,omitempty" json:"appInstanceId,omitempty"`
 	PageSize      *int32  `form:"pageSize,omitempty" json:"pageSize,omitempty"`
 	PageToken     *string `form:"pageToken,omitempty" json:"pageToken,omitempty"`
+	IsIngested    *bool   `form:"isIngested,omitempty" json:"isIngested,omitempty"`
 }
 
 // SvrelayPublicv2PublicAPIServiceV2UpdateAppResourceJSONBody defines body for SvrelayPublicv2PublicAPIServiceV2UpdateAppResource for application/json ContentType.
@@ -50109,9 +50218,10 @@ type SvrelayPublicv2PublicAPIServiceV2UpdateScheduleJSONBody struct {
 
 // SvrelayPublicv2PublicAPIServiceV2ListSkillsParams defines parameters for SvrelayPublicv2PublicAPIServiceV2ListSkills.
 type SvrelayPublicv2PublicAPIServiceV2ListSkillsParams struct {
-	TeamId    string  `form:"teamId" json:"teamId"`
-	PageSize  *int32  `form:"pageSize,omitempty" json:"pageSize,omitempty"`
-	PageToken *string `form:"pageToken,omitempty" json:"pageToken,omitempty"`
+	TeamId    string                            `form:"teamId" json:"teamId"`
+	PageSize  *int32                            `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+	PageToken *string                           `form:"pageToken,omitempty" json:"pageToken,omitempty"`
+	SkillType *SvflowPubapimodelsSkillSkillType `form:"skillType,omitempty" json:"skillType,omitempty"`
 }
 
 // SvrelayPublicv2PublicAPIServiceV2GetSkillParams defines parameters for SvrelayPublicv2PublicAPIServiceV2GetSkill.
@@ -81269,7 +81379,7 @@ type ClientInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2ListAlertGroupAlerts List Alert Group Alerts
 	//
-	// List the alerts in one alert group, most recently joined first, each with how it joined the group (shared configuration item, grouping tag, Jev or singleton) and Jev's confidence. Paginate with page_token.
+	// List the alerts in one alert group, most recently joined first, each with how it joined the group and the model's confidence for a model-assisted join. Paginate with page_token.
 	//
 	// Corresponds with GET /v2/alert-groups/{group_id}/alerts (the `SvrelayPublicv2PublicAPIServiceV2ListAlertGroupAlerts` operationId).
 	SvrelayPublicv2PublicAPIServiceV2ListAlertGroupAlerts(ctx context.Context, groupId string, params *SvrelayPublicv2PublicAPIServiceV2ListAlertGroupAlertsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -85455,14 +85565,14 @@ type ClientInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2ListSkills List Skills
 	//
-	// List the help desk skills for a workspace.
+	// List skills of one type for a workspace. Defaults to help desk skills; set skill_type to SKILL_TYPE_CATALYST to list Catalyst skills with permission to view them.
 	//
 	// Corresponds with GET /v2/skills (the `SvrelayPublicv2PublicAPIServiceV2ListSkills` operationId).
 	SvrelayPublicv2PublicAPIServiceV2ListSkills(ctx context.Context, params *SvrelayPublicv2PublicAPIServiceV2ListSkillsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SvrelayPublicv2PublicAPIServiceV2CreateSkillWithBody Create Skill
 	//
-	// Create a help desk skill for a workspace. The skill is saved as an unpublished draft unless is_published is true.
+	// Create a help desk or Catalyst skill for a workspace. The skill is saved as an unpublished draft unless is_published is true.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -85471,7 +85581,7 @@ type ClientInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2CreateSkill Create Skill
 	//
-	// Create a help desk skill for a workspace. The skill is saved as an unpublished draft unless is_published is true.
+	// Create a help desk or Catalyst skill for a workspace. The skill is saved as an unpublished draft unless is_published is true.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -85480,7 +85590,7 @@ type ClientInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2DeleteSkill Delete Skill
 	//
-	// Delete a help desk skill.
+	// Delete a help desk or Catalyst skill.
 	//
 	// Corresponds with DELETE /v2/skills/{id} (the `SvrelayPublicv2PublicAPIServiceV2DeleteSkill` operationId).
 	SvrelayPublicv2PublicAPIServiceV2DeleteSkill(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -85494,7 +85604,7 @@ type ClientInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2UpdateSkillWithBody Update Skill
 	//
-	// Update a help desk skill. Empty name, description, and content fields keep their current values. Set is_published to true to publish the skill after saving.
+	// Update a help desk or Catalyst skill. Empty name, description, and content fields keep their current values. Set is_published to true to publish the skill after saving.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -85503,7 +85613,7 @@ type ClientInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2UpdateSkill Update Skill
 	//
-	// Update a help desk skill. Empty name, description, and content fields keep their current values. Set is_published to true to publish the skill after saving.
+	// Update a help desk or Catalyst skill. Empty name, description, and content fields keep their current values. Set is_published to true to publish the skill after saving.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -90027,7 +90137,7 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2ListAlertGroups(ctx context.Co
 
 // SvrelayPublicv2PublicAPIServiceV2ListAlertGroupAlerts List Alert Group Alerts
 //
-// List the alerts in one alert group, most recently joined first, each with how it joined the group (shared configuration item, grouping tag, Jev or singleton) and Jev's confidence. Paginate with page_token.
+// List the alerts in one alert group, most recently joined first, each with how it joined the group and the model's confidence for a model-assisted join. Paginate with page_token.
 //
 // Corresponds with GET /v2/alert-groups/{group_id}/alerts (the `SvrelayPublicv2PublicAPIServiceV2ListAlertGroupAlerts` operationId).
 func (c *Client) SvrelayPublicv2PublicAPIServiceV2ListAlertGroupAlerts(ctx context.Context, groupId string, params *SvrelayPublicv2PublicAPIServiceV2ListAlertGroupAlertsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -99373,7 +99483,7 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2ResolveScopedRefs(ctx context.
 
 // SvrelayPublicv2PublicAPIServiceV2ListSkills List Skills
 //
-// List the help desk skills for a workspace.
+// List skills of one type for a workspace. Defaults to help desk skills; set skill_type to SKILL_TYPE_CATALYST to list Catalyst skills with permission to view them.
 //
 // Corresponds with GET /v2/skills (the `SvrelayPublicv2PublicAPIServiceV2ListSkills` operationId).
 func (c *Client) SvrelayPublicv2PublicAPIServiceV2ListSkills(ctx context.Context, params *SvrelayPublicv2PublicAPIServiceV2ListSkillsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -99390,7 +99500,7 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2ListSkills(ctx context.Context
 
 // SvrelayPublicv2PublicAPIServiceV2CreateSkillWithBody Create Skill
 //
-// Create a help desk skill for a workspace. The skill is saved as an unpublished draft unless is_published is true.
+// Create a help desk or Catalyst skill for a workspace. The skill is saved as an unpublished draft unless is_published is true.
 //
 // Takes any type of body and a specified content type.
 //
@@ -99409,7 +99519,7 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2CreateSkillWithBody(ctx contex
 
 // SvrelayPublicv2PublicAPIServiceV2CreateSkill Create Skill
 //
-// Create a help desk skill for a workspace. The skill is saved as an unpublished draft unless is_published is true.
+// Create a help desk or Catalyst skill for a workspace. The skill is saved as an unpublished draft unless is_published is true.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -99428,7 +99538,7 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2CreateSkill(ctx context.Contex
 
 // SvrelayPublicv2PublicAPIServiceV2DeleteSkill Delete Skill
 //
-// Delete a help desk skill.
+// Delete a help desk or Catalyst skill.
 //
 // Corresponds with DELETE /v2/skills/{id} (the `SvrelayPublicv2PublicAPIServiceV2DeleteSkill` operationId).
 func (c *Client) SvrelayPublicv2PublicAPIServiceV2DeleteSkill(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -99462,7 +99572,7 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2GetSkill(ctx context.Context, 
 
 // SvrelayPublicv2PublicAPIServiceV2UpdateSkillWithBody Update Skill
 //
-// Update a help desk skill. Empty name, description, and content fields keep their current values. Set is_published to true to publish the skill after saving.
+// Update a help desk or Catalyst skill. Empty name, description, and content fields keep their current values. Set is_published to true to publish the skill after saving.
 //
 // Takes any type of body and a specified content type.
 //
@@ -99481,7 +99591,7 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2UpdateSkillWithBody(ctx contex
 
 // SvrelayPublicv2PublicAPIServiceV2UpdateSkill Update Skill
 //
-// Update a help desk skill. Empty name, description, and content fields keep their current values. Set is_published to true to publish the skill after saving.
+// Update a help desk or Catalyst skill. Empty name, description, and content fields keep their current values. Set is_published to true to publish the skill after saving.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -110606,6 +110716,18 @@ func NewSvrelayPublicv2PublicAPIServiceV2ListAppResourceRolesRequest(server stri
 
 		}
 
+		if params.IsIngested != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "isIngested", *params.IsIngested, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if encoded := queryValues.Encode(); encoded != "" {
 			rawQueryFragments = append(rawQueryFragments, encoded)
 		}
@@ -110949,6 +111071,18 @@ func NewSvrelayPublicv2PublicAPIServiceV2ListAppResourcesRequest(server string, 
 		if params.PageToken != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageToken", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.IsIngested != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "isIngested", *params.IsIngested, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -127513,6 +127647,18 @@ func NewSvrelayPublicv2PublicAPIServiceV2ListSkillsRequest(server string, params
 
 		}
 
+		if params.SkillType != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "skillType", *params.SkillType, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if encoded := queryValues.Encode(); encoded != "" {
 			rawQueryFragments = append(rawQueryFragments, encoded)
 		}
@@ -143226,7 +143372,7 @@ type ClientWithResponsesInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2ListAlertGroupAlertsWithResponse List Alert Group Alerts
 	//
-	// List the alerts in one alert group, most recently joined first, each with how it joined the group (shared configuration item, grouping tag, Jev or singleton) and Jev's confidence. Paginate with page_token.
+	// List the alerts in one alert group, most recently joined first, each with how it joined the group and the model's confidence for a model-assisted join. Paginate with page_token.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -147836,7 +147982,7 @@ type ClientWithResponsesInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2ListSkillsWithResponse List Skills
 	//
-	// List the help desk skills for a workspace.
+	// List skills of one type for a workspace. Defaults to help desk skills; set skill_type to SKILL_TYPE_CATALYST to list Catalyst skills with permission to view them.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -147845,7 +147991,7 @@ type ClientWithResponsesInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2CreateSkillWithBodyWithResponse Create Skill
 	//
-	// Create a help desk skill for a workspace. The skill is saved as an unpublished draft unless is_published is true.
+	// Create a help desk or Catalyst skill for a workspace. The skill is saved as an unpublished draft unless is_published is true.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -147854,7 +148000,7 @@ type ClientWithResponsesInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2CreateSkillWithResponse Create Skill
 	//
-	// Create a help desk skill for a workspace. The skill is saved as an unpublished draft unless is_published is true.
+	// Create a help desk or Catalyst skill for a workspace. The skill is saved as an unpublished draft unless is_published is true.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -147863,7 +148009,7 @@ type ClientWithResponsesInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2DeleteSkillWithResponse Delete Skill
 	//
-	// Delete a help desk skill.
+	// Delete a help desk or Catalyst skill.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -147881,7 +148027,7 @@ type ClientWithResponsesInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2UpdateSkillWithBodyWithResponse Update Skill
 	//
-	// Update a help desk skill. Empty name, description, and content fields keep their current values. Set is_published to true to publish the skill after saving.
+	// Update a help desk or Catalyst skill. Empty name, description, and content fields keep their current values. Set is_published to true to publish the skill after saving.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -147890,7 +148036,7 @@ type ClientWithResponsesInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2UpdateSkillWithResponse Update Skill
 	//
-	// Update a help desk skill. Empty name, description, and content fields keep their current values. Set is_published to true to publish the skill after saving.
+	// Update a help desk or Catalyst skill. Empty name, description, and content fields keep their current values. Set is_published to true to publish the skill after saving.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -180670,7 +180816,7 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2ListAlertGroupsWi
 
 // SvrelayPublicv2PublicAPIServiceV2ListAlertGroupAlertsWithResponse List Alert Group Alerts
 //
-// List the alerts in one alert group, most recently joined first, each with how it joined the group (shared configuration item, grouping tag, Jev or singleton) and Jev's confidence. Paginate with page_token.
+// List the alerts in one alert group, most recently joined first, each with how it joined the group and the model's confidence for a model-assisted join. Paginate with page_token.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -188376,7 +188522,7 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2ResolveScopedRefs
 
 // SvrelayPublicv2PublicAPIServiceV2ListSkillsWithResponse List Skills
 //
-// List the help desk skills for a workspace.
+// List skills of one type for a workspace. Defaults to help desk skills; set skill_type to SKILL_TYPE_CATALYST to list Catalyst skills with permission to view them.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -188391,7 +188537,7 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2ListSkillsWithRes
 
 // SvrelayPublicv2PublicAPIServiceV2CreateSkillWithBodyWithResponse Create Skill
 //
-// Create a help desk skill for a workspace. The skill is saved as an unpublished draft unless is_published is true.
+// Create a help desk or Catalyst skill for a workspace. The skill is saved as an unpublished draft unless is_published is true.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -188406,7 +188552,7 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2CreateSkillWithBo
 
 // SvrelayPublicv2PublicAPIServiceV2CreateSkillWithResponse Create Skill
 //
-// Create a help desk skill for a workspace. The skill is saved as an unpublished draft unless is_published is true.
+// Create a help desk or Catalyst skill for a workspace. The skill is saved as an unpublished draft unless is_published is true.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -188421,7 +188567,7 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2CreateSkillWithRe
 
 // SvrelayPublicv2PublicAPIServiceV2DeleteSkillWithResponse Delete Skill
 //
-// Delete a help desk skill.
+// Delete a help desk or Catalyst skill.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -188451,7 +188597,7 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2GetSkillWithRespo
 
 // SvrelayPublicv2PublicAPIServiceV2UpdateSkillWithBodyWithResponse Update Skill
 //
-// Update a help desk skill. Empty name, description, and content fields keep their current values. Set is_published to true to publish the skill after saving.
+// Update a help desk or Catalyst skill. Empty name, description, and content fields keep their current values. Set is_published to true to publish the skill after saving.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -188466,7 +188612,7 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2UpdateSkillWithBo
 
 // SvrelayPublicv2PublicAPIServiceV2UpdateSkillWithResponse Update Skill
 //
-// Update a help desk skill. Empty name, description, and content fields keep their current values. Set is_published to true to publish the skill after saving.
+// Update a help desk or Catalyst skill. Empty name, description, and content fields keep their current values. Set is_published to true to publish the skill after saving.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //

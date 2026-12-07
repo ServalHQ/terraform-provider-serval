@@ -7,5 +7,6 @@ restarting the VPN client. Escalate persistent errors to the help desk.
 EOT
   description  = "Use when someone cannot connect to the company VPN."
   name         = "Troubleshoot a VPN connection"
+  skill_type   = "SKILL_TYPE_HELP_DESK"
   workspace_id = "00000000-0000-4000-8000-000000000001"
 }

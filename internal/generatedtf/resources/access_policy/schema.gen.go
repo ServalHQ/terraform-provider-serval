@@ -28,7 +28,7 @@ func Schema(ctx context.Context) schema.Schema {
 			MarkdownDescription: "The ID of the access policy."},
 		"max_access_minutes": schema.Int64Attribute{Optional: true,
 			Computed:            true,
-			MarkdownDescription: "The maximum number of minutes that access can be granted for.",
+			MarkdownDescription: "The maximum number of minutes that access can be granted for. Zero means\n there is no maximum duration.",
 			Validators:          []validator.Int64{int64validator.Between(-2147483648, 2147483647)},
 			Default:             int64default.StaticInt64(0)},
 		"name": schema.StringAttribute{Required: true,

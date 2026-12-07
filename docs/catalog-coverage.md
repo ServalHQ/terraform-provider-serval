@@ -19,7 +19,7 @@ use Create/Get/Delete and replace when their parent or target changes.
 | `approval_procedure` | Named procedures, ordered steps, unordered approvers and one fallback. Use `ANY` for a single participant and `ALL` for multiple participants; the API canonicalizes single-participant `ALL` to `ANY`. |
 | `workflow` | Writes always publish; reads use published configuration. Named approval references support detach. Package omission remains unmanaged. |
 | `form` | Writes always publish; reads use published configuration. Description can be cleared. Enabled state is computed because creation cannot configure it. |
-| `skill` | Writes always publish; reads use published configuration. Managed writes currently cover help-desk skills. Catalyst writes require the remaining public API change and snapshot refresh. |
+| `skill` | Help-desk and Catalyst skills use the same resource. Writes always publish; reads use published configuration. A configured kind change replaces the skill. Omitted kind defaults to help desk on creation and preserves an existing object's kind. |
 | `custom_service` | Nonempty domain required by the API; workspace changes replace. |
 | `workspace` | Workspace terminology over the existing Team API. Omitted prefix uses server generation. |
 | `group` | Native organization and workspace-owned groups. Set `manager_workspace_id` to create in a workspace; changing it replaces the group. Omitted membership remains unmanaged; explicit empty membership clears it. ID-only reads/imports with workspace keys require ACL-aware group reads in PAPI. |
@@ -63,7 +63,7 @@ lookups and bounded sync waiting remain separate extensions.
 Workflow/form/skill reads select the published view. An existing unpublished
 object returns its ID/scope with null configuration. A missing publication
 envelope is an API compatibility error, never a fallback to draft content.
-Known-ID skill reads support both kinds even while Catalyst writes are pending.
+Known-ID skill reads support both help-desk and Catalyst skills.
 
 ## API prerequisites and release boundaries
 
@@ -79,9 +79,10 @@ deployment has the corresponding implementation. Before release, verify:
   published views, writes publish synchronously, and workflows accept named
   approval references. Deleted objects return not-found while operational
   failures remain errors, including custom-service reads.
-- **Independent grants and Catalyst skills:** additive grants must be deployed.
-  Catalyst create/update/delete still needs its public API change and refreshed
-  generated client/catalog; do not advertise full managed skill coverage yet.
+- **Independent grants and Catalyst skills:** additive grants and typed Catalyst
+  lifecycle operations must be deployed. Catalyst API keys need the appropriate
+  `catalyst-skills:read` and `catalyst-skills:write` permissions; personal workspaces
+  are not available through API keys.
 - **Ownership:** API ownership checks differ by resource and caller. Computed
   `externally_managed`/`is_ingested` fields are not write protection. Use data
   sources for synced objects and manage separate authored objects where possible.

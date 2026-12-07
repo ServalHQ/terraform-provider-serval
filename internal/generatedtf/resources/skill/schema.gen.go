@@ -5,6 +5,7 @@ package skill
 import (
 	"context"
 	"github.com/ServalHQ/terraform-provider-serval/internal/customfield"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -13,6 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -44,8 +46,11 @@ func Schema(ctx context.Context) schema.Schema {
 			Computed:            true,
 			MarkdownDescription: "Whether the help desk agent always uses this skill instead of selecting\n it by its description.",
 			Default:             booldefault.StaticBool(false)},
-		"skill_type": schema.StringAttribute{Computed: true,
-			MarkdownDescription: "Which agent the skill is for."},
+		"skill_type": schema.StringAttribute{Optional: true,
+			Computed:            true,
+			MarkdownDescription: "Which agent the skill is for.",
+			Validators:          []validator.String{stringvalidator.OneOf("SKILL_TYPE_HELP_DESK", "SKILL_TYPE_CATALYST")},
+			PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown(), stringplanmodifier.RequiresReplaceIfConfigured()}},
 		"workspace_id": schema.StringAttribute{Required: true,
 			MarkdownDescription: "The ID of the workspace that the skill belongs to.",
 			PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()}},

@@ -22,6 +22,7 @@ restarting the VPN client. Escalate persistent errors to the help desk.
 EOT
   description  = "Use when someone cannot connect to the company VPN."
   name         = "Troubleshoot a VPN connection"
+  skill_type   = "SKILL_TYPE_HELP_DESK"
   workspace_id = "00000000-0000-4000-8000-000000000001"
 }
 ```
@@ -42,13 +43,13 @@ EOT
  every channel, including channels added later. (see [below for nested schema](#nestedatt--channel_filter))
 - `should_always_use` (Boolean) Whether the help desk agent always uses this skill instead of selecting
  it by its description.
+- `skill_type` (String) Which agent the skill is for.
 
 ### Read-Only
 
 - `id` (String) The ID of the skill.
 - `scoped_id` (String) The copy-invariant scoped ID of the skill (e.g. "skill_..."), stable
  across cross-workspace copies.
-- `skill_type` (String) Which agent the skill is for.
 
 <a id="nestedatt--channel_filter"></a>
 ### Nested Schema for `channel_filter`
