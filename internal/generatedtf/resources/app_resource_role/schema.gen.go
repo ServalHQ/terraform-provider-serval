@@ -20,7 +20,7 @@ import (
 )
 
 func Schema(ctx context.Context) schema.Schema {
-	return schema.Schema{Attributes: map[string]schema.Attribute{
+	return schema.Schema{MarkdownDescription: "Manages Serval app resource role configuration.", Attributes: map[string]schema.Attribute{
 		"access_policy_id": schema.StringAttribute{Optional: true,
 			MarkdownDescription: "The default access policy for the role."},
 		"description": schema.StringAttribute{Optional: true,

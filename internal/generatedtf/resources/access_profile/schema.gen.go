@@ -24,7 +24,7 @@ import (
 )
 
 func Schema(ctx context.Context) schema.Schema {
-	return schema.Schema{Attributes: map[string]schema.Attribute{
+	return schema.Schema{MarkdownDescription: "Manages Serval access profile configuration.", Attributes: map[string]schema.Attribute{
 		"access_bundles": schema.SingleNestedAttribute{Attributes: map[string]schema.Attribute{
 			"access_bundle_ids": schema.SetAttribute{ElementType: types.StringType,
 				CustomType: customfield.NewSetType[types.String](ctx),

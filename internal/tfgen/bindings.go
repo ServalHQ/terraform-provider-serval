@@ -51,6 +51,10 @@ func renderBindings(item entry, metadata Metadata) ([]byte, error) {
 
 func renderOperation(output *strings.Builder, item entry, operation catalog.CompiledOperation, metadata OperationMetadata) error {
 	fmt.Fprintf(output, "\nfunc %s(ctx context.Context, client papi.ClientInterface, model Model, presence map[string]bool) (*http.Response, error) {\n", GoName(operation.Role))
+	if item.pagination != nil {
+		fmt.Fprintln(output, "return ReadPage(ctx, client, model, presence, \"\")\n}")
+		fmt.Fprintln(output, "func ReadPage(ctx context.Context, client papi.ClientInterface, model Model, presence map[string]bool, pageToken string) (*http.Response, error) {")
+	}
 	fmt.Fprintln(output, "if err := ctx.Err(); err != nil { return nil, err }")
 	if len(operation.Inputs) > 0 {
 		fmt.Fprintln(output, "var err error")
@@ -87,7 +91,9 @@ func renderOperation(output *strings.Builder, item entry, operation catalog.Comp
 		if label == "" {
 			label = input.In + ":" + input.Name + strings.Join(input.Path, ".")
 		}
-		if len(input.Constant) > 0 {
+		if item.pagination != nil && input.In == "query" && input.Name == item.pagination.RequestToken {
+			fmt.Fprintf(output, "raw%d, _ := json.Marshal(pageToken)\nincluded%d := pageToken != \"\"\n", index, index)
+		} else if len(input.Constant) > 0 {
 			fmt.Fprintf(output, "raw%d := json.RawMessage(%q)\nincluded%d := true\n", index, string(input.Constant), index)
 		} else {
 			field := GoName(input.Attribute)

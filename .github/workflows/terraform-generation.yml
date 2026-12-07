@@ -42,7 +42,11 @@ jobs:
         run: ./scripts/generate-terraform --check
       - name: Test generation, Framework behavior and conversions
         run: go test -mod=readonly -race ./internal ./internal/tfruntime/... ./internal/tfgen/... ./internal/apijson/... ./internal/directgen/... ./pkg/export/... ./cmd/tfgen/...
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
+        with:
+          terraform_version: '1.13.5'
+          terraform_wrapper: false
       - name: Test Terraform lifecycle against HTTP fixtures
-        run: go test -mod=readonly -race ./internal/acceptance -run '^TestTerraform' -count=1 -timeout=15m
+        run: TF_ACC_TERRAFORM_PATH="$(command -v terraform)" go test -mod=readonly -race ./internal/acceptance -run '^TestTerraform' -count=1 -timeout=15m
       - name: Build provider and tools
         run: go build -mod=readonly ./...

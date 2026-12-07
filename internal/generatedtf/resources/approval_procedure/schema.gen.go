@@ -22,7 +22,7 @@ import (
 )
 
 func Schema(ctx context.Context) schema.Schema {
-	return schema.Schema{Attributes: map[string]schema.Attribute{
+	return schema.Schema{MarkdownDescription: "Manages Serval approval procedure configuration.", Attributes: map[string]schema.Attribute{
 		"description": schema.StringAttribute{Optional: true,
 			Computed:            true,
 			MarkdownDescription: "A description of the approval procedure.",

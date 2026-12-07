@@ -14,12 +14,8 @@ import (
 	"sync"
 	"testing"
 
-	providerimpl "github.com/ServalHQ/terraform-provider-serval/internal"
-	legacyrole "github.com/ServalHQ/terraform-provider-serval/internal/services/app_resource_role"
-	"github.com/hashicorp/terraform-plugin-framework/provider"
-	"github.com/hashicorp/terraform-plugin-framework/providerserver"
+	"github.com/ServalHQ/terraform-provider-serval/internal/acceptance/testfixtures/legacy"
 	frameworkresource "github.com/hashicorp/terraform-plugin-framework/resource"
-	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
@@ -308,13 +304,24 @@ func TestTerraformRolePolicyClearing(t *testing.T) {
 
 func TestTerraformRoleLegacyStateUpgrade(t *testing.T) {
 	terraformExecutable(t)
-	for _, test := range []struct{ name, oldProvisioning, newProvisioning string }{
-		{"builtin", `builtin_workflow = "{}"`, `builtin_workflow = {}`},
-		{"manual", `manual = { assignees = [{assignee_id = "owner-1", assignee_type = "MANUAL_PROVISIONING_ASSIGNEE_TYPE_USER"}] }`, `manual = { named_assignees = { assignees = [{assignee_id = "owner-1", assignee_type = "MANUAL_PROVISIONING_ASSIGNEE_TYPE_USER"}] } }`},
+	for _, test := range []struct{ name, oldProvisioning, newProvisioning, priorProvisioning, apiProvisioning string }{
+		{"builtin", `builtin_workflow = "{}"`, `builtin_workflow = {}`, `{"builtin_workflow":"{}"}`, `{"builtinWorkflow":{}}`},
+		{"manual", `manual = { assignees = [{assignee_id = "owner-1", assignee_type = "MANUAL_PROVISIONING_ASSIGNEE_TYPE_USER"}] }`, `manual = { named_assignees = { assignees = [{assignee_id = "owner-1", assignee_type = "MANUAL_PROVISIONING_ASSIGNEE_TYPE_USER"}] } }`, `{"manual":{"assignees":[{"assignee_id":"owner-1","assignee_type":"MANUAL_PROVISIONING_ASSIGNEE_TYPE_USER"}]}}`, `{"manual":{"assignees":[{"assigneeId":"owner-1","assigneeType":"MANUAL_PROVISIONING_ASSIGNEE_TYPE_USER"}]}}`},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			fixture := newRoleFixture(t)
-			fixture.requireDeletedFilter = false
+			var provisioning map[string]any
+			if err := json.Unmarshal([]byte(test.apiProvisioning), &provisioning); err != nil {
+				t.Fatal(err)
+			}
+			fixture.roles["legacy-role"] = map[string]any{
+				"id": "legacy-role", "resourceId": "resource-1", "name": "Migrated", "description": "",
+				"scopedId": "role_abcdefghijklmnopqrstuv", "accessPolicyId": "role-policy", "externalId": nil,
+				"requestsEnabled": false, "requireFormConfirmation": false, "isIngested": false,
+				"provisioningMethod": provisioning,
+			}
+			fixture.owners["legacy-role"] = []any{}
+			priorState := fmt.Sprintf(`{"id":"legacy-role","resource_id":"resource-1","name":"Migrated","description":"","access_policy_id":"role-policy","requests_enabled":false,"provisioning_method":%s}`, test.priorProvisioning)
 			extra := `
   description = ""
   requests_enabled = false
@@ -326,7 +333,9 @@ func TestTerraformRoleLegacyStateUpgrade(t *testing.T) {
 			resource.Test(t, resource.TestCase{
 				IsUnitTest: true, CheckDestroy: fixture.checkDestroyed,
 				Steps: []resource.TestStep{
-					{Config: oldConfig, ProtoV6ProviderFactories: legacyRoleFactories(), Check: captureRoleID(&originalID)},
+					{Config: oldConfig, ProtoV6ProviderFactories: legacyFactories(func() frameworkresource.Resource {
+						return legacy.NewStateResource("app_resource_role", legacy.AppResourceRoleSchema(context.Background()), priorState)
+					}), Check: captureRoleID(&originalID)},
 					{PreConfig: fixture.upgradeManualResponse, Config: newConfig, ProtoV6ProviderFactories: factories(),
 						ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()}},
 						Check:            checkRoleID(&originalID)},
@@ -334,7 +343,7 @@ func TestTerraformRoleLegacyStateUpgrade(t *testing.T) {
 			})
 			fixture.mu.Lock()
 			defer fixture.mu.Unlock()
-			if fixture.creates != 1 || fixture.updates != 0 || fixture.deletes != 1 {
+			if fixture.creates != 0 || fixture.updates != 0 || fixture.deletes != 1 {
 				t.Fatalf("state migration mutated the remote object: creates=%d updates=%d deletes=%d", fixture.creates, fixture.updates, fixture.deletes)
 			}
 		})
@@ -451,20 +460,6 @@ func roleConfig(baseURL, parent, name, provisioning, extra string) string {
 %s
 }
 `, parent, name, provisioning, extra)
-}
-
-type legacyRoleProvider struct{ provider.Provider }
-
-func (legacyRoleProvider) Resources(context.Context) []func() frameworkresource.Resource {
-	return []func() frameworkresource.Resource{legacyrole.NewResource}
-}
-
-func legacyRoleFactories() map[string]func() (tfprotov6.ProviderServer, error) {
-	return map[string]func() (tfprotov6.ProviderServer, error){
-		"serval": func() (tfprotov6.ProviderServer, error) {
-			return providerserver.NewProtocol6WithError(legacyRoleProvider{Provider: providerimpl.NewProvider("test")()})()
-		},
-	}
 }
 
 func captureRoleID(destination *string) resource.TestCheckFunc {

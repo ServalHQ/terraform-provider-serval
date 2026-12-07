@@ -3,22 +3,21 @@
 page_title: "serval_app_resource Resource - Serval"
 subcategory: ""
 description: |-
-  
+  Manages Serval app resource configuration.
 ---
 
 # serval_app_resource (Resource)
 
-
+Manages Serval app resource configuration.
 
 ## Example Usage
 
 ```terraform
+# Generated from terraform.yaml and the provider schema. DO NOT EDIT.
 resource "serval_app_resource" "example_app_resource" {
-  app_instance_id = "appInstanceId"
-  name = "name"
-  resource_type = "resourceType"
-  description = "description"
-  external_id = "externalId"
+  app_instance_id = "00000000-0000-4000-8000-000000000001"
+  name            = "Engineering project"
+  resource_type   = "project"
 }
 ```
 
@@ -27,18 +26,41 @@ resource "serval_app_resource" "example_app_resource" {
 
 ### Required
 
-- `app_instance_id` (String) The ID of the app instance.
+- `app_instance_id` (String) The ID of the app instance that the resource belongs to.
 - `name` (String) The name of the resource.
 - `resource_type` (String) The type of the resource.
 
 ### Optional
 
 - `description` (String) A description of the resource.
-- `external_id` (String) The external ID of the resource (optional).
+- `external_id` (String) The external ID of the resource.
+- `owners` (Attributes Set) The resource's owners (users/groups with relationship_type=OWNER). (see [below for nested schema](#nestedatt--owners))
+- `scoped_id` (String) The copy-invariant scoped ID of the resource (e.g. "ar_..."), stable
+ across cross-workspace copies. Server-derived from the resource's external
+ identity for ingested resources and the built-in access resource;
+ settable on create and rekeyable via update only for custom resources.
+ Empty for resources created before scoped ids existed, until backfilled.
 
 ### Read-Only
 
 - `id` (String) The ID of the resource.
+
+<a id="nestedatt--owners"></a>
+### Nested Schema for `owners`
+
+Optional:
+
+- `target_id` (String) The ID of the target (user or group).
+- `target_type` (String) The type of the target.
+
+Read-Only:
+
+- `created_at` (String) The timestamp when the relationship was created.
+- `id` (String) The ID of the access relationship.
+- `relationship_type` (String) The type of the relationship.
+- `subject_id` (String) The ID of the subject (app_instance_id | resource_id | entitlement_id |
+ team_id), disambiguated by subject_type.
+- `subject_type` (String) The kind of subject this relationship is on.
 
 ## Import
 
@@ -47,5 +69,6 @@ Import is supported using the following syntax:
 The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
 
 ```shell
-$ terraform import serval_app_resource.example '<id>'
+# Generated from terraform.yaml. DO NOT EDIT.
+terraform import serval_app_resource.example_app_resource '00000000-0000-4000-8000-000000000001'
 ```

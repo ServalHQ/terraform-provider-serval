@@ -14,7 +14,7 @@ import (
 )
 
 func Schema(ctx context.Context) schema.Schema {
-	return schema.Schema{Attributes: map[string]schema.Attribute{
+	return schema.Schema{MarkdownDescription: "Manages Serval group configuration.", Attributes: map[string]schema.Attribute{
 		"configuration_workspace_id": schema.StringAttribute{Computed: true},
 		"created_at": schema.StringAttribute{Computed: true,
 			MarkdownDescription: "A timestamp in RFC 3339 format (e.g., \"2025-01-15T01:30:15Z\")."},

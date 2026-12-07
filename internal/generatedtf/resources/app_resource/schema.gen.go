@@ -13,7 +13,7 @@ import (
 )
 
 func Schema(ctx context.Context) schema.Schema {
-	return schema.Schema{Attributes: map[string]schema.Attribute{
+	return schema.Schema{MarkdownDescription: "Manages Serval app resource configuration.", Attributes: map[string]schema.Attribute{
 		"app_instance_id": schema.StringAttribute{Required: true,
 			MarkdownDescription: "The ID of the app instance that the resource belongs to.",
 			PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()}},

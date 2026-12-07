@@ -3,18 +3,19 @@
 page_title: "serval_workflow_run Data Source - Serval"
 subcategory: ""
 description: |-
-  
+  Reads Serval workflow run data.
 ---
 
 # serval_workflow_run (Data Source)
 
-
+Reads Serval workflow run data.
 
 ## Example Usage
 
 ```terraform
+# Generated from terraform.yaml and the provider schema. DO NOT EDIT.
 data "serval_workflow_run" "example_workflow_run" {
-  id = "id"
+  id = "00000000-0000-4000-8000-000000000001"
 }
 ```
 
@@ -23,7 +24,10 @@ data "serval_workflow_run" "example_workflow_run" {
 
 ### Required
 
-- `id` (String) The ID of the workflow run.
+- `id` (String) The unique ID of the workflow run. Persist this to follow up with
+ GetWorkflowRun / AwaitWorkflowRunResult. This is the orchestration
+ (Temporal) run ID — the same identifier returned by the webhook
+ trigger response and by the worker SDK as `ctx.currentWorkflowRun.id`.
 
 ### Read-Only
 
@@ -34,8 +38,12 @@ data "serval_workflow_run" "example_workflow_run" {
 - `inputs` (String) The inputs provided to the workflow (JSON string).
 - `linked_ticket_id` (String) The ID of the linked ticket, if any.
 - `output` (String) The output of the workflow run (JSON string, available when completed or failed).
+- `parent_workflow_run_id` (String) The run ID of the parent workflow run that spawned this run, if this run
+ is a child (sub-workflow). Empty for top-level runs.
+- `parent_workflow_run_step_number` (Number) The step number in the parent run that spawned this run, if this run is
+ a child.
 - `status` (String) The status of the workflow run.
-Available values: "WORKFLOW_RUN_STATUS_UNSPECIFIED", "WORKFLOW_RUN_STATUS_PENDING", "WORKFLOW_RUN_STATUS_RUNNING", "WORKFLOW_RUN_STATUS_COMPLETED", "WORKFLOW_RUN_STATUS_FAILED", "WORKFLOW_RUN_STATUS_DENIED", "WORKFLOW_RUN_STATUS_CANCELED".
+- `status_updated_at` (String) The timestamp when the workflow run status was last updated.
 - `target_user_id` (String) The ID of the target user for the workflow run (if different from initiator).
-- `team_id` (String) The ID of the team that the workflow belongs to.
 - `workflow_id` (String) The ID of the workflow that was run.
+- `workspace_id` (String) The ID of the workspace that the workflow belongs to.

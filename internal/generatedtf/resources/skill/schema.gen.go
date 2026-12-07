@@ -17,7 +17,7 @@ import (
 )
 
 func Schema(ctx context.Context) schema.Schema {
-	return schema.Schema{Attributes: map[string]schema.Attribute{
+	return schema.Schema{MarkdownDescription: "Manages Serval skill configuration.", Attributes: map[string]schema.Attribute{
 		"channel_filter": schema.SingleNestedAttribute{Attributes: map[string]schema.Attribute{
 			"channels": schema.SetAttribute{ElementType: types.StringType,
 				CustomType: customfield.NewSetType[types.String](ctx),

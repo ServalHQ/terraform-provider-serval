@@ -1,73 +1,47 @@
 # Serval Terraform Provider
 
-The [Serval Terraform provider](https://registry.terraform.io/providers/ServalHQ/serval/latest/docs) provides convenient access to
-the [Serval REST API](https://docs.serval.com) from Terraform.
+Manage Serval configuration with Terraform through the [Serval public API](https://docs.serval.com).
 
-## Requirements
+This branch contains the **unreleased successor provider**. Its catalog, examples
+and schemas differ from the published 0.x provider. For a released installation,
+use the matching [Terraform Registry documentation](https://registry.terraform.io/providers/ServalHQ/serval/latest/docs)
+and pin that version. To try this branch, follow the
+[local provider setup](CONTRIBUTING.md#running-the-provider-locally).
 
-This provider requires Terraform CLI 1.0 or later. You can [install it for your system](https://developer.hashicorp.com/terraform/install)
-on Hashicorp's website.
+The successor supports 13 managed resources, 16 known-ID data sources and nine
+list data sources. See [catalog coverage](docs/catalog-coverage.md) and
+[migration guidance](docs/successor-lifecycle.md) before upgrading an existing
+configuration. State upgrades do not automatically rewrite HCL or move resources
+between Terraform type names.
 
-## Usage
+## Authentication
 
-Add the following to your `main.tf` file:
-
-<!-- x-release-please-start-version -->
+Configure either `SERVAL_BEARER_TOKEN`, or both `SERVAL_CLIENT_ID` and
+`SERVAL_CLIENT_SECRET`. The same settings are available as provider arguments;
+explicit arguments take precedence over environment variables. A bearer token
+takes precedence over client credentials.
 
 ```hcl
-# Declare the provider and version
-terraform {
-  required_providers {
-    serval = {
-      source  = "ServalHQ/serval"
-      version = "~> 0.26.0"
-    }
-  }
-}
-
-# Initialize the provider
-provider "serval" {
-  client_id = "My Client ID" # or set SERVAL_CLIENT_ID env variable
-  client_secret = "My Client Secret" # or set SERVAL_CLIENT_SECRET env variable
-  bearer_token = "My Bearer Token" # or set SERVAL_BEARER_TOKEN env variable
-}
-
-# Configure a resource
-resource "serval_access_policy" "example_access_policy" {
-
-}
+provider "serval" {}
 ```
 
-<!-- x-release-please-end -->
+`base_url` / `SERVAL_BASE_URL` selects a different API deployment. Credentials and
+configuration must belong to that deployment.
 
-Initialize your project by running `terraform init` in the directory.
+## Examples and development
 
-Additional examples can be found in the [./examples](./examples) folder within this repository, and you can
-refer to the full documentation on [the Terraform Registry](https://registry.terraform.io/providers/ServalHQ/serval/latest/docs).
+[Examples](examples) and [reference pages](docs) are generated from the catalog,
+OpenAPI metadata and the built provider schema. Replace sample IDs with IDs from
+your workspace. These examples document configuration; they do not create their
+referenced objects automatically.
 
-Provider contributors can validate the successor's API mappings with the
-[Terraform catalog compiler](docs/catalog.md). Its initial catalog is development
-metadata; it does not change the resources available in the released provider.
+```sh
+./scripts/bootstrap
+./scripts/generate
+./scripts/test
+./scripts/validate-examples
+```
 
-### Provider Options
-
-When you initialize the provider, the following options are supported. It is recommended to use environment variables for sensitive values like access tokens.
-If an environment variable is provided, then the option does not need to be set in the terraform source.
-
-| Property      | Environment variable   | Required | Default value |
-| ------------- | ---------------------- | -------- | ------------- |
-| client_secret | `SERVAL_CLIENT_SECRET` | false    | —             |
-| client_id     | `SERVAL_CLIENT_ID`     | false    | —             |
-| bearer_token  | `SERVAL_BEARER_TOKEN`  | false    | —             |
-
-## Semantic versioning
-
-This package generally follows [SemVer](https://semver.org/spec/v2.0.0.html) conventions, though certain backwards-incompatible changes may be released as minor versions:
-
-1. Changes to library internals which are technically public but not intended or documented for external use. _(Please open a GitHub issue to let us know if you are relying on such internals.)_
-2. Changes that we do not expect to impact the vast majority of users in practice.
-
-We take backwards-compatibility seriously and work hard to ensure you can rely on a smooth upgrade experience.
-
-We are keen for your feedback; please open an [issue](https://www.github.com/ServalHQ/terraform-provider-serval/issues) with questions, bugs, or suggestions.
-
+`./scripts/generate --check` verifies all generated output without changing it.
+See [contributing](CONTRIBUTING.md), [the catalog format](docs/catalog.md), and
+[documentation generation](docs/documentation-generation.md).

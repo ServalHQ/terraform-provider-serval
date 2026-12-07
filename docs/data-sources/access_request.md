@@ -3,18 +3,19 @@
 page_title: "serval_access_request Data Source - Serval"
 subcategory: ""
 description: |-
-  
+  Reads Serval access request data.
 ---
 
 # serval_access_request (Data Source)
 
-
+Reads Serval access request data.
 
 ## Example Usage
 
 ```terraform
+# Generated from terraform.yaml and the provider schema. DO NOT EDIT.
 data "serval_access_request" "example_access_request" {
-  id = "id"
+  id = "00000000-0000-4000-8000-000000000001"
 }
 ```
 
@@ -23,7 +24,7 @@ data "serval_access_request" "example_access_request" {
 
 ### Required
 
-- `id` (String) The ID of the access request.
+- `id` (String) The unique ID of the access request.
 
 ### Read-Only
 
@@ -38,9 +39,7 @@ data "serval_access_request" "example_access_request" {
  linked_ticket_id for that.
 - `requested_role_id` (String) The ID of the requested role.
 - `status` (String) The status of the access request.
-Available values: "ACCESS_REQUEST_STATUS_UNSPECIFIED", "ACCESS_REQUEST_STATUS_PENDING", "ACCESS_REQUEST_STATUS_APPROVED", "ACCESS_REQUEST_STATUS_DENIED", "ACCESS_REQUEST_STATUS_EXPIRED", "ACCESS_REQUEST_STATUS_REVOKED", "ACCESS_REQUEST_STATUS_CANCELED", "ACCESS_REQUEST_STATUS_FAILED".
 - `target_user_id` (String) The ID of the target user for whom access was requested.
-- `team_id` (String) The ID of the team that the access request belongs to.
 - `time_allocations` (Attributes List) Every access request contains one or more time allocations. A time
  allocation represents a discrete grant (or pending grant) of access for a
  specific duration. The first time allocation is created with the initial
@@ -50,6 +49,7 @@ Available values: "ACCESS_REQUEST_STATUS_UNSPECIFIED", "ACCESS_REQUEST_STATUS_PE
  allocation is active and at most one is pending at any given time.
 
  Ordered by creation time ascending. (see [below for nested schema](#nestedatt--time_allocations))
+- `workspace_id` (String) The ID of the workspace that the access request belongs to.
 
 <a id="nestedatt--time_allocations"></a>
 ### Nested Schema for `time_allocations`
@@ -64,7 +64,6 @@ Read-Only:
 - `created_at` (String) The timestamp when the time allocation was created.
 - `id` (String) The unique ID of the time allocation.
 - `invalidation_reason` (String) Why the time allocation was invalidated. Only set when status is INVALIDATED.
-Available values: "ACCESS_REQUEST_TIME_ALLOCATION_INVALIDATION_REASON_UNSPECIFIED", "ACCESS_REQUEST_TIME_ALLOCATION_INVALIDATION_REASON_SUPERSEDED", "ACCESS_REQUEST_TIME_ALLOCATION_INVALIDATION_REASON_CANCELED", "ACCESS_REQUEST_TIME_ALLOCATION_INVALIDATION_REASON_REJECTED", "ACCESS_REQUEST_TIME_ALLOCATION_INVALIDATION_REASON_CONCLUDED".
 - `linked_ticket_id` (String) The ID of the ticket this time allocation was created from, if any. For
  the initial allocation this is the ticket that originated the access
  request. For extensions this may be a different ticket.
@@ -72,4 +71,3 @@ Available values: "ACCESS_REQUEST_TIME_ALLOCATION_INVALIDATION_REASON_UNSPECIFIE
  the original requester for extensions).
 - `requested_minutes` (Number) The number of minutes of access requested in this time allocation.
 - `status` (String) The status of this time allocation.
-Available values: "ACCESS_REQUEST_TIME_ALLOCATION_STATUS_UNSPECIFIED", "ACCESS_REQUEST_TIME_ALLOCATION_STATUS_PENDING", "ACCESS_REQUEST_TIME_ALLOCATION_STATUS_ACTIVE", "ACCESS_REQUEST_TIME_ALLOCATION_STATUS_INVALIDATED".

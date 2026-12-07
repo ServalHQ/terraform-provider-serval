@@ -13,7 +13,7 @@ import (
 )
 
 func Schema(ctx context.Context) schema.Schema {
-	return schema.Schema{Attributes: map[string]schema.Attribute{
+	return schema.Schema{MarkdownDescription: "Reads Serval approval procedure data.", Attributes: map[string]schema.Attribute{
 		"description": schema.StringAttribute{Computed: true,
 			MarkdownDescription: "A description of the approval procedure."},
 		"id": schema.StringAttribute{Required: true,

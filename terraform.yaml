@@ -3,6 +3,12 @@ spec: spec/openapi.yaml
 
 resources:
   app_instance:
+    example:
+      values:
+        name: Engineering GitHub
+        workspace_id: "00000000-0000-4000-8000-000000000001"
+        service: github
+        external_service_instance_id: example-organization
     schema_version: 1
     state_upgrades:
       - from_version: 0
@@ -42,6 +48,11 @@ resources:
             constant: true
 
   app_resource:
+    example:
+      values:
+        name: Engineering project
+        app_instance_id: "00000000-0000-4000-8000-000000000001"
+        resource_type: project
     identity: {attribute: id, import: [id]}
     fields:
       tagIds: {exclude: true}
@@ -88,6 +99,13 @@ resources:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteAppResource
 
   app_resource_role:
+    example:
+      values:
+        name: Project administrator
+        resource_id: "00000000-0000-4000-8000-000000000001"
+        provisioning_method:
+          linked_roles:
+            linked_role_ids: ["00000000-0000-4000-8000-000000000002"]
     schema_version: 1
     state_upgrades:
       - from_version: 0
@@ -169,6 +187,10 @@ resources:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteAppResourceRole
 
   access_policy:
+    example:
+      values:
+        name: Temporary engineering access
+        workspace_id: "00000000-0000-4000-8000-000000000001"
     schema_version: 1
     state_upgrades:
       - from_version: 0
@@ -204,6 +226,15 @@ resources:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteAccessPolicy
 
   approval_procedure:
+    example:
+      values:
+        name: Engineering approval
+        workspace_id: "00000000-0000-4000-8000-000000000001"
+        steps:
+          - rule: APPROVAL_PROCEDURE_STEP_RULE_ANY
+            approvers:
+              - notify: true
+                user: {user_id: "00000000-0000-4000-8000-000000000002"}
     identity: {attribute: id, import: [id]}
     fields:
       description: {mode: optional_computed, default: ""}
@@ -288,6 +319,17 @@ resources:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteApprovalProcedure
 
   workflow:
+    example:
+      values:
+        name: Hello world
+        description: Return a greeting.
+        workspace_id: "00000000-0000-4000-8000-000000000001"
+        content: |
+          import { workflow } from "serval/core";
+
+          export const main = workflow({
+            fn: async () => ({ message: "Hello from Terraform" }),
+          });
     schema_version: 1
     state_upgrades:
       - from_version: 0
@@ -366,6 +408,19 @@ resources:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteWorkflow
 
   form:
+    example:
+      values:
+        name: Request details
+        workspace_id: "00000000-0000-4000-8000-000000000001"
+        content: |
+          import { view, field, Form } from "serval/forms";
+
+          export const main = view({
+            fn: () => {
+              const [details, Details] = field.text("details", { label: "Request details" });
+              return <Form><Details required /></Form>;
+            },
+          });
     identity: {attribute: id, import: [id]}
     fields:
       content: {artifact: {path_pattern: "form_content/{slug}/src/index.ts"}}
@@ -430,6 +485,15 @@ resources:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteForm
 
   skill:
+    example:
+      values:
+        name: Troubleshoot a VPN connection
+        description: Use when someone cannot connect to the company VPN.
+        workspace_id: "00000000-0000-4000-8000-000000000001"
+        content: |
+          Ask which operating system and VPN client the requester uses.
+          Confirm their internet connection works, then guide them through
+          restarting the VPN client. Escalate persistent errors to the help desk.
     identity: {attribute: id, import: [id]}
     fields:
       content: {artifact: {path_pattern: "skill_content/{slug}.md"}}
@@ -474,6 +538,11 @@ resources:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteSkill
 
   custom_service:
+    example:
+      values:
+        name: Internal service
+        domain: internal.example.com
+        workspace_id: "00000000-0000-4000-8000-000000000001"
     schema_version: 1
     state_upgrades:
       - from_version: 0
@@ -515,6 +584,8 @@ resources:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteCustomService
 
   workspace:
+    example:
+      values: {name: Engineering, prefix: ENG}
     identity: {attribute: id, import: [id]}
     fields:
       branchedFromTeamId: {name: branched_from_workspace_id}
@@ -543,6 +614,8 @@ resources:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteTeam
 
   group:
+    example:
+      values: {name: Engineering approvers}
     schema_version: 1
     state_upgrades:
       - from_version: 0
@@ -579,6 +652,15 @@ resources:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteGroup
 
   access_profile:
+    example:
+      values:
+        name: Engineering access
+        workspace_id: "00000000-0000-4000-8000-000000000001"
+        matching_criteria:
+          groups:
+            included_group_ids: ["00000000-0000-4000-8000-000000000002"]
+            excluded_group_ids: []
+            match_type: ACCESS_PROFILE_GROUP_MATCH_TYPE_ANY
     identity: {attribute: id, import: [id]}
     fields:
       teamId: {name: workspace_id, requires_replace: true, reference: {resource_types: [workspace], parent: true}}
@@ -701,6 +783,10 @@ resources:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteAccessProfile
 
   access_profile_grant:
+    example:
+      values:
+        access_profile_id: "00000000-0000-4000-8000-000000000001"
+        app_resource_role_id: "00000000-0000-4000-8000-000000000002"
     identity: {attribute: id, import: [id]}
     fields:
       accessProfileId: {requires_replace: true, reference: {resource_types: [access_profile], parent: true}}
@@ -913,3 +999,158 @@ data_sources:
     read:
       operation_id: svrelay.publicv2.PublicAPIServiceV2.GetWorkflowRun
       response: {status: "200", path: [data]}
+
+  app_instances:
+    lookup: {mode: list}
+    pagination: {request_token: pageToken, request_page_size: pageSize, page_size: 1000, response_token: [nextPageToken], items_attribute: items, item_identity: [id]}
+    fields:
+      teamId: {name: workspace_id, mode: required}
+      nextPageToken: {exclude: true}
+      data:
+        name: items
+        fields:
+          teamId: {name: workspace_id}
+          tagIds: {exclude: true}
+    example:
+      values: {workspace_id: "00000000-0000-4000-8000-000000000001"}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.ListAppInstances
+      response: {status: "200"}
+
+  app_resources:
+    lookup: {mode: list}
+    pagination: {request_token: pageToken, request_page_size: pageSize, page_size: 1000, response_token: [nextPageToken], items_attribute: items, item_identity: [id]}
+    constraints:
+      - {at_least_one_of: [workspace_id, app_instance_id]}
+    fields:
+      teamId: {name: workspace_id, mode: optional}
+      appInstanceId: {mode: optional}
+      nextPageToken: {exclude: true}
+      data:
+        name: items
+        fields:
+          tagIds: {exclude: true}
+    example:
+      values: {app_instance_id: "00000000-0000-4000-8000-000000000001"}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.ListAppResources
+      response: {status: "200"}
+
+  app_resource_roles:
+    lookup: {mode: list}
+    pagination: {request_token: pageToken, request_page_size: pageSize, page_size: 1000, response_token: [nextPageToken], items_attribute: items, item_identity: [id]}
+    constraints:
+      - {at_least_one_of: [workspace_id, app_instance_id, resource_id]}
+    fields:
+      teamId: {name: workspace_id, mode: optional}
+      appInstanceId: {mode: optional}
+      resourceId: {mode: optional}
+      nextPageToken: {exclude: true}
+      data:
+        name: items
+        fields:
+          tagIds: {exclude: true}
+    example:
+      values: {resource_id: "00000000-0000-4000-8000-000000000001"}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.ListAppResourceRoles
+      response: {status: "200"}
+
+  users:
+    lookup: {mode: list}
+    pagination: {request_token: pageToken, request_page_size: pageSize, page_size: 1000, response_token: [nextPageToken], items_attribute: items, item_identity: [id]}
+    fields:
+      includeDeactivated: {mode: optional}
+      emails: {mode: optional}
+      nextPageToken: {exclude: true}
+      data: {name: items}
+    example:
+      values: {emails: ["owner@example.com"]}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.ListUsers
+      response: {status: "200"}
+
+  groups:
+    lookup: {mode: list}
+    pagination: {request_token: pageToken, request_page_size: pageSize, page_size: 1000, response_token: [nextPageToken], items_attribute: items, item_identity: [id]}
+    fields:
+      teamId: {name: workspace_id, mode: optional}
+      userId: {mode: optional}
+      omitMembers: {mode: optional}
+      groupIds: {exclude: true}
+      nextPageToken: {exclude: true}
+      data:
+        name: items
+        fields:
+          managerTeamIds: {name: manager_workspace_ids}
+          configurationTeamId: {name: configuration_workspace_id}
+    example:
+      values: {omit_members: true}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.ListGroups
+      response: {status: "200"}
+
+  workspaces:
+    lookup: {mode: list}
+    pagination: {request_token: pageToken, request_page_size: pageSize, page_size: 1000, response_token: [nextPageToken], items_attribute: items, item_identity: [id]}
+    fields:
+      nextPageToken: {exclude: true}
+      data:
+        name: items
+        fields:
+          branchedFromTeamId: {name: branched_from_workspace_id}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.ListTeams
+      response: {status: "200"}
+
+  access_policies:
+    lookup: {mode: list}
+    pagination: {request_token: pageToken, request_page_size: pageSize, page_size: 1000, response_token: [nextPageToken], items_attribute: items, item_identity: [id]}
+    fields:
+      teamId: {name: workspace_id, mode: required}
+      nextPageToken: {exclude: true}
+      data:
+        name: items
+        fields:
+          teamId: {name: workspace_id}
+    example:
+      values: {workspace_id: "00000000-0000-4000-8000-000000000001"}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.ListAccessPolicies
+      response: {status: "200"}
+
+  custom_services:
+    lookup: {mode: list}
+    pagination: {request_token: pageToken, request_page_size: pageSize, page_size: 1000, response_token: [nextPageToken], items_attribute: items, item_identity: [id]}
+    fields:
+      teamId: {name: workspace_id, mode: required}
+      nextPageToken: {exclude: true}
+      data:
+        name: items
+        fields:
+          teamId: {name: workspace_id}
+    example:
+      values: {workspace_id: "00000000-0000-4000-8000-000000000001"}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.ListCustomServices
+      response: {status: "200"}
+
+  workflows:
+    lookup: {mode: list}
+    pagination: {request_token: pageToken, request_page_size: pageSize, page_size: 1000, response_token: [nextPageToken], items_attribute: items, item_identity: [id]}
+    fields:
+      teamId: {name: workspace_id, mode: required}
+      nextPageToken: {exclude: true}
+      data:
+        name: items
+        fields:
+          teamId: {name: workspace_id}
+          approvalProcedureId: {exclude: true}
+          package: {exclude: true}
+          folderId: {exclude: true}
+          tagIds: {exclude: true}
+    example:
+      values: {workspace_id: "00000000-0000-4000-8000-000000000001"}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.ListWorkflows
+      response: {status: "200"}

@@ -34,6 +34,7 @@ type entry struct {
 	constraints []catalog.Constraint
 	identity    string
 	lookup      string
+	pagination  *catalog.Pagination
 	version     int64
 	upgrades    []catalog.StateUpgrade
 }
@@ -51,7 +52,7 @@ func entries(compiled *catalog.Catalog) []entry {
 		result = append(result, entry{name: resource.Name, attributes: resource.Attributes, operations: resource.Operations, constraints: resource.Constraints, identity: resource.Identity.Attribute, version: resource.SchemaVersion, upgrades: resource.StateUpgrades})
 	}
 	for _, source := range compiled.DataSources {
-		result = append(result, entry{name: source.Name, dataSource: true, attributes: source.Attributes, operations: []catalog.CompiledOperation{source.Read}, lookup: source.Lookup.Attribute})
+		result = append(result, entry{name: source.Name, dataSource: true, attributes: source.Attributes, operations: []catalog.CompiledOperation{source.Read}, constraints: source.Constraints, lookup: source.Lookup.Attribute, pagination: source.Pagination})
 	}
 	slices.SortFunc(result, func(a, b entry) int { return strings.Compare(a.kind()+"/"+a.name, b.kind()+"/"+b.name) })
 	return result
@@ -160,7 +161,7 @@ func renderEntry(item entry, metadata Metadata) (map[string][]byte, error) {
 		return nil, err
 	}
 	files := map[string][]byte{"model.gen.go": model, "schema.gen.go": schema, "bindings.gen.go": bindings}
-	if item.identity != "" || item.lookup != "" {
+	if item.identity != "" || item.lookup != "" || item.pagination != nil {
 		lifecycle, err := renderLifecycle(item)
 		if err != nil {
 			return nil, err

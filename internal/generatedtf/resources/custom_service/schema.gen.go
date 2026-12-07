@@ -12,7 +12,7 @@ import (
 )
 
 func Schema(ctx context.Context) schema.Schema {
-	return schema.Schema{Attributes: map[string]schema.Attribute{
+	return schema.Schema{MarkdownDescription: "Manages Serval custom service configuration.", Attributes: map[string]schema.Attribute{
 		"domain": schema.StringAttribute{Required: true,
 			MarkdownDescription: "The domain for branding/logo lookup (e.g., \"hr.company.com\")."},
 		"id": schema.StringAttribute{Computed: true,

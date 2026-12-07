@@ -36,7 +36,7 @@ func TestIdentityDescriptionFallbackPreservesAPIMetadata(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !strings.Contains(string(schema), fmt.Sprintf("MarkdownDescription: %q", test.expected)) || strings.Count(string(schema), "MarkdownDescription:") != 1 {
+			if strings.Count(string(schema), fmt.Sprintf("MarkdownDescription: %q", test.expected)) != 1 {
 				t.Fatalf("identity description was not preserved: %s", schema)
 			}
 			if attribute.Schema.Description != test.attribute || input.Schema.Description != test.input {

@@ -339,9 +339,10 @@ func TestPinnedCatalogCoversSelectedV1Inventory(t *testing.T) {
 		t.Fatalf("managed resource inventory = %v, want %v", resources, wantResources)
 	}
 	wantDataSources := append(slices.Clone(wantResources), "access_request", "user", "workflow_run")
+	wantDataSources = append(wantDataSources, "app_instances", "app_resources", "app_resource_roles", "users", "groups", "workspaces", "access_policies", "custom_services", "workflows")
 	slices.Sort(wantDataSources)
 	if !slices.Equal(dataSources, wantDataSources) {
-		t.Fatalf("known-ID data source inventory = %v, want %v", dataSources, wantDataSources)
+		t.Fatalf("data source inventory = %v, want %v", dataSources, wantDataSources)
 	}
 }
 

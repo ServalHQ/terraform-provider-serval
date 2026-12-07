@@ -12,7 +12,7 @@ import (
 )
 
 func Schema(ctx context.Context) schema.Schema {
-	return schema.Schema{Attributes: map[string]schema.Attribute{
+	return schema.Schema{MarkdownDescription: "Reads Serval group data.", Attributes: map[string]schema.Attribute{
 		"access": schema.SingleNestedAttribute{Attributes: map[string]schema.Attribute{
 			"manager_team_ids": schema.ListAttribute{ElementType: types.StringType,
 				CustomType: customfield.NewListType[types.String](ctx),

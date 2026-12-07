@@ -12,7 +12,7 @@ import (
 )
 
 func Schema(ctx context.Context) schema.Schema {
-	return schema.Schema{Attributes: map[string]schema.Attribute{
+	return schema.Schema{MarkdownDescription: "Reads Serval app instance data.", Attributes: map[string]schema.Attribute{
 		"a2a_agent_card": schema.SingleNestedAttribute{Attributes: map[string]schema.Attribute{
 			"description":       schema.StringAttribute{Computed: true},
 			"documentation_url": schema.StringAttribute{Computed: true},

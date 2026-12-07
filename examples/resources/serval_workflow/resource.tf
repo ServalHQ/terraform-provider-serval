@@ -1,10 +1,13 @@
+# Generated from terraform.yaml and the provider schema. DO NOT EDIT.
 resource "serval_workflow" "example_workflow" {
-  content = "content"
-  name = "name"
-  team_id = "teamId"
-  description = "description"
-  execution_scope = "WORKFLOW_EXECUTION_SCOPE_UNSPECIFIED"
-  is_published = true
-  require_form_confirmation = true
-  tag_ids = ["string"]
+  content      = <<EOT
+import { workflow } from "serval/core";
+
+export const main = workflow({
+  fn: async () => ({ message: "Hello from Terraform" }),
+});
+EOT
+  description  = "Return a greeting."
+  name         = "Hello world"
+  workspace_id = "00000000-0000-4000-8000-000000000001"
 }

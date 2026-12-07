@@ -26,6 +26,12 @@ failed-read state retention. All 16 known-ID reads have HTTP fixtures, including
 operational records, exact int64 values and both skill kinds. Managed Catalyst
 skill writes still require their API prerequisite.
 
+List cases exercise all nine generated list data sources through real Terraform
+reads. They cover filters, opaque cursors, more than 1,000 results, stable ordering,
+empty and intermediate pages, synced-object outputs and scope validation before
+HTTP calls. Later-page failures, repeated cursors, duplicate identities and
+malformed responses fail the read, followed by a successful recovery read.
+
 Ownership regressions refresh externally changed omitted fields and assert
 both an empty plan and omission from unrelated updates. Explicit nested-field
 validation is exercised before HTTP calls. State-upgrade cases use the actual
@@ -39,6 +45,8 @@ go test -mod=readonly ./internal/acceptance -run '^TestTerraform' -count=1 -time
 The standard `terraform-plugin-testing` harness installs Terraform 1.13.5 by
 default, verifying the release signature. Set `TF_ACC_TERRAFORM_PATH` to an
 existing binary, or `TF_ACC_TERRAFORM_VERSION` to test another supported version.
+CI installs the pinned binary once and supplies its path so individual test cases
+do not repeat the download.
 `go test -short` skips CLI acceptance. The pinned `hc-install` version contains
 the renewed HashiCorp release-signing key.
 

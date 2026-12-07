@@ -10,7 +10,7 @@ import (
 )
 
 func Schema(ctx context.Context) schema.Schema {
-	return schema.Schema{Attributes: map[string]schema.Attribute{
+	return schema.Schema{MarkdownDescription: "Reads Serval user data.", Attributes: map[string]schema.Attribute{
 		"auth_method": schema.StringAttribute{Computed: true,
 			MarkdownDescription: "Specifies the authentication method for a user. If unset, the org default applies.\n Set to MAGIC_LINK to allow the user to bypass SSO (e.g. guest or break-glass accounts)."},
 		"avatar_url": schema.StringAttribute{Computed: true},

@@ -1,0 +1,45 @@
+name: Provider Documentation
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check generated documentation and examples
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@4b73464bb391d4059bd26b0524d20df3927bd417 # v6.3.0
+        with:
+          go-version: '1.26.1'
+          cache-dependency-path: go.sum
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
+        with:
+          terraform_version: '1.13.5'
+          terraform_wrapper: false
+      - name: Check formatting
+        run: |
+          unformatted="$(gofmt -l internal/tfexamples cmd/examplegen)"
+          if [ -n "$unformatted" ]; then
+            echo "$unformatted"
+            exit 1
+          fi
+      - name: Test example generation
+        run: go test -mod=readonly -race ./internal/tfexamples/... ./cmd/examplegen/...
+      - name: Check generated examples and Registry documentation
+        run: ./scripts/generate-docs --check
+      - name: Validate examples with Terraform
+        run: ./scripts/validate-examples

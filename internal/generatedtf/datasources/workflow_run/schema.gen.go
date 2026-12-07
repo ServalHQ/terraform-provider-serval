@@ -10,7 +10,7 @@ import (
 )
 
 func Schema(ctx context.Context) schema.Schema {
-	return schema.Schema{Attributes: map[string]schema.Attribute{
+	return schema.Schema{MarkdownDescription: "Reads Serval workflow run data.", Attributes: map[string]schema.Attribute{
 		"approval_request_id": schema.StringAttribute{Computed: true,
 			MarkdownDescription: "The ID of the approval request associated with this workflow run, if any."},
 		"completed_at": schema.StringAttribute{Computed: true,

@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repository_root="$(cd "$(dirname "$0")/.." && pwd)"
+temporary_directory="$(mktemp -d)"
+trap 'rm -rf "$temporary_directory"' EXIT
+terraform_binary="${TERRAFORM_BIN:-terraform}"
+export GOWORK=off
+export GOTOOLCHAIN=go1.26.1
+export TF_IN_AUTOMATION=1
+export CHECKPOINT_DISABLE=1
+unset TF_DATA_DIR
+cd "$repository_root"
+
+mkdir -p "$temporary_directory/bin"
+go build -mod=readonly -o "$temporary_directory/bin/terraform-provider-serval" .
+cat > "$temporary_directory/terraform.rc" <<EOF
+provider_installation {
+  dev_overrides {
+    "ServalHQ/serval" = "$temporary_directory/bin"
+  }
+  direct {}
+}
+EOF
+export TF_CLI_CONFIG_FILE="$temporary_directory/terraform.rc"
+
+for directory in examples/resources/* examples/data-sources/*; do
+  example_directory="$temporary_directory/$directory"
+  mkdir -p "$example_directory"
+  cp "$directory"/*.tf "$example_directory/"
+  cat > "$example_directory/provider.tf" <<'EOF'
+terraform {
+  required_providers {
+    serval = {
+      source = "ServalHQ/serval"
+    }
+  }
+}
+EOF
+  echo "Validating $directory"
+  "$terraform_binary" -chdir="$example_directory" validate -no-color
+done

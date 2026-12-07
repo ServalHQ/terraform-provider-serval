@@ -10,7 +10,7 @@ import (
 )
 
 func Schema(ctx context.Context) schema.Schema {
-	return schema.Schema{Attributes: map[string]schema.Attribute{
+	return schema.Schema{MarkdownDescription: "Reads Serval workspace data.", Attributes: map[string]schema.Attribute{
 		"branched_from_workspace_id": schema.StringAttribute{Computed: true,
 			MarkdownDescription: "Parent workspace ID for a branch. Unset for other workspaces."},
 		"color": schema.StringAttribute{Computed: true},

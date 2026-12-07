@@ -15,6 +15,7 @@ type DataSourceDefinition[M any] struct {
 	Schema     func(context.Context) schema.Schema
 	Validators func(context.Context) []datasource.ConfigValidator
 	Read       Operation[M]
+	Pagination *Pagination[M]
 }
 
 type dataSource[M any] struct {
@@ -44,7 +45,7 @@ func (d *dataSource[M]) Read(ctx context.Context, request datasource.ReadRequest
 	if response.Diagnostics.HasError() {
 		return
 	}
-	data, _, err := execute(ctx, d.client, d.definition.Read, model, nil)
+	data, err := d.read(ctx, model)
 	if err != nil {
 		operationError(&response.Diagnostics, "read data source", err)
 		return

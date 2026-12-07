@@ -1,14 +1,10 @@
+# Generated from terraform.yaml and the provider schema. DO NOT EDIT.
 resource "serval_app_resource_role" "example_app_resource_role" {
-  name = "name"
+  name = "Project administrator"
   provisioning_method = {
-    builtin_workflow = {
-
+    linked_roles = {
+      linked_role_ids = ["00000000-0000-4000-8000-000000000002"]
     }
   }
-  resource_id = "resourceId"
-  access_policy_id = "accessPolicyId"
-  description = "description"
-  external_data = "externalData"
-  external_id = "externalId"
-  requests_enabled = true
+  resource_id = "00000000-0000-4000-8000-000000000001"
 }

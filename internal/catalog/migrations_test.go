@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ServalHQ/terraform-provider-serval/internal/services/custom_service"
+	"github.com/ServalHQ/terraform-provider-serval/internal/acceptance/testfixtures/legacy"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -185,7 +185,7 @@ func TestFrozenCustomServiceVersionZeroSchema(t *testing.T) {
 	if err := json.Unmarshal(data, &frozen); err != nil {
 		t.Fatal(err)
 	}
-	existing := custom_service.ResourceSchema(context.Background())
+	existing := legacy.CustomServiceSchema(context.Background())
 	if frozen.Version != 0 || frozen.Version != existing.Version || len(frozen.Attributes) != len(existing.Attributes) {
 		t.Fatal("frozen schema does not match the legacy schema")
 	}

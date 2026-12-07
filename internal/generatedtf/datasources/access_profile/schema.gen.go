@@ -14,7 +14,7 @@ import (
 )
 
 func Schema(ctx context.Context) schema.Schema {
-	return schema.Schema{Attributes: map[string]schema.Attribute{
+	return schema.Schema{MarkdownDescription: "Reads Serval access profile data.", Attributes: map[string]schema.Attribute{
 		"access_bundles": schema.SingleNestedAttribute{Attributes: map[string]schema.Attribute{
 			"access_bundle_ids": schema.ListAttribute{ElementType: types.StringType,
 				CustomType: customfield.NewListType[types.String](ctx),

@@ -3,29 +3,25 @@
 page_title: "serval_app_resource_role Resource - Serval"
 subcategory: ""
 description: |-
-  
+  Manages Serval app resource role configuration.
 ---
 
 # serval_app_resource_role (Resource)
 
-
+Manages Serval app resource role configuration.
 
 ## Example Usage
 
 ```terraform
+# Generated from terraform.yaml and the provider schema. DO NOT EDIT.
 resource "serval_app_resource_role" "example_app_resource_role" {
-  name = "name"
+  name = "Project administrator"
   provisioning_method = {
-    builtin_workflow = {
-
+    linked_roles = {
+      linked_role_ids = ["00000000-0000-4000-8000-000000000002"]
     }
   }
-  resource_id = "resourceId"
-  access_policy_id = "accessPolicyId"
-  description = "description"
-  external_data = "externalData"
-  external_id = "externalId"
-  requests_enabled = true
+  resource_id = "00000000-0000-4000-8000-000000000001"
 }
 ```
 
@@ -159,5 +155,6 @@ Import is supported using the following syntax:
 The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
 
 ```shell
-$ terraform import serval_app_resource_role.example '<id>'
+# Generated from terraform.yaml. DO NOT EDIT.
+terraform import serval_app_resource_role.example_app_resource_role '00000000-0000-4000-8000-000000000001'
 ```

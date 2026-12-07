@@ -3,18 +3,19 @@
 page_title: "serval_app_resource_role Data Source - Serval"
 subcategory: ""
 description: |-
-  
+  Reads Serval app resource role data.
 ---
 
 # serval_app_resource_role (Data Source)
 
-
+Reads Serval app resource role data.
 
 ## Example Usage
 
 ```terraform
+# Generated from terraform.yaml and the provider schema. DO NOT EDIT.
 data "serval_app_resource_role" "example_app_resource_role" {
-  id = "id"
+  id = "00000000-0000-4000-8000-000000000001"
 }
 ```
 
