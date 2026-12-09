@@ -46,6 +46,12 @@ func Generate(ctx context.Context, compiled *catalog.Catalog, server tfprotov6.P
 		if source.Lookup.Mode == "id" {
 			lookup = source.Lookup.Attribute
 		}
+		for name := range source.Lookup.Selectors {
+			if _, configured := source.Example.Values[name]; configured {
+				lookup = ""
+				break
+			}
+		}
 		entries = append(entries, entry{name: source.Name, dataSource: true, attributes: source.Attributes, example: source.Example, lookup: lookup})
 	}
 	files := map[string][]byte{}

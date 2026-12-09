@@ -53,7 +53,11 @@ func entries(compiled *catalog.Catalog) []entry {
 		result = append(result, entry{name: resource.Name, attributes: resource.Attributes, operations: resource.Operations, constraints: resource.Constraints, identity: resource.Identity.Attribute, version: resource.SchemaVersion, upgrades: resource.StateUpgrades})
 	}
 	for _, source := range compiled.DataSources {
-		result = append(result, entry{name: source.Name, dataSource: true, attributes: source.Attributes, operations: []catalog.CompiledOperation{source.Read}, constraints: source.Constraints, lookup: source.Lookup.Attribute, selection: source.Lookup, pagination: source.Pagination})
+		operations := []catalog.CompiledOperation{source.Read}
+		if source.Resolve != nil {
+			operations = append(operations, *source.Resolve)
+		}
+		result = append(result, entry{name: source.Name, dataSource: true, attributes: source.Attributes, operations: operations, constraints: source.Constraints, lookup: source.Lookup.Attribute, selection: source.Lookup, pagination: source.Pagination})
 	}
 	slices.SortFunc(result, func(a, b entry) int { return strings.Compare(a.kind()+"/"+a.name, b.kind()+"/"+b.name) })
 	return result

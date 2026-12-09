@@ -32,6 +32,7 @@ type CompiledDataSource struct {
 	Constraints []Constraint        `json:"constraints,omitempty"`
 	Attributes  []CompiledAttribute `json:"attributes"`
 	Read        CompiledOperation   `json:"read"`
+	Resolve     *CompiledOperation  `json:"resolve,omitempty"`
 }
 
 type CompiledAttribute struct {

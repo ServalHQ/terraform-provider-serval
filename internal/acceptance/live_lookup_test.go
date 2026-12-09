@@ -70,12 +70,12 @@ func TestAccLiveExternalIDLookupLinkedRole(t *testing.T) {
 		t.Fatal(err)
 	}
 	for key, want := range map[string]any{"id": sourceID, "appInstanceId": appID, "externalId": externalID, "resourceType": resourceType, "isIngested": true} {
-		if sourceBefore[key] != want {
+		if sourceBefore.Data[key] != want {
 			t.Fatalf("source fixture %s does not match the supplied lookup or ingestion ownership", key)
 		}
 	}
 	for key, want := range map[string]any{"id": memberID, "resourceId": sourceID, "name": memberName, "isIngested": true} {
-		if memberBefore[key] != want {
+		if memberBefore.Data[key] != want {
 			t.Fatalf("role fixture %s does not match the supplied lookup or ingestion ownership", key)
 		}
 	}
@@ -100,28 +100,32 @@ func TestAccLiveExternalIDLookupLinkedRole(t *testing.T) {
  }
 }
 provider "serval" {}
-data "serval_app_resource_lookup" "group" {
+data "serval_app_resource" "group" {
  app_instance_id = %q
  external_id = %q
  resource_type = %q
 }
-data "serval_app_resource_role_lookup" "member" {
- resource_id = data.serval_app_resource_lookup.group.id
+data "serval_app_resource_role" "member" {
+ resource_id = data.serval_app_resource.group.id
  name = %q
 }
+data "serval_app_resource" "group_by_id" { id = %q }
+data "serval_app_resource_role" "member_by_id" { id = %q }
 resource "serval_app_resource_role" "test" {
  resource_id = %q
  name = %q
  access_policy_id = %q
  requests_enabled = true
  provisioning_method = {
-  linked_roles = { linked_role_ids = [data.serval_app_resource_role_lookup.member.id] }
+  linked_roles = { linked_role_ids = [data.serval_app_resource_role.member.id] }
  }
 }
-`, appID, externalID, resourceType, memberName, destinationID, name, policyID)
+`, appID, externalID, resourceType, memberName, sourceID, memberID, destinationID, name, policyID)
 	var managedID string
 	checks := resource.ComposeTestCheckFunc(
 		captureRoleID(&managedID), checkSources,
+		checkDataSourceParity(lookupResourceAddress, "data.serval_app_resource.group_by_id"),
+		checkDataSourceParity(lookupMemberAddress, "data.serval_app_resource_role.member_by_id"),
 		resource.TestCheckResourceAttr(lookupResourceAddress, "id", sourceID),
 		resource.TestCheckResourceAttr(lookupMemberAddress, "id", memberID),
 		resource.TestCheckResourceAttr(roleAddress, "resource_id", destinationID),
@@ -153,7 +157,12 @@ resource "serval_app_resource_role" "test" {
 	})
 }
 
-func liveLookupObject(read func(context.Context) (*http.Response, error)) (map[string]any, error) {
+type liveLookupRead struct {
+	Data   map[string]any `json:"data"`
+	Owners any            `json:"owners"`
+}
+
+func liveLookupObject(read func(context.Context) (*http.Response, error)) (*liveLookupRead, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
 	response, err := read(ctx)
@@ -164,9 +173,7 @@ func liveLookupObject(read func(context.Context) (*http.Response, error)) (map[s
 	if err := apiclient.CheckResponse(response); err != nil {
 		return nil, err
 	}
-	var envelope struct {
-		Data map[string]any `json:"data"`
-	}
+	var envelope liveLookupRead
 	decoder := json.NewDecoder(response.Body)
 	decoder.UseNumber()
 	if err := decoder.Decode(&envelope); err != nil {
@@ -175,5 +182,5 @@ func liveLookupObject(read func(context.Context) (*http.Response, error)) (map[s
 	if envelope.Data == nil {
 		return nil, fmt.Errorf("live object response has no data")
 	}
-	return envelope.Data, nil
+	return &envelope, nil
 }

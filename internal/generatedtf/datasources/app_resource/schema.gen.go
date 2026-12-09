@@ -5,21 +5,32 @@ package app_resource
 import (
 	"context"
 	"github.com/ServalHQ/terraform-provider-serval/internal/customfield"
+	"github.com/hashicorp/terraform-plugin-framework-timeouts/datasource/timeouts"
+	"github.com/hashicorp/terraform-plugin-framework-validators/datasourcevalidator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/path"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 )
 
 func Schema(ctx context.Context) schema.Schema {
-	return schema.Schema{MarkdownDescription: "Reads Serval app resource data.", Attributes: map[string]schema.Attribute{
-		"app_instance_id": schema.StringAttribute{Computed: true,
-			MarkdownDescription: "The ID of the app instance that the resource belongs to."},
+	return schema.Schema{MarkdownDescription: "Reads a Serval object by `id`, or by the complete selector group `app_instance_id` and `external_id`. Do not combine the ID with any selector. Selectors use exact, case-sensitive matching; no match or multiple matches is an error. Both input styles return the canonical Serval ID and the full GET attributes. This data source does not create, adopt, or delete the object. An optional read timeout polls only an empty successful selector lookup; waiting does not trigger integration sync.", Attributes: map[string]schema.Attribute{
+		"app_instance_id": schema.StringAttribute{Optional: true,
+			Computed:            true,
+			MarkdownDescription: "The ID of the app instance that the resource belongs to.",
+			Validators:          []validator.String{stringvalidator.LengthAtLeast(1)}},
 		"description": schema.StringAttribute{Computed: true,
 			MarkdownDescription: "A description of the resource."},
-		"external_id": schema.StringAttribute{Computed: true,
-			MarkdownDescription: "The external ID of the resource."},
-		"id": schema.StringAttribute{Required: true,
-			MarkdownDescription: "The ID of the resource."},
+		"external_id": schema.StringAttribute{Optional: true,
+			Computed:            true,
+			MarkdownDescription: "The external ID of the resource.",
+			Validators:          []validator.String{stringvalidator.LengthAtLeast(1)}},
+		"id": schema.StringAttribute{Optional: true,
+			Computed:            true,
+			MarkdownDescription: "The ID of the resource.",
+			Validators:          []validator.String{stringvalidator.LengthAtLeast(1)}},
 		"is_ingested": schema.BoolAttribute{Computed: true,
 			MarkdownDescription: "Whether the resource is owned by external ingestion, including resources\n recreated by promotion before their first sync. Absent on older servers."},
 		"name": schema.StringAttribute{Computed: true,
@@ -43,11 +54,13 @@ func Schema(ctx context.Context) schema.Schema {
 			CustomType:          customfield.NewListType[customfield.NestedObject[ModelOwnersItem]](ctx),
 			Computed:            true,
 			MarkdownDescription: "The resource's owners (users/groups with relationship_type=OWNER)."},
-		"resource_type": schema.StringAttribute{Computed: true,
-			MarkdownDescription: "The type of the resource."},
+		"resource_type": schema.StringAttribute{Optional: true,
+			Computed:            true,
+			MarkdownDescription: "The type of the resource.",
+			Validators:          []validator.String{stringvalidator.LengthAtLeast(1)}},
 		"scoped_id": schema.StringAttribute{Computed: true,
 			MarkdownDescription: "The copy-invariant scoped ID of the resource (e.g. \"ar_...\"), stable\n across cross-workspace copies. Server-derived from the resource's external\n identity for ingested resources and the built-in access resource;\n settable on create and rekeyable via update only for custom resources.\n Empty for resources created before scoped ids existed, until backfilled."},
-	}}
+	}, Blocks: map[string]schema.Block{"timeouts": timeouts.BlockWithOpts(ctx, timeouts.Opts{ReadDescription: "Optional maximum time to wait for an absent exact match. Omit to read once; a positive duration bounds all pages, retries, polling, and the final GET. Waiting does not trigger integration sync."})}}
 }
 func Attributes(ctx context.Context) map[string]attr.Type {
 	result := make(map[string]attr.Type)
@@ -57,5 +70,11 @@ func Attributes(ctx context.Context) map[string]attr.Type {
 	return result
 }
 func ConfigValidators(ctx context.Context) []datasource.ConfigValidator {
-	return []datasource.ConfigValidator{}
+	return []datasource.ConfigValidator{
+		datasourcevalidator.ExactlyOneOf(path.MatchRoot("id"), path.MatchRoot("app_instance_id")),
+		datasourcevalidator.RequiredTogether(path.MatchRoot("app_instance_id"), path.MatchRoot("external_id")),
+		datasourcevalidator.Conflicting(path.MatchRoot("id"), path.MatchRoot("app_instance_id")),
+		datasourcevalidator.Conflicting(path.MatchRoot("id"), path.MatchRoot("external_id")),
+		datasourcevalidator.Conflicting(path.MatchRoot("id"), path.MatchRoot("resource_type")),
+	}
 }

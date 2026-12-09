@@ -53,11 +53,15 @@ func lookupFixture(t *testing.T, call func(context.Context, string) (*http.Respo
 				return call(ctx, token)
 			},
 		},
-		Lookup: &Lookup[lookupModel]{Selectors: []Selector[lookupModel]{
-			{Attribute: "app", Path: []string{"appInstanceId"}, Value: func(m lookupModel) types.String { return m.App }},
-			{Attribute: "external", Path: []string{"externalId"}, Value: func(m lookupModel) types.String { return m.External }},
-			{Attribute: "kind", Path: []string{"resourceType"}, Value: func(m lookupModel) types.String { return m.Kind }},
-		}, NotFoundMessage: "Wait for upstream synchronization and check the source configuration."},
+		Lookup: &Lookup[lookupModel]{
+			Identity: "id", GetIdentity: func(m lookupModel) types.String { return m.ID },
+			SetIdentity: func(m *lookupModel, id types.String) { m.ID = id },
+			Required:    []string{"app", "external"},
+			Selectors: []Selector[lookupModel]{
+				{Attribute: "app", Path: []string{"appInstanceId"}, Value: func(m lookupModel) types.String { return m.App }},
+				{Attribute: "external", Path: []string{"externalId"}, Value: func(m lookupModel) types.String { return m.External }},
+				{Attribute: "kind", Path: []string{"resourceType"}, Value: func(m lookupModel) types.String { return m.Kind }},
+			}, NotFoundMessage: "Wait for upstream synchronization and check the source configuration."},
 	}}
 }
 

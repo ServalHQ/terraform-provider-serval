@@ -8,11 +8,11 @@ import (
 	"github.com/getkin/kin-openapi/openapi3"
 )
 
-func TestGeneratedLookupUsesSingletonBodyPaginationAndPreservesSelectors(t *testing.T) {
+func TestGeneratedLookupResolvesThenReadsFullObject(t *testing.T) {
 	text := schemaTestType("string")
 	integer := schemaTestType("integer")
 	integer.Schema.Format = "int32"
-	operation := catalog.CompiledOperation{Role: "read", OperationID: "Search", Method: "POST", ReadOnly: true, Path: "/v2/app-resources/search", RequestBodyRequired: true, Inputs: []catalog.CompiledInput{
+	operation := catalog.CompiledOperation{Role: "resolve", OperationID: "Search", Method: "POST", ReadOnly: true, Path: "/v2/app-resources/search", RequestBodyRequired: true, Inputs: []catalog.CompiledInput{
 		{In: "body", Path: []string{"appInstanceIds"}, Attribute: "app_instance_id", Singleton: true, Type: text, Presence: optionalBindingPresence()},
 		{In: "body", Path: []string{"externalIds"}, Attribute: "external_id", Singleton: true, Type: text, Presence: optionalBindingPresence()},
 		{In: "body", Path: []string{"pageToken"}, Constant: json.RawMessage(`""`), Type: text},
@@ -23,10 +23,11 @@ func TestGeneratedLookupUsesSingletonBodyPaginationAndPreservesSelectors(t *test
 		{Attribute: "external_id", Path: []string{"externalId"}, Type: text},
 		{Attribute: "resource_type", Path: []string{"resourceType"}, Type: text},
 	}}}
-	item := entry{name: "fixture", dataSource: true, lookup: "id", selection: catalog.Lookup{Mode: "single", Attribute: "id", Scope: []string{"app_instance_id"}, Selectors: map[string][]string{"app_instance_id": {"appInstanceId"}, "external_id": {"externalId"}, "resource_type": {"resourceType"}}}, attributes: []catalog.CompiledAttribute{
-		{Name: "id", Mode: "computed", Type: text}, {Name: "app_instance_id", Mode: "required", Type: text}, {Name: "external_id", Mode: "required", Type: text}, {Name: "resource_type", Mode: "optional", Type: text},
-	}, operations: []catalog.CompiledOperation{operation}, pagination: &catalog.Pagination{RequestIn: "body", RequestToken: "pageToken", RequestPageSize: "pageSize", PageSize: 1000, ResponseToken: []string{"nextPageToken"}, ItemIdentity: []string{"id"}}}
-	metadata := Metadata{"Search": {OperationID: "Search", Method: "POST", Path: operation.Path, HasBody: true, GoMethod: "SvrelayPublicv2PublicAPIServiceV2SearchAppResourcesWithBody"}}
+	read := catalog.CompiledOperation{Role: "read", OperationID: "Get", Method: "GET", Path: "/v2/app-resources/{id}", Inputs: []catalog.CompiledInput{{In: "path", Name: "id", Attribute: "id", Type: text, Presence: optionalBindingPresence()}}, Response: &catalog.CompiledResponse{Status: "200", Path: []string{"data"}, Type: operation.Response.Type, Fields: operation.Response.Fields}}
+	item := entry{name: "fixture", dataSource: true, lookup: "id", selection: catalog.Lookup{Mode: "id", Attribute: "id", Required: []string{"app_instance_id", "external_id"}, Scope: []string{"app_instance_id"}, Selectors: map[string][]string{"app_instance_id": {"appInstanceId"}, "external_id": {"externalId"}, "resource_type": {"resourceType"}}}, attributes: []catalog.CompiledAttribute{
+		{Name: "id", Mode: "optional_computed", Type: text}, {Name: "app_instance_id", Mode: "optional_computed", Type: text}, {Name: "external_id", Mode: "optional_computed", Type: text}, {Name: "resource_type", Mode: "optional_computed", Type: text},
+	}, operations: []catalog.CompiledOperation{read, operation}, pagination: &catalog.Pagination{RequestIn: "body", RequestToken: "pageToken", RequestPageSize: "pageSize", PageSize: 1000, ResponseToken: []string{"nextPageToken"}, ItemIdentity: []string{"id"}}}
+	metadata := Metadata{"Get": {OperationID: "Get", Method: "GET", Path: read.Path, GoMethod: "SvrelayPublicv2PublicAPIServiceV2GetAppResource", PathParameters: []PathParameter{{Name: "id", GoType: "string"}}}, "Search": {OperationID: "Search", Method: "POST", Path: operation.Path, HasBody: true, GoMethod: "SvrelayPublicv2PublicAPIServiceV2SearchAppResourcesWithBody"}}
 	compileBindingsFixture(t, item, metadata, `package fixture
 import (
  "context"
@@ -46,6 +47,7 @@ func TestLookupWire(t *testing.T) {
  ctx:=context.Background()
  attempts:=0
  server:=httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){
+  if r.Method=="GET" { if r.URL.Path!="/v2/app-resources/canonical-id"{t.Error("wrong canonical GET")};io.WriteString(w,"{\"data\":{\"id\":\"canonical-id\",\"appInstanceId\":\"app /?+=雪\",\"externalId\":\"external /?+=雪\",\"resourceType\":\"group\"}}");return }
   attempts++
   if r.Method!="POST" || r.URL.Path!="/v2/app-resources/search" || r.URL.RawQuery!="" || r.Header.Get("Authorization")!="Bearer synthetic" {t.Error("wrong request method/path/auth")}
   var body struct{App []string `+"`json:\"appInstanceIds\"`"+`; External []string `+"`json:\"externalIds\"`"+`; PageToken *string `+"`json:\"pageToken\"`"+`; PageSize int `+"`json:\"pageSize\"`"+`}
@@ -68,7 +70,7 @@ func TestLookupWire(t *testing.T) {
  source.Read(ctx,datasource.ReadRequest{Config:tfsdk.Config{Schema:state.Schema,Raw:state.Raw}},&result)
  if result.Diagnostics.HasError(){t.Fatal(result.Diagnostics)}
  if diags:=result.State.Get(ctx,&model);diags.HasError(){t.Fatal(diags)}
- if attempts!=3 || model.ID.ValueString()!="canonical-id" || !model.ResourceType.IsNull() || model.AppInstanceID.ValueString()!="app /?+=雪" || model.ExternalID.ValueString()!="external /?+=雪" {t.Fatalf("canonical identity, selectors, retries, or optional omission lost: %+v, attempts=%d",model,attempts)}
+ if attempts!=3 || model.ID.ValueString()!="canonical-id" || model.ResourceType.ValueString()!="group" || model.AppInstanceID.ValueString()!="app /?+=雪" || model.ExternalID.ValueString()!="external /?+=雪" {t.Fatalf("canonical identity, selectors, retries, or optional omission lost: %+v, attempts=%d",model,attempts)}
 }
 `)
 }

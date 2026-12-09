@@ -32,7 +32,7 @@ func renderBindings(item entry, metadata Metadata) ([]byte, error) {
 		if err := renderOperation(&functions, item, operation, operationMetadata); err != nil {
 			return nil, fmt.Errorf("%s: %w", operation.Role, err)
 		}
-		if operation.Response != nil {
+		if operation.Response != nil && operation.Role != "resolve" {
 			if err := renderResponse(&functions, item, operation); err != nil {
 				return nil, fmt.Errorf("%s response: %w", operation.Role, err)
 			}
@@ -56,9 +56,10 @@ func renderBindings(item entry, metadata Metadata) ([]byte, error) {
 
 func renderOperation(output *strings.Builder, item entry, operation catalog.CompiledOperation, metadata OperationMetadata) error {
 	fmt.Fprintf(output, "\nfunc %s(ctx context.Context, client papi.ClientInterface, model Model, presence map[string]bool) (*http.Response, error) {\n", GoName(operation.Role))
-	if item.pagination != nil {
-		fmt.Fprintln(output, "return ReadPage(ctx, client, model, presence, \"\")\n}")
-		fmt.Fprintln(output, "func ReadPage(ctx context.Context, client papi.ClientInterface, model Model, presence map[string]bool, pageToken string) (*http.Response, error) {")
+	paginated := item.pagination != nil && (operation.Role == "resolve" || len(item.selection.Selectors) == 0 && operation.Role == "read")
+	if paginated {
+		fmt.Fprintf(output, "return %sPage(ctx, client, model, presence, \"\")\n}\n", GoName(operation.Role))
+		fmt.Fprintf(output, "func %sPage(ctx context.Context, client papi.ClientInterface, model Model, presence map[string]bool, pageToken string) (*http.Response, error) {\n", GoName(operation.Role))
 	}
 	fmt.Fprintln(output, "if err := ctx.Err(); err != nil { return nil, err }")
 	if operation.ReadOnly {
@@ -99,7 +100,7 @@ func renderOperation(output *strings.Builder, item entry, operation catalog.Comp
 		if label == "" {
 			label = input.In + ":" + input.Name + strings.Join(input.Path, ".")
 		}
-		if isPaginationToken(item.pagination, input) {
+		if paginated && isPaginationToken(item.pagination, input) {
 			fmt.Fprintf(output, "raw%d, _ := json.Marshal(pageToken)\nincluded%d := pageToken != \"\"\n", index, index)
 		} else if len(input.Constant) > 0 {
 			fmt.Fprintf(output, "raw%d := json.RawMessage(%q)\nincluded%d := true\n", index, string(input.Constant), index)
@@ -183,10 +184,6 @@ func renderResponse(output *strings.Builder, item entry, operation catalog.Compi
 	fmt.Fprintf(output, "%s, err := apijson.ObjectView(data, %s, %t)\n", view, stringSlice(responsePath), operation.Response.NullView == "empty")
 	fmt.Fprintln(output, `if err != nil { return Model{}, err }`)
 	for index, field := range operation.Response.Fields {
-		// Lookup selectors are configuration, already checked against the selected item by the runtime.
-		if _, selector := item.selection.Selectors[field.Attribute]; item.selection.Mode == "single" && selector {
-			continue
-		}
 		projection, err := renderResponseProjection(field.Type, attributeFields(item, field.Attribute))
 		if err != nil {
 			return fmt.Errorf("%s: %w", field.Attribute, err)

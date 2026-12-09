@@ -14,17 +14,22 @@ spec: spec.yaml
 data_sources:
   example_lookup:
     lookup:
-      mode: single
+      mode: id
       attribute: id
+      required: [parent_id, external_id]
       scope: [parent_id]
       selectors: {parent_id: [parentId], external_id: [externalId], kind: [kind]}
       wait: true
     pagination: {request_in: body, request_token: pageToken, request_page_size: pageSize, page_size: 100, response_token: [nextPageToken], item_identity: [id]}
     fields:
-      parentId: {mode: required}
-      externalId: {mode: required}
-      kind: {mode: optional}
+      id: {mode: optional_computed}
+      parentId: {mode: optional_computed}
+      externalId: {mode: optional_computed}
+      kind: {mode: optional_computed}
     read:
+      operation_id: GetExample
+      response: {status: "200", path: [data], root_fields: {owners: [owners]}}
+    resolve:
       operation_id: SearchExamples
       read_only: true
       inputs:
@@ -36,6 +41,28 @@ data_sources:
 const lookupSpec = `openapi: 3.1.0
 info: {title: Lookup fixture, version: "1"}
 paths:
+  /examples/{id}:
+    get:
+      operationId: GetExample
+      parameters:
+        - {in: path, name: id, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  owners: {type: array, items: {type: string}}
+                  data:
+                    type: object
+                    properties:
+                      id: {type: string}
+                      parentId: {type: string}
+                      externalId: {type: [string, 'null']}
+                      kind: {type: string}
+                      count: {type: integer}
   /examples/search:
     post:
       operationId: SearchExamples
@@ -89,16 +116,16 @@ func compileLookup(t *testing.T, mutate func(*DataSource, *openapi3.T)) (*Catalo
 	return Compile(context.Background(), definition, spec)
 }
 
-func TestCompileSingleLookupProjectsItemAndScalarInputs(t *testing.T) {
+func TestCompileSelectorLookupProjectsItemAndScalarInputs(t *testing.T) {
 	compiled, err := compileLookup(t, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	source := compiled.DataSources[0]
-	if !source.Read.ReadOnly || !source.Read.Response.Items || source.Read.Response.Type.Kind != "object" || source.Lookup.Mode != "single" {
+	if source.Read.Method != "GET" || !source.Resolve.ReadOnly || !source.Resolve.Response.Items || source.Resolve.Response.Type.Kind != "object" || source.Lookup.Mode != "id" {
 		t.Fatalf("incorrect read: %+v", source.Read)
 	}
-	if len(source.Attributes) != 5 {
+	if len(source.Attributes) != 6 {
 		t.Fatalf("unexpected attributes: %+v", source.Attributes)
 	}
 	for _, attr := range source.Attributes {
@@ -109,19 +136,19 @@ func TestCompileSingleLookupProjectsItemAndScalarInputs(t *testing.T) {
 			t.Fatalf("envelope exposed: %+v", attr)
 		}
 	}
-	for _, input := range source.Read.Inputs {
+	for _, input := range source.Resolve.Inputs {
 		if input.Singleton && input.Type.Kind != "string" {
 			t.Fatalf("singleton wasn't projected: %+v", input)
 		}
 	}
 }
 
-func TestCompileSingleLookupRejectsInvalidMetadata(t *testing.T) {
+func TestCompileSelectorLookupRejectsInvalidMetadata(t *testing.T) {
 	tests := []struct {
 		name, want string
 		mutate     func(*DataSource, *openapi3.T)
 	}{
-		{"unmarked POST", "cannot use HTTP POST", func(s *DataSource, _ *openapi3.T) { s.Read.ReadOnly = false }},
+		{"unmarked POST", "cannot use HTTP POST", func(s *DataSource, _ *openapi3.T) { s.Resolve.ReadOnly = false }},
 		{"write verb", "read_only is only valid", func(s *DataSource, spec *openapi3.T) {
 			p := spec.Paths.Value("/examples/search")
 			p.Put, p.Post = p.Post, nil
@@ -133,16 +160,16 @@ func TestCompileSingleLookupRejectsInvalidMetadata(t *testing.T) {
 			s.Pagination.ItemIdentity = []string{"count"}
 		}},
 		{"selectors absent", "require exact-match", func(s *DataSource, _ *openapi3.T) { s.Lookup.Selectors = nil }},
-		{"selector unknown", "required or optional string", func(s *DataSource, _ *openapi3.T) { s.Lookup.Selectors["unknown"] = []string{"kind"} }},
-		{"selector computed", "required or optional string", func(s *DataSource, _ *openapi3.T) { s.Lookup.Selectors["id"] = []string{"id"} }},
+		{"selector unknown", "optional_computed string", func(s *DataSource, _ *openapi3.T) { s.Lookup.Selectors["unknown"] = []string{"kind"} }},
+		{"selector computed", "optional_computed string", func(s *DataSource, _ *openapi3.T) { s.Lookup.Selectors["id"] = []string{"id"} }},
 		{"selector missing path", "explicit item string path", func(s *DataSource, _ *openapi3.T) { s.Lookup.Selectors["kind"] = nil }},
 		{"selector wrong type", "must have string type", func(s *DataSource, _ *openapi3.T) { s.Lookup.Selectors["kind"] = []string{"count"} }},
 		{"selector duplicate path", "duplicates", func(s *DataSource, _ *openapi3.T) { s.Lookup.Selectors["kind"] = []string{"parentId"} }},
-		{"scope absent", "required scope", func(s *DataSource, _ *openapi3.T) { s.Lookup.Scope = nil }},
+		{"scope absent", "scope selectors", func(s *DataSource, _ *openapi3.T) { s.Lookup.Scope = nil }},
 		{"scope optional", "required selector", func(s *DataSource, _ *openapi3.T) { s.Lookup.Scope = []string{"kind"} }},
 		{"scope unbound", "must bind", func(s *DataSource, _ *openapi3.T) {
 			s.Lookup.Scope = []string{"kind"}
-			s.Attributes["kind"] = Attribute{Mode: "required"}
+			s.Lookup.Required = append(s.Lookup.Required, "kind")
 		}},
 		{"scope duplicate", "duplicate scope", func(s *DataSource, _ *openapi3.T) { s.Lookup.Scope = []string{"parent_id", "parent_id"} }},
 		{"missing selector", "must be an exact-match", func(s *DataSource, _ *openapi3.T) { delete(s.Lookup.Selectors, "kind") }},
@@ -154,11 +181,11 @@ func TestCompileSingleLookupRejectsInvalidMetadata(t *testing.T) {
 		{"page bound", "maximum", func(s *DataSource, _ *openapi3.T) { s.Pagination.PageSize = 101 }},
 		{"response token wrong type", "response cursor must be a string", func(s *DataSource, _ *openapi3.T) { s.Pagination.ResponseToken = []string{"data"} }},
 		{"items attribute", "instead of an items attribute", func(s *DataSource, _ *openapi3.T) { s.Pagination.ItemsAttribute = "items" }},
-		{"not an item response", "item response", func(s *DataSource, _ *openapi3.T) { s.Read.Response.Items = false }},
-		{"item path scalar", "array of objects", func(s *DataSource, _ *openapi3.T) { s.Read.Response.Path = []string{"nextPageToken"} }},
-		{"item null view", "cannot use null_view", func(s *DataSource, _ *openapi3.T) { s.Read.Response.NullView = "empty" }},
+		{"not an item response", "item response", func(s *DataSource, _ *openapi3.T) { s.Resolve.Response.Items = false }},
+		{"item path scalar", "array of objects", func(s *DataSource, _ *openapi3.T) { s.Resolve.Response.Path = []string{"nextPageToken"} }},
+		{"item null view", "cannot use null_view", func(s *DataSource, _ *openapi3.T) { s.Resolve.Response.NullView = "empty" }},
 		{"item root fields", "cannot use null_view", func(s *DataSource, _ *openapi3.T) {
-			s.Read.Response.RootFields = map[string][]string{"id": {"nextPageToken"}}
+			s.Resolve.Response.RootFields = map[string][]string{"id": {"nextPageToken"}}
 		}},
 		{"singleton read-only array", "cannot write a read-only API field", func(s *DataSource, spec *openapi3.T) {
 			spec.Paths.Value("/examples/search").Post.RequestBody.Value.Content.Get("application/json").Schema.Value.Properties["parentIds"].Value.ReadOnly = true
@@ -170,13 +197,21 @@ func TestCompileSingleLookupRejectsInvalidMetadata(t *testing.T) {
 			zero := uint64(0)
 			spec.Paths.Value("/examples/search").Post.RequestBody.Value.Content.Get("application/json").Schema.Value.Properties["parentIds"].Value.MaxItems = &zero
 		}},
-		{"singleton scalar", "singleton requires", func(s *DataSource, _ *openapi3.T) { s.Read.Inputs[0].Path = []string{"pageToken"} }},
+		{"singleton scalar", "singleton requires", func(s *DataSource, _ *openapi3.T) { s.Resolve.Inputs[0].Path = []string{"pageToken"} }},
 		{"singleton constant", "singleton requires", func(s *DataSource, _ *openapi3.T) {
-			s.Read.Inputs[0].Attribute = ""
-			s.Read.Inputs[0].Constant = literal(t, []string{"id"})
+			s.Resolve.Inputs[0].Attribute = ""
+			s.Resolve.Inputs[0].Constant = literal(t, []string{"id"})
 		}},
-		{"singleton mismatch", "incompatible", func(s *DataSource, _ *openapi3.T) { s.Read.Inputs[0].Singleton = false }},
-		{"wait wrong mode", "require single lookup mode", func(s *DataSource, _ *openapi3.T) { s.Lookup.Mode = "list" }},
+		{"singleton mismatch", "incompatible", func(s *DataSource, _ *openapi3.T) { s.Resolve.Inputs[0].Singleton = false }},
+		{"old single mode", "mode must be", func(s *DataSource, _ *openapi3.T) { s.Lookup.Mode = "single" }},
+		{"required absent", "required selector group", func(s *DataSource, _ *openapi3.T) { s.Lookup.Required = nil }},
+		{"required unknown", "required must name", func(s *DataSource, _ *openapi3.T) { s.Lookup.Required = []string{"unknown"} }},
+		{"required duplicate", "duplicate required", func(s *DataSource, _ *openapi3.T) { s.Lookup.Required = []string{"parent_id", "parent_id"} }},
+		{"selector missing GET output", "final GET response", func(s *DataSource, spec *openapi3.T) {
+			delete(spec.Paths.Value("/examples/{id}").Get.Responses.Value("200").Value.Content.Get("application/json").Schema.Value.Properties["data"].Value.Properties, "kind")
+		}},
+		{"no resolver", "requires a resolve operation", func(s *DataSource, _ *openapi3.T) { s.Resolve = nil }},
+		{"wait wrong mode", "requires id lookup mode", func(s *DataSource, _ *openapi3.T) { s.Lookup.Mode = "list" }},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

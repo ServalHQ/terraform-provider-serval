@@ -36,10 +36,19 @@ empty and intermediate pages, synced-object outputs and scope validation before
 HTTP calls. Later-page failures, repeated cursors, duplicate identities and
 malformed responses fail the read, followed by a successful recovery read.
 
-External-ID lookup cases use Terraform's built-in `terraform_data` resource to
-supply an initially unknown external ID. The HTTP fixture returns an empty
-successful resource search, then a synced resource, then an empty role list,
-then its Member role. The provider polls only the missing lookup and creates a
+External-ID lookup cases exercise both input routes of `serval_app_resource`
+and `serval_app_resource_role`: a canonical Serval ID, or a complete scoped
+selector. Both return the full GET attributes, including owners; ID-only reads
+skip search. Tests compare all state attributes and switch the same blocks
+between input routes to ensure current configuration chooses the route rather
+than prior computed IDs or selectors. Partial and conflicting inputs fail before
+HTTP calls. A final GET that no longer matches the configured selectors blocks
+managed-role creation.
+
+Terraform's built-in `terraform_data` resource supplies an initially unknown
+external ID. The HTTP fixture returns an empty successful resource search, then
+a synced resource, then an empty role list, then its Member role. The provider
+polls only the missing lookup, reads the resolved objects in full, and creates a
 separate linked role after both resolve. Native plan checks prove that unknown
 inputs defer reads until apply, known inputs read during plan, the second plan
 is empty, and a repeat apply keeps the managed role's ID. Destroy deletes only
@@ -102,14 +111,14 @@ uses only the explicitly supplied test credentials. A successful live run is
 separate evidence from the local HTTP fixtures; neither mode substitutes for
 the other.
 
-
 `TestAccLiveExternalIDLookupLinkedRole` uses the same native Terraform harness
 against an explicitly supplied dev-cloud deployment. Prepare a source app
 resource and role marked as ingested test fixtures, plus a separate destination
-resource and access policy. The test only reads the source objects, creates a
-separate linked role, verifies refresh and a no-change second plan, repeats apply,
-and destroys its managed role. It compares source snapshots before and after to
-verify that both remain unchanged. This validates PAPI behavior with fixture
+resource and access policy. The test compares all attributes from ID and selector
+reads of the same source objects, creates a separate linked role, verifies refresh
+and a no-change second plan, repeats apply, and destroys its managed role. It
+compares source snapshots, including owners, before and after to verify that both
+remain unchanged. This validates PAPI behavior with fixture
 data; it is not a live Okta sync test. Delayed availability is covered by the local
 HTTP fixture cases described above.
 

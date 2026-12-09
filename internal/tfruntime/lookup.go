@@ -20,9 +20,59 @@ type Selector[M any] struct {
 }
 
 type Lookup[M any] struct {
+	Identity        string
+	GetIdentity     func(M) types.String
+	SetIdentity     func(*M, types.String)
+	Required        []string
 	Selectors       []Selector[M]
 	GetTimeout      func(context.Context, M) (time.Duration, diag.Diagnostics)
 	NotFoundMessage string
+}
+
+func (d *dataSource[M]) resolveLookupIdentity(ctx context.Context, model M, wait bool) (M, string, error) {
+	lookup := d.definition.Lookup
+	if lookup == nil || lookup.Identity == "" || lookup.GetIdentity == nil || lookup.SetIdentity == nil || len(lookup.Required) == 0 {
+		return model, "", errors.New("alternate lookup identity is not configured")
+	}
+	id := lookup.GetIdentity(model)
+	if id.IsUnknown() {
+		return model, "", fmt.Errorf("lookup input %s must be known before reading", lookup.Identity)
+	}
+	if !id.IsNull() && id.ValueString() == "" {
+		return model, "", fmt.Errorf("lookup input %s must not be empty", lookup.Identity)
+	}
+	configured := make(map[string]bool, len(lookup.Selectors))
+	for _, selector := range lookup.Selectors {
+		if selector.Value == nil || selector.Attribute == "" || len(selector.Path) == 0 {
+			return model, "", errors.New("lookup selector is not configured")
+		}
+		value := selector.Value(model)
+		if value.IsNull() {
+			continue
+		}
+		if !id.IsNull() {
+			return model, "", fmt.Errorf("configure either %s or lookup selectors, not both", lookup.Identity)
+		}
+		configured[selector.Attribute] = true
+	}
+	if !id.IsNull() {
+		return model, id.ValueString(), nil
+	}
+	for _, name := range lookup.Required {
+		if !configured[name] {
+			return model, "", fmt.Errorf("configure %s or the complete lookup selector group; %s is required for selector lookup", lookup.Identity, name)
+		}
+	}
+	selected, err := d.readLookup(ctx, model, wait)
+	if err != nil {
+		return model, "", err
+	}
+	resolved, err := identity(selected, d.definition.Pagination.IdentityPath)
+	if err != nil {
+		return model, "", err
+	}
+	lookup.SetIdentity(&model, types.StringValue(resolved))
+	return model, resolved, nil
 }
 
 func (d *dataSource[M]) readLookup(ctx context.Context, model M, wait bool) (json.RawMessage, error) {

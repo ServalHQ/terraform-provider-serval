@@ -3,15 +3,27 @@
 package app_resource_role
 
 import (
+	"context"
 	"github.com/ServalHQ/terraform-provider-serval/internal/tfruntime"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/types"
+	"time"
 )
 
 func NewDataSource(client *tfruntime.ClientHolder) datasource.DataSource {
 	return tfruntime.NewDataSource(client, tfruntime.DataSourceDefinition[Model]{
 		Name: "app_resource_role", Schema: Schema, Validators: ConfigValidators,
-		Read: tfruntime.Operation[Model]{Call: Read, Decode: DecodeRead, Fields: []tfruntime.Field{
-			{Name: "id", Mode: "required", Omitted: "error", Null: "reject", HasDefault: false},
+		Pagination: &tfruntime.Pagination[Model]{Call: ResolvePage, ItemsPath: []string{"data"}, NextTokenPath: []string{"nextPageToken"}, IdentityPath: []string{"id"}},
+		Lookup: &tfruntime.Lookup[Model]{Identity: "id", GetIdentity: func(model Model) types.String { return model.ID }, SetIdentity: func(model *Model, id types.String) { model.ID = id }, Required: []string{"resource_id", "name"}, NotFoundMessage: "No matching role exists on the app resource. Verify the exact role name and integration sync or configuration that supplies the role. This lookup does not create a missing role.", Selectors: []tfruntime.Selector[Model]{{Attribute: "name", Path: []string{"name"}, Value: func(model Model) types.String { return model.Name }}, {Attribute: "resource_id", Path: []string{"resourceId"}, Value: func(model Model) types.String { return model.ResourceID }}},
+			GetTimeout: func(ctx context.Context, model Model) (time.Duration, diag.Diagnostics) {
+				return model.Timeouts.Read(ctx, 0)
+			},
+		},
+		Read: tfruntime.Operation[Model]{Call: Read, Decode: DecodeRead, IdentityPath: []string{"data", "id"}, Fields: []tfruntime.Field{
+			{Name: "id", Mode: "optional_computed", Omitted: "error", Null: "reject", HasDefault: false},
+			{Name: "name", Mode: "optional_computed", Omitted: "omit", Null: "reject"},
+			{Name: "resource_id", Mode: "optional_computed", Omitted: "omit", Null: "reject"},
 		}},
 	})
 }

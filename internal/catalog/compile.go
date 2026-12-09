@@ -73,7 +73,7 @@ func Compile(ctx context.Context, definition *Definition, spec *openapi3.T) (*Ca
 			}
 			op := c.operation(path+".operations."+role.name, role.name, *role.operation, resource.Attributes)
 			if op.Response != nil && op.Response.Items {
-				c.error(path+".operations."+role.name+".response.items", "item responses require a single lookup data source")
+				c.error(path+".operations."+role.name+".response.items", "item responses require a selector resolver")
 			}
 			compiled.Operations = append(compiled.Operations, op)
 		}
@@ -95,25 +95,29 @@ func Compile(ctx context.Context, definition *Definition, spec *openapi3.T) (*Ca
 			c.error(path, "invalid data-source name")
 		}
 		c.validateAttributes(path, source.Attributes, true)
-		if source.Lookup.Mode != "id" && source.Lookup.Mode != "list" && source.Lookup.Mode != "single" {
-			c.error(path+".lookup.mode", "lookup mode must be id, list, or single")
+		if source.Lookup.Mode != "id" && source.Lookup.Mode != "list" {
+			c.error(path+".lookup.mode", "lookup mode must be id or list")
 		}
 		lookup, exists := source.Attributes[source.Lookup.Attribute]
-		if source.Lookup.Mode == "id" && (!exists || lookup.Mode != "required") {
+		if source.Lookup.Mode == "id" && source.Resolve == nil && (!exists || lookup.Mode != "required") {
 			c.error(path+".lookup.attribute", "known-ID lookup must name a required attribute")
 		}
 		for attribute, config := range source.Attributes {
-			if config.Mode != "computed" && config.Mode != "required" && !((source.Lookup.Mode == "list" || source.Lookup.Mode == "single") && config.Mode == "optional") {
+			if config.Mode != "computed" && config.Mode != "required" && !(source.Lookup.Mode == "list" && config.Mode == "optional") && !(source.Resolve != nil && config.Mode == "optional_computed") {
 				c.error(path+".fields."+attribute, "known-ID data sources support only required inputs and computed outputs")
 			}
 		}
-		operation := c.operation(path+".read", "read", source.Read, source.Attributes)
+		var conditionalInputs []string
+		if source.Resolve != nil {
+			conditionalInputs = []string{source.Lookup.Attribute}
+		}
+		operation := c.operation(path+".read", "read", source.Read, source.Attributes, conditionalInputs...)
 		found := false
 		for _, input := range operation.Inputs {
 			if input.Attribute == source.Lookup.Attribute && input.Required {
 				found = true
 			}
-			if source.Lookup.Mode == "id" && input.Attribute != "" && source.Attributes[input.Attribute].Mode != "required" {
+			if source.Lookup.Mode == "id" && source.Resolve == nil && input.Attribute != "" && source.Attributes[input.Attribute].Mode != "required" {
 				c.error(path+".read.inputs", "known-ID reads may only use required inputs or constants")
 			}
 		}
@@ -121,7 +125,13 @@ func Compile(ctx context.Context, definition *Definition, spec *openapi3.T) (*Ca
 			c.error(path+".lookup.attribute", "lookup attribute must supply a required read parameter")
 		}
 		compiled := CompiledDataSource{Name: name, Lookup: source.Lookup, Read: operation, Pagination: source.Pagination, Constraints: source.Constraints}
-		compiled.Attributes = c.attributes(path, source.Attributes, []CompiledOperation{operation}, true)
+		operations := []CompiledOperation{operation}
+		if source.Resolve != nil {
+			resolve := c.operation(path+".resolve", "resolve", *source.Resolve, source.Attributes, source.Lookup.Required...)
+			compiled.Resolve = &resolve
+			operations = append(operations, resolve)
+		}
+		compiled.Attributes = c.attributes(path, source.Attributes, operations, true)
 		compiled.Example = c.compileExample(path, source.Example, compiled.Attributes)
 		c.validateConstraints(path, Resource{Attributes: source.Attributes, Constraints: source.Constraints})
 		c.validatePagination(path, source, compiled)
@@ -186,7 +196,7 @@ func (c *compiler) validateAttributes(path string, attributes map[string]Attribu
 	}
 }
 
-func (c *compiler) operation(path, role string, definition Operation, attributes map[string]Attribute) CompiledOperation {
+func (c *compiler) operation(path, role string, definition Operation, attributes map[string]Attribute, conditionalInputs ...string) CompiledOperation {
 	result := CompiledOperation{ReadOnly: definition.ReadOnly, Role: role, OperationID: definition.OperationID, Inputs: []CompiledInput{}}
 	matches := c.operations[definition.OperationID]
 	if len(matches) != 1 {
@@ -195,11 +205,11 @@ func (c *compiler) operation(path, role string, definition Operation, attributes
 	}
 	operation := matches[0]
 	result.Method, result.Path = operation.method, operation.path
-	allowed := map[string][]string{"create": {"POST"}, "read": {"GET"}, "update": {"PUT", "PATCH", "POST"}, "delete": {"DELETE"}}
-	if definition.ReadOnly && (role != "read" || operation.method != "POST") {
+	allowed := map[string][]string{"create": {"POST"}, "read": {"GET"}, "resolve": {"GET"}, "update": {"PUT", "PATCH", "POST"}, "delete": {"DELETE"}}
+	if definition.ReadOnly && (role != "read" && role != "resolve" || operation.method != "POST") {
 		c.error(path+".read_only", "read_only is only valid on POST read operations")
 	}
-	if !slices.Contains(allowed[role], operation.method) && !(role == "read" && operation.method == "POST" && definition.ReadOnly) {
+	if !slices.Contains(allowed[role], operation.method) && !((role == "read" || role == "resolve") && operation.method == "POST" && definition.ReadOnly) {
 		c.error(path+".operation_id", "%s operation cannot use HTTP %s", role, operation.method)
 	}
 	params, err := parameters(operation)
@@ -316,7 +326,7 @@ func (c *compiler) operation(path, role string, definition Operation, attributes
 			if role == "create" && attribute.Mode == "computed" {
 				c.error(location+".attribute", "create cannot consume a computed attribute")
 			}
-			if compiled.Required && (attribute.Mode == "optional" || attribute.Mode == "optional_computed") && attribute.Default.Kind == 0 {
+			if compiled.Required && (attribute.Mode == "optional" || attribute.Mode == "optional_computed") && attribute.Default.Kind == 0 && !slices.Contains(conditionalInputs, input.Attribute) {
 				c.error(location+".attribute", "required API input needs a required attribute or a validated default")
 			}
 			if input.In == "body" && attribute.Mode == "computed" {

@@ -3,15 +3,28 @@
 package app_resource
 
 import (
+	"context"
 	"github.com/ServalHQ/terraform-provider-serval/internal/tfruntime"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/types"
+	"time"
 )
 
 func NewDataSource(client *tfruntime.ClientHolder) datasource.DataSource {
 	return tfruntime.NewDataSource(client, tfruntime.DataSourceDefinition[Model]{
 		Name: "app_resource", Schema: Schema, Validators: ConfigValidators,
-		Read: tfruntime.Operation[Model]{Call: Read, Decode: DecodeRead, Fields: []tfruntime.Field{
-			{Name: "id", Mode: "required", Omitted: "error", Null: "reject", HasDefault: false},
+		Pagination: &tfruntime.Pagination[Model]{Call: ResolvePage, ItemsPath: []string{"data"}, NextTokenPath: []string{"nextPageToken"}, IdentityPath: []string{"id"}},
+		Lookup: &tfruntime.Lookup[Model]{Identity: "id", GetIdentity: func(model Model) types.String { return model.ID }, SetIdentity: func(model *Model, id types.String) { model.ID = id }, Required: []string{"app_instance_id", "external_id"}, NotFoundMessage: "No matching app resource exists. Verify the app instance and external ID, and ensure the integration has synced the object. This lookup does not start a sync or create resources.", Selectors: []tfruntime.Selector[Model]{{Attribute: "app_instance_id", Path: []string{"appInstanceId"}, Value: func(model Model) types.String { return model.AppInstanceID }}, {Attribute: "external_id", Path: []string{"externalId"}, Value: func(model Model) types.String { return model.ExternalID }}, {Attribute: "resource_type", Path: []string{"resourceType"}, Value: func(model Model) types.String { return model.ResourceType }}},
+			GetTimeout: func(ctx context.Context, model Model) (time.Duration, diag.Diagnostics) {
+				return model.Timeouts.Read(ctx, 0)
+			},
+		},
+		Read: tfruntime.Operation[Model]{Call: Read, Decode: DecodeRead, IdentityPath: []string{"data", "id"}, Fields: []tfruntime.Field{
+			{Name: "id", Mode: "optional_computed", Omitted: "error", Null: "reject", HasDefault: false},
+			{Name: "app_instance_id", Mode: "optional_computed", Omitted: "omit", Null: "reject"},
+			{Name: "external_id", Mode: "optional_computed", Omitted: "omit", Null: "reject"},
+			{Name: "resource_type", Mode: "optional_computed", Omitted: "omit", Null: "reject"},
 		}},
 	})
 }

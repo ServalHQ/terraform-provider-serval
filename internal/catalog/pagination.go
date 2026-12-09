@@ -4,9 +4,12 @@ import "github.com/getkin/kin-openapi/openapi3"
 
 func (c *compiler) validatePagination(path string, source DataSource, compiled CompiledDataSource) {
 	p := source.Pagination
-	if source.Lookup.Mode != "list" && source.Lookup.Mode != "single" {
+	if compiled.Resolve != nil {
+		compiled.Read = *compiled.Resolve
+	}
+	if source.Lookup.Mode != "list" && source.Resolve == nil {
 		if p != nil {
-			c.error(path+".pagination", "pagination requires list or single lookup mode")
+			c.error(path+".pagination", "pagination requires a list or selector resolver")
 		}
 		return
 	}
@@ -14,7 +17,7 @@ func (c *compiler) validatePagination(path string, source DataSource, compiled C
 		c.error(path+".lookup.attribute", "list lookups do not have a single lookup identity")
 	}
 	if p == nil {
-		c.error(path+".pagination", "list lookups require explicit cursor pagination")
+		c.error(path+".pagination", "list lookups and selector resolvers require explicit cursor pagination")
 		return
 	}
 	if p.PageSize <= 0 || p.RequestToken == "" || p.RequestPageSize == "" || p.RequestToken == p.RequestPageSize {
@@ -42,8 +45,8 @@ func (c *compiler) validatePagination(path string, source DataSource, compiled C
 	if response == nil {
 		return
 	}
-	if source.Lookup.Mode == "single" {
-		c.validateSinglePagination(path, source, compiled)
+	if source.Resolve != nil {
+		c.validateResolverPagination(path, source, compiled)
 		return
 	}
 	if len(response.Path) != 0 || response.NullView != "" {
@@ -92,10 +95,10 @@ func (c *compiler) validatePagination(path string, source DataSource, compiled C
 	}
 }
 
-func (c *compiler) validateSinglePagination(path string, source DataSource, compiled CompiledDataSource) {
+func (c *compiler) validateResolverPagination(path string, source DataSource, compiled CompiledDataSource) {
 	p := source.Pagination
 	if p.ItemsAttribute != "" {
-		c.error(path+".pagination.items_attribute", "single lookups use read.response.path instead of an items attribute")
+		c.error(path+".pagination.items_attribute", "selector resolvers use resolve.response.path instead of an items attribute")
 	}
 	response := compiled.Read.Response
 	if !response.Items {

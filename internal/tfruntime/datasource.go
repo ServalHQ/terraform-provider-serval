@@ -3,6 +3,7 @@ package tfruntime
 import (
 	"context"
 	"encoding/json"
+	"errors"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
@@ -68,7 +69,18 @@ func (d *dataSource[M]) Read(ctx context.Context, request datasource.ReadRequest
 	var data json.RawMessage
 	var err error
 	if d.definition.Lookup != nil {
-		data, err = d.readLookup(ctx, model, wait)
+		var expectedID string
+		model, expectedID, err = d.resolveLookupIdentity(ctx, model, wait)
+		if err == nil {
+			data, _, err = execute(ctx, d.client, d.definition.Read, model, nil)
+		}
+		if err == nil {
+			var actualID string
+			actualID, err = identity(data, d.definition.Read.IdentityPath)
+			if err == nil && actualID != expectedID {
+				err = errors.New("GET response identity does not match the requested lookup identity")
+			}
+		}
 	} else {
 		data, err = d.read(ctx, model)
 	}

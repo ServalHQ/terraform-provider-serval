@@ -3,9 +3,11 @@
 package app_resource
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/ServalHQ/terraform-provider-serval/internal/apiclient"
 	"github.com/ServalHQ/terraform-provider-serval/internal/apiclient/papi"
 	"github.com/ServalHQ/terraform-provider-serval/internal/apijson"
 	"net/http"
@@ -131,4 +133,69 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 		return Model{}, fmt.Errorf("owners: %w", err)
 	}
 	return result, nil
+}
+
+func Resolve(ctx context.Context, client papi.ClientInterface, model Model, presence map[string]bool) (*http.Response, error) {
+	return ResolvePage(ctx, client, model, presence, "")
+}
+func ResolvePage(ctx context.Context, client papi.ClientInterface, model Model, presence map[string]bool, pageToken string) (*http.Response, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	ctx = apiclient.WithReadOnly(ctx)
+	var err error
+	body := json.RawMessage("{}")
+	present0 := !model.AppInstanceID.IsNull()
+	if override, exists := presence["app_instance_id"]; exists {
+		present0 = override
+	}
+	raw0, included0, err := apijson.EncodeInput(ctx, model.AppInstanceID, present0, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{})
+	if err != nil {
+		return nil, fmt.Errorf("app_instance_id: %w", err)
+	}
+	if included0 {
+		raw0, err = json.Marshal([]json.RawMessage{raw0})
+		if err != nil {
+			return nil, fmt.Errorf("app_instance_id: %w", err)
+		}
+		body, err = apijson.SetPath(body, []string{"appInstanceIds"}, raw0)
+		if err != nil {
+			return nil, fmt.Errorf("%s", "app_instance_id: cannot encode API input")
+		}
+	}
+	present1 := !model.ExternalID.IsNull()
+	if override, exists := presence["external_id"]; exists {
+		present1 = override
+	}
+	raw1, included1, err := apijson.EncodeInput(ctx, model.ExternalID, present1, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{})
+	if err != nil {
+		return nil, fmt.Errorf("external_id: %w", err)
+	}
+	if included1 {
+		raw1, err = json.Marshal([]json.RawMessage{raw1})
+		if err != nil {
+			return nil, fmt.Errorf("external_id: %w", err)
+		}
+		body, err = apijson.SetPath(body, []string{"externalIds"}, raw1)
+		if err != nil {
+			return nil, fmt.Errorf("%s", "external_id: cannot encode API input")
+		}
+	}
+	raw2, _ := json.Marshal(pageToken)
+	included2 := pageToken != ""
+	if included2 {
+		body, err = apijson.SetPath(body, []string{"pageToken"}, raw2)
+		if err != nil {
+			return nil, fmt.Errorf("%s", "body:pageToken: cannot encode API input")
+		}
+	}
+	raw3 := json.RawMessage("1000")
+	included3 := true
+	if included3 {
+		body, err = apijson.SetPath(body, []string{"pageSize"}, raw3)
+		if err != nil {
+			return nil, fmt.Errorf("%s", "body:pageSize: cannot encode API input")
+		}
+	}
+	return client.SvrelayPublicv2PublicAPIServiceV2SearchAppResourcesWithBody(ctx, "application/json", bytes.NewReader(body))
 }

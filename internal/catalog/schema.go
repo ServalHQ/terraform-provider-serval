@@ -41,6 +41,7 @@ type DataSource struct {
 	Constraints []Constraint         `yaml:"constraints,omitempty"`
 	Attributes  map[string]Attribute `yaml:"fields,omitempty"`
 	Read        Operation            `yaml:"read"`
+	Resolve     *Operation           `yaml:"resolve,omitempty"`
 }
 
 type Pagination struct {
@@ -62,6 +63,7 @@ type Lookup struct {
 	Mode            string              `yaml:"mode" json:"mode"`
 	Attribute       string              `yaml:"attribute" json:"attribute"`
 	Selectors       map[string][]string `yaml:"selectors,omitempty" json:"selectors,omitempty"`
+	Required        []string            `yaml:"required,omitempty" json:"required,omitempty"`
 	Scope           []string            `yaml:"scope,omitempty" json:"scope,omitempty"`
 	Wait            bool                `yaml:"wait,omitempty" json:"wait,omitempty"`
 	NotFoundMessage string              `yaml:"not_found_message,omitempty" json:"not_found_message,omitempty"`

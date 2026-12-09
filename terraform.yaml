@@ -823,17 +823,10 @@ data_sources:
       response: {status: "200", path: [data]}
 
   app_resource:
-    lookup: {mode: id, attribute: id}
-    fields:
-      tagIds: {exclude: true}
-    read:
-      operation_id: svrelay.publicv2.PublicAPIServiceV2.GetAppResource
-      response: {status: "200", path: [data], root_fields: {owners: [owners]}}
-
-  app_resource_lookup:
     lookup:
-      mode: single
+      mode: id
       attribute: id
+      required: [app_instance_id, external_id]
       scope: [app_instance_id]
       selectors:
         app_instance_id: [appInstanceId]
@@ -843,26 +836,31 @@ data_sources:
       not_found_message: No matching app resource exists. Verify the app instance and external ID, and ensure the integration has synced the object. This lookup does not start a sync or create resources.
     pagination: {request_in: body, request_token: pageToken, request_page_size: pageSize, page_size: 1000, response_token: [nextPageToken], item_identity: [id]}
     fields:
-      appInstanceId: {mode: required}
-      externalId: {mode: required}
-      resourceType: {mode: optional}
+      id: {mode: optional_computed}
+      appInstanceId: {mode: optional_computed}
+      externalId: {mode: optional_computed}
+      resourceType: {mode: optional_computed}
       teamId: {exclude: true}
       resourceIds: {exclude: true}
       tagIds: {exclude: true}
     example:
       values: {app_instance_id: "00000000-0000-4000-8000-000000000001", external_id: "external-group-id"}
-    read:
+    resolve:
       operation_id: svrelay.publicv2.PublicAPIServiceV2.SearchAppResources
       read_only: true
       inputs:
         - {in: body, path: [appInstanceIds], attribute: app_instance_id, singleton: true}
         - {in: body, path: [externalIds], attribute: external_id, singleton: true}
       response: {status: "200", path: [data], items: true}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.GetAppResource
+      response: {status: "200", path: [data], root_fields: {owners: [owners]}}
 
-  app_resource_role_lookup:
+  app_resource_role:
     lookup:
-      mode: single
+      mode: id
       attribute: id
+      required: [resource_id, name]
       scope: [resource_id]
       selectors:
         resource_id: [resourceId]
@@ -871,28 +869,9 @@ data_sources:
       not_found_message: No matching role exists on the app resource. Verify the exact role name and integration sync or configuration that supplies the role. This lookup does not create a missing role.
     pagination: {request_token: pageToken, request_page_size: pageSize, page_size: 1000, response_token: [nextPageToken], item_identity: [id]}
     fields:
-      resourceId: {mode: required}
-      name: {mode: required}
-      tagIds: {exclude: true}
-      provisioningMethod:
-        fields:
-          linkedRoles:
-            fields:
-              linkedRoleIds: {collection: set}
-              linkedServalGroups:
-                fields:
-                  ids: {collection: set}
-    example:
-      values: {resource_id: "00000000-0000-4000-8000-000000000001", name: "Member"}
-    read:
-      operation_id: svrelay.publicv2.PublicAPIServiceV2.ListAppResourceRoles
-      inputs:
-        - {in: query, name: resourceId, attribute: resource_id}
-      response: {status: "200", path: [data], items: true}
-
-  app_resource_role:
-    lookup: {mode: id, attribute: id}
-    fields:
+      id: {mode: optional_computed}
+      resourceId: {mode: optional_computed}
+      name: {mode: optional_computed}
       tagIds: {exclude: true}
       owners: {collection: set}
       provisioningMethod:
@@ -903,6 +882,13 @@ data_sources:
               linkedServalGroups:
                 fields:
                   ids: {collection: set}
+    example:
+      values: {resource_id: "00000000-0000-4000-8000-000000000001", name: "Member"}
+    resolve:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.ListAppResourceRoles
+      inputs:
+        - {in: query, name: resourceId, attribute: resource_id}
+      response: {status: "200", path: [data], items: true}
     read:
       operation_id: svrelay.publicv2.PublicAPIServiceV2.GetAppResourceRole
       inputs:

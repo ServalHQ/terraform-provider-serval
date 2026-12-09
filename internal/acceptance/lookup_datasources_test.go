@@ -21,8 +21,8 @@ import (
 )
 
 const (
-	lookupResourceAddress = "data.serval_app_resource_lookup.group"
-	lookupMemberAddress   = "data.serval_app_resource_role_lookup.member"
+	lookupResourceAddress = "data.serval_app_resource.group"
+	lookupMemberAddress   = "data.serval_app_resource_role.member"
 	lookupAppID           = "okta-app-fixture"
 	lookupExternalID      = "external-group-42 /?+=雪"
 	lookupResourceID      = "synced-group-42"
@@ -148,6 +148,125 @@ func TestTerraformExternalIDLookupRefreshFailureBlocksUpdate(t *testing.T) {
 	f.assertMutations(t, 1, 0, 1)
 }
 
+func TestTerraformExternalIDLookupFullReadParity(t *testing.T) {
+	terraformExecutable(t)
+	f := newLookupFixture(t)
+	config := f.config(false, false, false, "AWS administrator") + fmt.Sprintf(`
+data "serval_app_resource" "group_by_id" { id = %q }
+data "serval_app_resource_role" "member_by_id" { id = %q }
+`, lookupResourceID, lookupMemberID)
+	resource.Test(t, resource.TestCase{
+		IsUnitTest: true, ProtoV6ProviderFactories: factories(), CheckDestroy: f.checkDestroyed,
+		Steps: []resource.TestStep{{Config: config, ConfigPlanChecks: emptyPlans(), Check: resource.ComposeTestCheckFunc(
+			lookupStateChecks(),
+			checkDataSourceParity(lookupResourceAddress, "data.serval_app_resource.group_by_id"),
+			checkDataSourceParity(lookupMemberAddress, "data.serval_app_resource_role.member_by_id"),
+		)}},
+	})
+	f.assertMutations(t, 1, 0, 1)
+}
+
+func TestTerraformExternalIDLookupChangedFinalReadBlocksCreate(t *testing.T) {
+	terraformExecutable(t)
+	for _, tc := range []struct {
+		name      string
+		configure func(*lookupFixture)
+	}{
+		{"resource_external_id_changed", func(f *lookupFixture) {
+			f.resourceDetails = map[string]any{"externalId": "changed-after-search"}
+		}},
+		{"role_name_changed", func(f *lookupFixture) {
+			f.memberDetails = map[string]any{"name": "Changed after list"}
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newLookupFixture(t)
+			tc.configure(f)
+			resource.Test(t, resource.TestCase{
+				IsUnitTest: true, ProtoV6ProviderFactories: factories(), CheckDestroy: f.checkDestroyed,
+				Steps: []resource.TestStep{{Config: f.config(false, false, false, "AWS administrator"),
+					ExpectError: regexp.MustCompile(`(?i)(input changed|did not preserve|selector|lookup)`)}},
+			})
+			f.assertMutations(t, 0, 0, 0)
+		})
+	}
+}
+
+// A prior state's computed id and selectors must never choose the next read route.
+func TestTerraformExternalIDLookupRouteChanges(t *testing.T) {
+	terraformExecutable(t)
+	f := newLookupFixture(t)
+	selectorConfig := f.config(false, false, false, "AWS administrator")
+	idConfig := f.managedRoleConfig("AWS administrator") + fmt.Sprintf(`
+data "serval_app_resource" "group" { id = %q }
+data "serval_app_resource_role" "member" { id = %q }
+`, lookupResourceID, lookupMemberID)
+	var managedID string
+	resource.Test(t, resource.TestCase{
+		IsUnitTest: true, ProtoV6ProviderFactories: factories(), CheckDestroy: f.checkDestroyed,
+		Steps: []resource.TestStep{
+			{Config: selectorConfig, ConfigPlanChecks: emptyPlans(), Check: captureRoleID(&managedID)},
+			{PreConfig: f.resetReadCounts, Config: idConfig,
+				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
+					lookupReadPlanCheck{fixture: f, direct: true}, plancheck.ExpectEmptyPlan(),
+				}}, Check: resource.ComposeTestCheckFunc(checkRoleID(&managedID), lookupStateChecks())},
+			{PreConfig: f.resetReadCounts, Config: selectorConfig,
+				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
+					lookupReadPlanCheck{fixture: f}, plancheck.ExpectEmptyPlan(),
+				}}, Check: resource.ComposeTestCheckFunc(checkRoleID(&managedID), lookupStateChecks())},
+		},
+	})
+	f.assertMutations(t, 1, 0, 1)
+}
+
+func TestTerraformExternalIDLookupInvalidInputCombinations(t *testing.T) {
+	terraformExecutable(t)
+	for _, tc := range []struct{ name, source, inputs string }{
+		{"resource_empty", "app_resource", ""},
+		{"resource_app_only", "app_resource", `app_instance_id = "app"`},
+		{"resource_external_only", "app_resource", `external_id = "external"`},
+		{"resource_type_only", "app_resource", `resource_type = "group"`},
+		{"resource_id_and_app", "app_resource", "id = \"resource\"\napp_instance_id = \"app\""},
+		{"resource_id_and_external", "app_resource", "id = \"resource\"\nexternal_id = \"external\""},
+		{"resource_id_and_type", "app_resource", "id = \"resource\"\nresource_type = \"group\""},
+		{"resource_both_routes", "app_resource", "id = \"resource\"\napp_instance_id = \"app\"\nexternal_id = \"external\""},
+		{"role_empty", "app_resource_role", ""},
+		{"role_resource_only", "app_resource_role", `resource_id = "resource"`},
+		{"role_name_only", "app_resource_role", `name = "Member"`},
+		{"role_id_and_resource", "app_resource_role", "id = \"role\"\nresource_id = \"resource\""},
+		{"role_id_and_name", "app_resource_role", "id = \"role\"\nname = \"Member\""},
+		{"role_both_routes", "app_resource_role", "id = \"role\"\nresource_id = \"resource\"\nname = \"Member\""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newLookupFixture(t)
+			config := providerConfig(f.server.URL, false) + fmt.Sprintf("data %q \"invalid\" {\n%s\n}\n", "serval_"+tc.source, tc.inputs)
+			resource.Test(t, resource.TestCase{
+				IsUnitTest: true, ProtoV6ProviderFactories: factories(),
+				Steps: []resource.TestStep{{Config: config, ExpectError: regexp.MustCompile(`(?i)(lookup|exactly|conflict|required|together|combination)`)}},
+			})
+			f.assertMutations(t, 0, 0, 0)
+			f.mu.Lock()
+			defer f.mu.Unlock()
+			if f.requests != 0 {
+				t.Fatal("invalid lookup inputs reached the API")
+			}
+		})
+	}
+}
+
+func checkDataSourceParity(selectorAddress, idAddress string) resource.TestCheckFunc {
+	return func(state *terraform.State) error {
+		selector, direct := state.RootModule().Resources[selectorAddress], state.RootModule().Resources[idAddress]
+		if selector == nil || direct == nil || selector.Primary == nil || direct.Primary == nil {
+			return fmt.Errorf("missing state for %s or %s", selectorAddress, idAddress)
+		}
+		if selector.Primary.ID != direct.Primary.ID || !reflect.DeepEqual(selector.Primary.Attributes, direct.Primary.Attributes) {
+			return fmt.Errorf("selector and ID reads returned different attributes for %s", selectorAddress)
+		}
+		return nil
+	}
+}
+
 func lookupStateChecks() resource.TestCheckFunc {
 	return resource.ComposeTestCheckFunc(
 		resource.TestCheckResourceAttr(lookupResourceAddress, "id", lookupResourceID),
@@ -155,10 +274,16 @@ func lookupStateChecks() resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(lookupResourceAddress, "app_instance_id", lookupAppID),
 		resource.TestCheckResourceAttr(lookupResourceAddress, "resource_type", "group"),
 		resource.TestCheckResourceAttr(lookupResourceAddress, "is_ingested", "true"),
+		resource.TestCheckResourceAttr(lookupResourceAddress, "description", "Full resource description"),
+		resource.TestCheckResourceAttr(lookupResourceAddress, "owners.#", "1"),
+		resource.TestCheckResourceAttr(lookupResourceAddress, "owners.0.target_id", "resource-owner"),
 		resource.TestCheckResourceAttr(lookupMemberAddress, "id", lookupMemberID),
 		resource.TestCheckResourceAttr(lookupMemberAddress, "resource_id", lookupResourceID),
 		resource.TestCheckResourceAttr(lookupMemberAddress, "name", "Member"),
 		resource.TestCheckResourceAttr(lookupMemberAddress, "is_ingested", "true"),
+		resource.TestCheckResourceAttr(lookupMemberAddress, "description", "Full Member description"),
+		resource.TestCheckResourceAttr(lookupMemberAddress, "owners.#", "1"),
+		resource.TestCheckTypeSetElemNestedAttrs(lookupMemberAddress, "owners.*", map[string]string{"target_id": "member-owner"}),
 		resource.TestCheckResourceAttr(roleAddress, "resource_id", "aws-resource"),
 		resource.TestCheckResourceAttr(roleAddress, "requests_enabled", "true"),
 		resource.TestCheckTypeSetElemAttr(roleAddress, "provisioning_method.linked_roles.linked_role_ids.*", lookupMemberID),
@@ -168,17 +293,22 @@ func lookupStateChecks() resource.TestCheckFunc {
 type lookupReadPlanCheck struct {
 	fixture  *lookupFixture
 	deferred bool
+	direct   bool
 }
 
 func (c lookupReadPlanCheck) CheckPlan(_ context.Context, _ plancheck.CheckPlanRequest, response *plancheck.CheckPlanResponse) {
 	c.fixture.mu.Lock()
 	defer c.fixture.mu.Unlock()
 	resources, members := c.fixture.resourceReads, c.fixture.memberReads
-	if c.deferred && (resources != 0 || members != 0) {
-		response.Error = fmt.Errorf("unknown upstream ID caused HTTP reads before apply: resources=%d members=%d", resources, members)
+	resourceGets, memberGets := c.fixture.resourceGets, c.fixture.memberGets
+	if c.deferred && (resources+members+resourceGets+memberGets != 0) {
+		response.Error = fmt.Errorf("unknown upstream ID caused HTTP reads before apply: resources=%d members=%d resource GETs=%d member GETs=%d", resources, members, resourceGets, memberGets)
 	}
-	if !c.deferred && (resources == 0 || members == 0) {
-		response.Error = fmt.Errorf("known lookup inputs were not read during plan: resources=%d members=%d", resources, members)
+	if !c.deferred && (resourceGets == 0 || memberGets == 0 || !c.direct && (resources == 0 || members == 0)) {
+		response.Error = fmt.Errorf("known lookup inputs were not fully read during plan: resources=%d members=%d resource GETs=%d member GETs=%d", resources, members, resourceGets, memberGets)
+	}
+	if c.direct && (resources != 0 || members != 0) {
+		response.Error = fmt.Errorf("ID-only configuration searched using prior computed selectors: resources=%d members=%d", resources, members)
 	}
 }
 
@@ -187,8 +317,11 @@ type lookupFixture struct {
 	server                           *httptest.Server
 	roles                            *roleFixture
 	resourcePages, memberPages       [][]map[string]any
+	resourceDetails, memberDetails   map[string]any
 	resourceAbsences, memberAbsences int
 	resourceReads, memberReads       int
+	resourceGets, memberGets         int
+	requests                         int
 	resourceFound, memberFound       bool
 	events, unexpected               []string
 }
@@ -229,24 +362,31 @@ func (f *lookupFixture) config(upstream, wait, resourceType bool, roleName strin
 	if resourceType {
 		typeConfig = `resource_type = "group"`
 	}
-	return roleConfig(f.server.URL, "aws-resource", roleName,
-		`linked_roles = { linked_role_ids = [data.serval_app_resource_role_lookup.member.id] }`,
-		"  access_policy_id = \"role-policy\"\n  requests_enabled = true\n") + upstreamConfig + fmt.Sprintf(`
-data "serval_app_resource_lookup" "group" {
+	return f.managedRoleConfig(roleName) + upstreamConfig + fmt.Sprintf(`
+data "serval_app_resource" "group" {
   app_instance_id = %q
   external_id = %s
   %s
   %s
 }
-data "serval_app_resource_role_lookup" "member" {
-  resource_id = data.serval_app_resource_lookup.group.id
+data "serval_app_resource_role" "member" {
+  resource_id = data.serval_app_resource.group.id
   name = "Member"
   %s
 }
 `, lookupAppID, externalID, typeConfig, timeout, timeout)
 }
 
+func (f *lookupFixture) managedRoleConfig(name string) string {
+	return roleConfig(f.server.URL, "aws-resource", name,
+		`linked_roles = { linked_role_ids = [data.serval_app_resource_role.member.id] }`,
+		"  access_policy_id = \"role-policy\"\n  requests_enabled = true\n")
+}
+
 func (f *lookupFixture) handle(w http.ResponseWriter, r *http.Request) {
+	f.mu.Lock()
+	f.requests++
+	f.mu.Unlock()
 	w.Header().Set("Content-Type", "application/json")
 	if r.Header.Get("Authorization") != "Bearer test-token" {
 		w.WriteHeader(http.StatusUnauthorized)
@@ -258,6 +398,10 @@ func (f *lookupFixture) handle(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.URL.Path == "/v2/app-resource-roles" && r.Method == http.MethodGet {
 		f.handleMemberList(w, r)
+		return
+	}
+	if r.Method == http.MethodGet && (r.URL.Path == "/v2/app-resources/"+lookupResourceID || r.URL.Path == "/v2/app-resource-roles/"+lookupMemberID) {
+		f.handleFullRead(w, r)
 		return
 	}
 	f.mu.Lock()
@@ -274,6 +418,45 @@ func (f *lookupFixture) handle(w http.ResponseWriter, r *http.Request) {
 	}
 	f.mu.Unlock()
 	f.roles.handle(w, r)
+}
+
+func (f *lookupFixture) handleFullRead(w http.ResponseWriter, r *http.Request) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	var record map[string]any
+	var owner, subjectType string
+	if r.URL.Path == "/v2/app-resources/"+lookupResourceID {
+		f.resourceGets++
+		f.resourceFound = true
+		f.events = append(f.events, "resource:GET")
+		record = lookupResource()
+		record["description"], record["scopedId"] = "Full resource description", "ar_fixturegroup"
+		for name, value := range f.resourceDetails {
+			record[name] = value
+		}
+		owner, subjectType = "resource-owner", "ACCESS_RELATIONSHIP_SUBJECT_TYPE_RESOURCE"
+	} else {
+		f.memberGets++
+		if r.URL.Query().Get("includeDeleted") != "false" {
+			f.unexpected = append(f.unexpected, "full role read must exclude deleted roles")
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+		f.memberFound = true
+		f.events = append(f.events, "member:GET")
+		record = lookupMember()
+		record["description"], record["scopedId"] = "Full Member description", "role_fixturemember"
+		record["accessPolicyId"], record["requestsEnabled"] = "source-policy", false
+		record["externalId"], record["externalData"] = "member-external", `{"source":"sync"}`
+		for name, value := range f.memberDetails {
+			record[name] = value
+		}
+		owner, subjectType = "member-owner", "ACCESS_RELATIONSHIP_SUBJECT_TYPE_ENTITLEMENT"
+	}
+	owners := []map[string]any{{"id": owner + "-relationship", "subjectId": record["id"], "subjectType": subjectType,
+		"targetId": owner, "targetType": "ACCESS_RELATIONSHIP_TARGET_TYPE_USER", "relationshipType": "ACCESS_RELATIONSHIP_TYPE_OWNER",
+		"createdAt": "2026-01-01T00:00:00Z"}}
+	_ = json.NewEncoder(w).Encode(map[string]any{"data": record, "owners": owners})
 }
 
 func (f *lookupFixture) handleResourceSearch(w http.ResponseWriter, r *http.Request) {
@@ -360,7 +543,7 @@ func lookupPageToken(kind string, page int) string {
 func (f *lookupFixture) checkDelayedOrder() error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	expected := []string{"resource:empty", "resource:found", "member:empty", "member:found", "managed:POST"}
+	expected := []string{"resource:empty", "resource:found", "resource:GET", "member:empty", "member:found", "member:GET", "managed:POST"}
 	if len(f.events) < len(expected) || !slices.Equal(f.events[:len(expected)], expected) {
 		return fmt.Errorf("delayed sync dependency order: got %v, expected prefix %v", f.events, expected)
 	}
@@ -405,4 +588,10 @@ func (f *lookupFixture) setMemberAbsent(absent bool) {
 	if absent {
 		f.memberAbsences = -1
 	}
+}
+
+func (f *lookupFixture) resetReadCounts() {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.resourceReads, f.memberReads, f.resourceGets, f.memberGets = 0, 0, 0, 0
 }
