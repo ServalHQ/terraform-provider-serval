@@ -114,7 +114,7 @@ their path prefix. Requests use a configurable provider User-Agent and a
 reading. Redirects are returned to callers without being followed, and credentials
 are restricted to the configured origin.
 
-GET/HEAD requests retry at most twice on transient transport failures or HTTP
+GET/HEAD requests and explicitly marked read-only POST searches retry at most twice on transient transport failures or HTTP
 408/429/500/502/503/504. The existing `go-retryablehttp` dependency supplies
 backoff, cancellation and response cleanup. Backoff starts at 500 ms and is
 capped at ten seconds. Its `Retry-After` handling for 429/503 takes precedence;
@@ -130,8 +130,10 @@ the underlying error for classification. Avoid logging request/response bodies
 or unwrapped causes, which can contain sensitive data.
 
 The provider resolves credentials once and constructs the generated client for
-all callbacks. Pagination belongs to the shared Terraform runtime and generated
-operation bindings; the transport does not route resources.
+all callbacks. Pagination and optional empty-result polling belong to the shared Terraform runtime
+and generated operation bindings; the transport does not route resources. Read-only
+POST semantics are declared in `terraform.yaml` and carried by the generated binding
+through `apiclient.WithReadOnly`; ordinary POST mutations remain non-retryable.
 
 ```sh
 go test -mod=readonly -race ./internal/apiclient
@@ -146,8 +148,8 @@ Run `./scripts/generate-terraform` after changing `terraform.yaml`, its pinned
 OpenAPI input, or the Terraform generator. Commit the generated output alongside
 the inputs. `./scripts/generate-terraform --check` detects drift without writing;
 `--capabilities` reports structural support across the full catalog. Generated
-artifacts cover all 13 managed resources, 16 known-ID data sources and nine list
-data sources. The generated registry defines the entire provider inventory.
+artifacts cover all 13 managed resources, 16 known-ID data sources, nine list
+data sources, and two exact-match lookup data sources. The generated registry defines the entire provider inventory.
 See [Terraform code generation](docs/terraform-generation.md) for the input/output
 contract, shared-library reuse and tests.
 

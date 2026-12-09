@@ -72,6 +72,9 @@ func Compile(ctx context.Context, definition *Definition, spec *openapi3.T) (*Ca
 				continue
 			}
 			op := c.operation(path+".operations."+role.name, role.name, *role.operation, resource.Attributes)
+			if op.Response != nil && op.Response.Items {
+				c.error(path+".operations."+role.name+".response.items", "item responses require a single lookup data source")
+			}
 			compiled.Operations = append(compiled.Operations, op)
 		}
 		compiled.Attributes = c.attributes(path, resource.Attributes, compiled.Operations, false)
@@ -92,15 +95,15 @@ func Compile(ctx context.Context, definition *Definition, spec *openapi3.T) (*Ca
 			c.error(path, "invalid data-source name")
 		}
 		c.validateAttributes(path, source.Attributes, true)
-		if source.Lookup.Mode != "id" && source.Lookup.Mode != "list" {
-			c.error(path+".lookup.mode", "lookup mode must be id or list")
+		if source.Lookup.Mode != "id" && source.Lookup.Mode != "list" && source.Lookup.Mode != "single" {
+			c.error(path+".lookup.mode", "lookup mode must be id, list, or single")
 		}
 		lookup, exists := source.Attributes[source.Lookup.Attribute]
 		if source.Lookup.Mode == "id" && (!exists || lookup.Mode != "required") {
 			c.error(path+".lookup.attribute", "known-ID lookup must name a required attribute")
 		}
 		for attribute, config := range source.Attributes {
-			if config.Mode != "computed" && config.Mode != "required" && !(source.Lookup.Mode == "list" && config.Mode == "optional") {
+			if config.Mode != "computed" && config.Mode != "required" && !((source.Lookup.Mode == "list" || source.Lookup.Mode == "single") && config.Mode == "optional") {
 				c.error(path+".fields."+attribute, "known-ID data sources support only required inputs and computed outputs")
 			}
 		}
@@ -122,6 +125,7 @@ func Compile(ctx context.Context, definition *Definition, spec *openapi3.T) (*Ca
 		compiled.Example = c.compileExample(path, source.Example, compiled.Attributes)
 		c.validateConstraints(path, Resource{Attributes: source.Attributes, Constraints: source.Constraints})
 		c.validatePagination(path, source, compiled)
+		c.validateLookup(path, source, compiled)
 		for _, attribute := range compiled.Attributes {
 			if attribute.Name == source.Lookup.Attribute && attribute.Type != nil && attribute.Type.Kind != "string" {
 				c.error(path+".lookup.attribute", "v1 known-ID lookups require a string attribute")
@@ -183,7 +187,7 @@ func (c *compiler) validateAttributes(path string, attributes map[string]Attribu
 }
 
 func (c *compiler) operation(path, role string, definition Operation, attributes map[string]Attribute) CompiledOperation {
-	result := CompiledOperation{Role: role, OperationID: definition.OperationID, Inputs: []CompiledInput{}}
+	result := CompiledOperation{ReadOnly: definition.ReadOnly, Role: role, OperationID: definition.OperationID, Inputs: []CompiledInput{}}
 	matches := c.operations[definition.OperationID]
 	if len(matches) != 1 {
 		c.error(path+".operation_id", "operation ID %q resolves to %d operations; expected exactly one", definition.OperationID, len(matches))
@@ -192,7 +196,10 @@ func (c *compiler) operation(path, role string, definition Operation, attributes
 	operation := matches[0]
 	result.Method, result.Path = operation.method, operation.path
 	allowed := map[string][]string{"create": {"POST"}, "read": {"GET"}, "update": {"PUT", "PATCH", "POST"}, "delete": {"DELETE"}}
-	if !slices.Contains(allowed[role], operation.method) {
+	if definition.ReadOnly && (role != "read" || operation.method != "POST") {
+		c.error(path+".read_only", "read_only is only valid on POST read operations")
+	}
+	if !slices.Contains(allowed[role], operation.method) && !(role == "read" && operation.method == "POST" && definition.ReadOnly) {
 		c.error(path+".operation_id", "%s operation cannot use HTTP %s", role, operation.method)
 	}
 	params, err := parameters(operation)
@@ -216,7 +223,7 @@ func (c *compiler) operation(path, role string, definition Operation, attributes
 	used := map[string]bool{}
 	for index, input := range definition.Inputs {
 		location := fmt.Sprintf("%s.inputs[%d]", path, index)
-		compiled := CompiledInput{In: input.In, Name: input.Name, Path: input.Path, Attribute: input.Attribute}
+		compiled := CompiledInput{Singleton: input.Singleton, In: input.In, Name: input.Name, Path: input.Path, Attribute: input.Attribute}
 		var target *openapi3.Schema
 		switch input.In {
 		case "body":
@@ -280,6 +287,17 @@ func (c *compiler) operation(path, role string, definition Operation, attributes
 		view, _ := effectiveSchema(target, map[*openapi3.Schema]bool{})
 		if input.In == "body" && view != nil && view.ReadOnly {
 			c.error(location, "cannot write a read-only API field")
+		}
+		if input.Singleton {
+			if input.In != "body" || input.Attribute == "" || compiled.Type.Kind != "array" || compiled.Type.Items == nil || compiled.Type.Items.Kind != "string" {
+				c.error(location+".singleton", "singleton requires a body-bound string attribute and an array of strings")
+				continue
+			}
+			if view != nil && (view.MinItems > 1 || view.MaxItems != nil && *view.MaxItems < 1) {
+				c.error(location+".singleton", "singleton requires an array schema that permits exactly one item")
+			}
+			compiled.Type = compiled.Type.Items
+			target = compiled.Type.Schema
 		}
 		if (input.Attribute != "") == (input.Constant.Kind != 0) {
 			c.error(location, "exactly one of attribute or constant is required")
@@ -369,6 +387,16 @@ func (c *compiler) operation(path, role string, definition Operation, attributes
 		c.error(path+".response.path", "%s", err)
 		return result
 	}
+	if response.Items {
+		envelope, err = responseItemSchema(envelope)
+		if err != nil {
+			c.error(path+".response.items", "%s", err)
+			return result
+		}
+		if response.NullView != "" || len(response.RootFields) != 0 {
+			c.error(path+".response", "item responses cannot use null_view or root_fields")
+		}
+	}
 	resolved, err := effectiveSchema(envelope, map[*openapi3.Schema]bool{})
 	if err != nil {
 		c.error(path+".response.path", "%s", err)
@@ -388,7 +416,7 @@ func (c *compiler) operation(path, role string, definition Operation, attributes
 	if response.NullView == "empty" && len(response.Path) == 0 {
 		c.error(path+".response.null_view", "an empty view requires a containing response object")
 	}
-	result.Response = &CompiledResponse{Status: response.Status, Path: response.Path, NullView: response.NullView, Type: &TerraformType{Kind: "object", Schema: envelope}, Fields: []CompiledField{}}
+	result.Response = &CompiledResponse{Items: response.Items, Status: response.Status, Path: response.Path, NullView: response.NullView, Type: &TerraformType{Kind: "object", Schema: envelope}, Fields: []CompiledField{}}
 	for _, mapping := range []struct {
 		fields   map[string][]string
 		root     *openapi3.Schema

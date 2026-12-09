@@ -42,7 +42,11 @@ func Generate(ctx context.Context, compiled *catalog.Catalog, server tfprotov6.P
 		entries = append(entries, entry{name: resource.Name, attributes: resource.Attributes, example: resource.Example, constraints: resource.Constraints})
 	}
 	for _, source := range compiled.DataSources {
-		entries = append(entries, entry{name: source.Name, dataSource: true, attributes: source.Attributes, example: source.Example, lookup: source.Lookup.Attribute})
+		lookup := ""
+		if source.Lookup.Mode == "id" {
+			lookup = source.Lookup.Attribute
+		}
+		entries = append(entries, entry{name: source.Name, dataSource: true, attributes: source.Attributes, example: source.Example, lookup: lookup})
 	}
 	files := map[string][]byte{}
 	for _, item := range entries {
@@ -52,8 +56,13 @@ func Generate(ctx context.Context, compiled *catalog.Catalog, server tfprotov6.P
 			kind, filename = "data-sources", "data-source.tf"
 			schema = schemas.DataSourceSchemas["serval_"+item.name]
 		}
-		if schema == nil || schema.Block == nil || len(schema.Block.BlockTypes) != 0 {
+		if schema == nil || schema.Block == nil {
 			return nil, fmt.Errorf("%s.%s: generated attribute schema is required", kind, item.name)
+		}
+		for _, block := range schema.Block.BlockTypes {
+			if !item.dataSource || block.TypeName != "timeouts" || block.MinItems != 0 {
+				return nil, fmt.Errorf("%s.%s: unsupported example block %q", kind, item.name, block.TypeName)
+			}
 		}
 		values := make(map[string]json.RawMessage, len(item.example.Values))
 		for name, value := range item.example.Values {

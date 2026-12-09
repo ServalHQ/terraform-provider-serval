@@ -20,8 +20,11 @@ func renderLifecycle(item entry) ([]byte, error) {
 	fmt.Fprintf(&out, "package %s\nimport (\n", item.name)
 	fmt.Fprintln(&out, `"github.com/ServalHQ/terraform-provider-serval/internal/tfruntime"`)
 	fmt.Fprintf(&out, "%q\n", frameworkImport+frameworkKind)
-	if !item.dataSource {
+	if !item.dataSource || item.selection.Mode == "single" {
 		fmt.Fprintf(&out, "%q\n", frameworkImport+"types")
+	}
+	if item.selection.Wait {
+		fmt.Fprintln(&out, `"context"; "time"; "github.com/hashicorp/terraform-plugin-framework/diag"`)
 	}
 	fmt.Fprintln(&out, ")")
 	fmt.Fprintf(&out, "func New%s(client *tfruntime.ClientHolder) %s.%s {\n", kind, frameworkKind, kind)
@@ -33,10 +36,24 @@ func renderLifecycle(item entry) ([]byte, error) {
 				itemsPath = field.Path
 			}
 		}
+		if item.selection.Mode == "single" {
+			itemsPath = item.operations[0].Response.Path
+		}
 		if len(itemsPath) == 0 {
 			return nil, fmt.Errorf("list items must have a response field mapping")
 		}
 		fmt.Fprintf(&out, "Pagination:&tfruntime.Pagination[Model]{Call:ReadPage, ItemsPath:%s, NextTokenPath:%s, IdentityPath:%s},\n", stringSlice(itemsPath), stringSlice(item.pagination.ResponseToken), stringSlice(item.pagination.ItemIdentity))
+	}
+	if item.selection.Mode == "single" {
+		fmt.Fprintf(&out, "Lookup:&tfruntime.Lookup[Model]{NotFoundMessage:%q,Selectors:[]tfruntime.Selector[Model]{", item.selection.NotFoundMessage)
+		for _, name := range sortedModelNames(item.selection.Selectors) {
+			fmt.Fprintf(&out, "{Attribute:%q,Path:%s,Value:func(model Model) types.String{return model.%s}},", name, stringSlice(item.selection.Selectors[name]), GoName(name))
+		}
+		fmt.Fprintln(&out, "},")
+		if item.selection.Wait {
+			fmt.Fprintln(&out, "GetTimeout:func(ctx context.Context, model Model)(time.Duration,diag.Diagnostics){return model.Timeouts.Read(ctx,0)},")
+		}
+		fmt.Fprintln(&out, "},")
 	}
 	if !item.dataSource {
 		valid := false
@@ -114,6 +131,14 @@ func renderLifecycle(item entry) ([]byte, error) {
 				null = input.Presence.Null
 			}
 			fmt.Fprintf(&out, "{Name:%q,Mode:%q,Omitted:%q,Null:%q,HasDefault:%t},\n", input.Attribute, mode, omitted, null, hasDefault)
+		}
+		if item.selection.Mode == "single" {
+			for _, attribute := range item.attributes {
+				if seen[attribute.Name] || attribute.Mode == "computed" {
+					continue
+				}
+				fmt.Fprintf(&out, "{Name:%q,Mode:%q,Omitted:%q,Null:%q},\n", attribute.Name, attribute.Mode, "omit", "reject")
+			}
 		}
 		fmt.Fprintln(&out, "}},")
 	}

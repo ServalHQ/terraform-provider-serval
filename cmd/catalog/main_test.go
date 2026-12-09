@@ -10,6 +10,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/ServalHQ/terraform-provider-serval/internal/catalog"
 )
 
 func TestRunArgumentErrors(t *testing.T) {
@@ -56,6 +58,14 @@ func TestRunMissingCatalog(t *testing.T) {
 
 func TestRunPinnedCatalog(t *testing.T) {
 	filename := filepath.Join("..", "..", "terraform.yaml")
+	data, err := os.ReadFile(filename)
+	if err != nil {
+		t.Fatal(err)
+	}
+	definition, err := catalog.Parse(filename, data)
+	if err != nil {
+		t.Fatal(err)
+	}
 	var stdout, stderr bytes.Buffer
 	if code := run(context.Background(), []string{"validate", "-catalog", filename}, &stdout, &stderr); code != 0 {
 		t.Fatalf("exit = %d, stderr = %s", code, stderr.String())
@@ -84,7 +94,7 @@ func TestRunPinnedCatalog(t *testing.T) {
 		if err := json.Unmarshal(result["data_sources"], &dataSources); err != nil {
 			t.Fatal(err)
 		}
-		if len(resources) != 13 || len(dataSources) != 25 {
+		if len(resources) != len(definition.Resources) || len(dataSources) != len(definition.DataSources) {
 			t.Fatalf("compiled %d resources and %d data sources", len(resources), len(dataSources))
 		}
 		if previous != "" && previous != stdout.String() {

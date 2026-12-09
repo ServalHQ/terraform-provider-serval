@@ -50,8 +50,8 @@ renders every selected entry before writing, removes stale generated output, and
 refuses to overwrite handwritten files. Check mode performs no writes and catches
 missing, modified and extra generated files.
 
-The script generates all 13 managed resources, 16 known-ID data sources and nine
-list data sources in the catalog. These changes target the unreleased successor
+The script generates all 13 managed resources, 16 known-ID data sources, nine
+list data sources, and two exact-match lookup data sources in the catalog. These changes target the unreleased successor
 major version. `--capabilities` reports structural
 generation support for every entry; it does not establish backend behavior or
 release readiness. The CLI supports other explicit selections with `-resources`
@@ -125,7 +125,7 @@ properties during nested object conversion: exclusion removes a field from
 schema, state and requests, but cannot guarantee an error for an extra HCL key.
 
 `internal/tfruntime` supplies CRUD, authoritative read-back, known-ID reads,
-paginated list data sources, import and declarative state upgrades. It calls the generated bindings and
+paginated list and exact-match lookup data sources, import and declarative state upgrades. It calls the generated bindings and
 reuses the existing transport, JSON conversions, import parser and Framework
 state machinery. There are no resource-name branches in this runtime. Authentication
 settings are resolved once per provider instance for all generated callbacks.
@@ -174,3 +174,40 @@ and runs the existing pinned `tfplugindocs` tool. The documentation workflow che
 reproducibility and validates examples with Terraform. See
 [documentation generation](documentation-generation.md) for `example.values`
 overrides and authored guide boundaries.
+
+
+## Exact-match lookup data sources
+
+`lookup.mode: single` selects exactly one item from the declared paginated read.
+It does not introduce a separate API endpoint or manage the selected object.
+The two catalog entries are `app_resource_lookup` and
+`app_resource_role_lookup`; see the [external-ID lookup guide](guides/external-id-lookups.md)
+for linking an externally synced group to a separately managed role.
+
+Resource-specific behavior stays in `terraform.yaml`:
+
+- `lookup.attribute` names the computed canonical ID; `pagination.item_identity`
+  identifies the same string field in each response item.
+- `lookup.selectors` maps configurable string attributes to exact, case-sensitive
+  item paths. Optional selectors are ignored when omitted and stay null in state.
+- `lookup.scope` requires named selectors to be required and bound to the request,
+  preventing an accidental unscoped scan. Every configurable field must be a selector.
+- `read.response.items: true` projects the array at `read.response.path` into a
+  single-object schema. Outputs come from that operation's actual item schema.
+- `pagination.request_in: body` binds the existing cursor and page size in the JSON
+  body instead of query parameters. `singleton: true` maps a string attribute into
+  a single-element string array using the existing JSON encoder.
+- `read.read_only: true` explicitly classifies a POST as a safe read. Other mutation
+  verbs and write lifecycle operations cannot use this flag. The declaration is a
+  semantic assertion by the catalog author, not an inference from operation names.
+- `lookup.wait: true` exposes the Framework `timeouts { read = "..." }` block.
+  There is no default polling period: an omitted or zero timeout reads once.
+  A positive duration bounds pagination, transient HTTP retries, and absence polling.
+  `lookup.not_found_message` provides source-specific sync/configuration guidance.
+
+The compiler validates these bindings against OpenAPI before generation. Generated
+bindings reuse the typed Go client and JSON codecs; the runtime reuses its pagination
+walker and the transport's existing retry policy. A second exact match fails
+immediately, including across pages. Only a successful empty lookup is polled;
+authentication, malformed responses, pagination errors, and ambiguity are errors.
+The source-specific catalog entries neither trigger sync nor create missing roles.

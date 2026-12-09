@@ -17,6 +17,14 @@ type retryTransport struct {
 	reads http.RoundTripper
 }
 
+type readOnlyKey struct{}
+
+// WithReadOnly marks an explicitly declared read-only POST for the same bounded
+// transient retries as GET. Mutation calls must never receive this context.
+func WithReadOnly(ctx context.Context) context.Context {
+	return context.WithValue(ctx, readOnlyKey{}, true)
+}
+
 func newRetryTransport(transport http.RoundTripper, config Config) http.RoundTripper {
 	client := retryablehttp.NewClient()
 	client.HTTPClient = &http.Client{Transport: transport, CheckRedirect: noRedirect}
@@ -70,7 +78,8 @@ func newRetryTransport(transport http.RoundTripper, config Config) http.RoundTri
 }
 
 func (t *retryTransport) RoundTrip(request *http.Request) (*http.Response, error) {
-	if request.Method == http.MethodGet || request.Method == http.MethodHead {
+	readOnly, _ := request.Context().Value(readOnlyKey{}).(bool)
+	if request.Method == http.MethodGet || request.Method == http.MethodHead || (request.Method == http.MethodPost && readOnly) {
 		return t.reads.RoundTrip(request)
 	}
 	// Mutations must not be buffered or replayed: a failed response may follow a committed write.

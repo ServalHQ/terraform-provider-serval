@@ -89,6 +89,10 @@ func RenderSchemas(name string, dataSource bool, attributes []catalog.CompiledAt
 }
 
 func renderSchemas(name string, dataSource bool, identity string, attributes []catalog.CompiledAttribute, constraints []catalog.Constraint, operations ...catalog.CompiledOperation) ([]byte, []byte, error) {
+	return renderSchemasWithLookup(name, dataSource, identity, attributes, constraints, catalog.Lookup{}, operations...)
+}
+
+func renderSchemasWithLookup(name string, dataSource bool, identity string, attributes []catalog.CompiledAttribute, constraints []catalog.Constraint, lookup catalog.Lookup, operations ...catalog.CompiledOperation) ([]byte, []byte, error) {
 	if !token.IsIdentifier(name) || token.Lookup(name).IsKeyword() {
 		return nil, nil, fmt.Errorf("invalid generated package name %q", name)
 	}
@@ -124,9 +128,20 @@ func renderSchemas(name string, dataSource bool, identity string, attributes []c
 	sort.Slice(attributes, func(i, j int) bool { return attributes[i].Name < attributes[j].Name })
 	var model, schema strings.Builder
 	model.WriteString("type Model struct {\n")
+	if lookup.Wait {
+		r.modelImports["github.com/hashicorp/terraform-plugin-framework-timeouts/datasource/timeouts"] = true
+		r.schemaImports["github.com/hashicorp/terraform-plugin-framework-timeouts/datasource/timeouts"] = true
+		model.WriteString("Timeouts timeouts.Value `tfsdk:\"timeouts\" json:\"timeouts\"`\n")
+	}
 	description := "Manages Serval " + strings.ReplaceAll(name, "_", " ") + " configuration."
 	if dataSource {
 		description = "Reads Serval " + strings.ReplaceAll(name, "_", " ") + " data."
+	}
+	if lookup.Mode == "single" {
+		description = "Finds exactly one Serval object using exact, case-sensitive selectors and returns its canonical Serval ID. No match or multiple matches is an error. This data source does not create, adopt, or delete the object."
+		if lookup.Wait {
+			description += " An optional read timeout polls only while the object is absent; waiting does not trigger integration sync."
+		}
 	}
 	fmt.Fprintf(&schema, "func Schema(ctx context.Context) schema.Schema {\nreturn schema.Schema{MarkdownDescription: %q, Attributes: map[string]schema.Attribute{\n", description)
 	seen := map[string]string{}
@@ -153,6 +168,10 @@ func renderSchemas(name string, dataSource bool, identity string, attributes []c
 			return nil, nil, err
 		}
 		fmt.Fprintf(&model, "%s %s `tfsdk:%q json:%q`\n", field, typeInfo.model, attribute.Name, attribute.Name)
+		if _, selector := lookup.Selectors[attribute.Name]; selector {
+			r.schemaImports["github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"] = true
+			typeInfo.validators = append(typeInfo.validators, "stringvalidator.LengthAtLeast(1)")
+		}
 		definition, err := r.renderAttribute(attribute, typeInfo, attribute.Name)
 		if err != nil {
 			return nil, nil, err
@@ -163,7 +182,11 @@ func renderSchemas(name string, dataSource bool, identity string, attributes []c
 		return nil, nil, err
 	}
 	model.WriteString("}\n")
-	schema.WriteString("}}\n}\nfunc Attributes(ctx context.Context) map[string]attr.Type {\nresult := make(map[string]attr.Type)\nfor name, attribute := range Schema(ctx).Attributes { result[name] = attribute.GetType() }\nreturn result\n}\n")
+	if lookup.Wait {
+		fmt.Fprintf(&schema, "}, Blocks:map[string]schema.Block{\"timeouts\":timeouts.BlockWithOpts(ctx,timeouts.Opts{ReadDescription:%q}),", "Optional maximum time to wait for an absent exact match. Omit to read once; a positive duration bounds all pages, retries, and polling. Waiting does not trigger integration sync.")
+	}
+	schema.WriteString("}}\n}\nfunc Attributes(ctx context.Context) map[string]attr.Type {\nresult := make(map[string]attr.Type)\nfor name, attribute := range Schema(ctx).Attributes { result[name] = attribute.GetType() }\n")
+	schema.WriteString("return result\n}\n")
 	validators, err := r.renderConstraints(schemaPath, attributes, constraints)
 	if err != nil {
 		return nil, nil, err

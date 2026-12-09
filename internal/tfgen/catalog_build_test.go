@@ -78,6 +78,7 @@ func TestPinnedCatalogSupportedArtifactsCompileAndValidate(t *testing.T) {
 import (
  "context"
  "testing"
+ "reflect"
  "github.com/ServalHQ/terraform-provider-serval/internal/customfield"
 )
 func TestSchema(t *testing.T) {
@@ -85,6 +86,12 @@ func TestSchema(t *testing.T) {
  if diags := Schema(ctx).ValidateImplementation(ctx); diags.HasError() { t.Fatal(diags) }
  model, diags := customfield.StructToAttributes[Model](ctx)
  if diags.HasError() { t.Fatal(diags) }
+ // A custom block value such as Framework timeouts derives child types from schema
+ // at decoding time; its zero-value Type cannot reflect those children.
+ for name, block := range Schema(ctx).Blocks {
+  if reflect.TypeOf(model[name]) != reflect.TypeOf(block.Type()) { t.Fatalf("schema/model block type mismatch: %%s", name) }
+  delete(model, name)
+ }
  expected := Attributes(ctx)
  if len(model) != len(expected) { t.Fatal("schema/model attribute counts differ") }
  for name, value := range model { if !value.Equal(expected[name]) { t.Fatalf("schema/model type mismatch: %%s", name) } }

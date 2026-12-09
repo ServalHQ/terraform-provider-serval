@@ -90,7 +90,7 @@ func TestUnsupportedGenerationReturnsNoFiles(t *testing.T) {
 		t.Fatalf("unsupported generation returned partial files: %v", err)
 	}
 	capabilities, err := Capabilities(context.Background(), compiled, metadata)
-	if err != nil || len(capabilities) != 38 {
+	if err != nil || len(capabilities) != len(compiled.Resources)+len(compiled.DataSources) {
 		t.Fatalf("capability report: %d entries, %v", len(capabilities), err)
 	}
 	for _, capability := range capabilities {

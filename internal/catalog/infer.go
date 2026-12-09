@@ -47,7 +47,7 @@ func (c *compiler) inferResource(path string, resource Resource) Resource {
 }
 
 func (c *compiler) inferDataSource(path string, source DataSource) DataSource {
-	if source.Lookup.Mode == "list" && source.Pagination != nil {
+	if (source.Lookup.Mode == "list" || source.Lookup.Mode == "single") && source.Pagination != nil {
 		p := source.Pagination
 		source.Read.Inputs = slices.Clone(source.Read.Inputs)
 		source.Attributes = maps.Clone(source.Attributes)
@@ -60,13 +60,17 @@ func (c *compiler) inferDataSource(path string, source DataSource) DataSource {
 		}{{p.RequestToken, ""}, {p.RequestPageSize, p.PageSize}} {
 			var constant yaml.Node
 			_ = constant.Encode(binding.value)
-			source.Read.Inputs = append(source.Read.Inputs, Input{In: "query", Name: binding.name, Constant: constant})
+			input := Input{In: "query", Name: binding.name, Constant: constant}
+			if p.RequestIn == "body" {
+				input.In, input.Name, input.Path = "body", "", []string{binding.name}
+			}
+			source.Read.Inputs = append(source.Read.Inputs, input)
 		}
 		if matches := c.operations[source.Read.OperationID]; len(matches) == 1 {
 			parameters, _ := parameters(matches[0])
 			for _, key := range sortedKeys(parameters) {
 				parameter := parameters[key]
-				if parameter.In != "query" || parameterCovered(source.Read.Inputs, parameter) || source.Attributes[parameter.Name].Exclude {
+				if source.Lookup.Mode != "list" || parameter.In != "query" || parameterCovered(source.Read.Inputs, parameter) || source.Attributes[parameter.Name].Exclude {
 					continue
 				}
 				field := source.Attributes[parameter.Name]
@@ -113,7 +117,12 @@ func (c *compiler) operationShape(path string, definition Operation) operationSh
 		if ref := op.op.Responses.Value(response.Status); ref != nil && ref.Value != nil {
 			if root, err := jsonSchema(ref.Value.Content); err == nil {
 				if view, _, err := fieldSchema(root, response.Path); err == nil {
-					shape.response, _, err = objectProperties(view)
+					if response.Items {
+						view, err = responseItemSchema(view)
+					}
+					if err == nil {
+						shape.response, _, err = objectProperties(view)
+					}
 					if err != nil {
 						c.error(path+".response", "cannot infer response fields: %s", err)
 					}

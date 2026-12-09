@@ -36,6 +36,19 @@ empty and intermediate pages, synced-object outputs and scope validation before
 HTTP calls. Later-page failures, repeated cursors, duplicate identities and
 malformed responses fail the read, followed by a successful recovery read.
 
+External-ID lookup cases use Terraform's built-in `terraform_data` resource to
+supply an initially unknown external ID. The HTTP fixture returns an empty
+successful resource search, then a synced resource, then an empty role list,
+then its Member role. The provider polls only the missing lookup and creates a
+separate linked role after both resolve. Native plan checks prove that unknown
+inputs defer reads until apply, known inputs read during plan, the second plan
+is empty, and a repeat apply keeps the managed role's ID. Destroy deletes only
+that managed role. Exact-match tests span pages and distinguish app instances,
+resource types, external IDs and case-sensitive role names. Missing and ambiguous
+lookups block creation; a missing Member role on refresh blocks an update and
+recovers without changing the managed role. These fixtures simulate upstream
+sync; they do not create Okta groups or establish live Okta integration support.
+
 Ownership regressions refresh externally changed omitted fields and assert
 both an empty plan and omission from unrelated updates. Explicit nested-field
 validation is exercised before HTTP calls. State-upgrade cases use the actual
@@ -44,6 +57,14 @@ they do not assert that unchanged legacy HCL adopts the new ownership contract.
 
 ```sh
 go test -mod=readonly ./internal/acceptance -run '^TestTerraform' -count=1 -timeout=15m
+```
+
+Run only the external-ID lifecycle cases with an existing Terraform or OpenTofu
+binary using the same harness:
+
+```sh
+TF_ACC_TERRAFORM_PATH=/path/to/terraform go test -mod=readonly ./internal/acceptance -run '^TestTerraformExternalIDLookup' -count=1 -timeout=5m
+TF_ACC_PROVIDER_HOST=registry.opentofu.org TF_ACC_TERRAFORM_PATH=/path/to/tofu go test -mod=readonly ./internal/acceptance -run '^TestTerraformExternalIDLookup' -count=1 -timeout=5m
 ```
 
 The standard `terraform-plugin-testing` harness installs Terraform 1.13.5 by
@@ -80,3 +101,31 @@ Live testing has no default API URL and rejects production/staging hosts. It
 uses only the explicitly supplied test credentials. A successful live run is
 separate evidence from the local HTTP fixtures; neither mode substitutes for
 the other.
+
+
+`TestAccLiveExternalIDLookupLinkedRole` uses the same native Terraform harness
+against an explicitly supplied dev-cloud deployment. Prepare a source app
+resource and role marked as ingested test fixtures, plus a separate destination
+resource and access policy. The test only reads the source objects, creates a
+separate linked role, verifies refresh and a no-change second plan, repeats apply,
+and destroys its managed role. It compares source snapshots before and after to
+verify that both remain unchanged. This validates PAPI behavior with fixture
+data; it is not a live Okta sync test. Delayed availability is covered by the local
+HTTP fixture cases described above.
+
+Use the same live URL/authentication variables above and supply:
+
+| Variable | Required value |
+| --- | --- |
+| `SERVAL_TEST_LOOKUP_APP_INSTANCE_ID` | App instance containing the ingested source resource |
+| `SERVAL_TEST_LOOKUP_EXTERNAL_ID` | External ID of that source resource |
+| `SERVAL_TEST_LOOKUP_RESOURCE_TYPE` | Exact type of that source resource |
+| `SERVAL_TEST_LOOKUP_RESOURCE_ID` | Expected canonical source resource ID |
+| `SERVAL_TEST_LOOKUP_ROLE_ID` | Expected canonical source role ID |
+| `SERVAL_TEST_LOOKUP_ROLE_NAME` | Exact role name; defaults to `Member` |
+| `SERVAL_TEST_LOOKUP_DESTINATION_RESOURCE_ID` | Separate resource on which to create the managed role |
+| `SERVAL_TEST_LOOKUP_ACCESS_POLICY_ID` | Access policy for the managed role |
+
+```sh
+go test -mod=readonly ./internal/acceptance -run '^TestAccLiveExternalIDLookupLinkedRole$' -count=1 -v -timeout=10m
+```

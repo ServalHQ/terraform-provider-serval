@@ -90,7 +90,7 @@ func TestCLIGenerateCheckAndCapabilities(t *testing.T) {
 		t.Fatalf("capabilities failed: %d, %s", code, stderr.String())
 	}
 	var capabilities []tfgen.Capability
-	if err := json.Unmarshal(stdout.Bytes(), &capabilities); err != nil || len(capabilities) != 38 {
+	if err := json.Unmarshal(stdout.Bytes(), &capabilities); err != nil || len(capabilities) != len(compiled.Resources)+len(compiled.DataSources) {
 		t.Fatalf("capability report: %d entries, %v", len(capabilities), err)
 	}
 	data, err := os.ReadFile(filepath.Join(output, "resources", "custom_service", "model.gen.go"))
