@@ -8,6 +8,29 @@ upgrading.
 
 ## Before upgrading
 
+### Access-profile data sources after 1.0.0-rc.1
+
+The `serval_access_profile` data source now uses `current_workspace` and
+`workspace_roles` in both `matching_criteria` and
+`birthright.matching_criteria`, matching the managed resource. This fixes direct
+object assignments silently dropping the workspace condition during Terraform's
+conversion to the resource schema:
+
+```hcl
+matching_criteria = data.serval_access_profile.source.matching_criteria
+```
+
+This is a breaking rename of the rc.1 data-source output fields. Update explicit
+references from `.current_team.team_roles` to
+`.current_workspace.workspace_roles`, and `.current_team.custom_roles` to
+`.current_workspace.custom_roles`, under either criteria path. This also applies
+to explicit translation workarounds. The old output names are not retained as
+aliases. Refresh the data source and review the plan before applying; managed
+resource field names and the public API's `currentTeam`/`teamRoles` fields are
+unchanged.
+
+### Upgrading from v0.26.0
+
 Back up state with `terraform state pull`, record the remote IDs and review the
 current configuration while still using v0.26.0. Update HCL field names and
 record existing approval references and managed settings before changing the

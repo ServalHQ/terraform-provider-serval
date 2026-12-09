@@ -82,7 +82,7 @@ Read-Only:
 Read-Only:
 
 - `attributes` (Attributes) Omitted on update preserves attribute rules; an empty message clears them. (see [below for nested schema](#nestedatt--birthright--matching_criteria--attributes))
-- `current_team` (Attributes) Current-workspace matching criteria. (see [below for nested schema](#nestedatt--birthright--matching_criteria--current_team))
+- `current_workspace` (Attributes) Current-workspace matching criteria. (see [below for nested schema](#nestedatt--birthright--matching_criteria--current_workspace))
 - `groups` (Attributes) Group-based matching criteria. (see [below for nested schema](#nestedatt--birthright--matching_criteria--groups))
 
 <a id="nestedatt--birthright--matching_criteria--attributes"></a>
@@ -111,8 +111,8 @@ Read-Only:
 
 
 
-<a id="nestedatt--birthright--matching_criteria--current_team"></a>
-### Nested Schema for `birthright.matching_criteria.current_team`
+<a id="nestedatt--birthright--matching_criteria--current_workspace"></a>
+### Nested Schema for `birthright.matching_criteria.current_workspace`
 
 Read-Only:
 
@@ -120,13 +120,13 @@ Read-Only:
  tell "not provided" from "provided empty": on updates, omitting
  custom_roles preserves the profile's existing custom-role filter
  (callers predating this field can never silently wipe one), while
- providing it — even empty — replaces the filter exactly. (see [below for nested schema](#nestedatt--birthright--matching_criteria--current_team--custom_roles))
-- `team_roles` (List of String) Built-in workspace roles to match. Together with custom_roles: both empty
+ providing it — even empty — replaces the filter exactly. (see [below for nested schema](#nestedatt--birthright--matching_criteria--current_workspace--custom_roles))
+- `workspace_roles` (List of String) Built-in workspace roles to match. Together with custom_roles: both empty
  means any role on the workspace matches; otherwise a member matches by
  holding any listed built-in role OR any listed custom role.
 
-<a id="nestedatt--birthright--matching_criteria--current_team--custom_roles"></a>
-### Nested Schema for `birthright.matching_criteria.current_team.custom_roles`
+<a id="nestedatt--birthright--matching_criteria--current_workspace--custom_roles"></a>
+### Nested Schema for `birthright.matching_criteria.current_workspace.custom_roles`
 
 Read-Only:
 
@@ -152,7 +152,7 @@ Read-Only:
 Read-Only:
 
 - `attributes` (Attributes) Omitted on update preserves attribute rules; an empty message clears them. (see [below for nested schema](#nestedatt--matching_criteria--attributes))
-- `current_team` (Attributes) Current-workspace matching criteria. (see [below for nested schema](#nestedatt--matching_criteria--current_team))
+- `current_workspace` (Attributes) Current-workspace matching criteria. (see [below for nested schema](#nestedatt--matching_criteria--current_workspace))
 - `groups` (Attributes) Group-based matching criteria. (see [below for nested schema](#nestedatt--matching_criteria--groups))
 
 <a id="nestedatt--matching_criteria--attributes"></a>
@@ -181,8 +181,8 @@ Read-Only:
 
 
 
-<a id="nestedatt--matching_criteria--current_team"></a>
-### Nested Schema for `matching_criteria.current_team`
+<a id="nestedatt--matching_criteria--current_workspace"></a>
+### Nested Schema for `matching_criteria.current_workspace`
 
 Read-Only:
 
@@ -190,13 +190,13 @@ Read-Only:
  tell "not provided" from "provided empty": on updates, omitting
  custom_roles preserves the profile's existing custom-role filter
  (callers predating this field can never silently wipe one), while
- providing it — even empty — replaces the filter exactly. (see [below for nested schema](#nestedatt--matching_criteria--current_team--custom_roles))
-- `team_roles` (List of String) Built-in workspace roles to match. Together with custom_roles: both empty
+ providing it — even empty — replaces the filter exactly. (see [below for nested schema](#nestedatt--matching_criteria--current_workspace--custom_roles))
+- `workspace_roles` (List of String) Built-in workspace roles to match. Together with custom_roles: both empty
  means any role on the workspace matches; otherwise a member matches by
  holding any listed built-in role OR any listed custom role.
 
-<a id="nestedatt--matching_criteria--current_team--custom_roles"></a>
-### Nested Schema for `matching_criteria.current_team.custom_roles`
+<a id="nestedatt--matching_criteria--current_workspace--custom_roles"></a>
+### Nested Schema for `matching_criteria.current_workspace.custom_roles`
 
 Read-Only:
 
