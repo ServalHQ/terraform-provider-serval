@@ -18,6 +18,7 @@ import (
 func renderBindings(item entry, metadata Metadata) ([]byte, error) {
 	var functions strings.Builder
 	hasBody := false
+	hasReadOnly := false
 	for _, operation := range item.operations {
 		operationMetadata, exists := metadata[operation.OperationID]
 		if !exists {
@@ -27,10 +28,11 @@ func renderBindings(item entry, metadata Metadata) ([]byte, error) {
 			return nil, fmt.Errorf("%s: generated client metadata does not match %s %s", operation.Role, operation.Method, operation.Path)
 		}
 		hasBody = hasBody || operationMetadata.HasBody
+		hasReadOnly = hasReadOnly || operation.ReadOnly
 		if err := renderOperation(&functions, item, operation, operationMetadata); err != nil {
 			return nil, fmt.Errorf("%s: %w", operation.Role, err)
 		}
-		if operation.Response != nil {
+		if operation.Response != nil && operation.Role != "resolve" {
 			if err := renderResponse(&functions, item, operation); err != nil {
 				return nil, fmt.Errorf("%s response: %w", operation.Role, err)
 			}
@@ -40,6 +42,9 @@ func renderBindings(item entry, metadata Metadata) ([]byte, error) {
 	fmt.Fprintf(&output, "package %s\n\nimport (\n", item.name)
 	if hasBody {
 		fmt.Fprintln(&output, `"bytes"`)
+	}
+	if hasReadOnly {
+		fmt.Fprintln(&output, `"github.com/ServalHQ/terraform-provider-serval/internal/apiclient"`)
 	}
 	fmt.Fprintln(&output, `"context"; "encoding/json"; "fmt"; "net/http"`)
 	fmt.Fprintln(&output, `"github.com/ServalHQ/terraform-provider-serval/internal/apijson"`)
@@ -51,11 +56,15 @@ func renderBindings(item entry, metadata Metadata) ([]byte, error) {
 
 func renderOperation(output *strings.Builder, item entry, operation catalog.CompiledOperation, metadata OperationMetadata) error {
 	fmt.Fprintf(output, "\nfunc %s(ctx context.Context, client papi.ClientInterface, model Model, presence map[string]bool) (*http.Response, error) {\n", GoName(operation.Role))
-	if item.pagination != nil {
-		fmt.Fprintln(output, "return ReadPage(ctx, client, model, presence, \"\")\n}")
-		fmt.Fprintln(output, "func ReadPage(ctx context.Context, client papi.ClientInterface, model Model, presence map[string]bool, pageToken string) (*http.Response, error) {")
+	paginated := item.pagination != nil && (operation.Role == "resolve" || len(item.selection.Selectors) == 0 && operation.Role == "read")
+	if paginated {
+		fmt.Fprintf(output, "return %sPage(ctx, client, model, presence, \"\")\n}\n", GoName(operation.Role))
+		fmt.Fprintf(output, "func %sPage(ctx context.Context, client papi.ClientInterface, model Model, presence map[string]bool, pageToken string) (*http.Response, error) {\n", GoName(operation.Role))
 	}
 	fmt.Fprintln(output, "if err := ctx.Err(); err != nil { return nil, err }")
+	if operation.ReadOnly {
+		fmt.Fprintln(output, "ctx = apiclient.WithReadOnly(ctx)")
+	}
 	if len(operation.Inputs) > 0 {
 		fmt.Fprintln(output, "var err error")
 	}
@@ -91,7 +100,7 @@ func renderOperation(output *strings.Builder, item entry, operation catalog.Comp
 		if label == "" {
 			label = input.In + ":" + input.Name + strings.Join(input.Path, ".")
 		}
-		if item.pagination != nil && input.In == "query" && input.Name == item.pagination.RequestToken {
+		if paginated && isPaginationToken(item.pagination, input) {
 			fmt.Fprintf(output, "raw%d, _ := json.Marshal(pageToken)\nincluded%d := pageToken != \"\"\n", index, index)
 		} else if len(input.Constant) > 0 {
 			fmt.Fprintf(output, "raw%d := json.RawMessage(%q)\nincluded%d := true\n", index, string(input.Constant), index)
@@ -110,6 +119,9 @@ func renderOperation(output *strings.Builder, item entry, operation catalog.Comp
 			fmt.Fprintf(output, "if err != nil { return nil, fmt.Errorf(%q, err) }\n", label+": %w")
 		}
 		fmt.Fprintf(output, "if included%d {\n", index)
+		if input.Singleton {
+			fmt.Fprintf(output, "raw%d, err = json.Marshal([]json.RawMessage{raw%d})\nif err != nil { return nil, fmt.Errorf(%q, err) }\n", index, index, label+": %w")
+		}
 		switch input.In {
 		case "body":
 			if !metadata.HasBody {
@@ -165,7 +177,11 @@ func renderResponse(output *strings.Builder, item entry, operation catalog.Compi
 	if slices.ContainsFunc(operation.Response.Fields, func(field catalog.CompiledField) bool { return !field.FromRoot }) {
 		view = "view"
 	}
-	fmt.Fprintf(output, "%s, err := apijson.ObjectView(data, %s, %t)\n", view, stringSlice(operation.Response.Path), operation.Response.NullView == "empty")
+	responsePath := operation.Response.Path
+	if operation.Response.Items {
+		responsePath = nil
+	}
+	fmt.Fprintf(output, "%s, err := apijson.ObjectView(data, %s, %t)\n", view, stringSlice(responsePath), operation.Response.NullView == "empty")
 	fmt.Fprintln(output, `if err != nil { return Model{}, err }`)
 	for index, field := range operation.Response.Fields {
 		projection, err := renderResponseProjection(field.Type, attributeFields(item, field.Attribute))
@@ -323,4 +339,14 @@ func clientType(name string) (string, error) {
 		return "", err
 	}
 	return output.String(), nil
+}
+
+func isPaginationToken(p *catalog.Pagination, input catalog.CompiledInput) bool {
+	if p == nil {
+		return false
+	}
+	if p.RequestIn == "body" {
+		return input.In == "body" && slices.Equal(input.Path, []string{p.RequestToken})
+	}
+	return input.In == "query" && input.Name == p.RequestToken
 }

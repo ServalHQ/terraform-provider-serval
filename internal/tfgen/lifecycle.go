@@ -20,23 +20,47 @@ func renderLifecycle(item entry) ([]byte, error) {
 	fmt.Fprintf(&out, "package %s\nimport (\n", item.name)
 	fmt.Fprintln(&out, `"github.com/ServalHQ/terraform-provider-serval/internal/tfruntime"`)
 	fmt.Fprintf(&out, "%q\n", frameworkImport+frameworkKind)
-	if !item.dataSource {
+	if !item.dataSource || len(item.selection.Selectors) > 0 {
 		fmt.Fprintf(&out, "%q\n", frameworkImport+"types")
+	}
+	if item.selection.Wait {
+		fmt.Fprintln(&out, `"context"; "time"; "github.com/hashicorp/terraform-plugin-framework/diag"`)
 	}
 	fmt.Fprintln(&out, ")")
 	fmt.Fprintf(&out, "func New%s(client *tfruntime.ClientHolder) %s.%s {\n", kind, frameworkKind, kind)
 	fmt.Fprintf(&out, "return tfruntime.New%s(client, tfruntime.%sDefinition[Model]{\nName:%q, Schema:Schema, Validators:ConfigValidators,\n", kind, kind, item.name)
 	if item.pagination != nil {
 		var itemsPath []string
+		call := "ReadPage"
 		for _, field := range item.operations[0].Response.Fields {
 			if field.Attribute == item.pagination.ItemsAttribute {
 				itemsPath = field.Path
 			}
 		}
+		if len(item.selection.Selectors) > 0 {
+			call = "ResolvePage"
+			for _, operation := range item.operations {
+				if operation.Role == "resolve" {
+					itemsPath = operation.Response.Path
+				}
+			}
+		}
 		if len(itemsPath) == 0 {
 			return nil, fmt.Errorf("list items must have a response field mapping")
 		}
-		fmt.Fprintf(&out, "Pagination:&tfruntime.Pagination[Model]{Call:ReadPage, ItemsPath:%s, NextTokenPath:%s, IdentityPath:%s},\n", stringSlice(itemsPath), stringSlice(item.pagination.ResponseToken), stringSlice(item.pagination.ItemIdentity))
+		fmt.Fprintf(&out, "Pagination:&tfruntime.Pagination[Model]{Call:%s, ItemsPath:%s, NextTokenPath:%s, IdentityPath:%s},\n", call, stringSlice(itemsPath), stringSlice(item.pagination.ResponseToken), stringSlice(item.pagination.ItemIdentity))
+	}
+	if len(item.selection.Selectors) > 0 {
+		field := GoName(item.lookup)
+		fmt.Fprintf(&out, "Lookup:&tfruntime.Lookup[Model]{Identity:%q,GetIdentity:func(model Model) types.String{return model.%s},SetIdentity:func(model *Model,id types.String){model.%s=id},Required:%s,NotFoundMessage:%q,Selectors:[]tfruntime.Selector[Model]{", item.lookup, field, field, stringSlice(item.selection.Required), item.selection.NotFoundMessage)
+		for _, name := range sortedModelNames(item.selection.Selectors) {
+			fmt.Fprintf(&out, "{Attribute:%q,Path:%s,Value:func(model Model) types.String{return model.%s}},", name, stringSlice(item.selection.Selectors[name]), GoName(name))
+		}
+		fmt.Fprintln(&out, "},")
+		if item.selection.Wait {
+			fmt.Fprintln(&out, "GetTimeout:func(ctx context.Context, model Model)(time.Duration,diag.Diagnostics){return model.Timeouts.Read(ctx,0)},")
+		}
+		fmt.Fprintln(&out, "},")
 	}
 	if !item.dataSource {
 		valid := false
@@ -76,13 +100,20 @@ func renderLifecycle(item entry) ([]byte, error) {
 		}
 	}
 	for _, operation := range item.operations {
+		if operation.Role == "resolve" {
+			continue
+		}
 		name := GoName(operation.Role)
 		fmt.Fprintf(&out, "%s:tfruntime.Operation[Model]{Call:%s,", name, name)
 		if operation.Response != nil {
 			fmt.Fprintf(&out, "Decode:Decode%s,", name)
-			if !item.dataSource {
+			if !item.dataSource || len(item.selection.Selectors) > 0 {
+				identity := item.identity
+				if item.dataSource {
+					identity = item.lookup
+				}
 				for _, field := range operation.Response.Fields {
-					if field.Attribute != item.identity {
+					if field.Attribute != identity {
 						continue
 					}
 					path := slices.Clone(field.Path)
@@ -114,6 +145,14 @@ func renderLifecycle(item entry) ([]byte, error) {
 				null = input.Presence.Null
 			}
 			fmt.Fprintf(&out, "{Name:%q,Mode:%q,Omitted:%q,Null:%q,HasDefault:%t},\n", input.Attribute, mode, omitted, null, hasDefault)
+		}
+		if len(item.selection.Selectors) > 0 {
+			for _, attribute := range item.attributes {
+				if seen[attribute.Name] || attribute.Mode == "computed" {
+					continue
+				}
+				fmt.Fprintf(&out, "{Name:%q,Mode:%q,Omitted:%q,Null:%q},\n", attribute.Name, attribute.Mode, "omit", "reject")
+			}
 		}
 		fmt.Fprintln(&out, "}},")
 	}

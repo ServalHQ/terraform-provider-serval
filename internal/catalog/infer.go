@@ -47,9 +47,17 @@ func (c *compiler) inferResource(path string, resource Resource) Resource {
 }
 
 func (c *compiler) inferDataSource(path string, source DataSource) DataSource {
-	if source.Lookup.Mode == "list" && source.Pagination != nil {
+	operations := map[string]*Operation{"read": &source.Read}
+	paginationOperation := &source.Read
+	if source.Resolve != nil {
+		resolve := *source.Resolve
+		source.Resolve = &resolve
+		operations["resolve"] = source.Resolve
+		paginationOperation = source.Resolve
+	}
+	if (source.Lookup.Mode == "list" || source.Resolve != nil) && source.Pagination != nil {
 		p := source.Pagination
-		source.Read.Inputs = slices.Clone(source.Read.Inputs)
+		paginationOperation.Inputs = slices.Clone(paginationOperation.Inputs)
 		source.Attributes = maps.Clone(source.Attributes)
 		if source.Attributes == nil {
 			source.Attributes = map[string]Attribute{}
@@ -60,13 +68,17 @@ func (c *compiler) inferDataSource(path string, source DataSource) DataSource {
 		}{{p.RequestToken, ""}, {p.RequestPageSize, p.PageSize}} {
 			var constant yaml.Node
 			_ = constant.Encode(binding.value)
-			source.Read.Inputs = append(source.Read.Inputs, Input{In: "query", Name: binding.name, Constant: constant})
+			input := Input{In: "query", Name: binding.name, Constant: constant}
+			if p.RequestIn == "body" {
+				input.In, input.Name, input.Path = "body", "", []string{binding.name}
+			}
+			paginationOperation.Inputs = append(paginationOperation.Inputs, input)
 		}
-		if matches := c.operations[source.Read.OperationID]; len(matches) == 1 {
+		if matches := c.operations[paginationOperation.OperationID]; len(matches) == 1 {
 			parameters, _ := parameters(matches[0])
 			for _, key := range sortedKeys(parameters) {
 				parameter := parameters[key]
-				if parameter.In != "query" || parameterCovered(source.Read.Inputs, parameter) || source.Attributes[parameter.Name].Exclude {
+				if source.Lookup.Mode != "list" || parameter.In != "query" || parameterCovered(paginationOperation.Inputs, parameter) || source.Attributes[parameter.Name].Exclude {
 					continue
 				}
 				field := source.Attributes[parameter.Name]
@@ -77,12 +89,13 @@ func (c *compiler) inferDataSource(path string, source DataSource) DataSource {
 					}
 				}
 				source.Attributes[parameter.Name] = field
-				source.Read.Inputs = append(source.Read.Inputs, Input{In: "query", Name: parameter.Name, Attribute: fieldName(parameter.Name, source.Attributes)})
+				paginationOperation.Inputs = append(paginationOperation.Inputs, Input{In: "query", Name: parameter.Name, Attribute: fieldName(parameter.Name, source.Attributes)})
 			}
 		}
 	}
-	attributes, ops := c.inferFields(path, source.Attributes, map[string]*Operation{"read": &source.Read}, source.Lookup.Attribute, true)
+	attributes, ops := c.inferFields(path, source.Attributes, operations, source.Lookup.Attribute, true)
 	source.Attributes, source.Read = attributes, *ops["read"]
+	source.Resolve = ops["resolve"]
 	return source
 }
 
@@ -113,7 +126,12 @@ func (c *compiler) operationShape(path string, definition Operation) operationSh
 		if ref := op.op.Responses.Value(response.Status); ref != nil && ref.Value != nil {
 			if root, err := jsonSchema(ref.Value.Content); err == nil {
 				if view, _, err := fieldSchema(root, response.Path); err == nil {
-					shape.response, _, err = objectProperties(view)
+					if response.Items {
+						view, err = responseItemSchema(view)
+					}
+					if err == nil {
+						shape.response, _, err = objectProperties(view)
+					}
 					if err != nil {
 						c.error(path+".response", "cannot infer response fields: %s", err)
 					}

@@ -19,6 +19,10 @@ type Pagination[M any] struct {
 }
 
 func (d *dataSource[M]) read(ctx context.Context, model M) (json.RawMessage, error) {
+	return d.readPages(ctx, model, nil)
+}
+
+func (d *dataSource[M]) readPages(ctx context.Context, model M, visit func(json.RawMessage) error) (json.RawMessage, error) {
 	p := d.definition.Pagination
 	if p == nil {
 		data, _, err := execute(ctx, d.client, d.definition.Read, model, nil)
@@ -63,7 +67,14 @@ func (d *dataSource[M]) read(ctx context.Context, model M) (json.RawMessage, err
 			if _, exists := items[id]; exists {
 				return nil, fmt.Errorf("list returned a duplicate object identity; retry the read")
 			}
-			items[id] = item
+			if visit != nil {
+				items[id] = nil
+				if err := visit(item); err != nil {
+					return nil, err
+				}
+			} else {
+				items[id] = item
+			}
 		}
 		raw, exists, err = apijson.GetPath(data, p.NextTokenPath)
 		if err != nil {
@@ -78,6 +89,9 @@ func (d *dataSource[M]) read(ctx context.Context, model M) (json.RawMessage, err
 		if token == "" {
 			if err := ctx.Err(); err != nil {
 				return nil, err
+			}
+			if visit != nil {
+				return nil, nil
 			}
 			keys := make([]string, 0, len(items))
 			for id := range items {

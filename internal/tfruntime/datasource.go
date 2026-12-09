@@ -2,6 +2,8 @@ package tfruntime
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
@@ -16,6 +18,7 @@ type DataSourceDefinition[M any] struct {
 	Validators func(context.Context) []datasource.ConfigValidator
 	Read       Operation[M]
 	Pagination *Pagination[M]
+	Lookup     *Lookup[M]
 }
 
 type dataSource[M any] struct {
@@ -45,11 +48,50 @@ func (d *dataSource[M]) Read(ctx context.Context, request datasource.ReadRequest
 	if response.Diagnostics.HasError() {
 		return
 	}
-	data, err := d.read(ctx, model)
+	wait := false
+	if lookup := d.definition.Lookup; lookup != nil && lookup.GetTimeout != nil {
+		duration, diagnostics := lookup.GetTimeout(ctx, model)
+		response.Diagnostics.Append(diagnostics...)
+		if response.Diagnostics.HasError() {
+			return
+		}
+		if duration < 0 {
+			response.Diagnostics.AddAttributeError(path.Root("timeouts"), "Invalid read timeout", "The read timeout must not be negative. Omit it or use zero for one immediate lookup.")
+			return
+		}
+		if duration > 0 {
+			wait = true
+			var cancel context.CancelFunc
+			ctx, cancel = context.WithTimeout(ctx, duration)
+			defer cancel()
+		}
+	}
+	var data json.RawMessage
+	var err error
+	if d.definition.Lookup != nil {
+		var expectedID string
+		model, expectedID, err = d.resolveLookupIdentity(ctx, model, wait)
+		if err == nil {
+			data, _, err = execute(ctx, d.client, d.definition.Read, model, nil)
+		}
+		if err == nil {
+			var actualID string
+			actualID, err = identity(data, d.definition.Read.IdentityPath)
+			if err == nil && actualID != expectedID {
+				err = errors.New("GET response identity does not match the requested lookup identity")
+			}
+		}
+	} else {
+		data, err = d.read(ctx, model)
+	}
 	if err != nil {
 		operationError(&response.Diagnostics, "read data source", err)
 		return
 	}
+	d.setState(ctx, request, response, model, data)
+}
+
+func (d *dataSource[M]) setState(ctx context.Context, request datasource.ReadRequest, response *datasource.ReadResponse, model M, data []byte) {
 	decoded, err := d.definition.Read.Decode(data, model)
 	if err != nil {
 		operationError(&response.Diagnostics, "decode data source", err)

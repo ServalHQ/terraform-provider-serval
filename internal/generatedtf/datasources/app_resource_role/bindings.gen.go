@@ -181,3 +181,45 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	}
 	return result, nil
 }
+
+func Resolve(ctx context.Context, client papi.ClientInterface, model Model, presence map[string]bool) (*http.Response, error) {
+	return ResolvePage(ctx, client, model, presence, "")
+}
+func ResolvePage(ctx context.Context, client papi.ClientInterface, model Model, presence map[string]bool, pageToken string) (*http.Response, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	var err error
+	var parameters papi.SvrelayPublicv2PublicAPIServiceV2ListAppResourceRolesParams
+	present0 := !model.ResourceID.IsNull()
+	if override, exists := presence["resource_id"]; exists {
+		present0 = override
+	}
+	raw0, included0, err := apijson.EncodeInput(ctx, model.ResourceID, present0, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{})
+	if err != nil {
+		return nil, fmt.Errorf("resource_id: %w", err)
+	}
+	if included0 {
+		err = json.Unmarshal(raw0, &parameters.ResourceId)
+		if err != nil {
+			return nil, fmt.Errorf("%s", "resource_id: cannot encode API input")
+		}
+	}
+	raw1, _ := json.Marshal(pageToken)
+	included1 := pageToken != ""
+	if included1 {
+		err = json.Unmarshal(raw1, &parameters.PageToken)
+		if err != nil {
+			return nil, fmt.Errorf("%s", "query:pageToken: cannot encode API input")
+		}
+	}
+	raw2 := json.RawMessage("1000")
+	included2 := true
+	if included2 {
+		err = json.Unmarshal(raw2, &parameters.PageSize)
+		if err != nil {
+			return nil, fmt.Errorf("%s", "query:pageSize: cannot encode API input")
+		}
+	}
+	return client.SvrelayPublicv2PublicAPIServiceV2ListAppResourceRoles(ctx, &parameters)
+}

@@ -32,6 +32,7 @@ type CompiledDataSource struct {
 	Constraints []Constraint        `json:"constraints,omitempty"`
 	Attributes  []CompiledAttribute `json:"attributes"`
 	Read        CompiledOperation   `json:"read"`
+	Resolve     *CompiledOperation  `json:"resolve,omitempty"`
 }
 
 type CompiledAttribute struct {
@@ -72,6 +73,7 @@ func (f CompiledFieldOverride) TerraformName(apiName string) string {
 }
 
 type CompiledOperation struct {
+	ReadOnly            bool              `json:"read_only,omitempty"`
 	Role                string            `json:"role"`
 	OperationID         string            `json:"operation_id"`
 	Method              string            `json:"method"`
@@ -83,6 +85,7 @@ type CompiledOperation struct {
 }
 
 type CompiledInput struct {
+	Singleton bool              `json:"singleton,omitempty"`
 	In        string            `json:"in"`
 	Name      string            `json:"name,omitempty"`
 	Path      []string          `json:"path,omitempty"`
@@ -104,6 +107,7 @@ type CompiledPresence struct {
 }
 
 type CompiledResponse struct {
+	Items    bool            `json:"items,omitempty"`
 	Status   string          `json:"status"`
 	Path     []string        `json:"path"`
 	NullView string          `json:"null_view,omitempty"`

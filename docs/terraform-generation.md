@@ -50,8 +50,8 @@ renders every selected entry before writing, removes stale generated output, and
 refuses to overwrite handwritten files. Check mode performs no writes and catches
 missing, modified and extra generated files.
 
-The script generates all 13 managed resources, 16 known-ID data sources and nine
-list data sources in the catalog. These changes target the unreleased successor
+The script generates all 13 managed resources, 16 singular data sources (two also
+accept exact-match selectors), and nine list data sources in the catalog. These changes target the unreleased successor
 major version. `--capabilities` reports structural
 generation support for every entry; it does not establish backend behavior or
 release readiness. The CLI supports other explicit selections with `-resources`
@@ -125,7 +125,7 @@ properties during nested object conversion: exclusion removes a field from
 schema, state and requests, but cannot guarantee an error for an extra HCL key.
 
 `internal/tfruntime` supplies CRUD, authoritative read-back, known-ID reads,
-paginated list data sources, import and declarative state upgrades. It calls the generated bindings and
+paginated list and exact-match lookup data sources, import and declarative state upgrades. It calls the generated bindings and
 reuses the existing transport, JSON conversions, import parser and Framework
 state machinery. There are no resource-name branches in this runtime. Authentication
 settings are resolved once per provider instance for all generated callbacks.
@@ -174,3 +174,48 @@ and runs the existing pinned `tfplugindocs` tool. The documentation workflow che
 reproducibility and validates examples with Terraform. See
 [documentation generation](documentation-generation.md) for `example.values`
 overrides and authored guide boundaries.
+
+
+## Exact-match selectors on singular data sources
+
+The existing `app_resource` and `app_resource_role` data sources accept either a
+canonical ID or a complete selector group. Selector resolution finds exactly one
+item, then the existing GET reads the full object. Both routes return the same
+schema, including owners. See the [external-ID lookup guide](guides/external-id-lookups.md)
+for linking an externally synced group to a separately managed role.
+
+Resource-specific behavior stays in `terraform.yaml`:
+
+- `lookup.mode: id` retains the known-ID route. `lookup.attribute` names an
+  optional-computed canonical string ID. The existing `read` operation remains GET.
+- `resolve` declares the paginated search/list operation. Its `response.items: true`
+  selects the array at `response.path`; `pagination.item_identity` identifies the
+  canonical string ID in each item. The final GET determines all output fields.
+- `lookup.selectors` maps optional-computed string attributes to exact,
+  case-sensitive resolver item paths. `lookup.required` names the complete group;
+  other selectors are optional disambiguators. Omitted selectors do not filter
+  results and receive their computed values from the final GET.
+- `lookup.scope` names required selectors bound to the resolver request, preventing
+  accidental unscoped scans. Every configurable field except ID must be a selector.
+- Framework configuration validators require either ID or the complete selector
+  group, reject ID combined with any selector, and reject empty configured strings.
+  The runtime chooses the route from configuration, never prior computed state.
+- `pagination.request_in: body` binds the cursor and page size in JSON rather than
+  query parameters. `singleton: true` maps a string into a single-element string
+  array using the existing JSON encoder.
+- `resolve.read_only: true` explicitly classifies a POST as a safe read. Other
+  mutation verbs and write lifecycle operations cannot use this flag. This is a
+  semantic assertion by the catalog author, not an inference from operation names.
+- `lookup.wait: true` exposes the Framework `timeouts { read = "..." }` block.
+  Omitted or zero timeout reads once. A positive duration bounds pagination,
+  transient HTTP retries, absence polling, and the final GET.
+  `lookup.not_found_message` provides source-specific sync/configuration guidance.
+
+The compiler validates these bindings against OpenAPI, including string mappings
+for the ID and every selector in the final GET. Generated bindings reuse the typed
+Go client and JSON codecs; the runtime reuses its pagination walker and transport
+retry policy. A second exact match fails immediately, including across pages.
+Only an empty successful selector lookup is polled. Known-ID GET failures, final
+GET failures, authentication failures, malformed responses, pagination errors, and
+ambiguity are errors. The final GET identity and configured selectors must agree
+with the resolved object. No source triggers sync or creates missing roles.

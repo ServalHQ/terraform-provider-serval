@@ -41,9 +41,11 @@ type DataSource struct {
 	Constraints []Constraint         `yaml:"constraints,omitempty"`
 	Attributes  map[string]Attribute `yaml:"fields,omitempty"`
 	Read        Operation            `yaml:"read"`
+	Resolve     *Operation           `yaml:"resolve,omitempty"`
 }
 
 type Pagination struct {
+	RequestIn       string   `yaml:"request_in,omitempty" json:"request_in,omitempty"`
 	RequestToken    string   `yaml:"request_token" json:"request_token"`
 	RequestPageSize string   `yaml:"request_page_size" json:"request_page_size"`
 	PageSize        int      `yaml:"page_size" json:"page_size"`
@@ -58,8 +60,13 @@ type Identity struct {
 }
 
 type Lookup struct {
-	Mode      string `yaml:"mode" json:"mode"`
-	Attribute string `yaml:"attribute" json:"attribute"`
+	Mode            string              `yaml:"mode" json:"mode"`
+	Attribute       string              `yaml:"attribute" json:"attribute"`
+	Selectors       map[string][]string `yaml:"selectors,omitempty" json:"selectors,omitempty"`
+	Required        []string            `yaml:"required,omitempty" json:"required,omitempty"`
+	Scope           []string            `yaml:"scope,omitempty" json:"scope,omitempty"`
+	Wait            bool                `yaml:"wait,omitempty" json:"wait,omitempty"`
+	NotFoundMessage string              `yaml:"not_found_message,omitempty" json:"not_found_message,omitempty"`
 }
 
 type Reference struct {
@@ -96,12 +103,14 @@ type Operations struct {
 }
 
 type Operation struct {
+	ReadOnly    bool      `yaml:"read_only,omitempty"`
 	OperationID string    `yaml:"operation_id"`
 	Inputs      []Input   `yaml:"inputs,omitempty"`
 	Response    *Response `yaml:"response,omitempty"`
 }
 
 type Input struct {
+	Singleton bool      `yaml:"singleton,omitempty"`
 	In        string    `yaml:"in"`
 	Name      string    `yaml:"name,omitempty"`
 	Path      []string  `yaml:"path,omitempty"`
@@ -118,6 +127,7 @@ type Presence struct {
 }
 
 type Response struct {
+	Items      bool                `yaml:"items,omitempty"`
 	Status     string              `yaml:"status"`
 	Path       []string            `yaml:"path,omitempty"`
 	NullView   string              `yaml:"null_view,omitempty"`

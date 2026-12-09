@@ -4,10 +4,12 @@ package app_resource
 
 import (
 	"github.com/ServalHQ/terraform-provider-serval/internal/customfield"
+	"github.com/hashicorp/terraform-plugin-framework-timeouts/datasource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 type Model struct {
+	Timeouts      timeouts.Value                                              `tfsdk:"timeouts" json:"timeouts"`
 	AppInstanceID types.String                                                `tfsdk:"app_instance_id" json:"app_instance_id"`
 	Description   types.String                                                `tfsdk:"description" json:"description"`
 	ExternalID    types.String                                                `tfsdk:"external_id" json:"external_id"`

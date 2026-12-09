@@ -5,14 +5,19 @@ package app_resource_role
 import (
 	"context"
 	"github.com/ServalHQ/terraform-provider-serval/internal/customfield"
+	"github.com/hashicorp/terraform-plugin-framework-timeouts/datasource/timeouts"
+	"github.com/hashicorp/terraform-plugin-framework-validators/datasourcevalidator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/path"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 func Schema(ctx context.Context) schema.Schema {
-	return schema.Schema{MarkdownDescription: "Reads Serval app resource role data.", Attributes: map[string]schema.Attribute{
+	return schema.Schema{MarkdownDescription: "Reads a Serval object by `id`, or by the complete selector group `resource_id` and `name`. Do not combine the ID with any selector. Selectors use exact, case-sensitive matching; no match or multiple matches is an error. Both input styles return the canonical Serval ID and the full GET attributes. This data source does not create, adopt, or delete the object. An optional read timeout polls only an empty successful selector lookup; waiting does not trigger integration sync.", Attributes: map[string]schema.Attribute{
 		"access_policy_id": schema.StringAttribute{Computed: true,
 			MarkdownDescription: "The default access policy for the role."},
 		"description": schema.StringAttribute{Computed: true,
@@ -21,12 +26,16 @@ func Schema(ctx context.Context) schema.Schema {
 			MarkdownDescription: "Data from the external system as a JSON string (computed by server)."},
 		"external_id": schema.StringAttribute{Computed: true,
 			MarkdownDescription: "The external ID of the role in the external system (optional)."},
-		"id": schema.StringAttribute{Required: true,
-			MarkdownDescription: "The ID of the role."},
+		"id": schema.StringAttribute{Optional: true,
+			Computed:            true,
+			MarkdownDescription: "The ID of the role.",
+			Validators:          []validator.String{stringvalidator.LengthAtLeast(1)}},
 		"is_ingested": schema.BoolAttribute{Computed: true,
 			MarkdownDescription: "Whether the role was ingested from an external system. Ingested roles'\n name, description, external_id, and external_data are owned by that\n system and cannot be edited here."},
-		"name": schema.StringAttribute{Computed: true,
-			MarkdownDescription: "The name of the role."},
+		"name": schema.StringAttribute{Optional: true,
+			Computed:            true,
+			MarkdownDescription: "The name of the role.",
+			Validators:          []validator.String{stringvalidator.LengthAtLeast(1)}},
 		"owners": schema.SetNestedAttribute{NestedObject: schema.NestedAttributeObject{Attributes: map[string]schema.Attribute{
 			"created_at": schema.StringAttribute{Computed: true,
 				MarkdownDescription: "The timestamp when the relationship was created."},
@@ -105,11 +114,13 @@ func Schema(ctx context.Context) schema.Schema {
 		"requests_enabled": schema.BoolAttribute{Computed: true,
 			MarkdownDescription: "Whether requests are enabled for the role."},
 		"require_form_confirmation": schema.BoolAttribute{Computed: true},
-		"resource_id": schema.StringAttribute{Computed: true,
-			MarkdownDescription: "The ID of the resource that the role belongs to."},
+		"resource_id": schema.StringAttribute{Optional: true,
+			Computed:            true,
+			MarkdownDescription: "The ID of the resource that the role belongs to.",
+			Validators:          []validator.String{stringvalidator.LengthAtLeast(1)}},
 		"scoped_id": schema.StringAttribute{Computed: true,
 			MarkdownDescription: "The immutable scoped ID of the role (e.g. \"role_...\"), retained across\n copies and editable-role renames. Ingested roles and fixed connector\n defaults have deterministic IDs and protected names. Other roles get\n random IDs unless an ID is supplied on create. Existing IDs remain\n unchanged during updates."},
-	}}
+	}, Blocks: map[string]schema.Block{"timeouts": timeouts.BlockWithOpts(ctx, timeouts.Opts{ReadDescription: "Optional maximum time to wait for an absent exact match. Omit to read once; a positive duration bounds all pages, retries, polling, and the final GET. Waiting does not trigger integration sync."})}}
 }
 func Attributes(ctx context.Context) map[string]attr.Type {
 	result := make(map[string]attr.Type)
@@ -119,5 +130,10 @@ func Attributes(ctx context.Context) map[string]attr.Type {
 	return result
 }
 func ConfigValidators(ctx context.Context) []datasource.ConfigValidator {
-	return []datasource.ConfigValidator{}
+	return []datasource.ConfigValidator{
+		datasourcevalidator.ExactlyOneOf(path.MatchRoot("id"), path.MatchRoot("resource_id")),
+		datasourcevalidator.RequiredTogether(path.MatchRoot("resource_id"), path.MatchRoot("name")),
+		datasourcevalidator.Conflicting(path.MatchRoot("id"), path.MatchRoot("name")),
+		datasourcevalidator.Conflicting(path.MatchRoot("id"), path.MatchRoot("resource_id")),
+	}
 }
