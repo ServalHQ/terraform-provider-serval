@@ -147,7 +147,7 @@ resource "serval_app_resource_role" "test" {
 		},
 		Steps: []resource.TestStep{
 			{Config: configuration, Check: checks, ConfigPlanChecks: emptyPlans()},
-			{Config: configuration, PlanOnly: true, ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()}}},
+			{Config: configuration, PlanOnly: true},
 			{Config: configuration, Check: resource.ComposeTestCheckFunc(checkRoleID(&managedID), checkSources), ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()}, PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()}}},
 		},
 	})
