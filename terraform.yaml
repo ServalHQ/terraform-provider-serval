@@ -971,6 +971,20 @@ data_sources:
       teamId: {name: workspace_id}
       isTeamDefault: {name: is_workspace_default}
       grants: {exclude: true}
+      matchingCriteria:
+        fields:
+          currentTeam:
+            name: current_workspace
+            fields:
+              teamRoles: {name: workspace_roles}
+      birthright:
+        fields:
+          matchingCriteria:
+            fields:
+              currentTeam:
+                name: current_workspace
+                fields:
+                  teamRoles: {name: workspace_roles}
     read:
       operation_id: svrelay.publicv2.PublicAPIServiceV2.GetAccessProfile
       response: {status: "200", path: [data]}

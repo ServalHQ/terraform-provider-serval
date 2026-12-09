@@ -35,9 +35,9 @@ type ModelBirthrightAppResourceRolesItem struct {
 	UseTeamDefaultAccessProfile types.Bool   `tfsdk:"use_team_default_access_profile" json:"useTeamDefaultAccessProfile"`
 }
 type ModelBirthrightMatchingCriteria struct {
-	Attributes  customfield.NestedObject[ModelBirthrightMatchingCriteriaAttributes]  `tfsdk:"attributes" json:"attributes"`
-	CurrentTeam customfield.NestedObject[ModelBirthrightMatchingCriteriaCurrentTeam] `tfsdk:"current_team" json:"currentTeam"`
-	Groups      customfield.NestedObject[ModelBirthrightMatchingCriteriaGroups]      `tfsdk:"groups" json:"groups"`
+	Attributes       customfield.NestedObject[ModelBirthrightMatchingCriteriaAttributes]       `tfsdk:"attributes" json:"attributes"`
+	CurrentWorkspace customfield.NestedObject[ModelBirthrightMatchingCriteriaCurrentWorkspace] `tfsdk:"current_workspace" json:"currentTeam"`
+	Groups           customfield.NestedObject[ModelBirthrightMatchingCriteriaGroups]           `tfsdk:"groups" json:"groups"`
 }
 type ModelBirthrightMatchingCriteriaAttributes struct {
 	Criteria customfield.List[customfield.NestedObject[ModelBirthrightMatchingCriteriaAttributesCriteriaItem]] `tfsdk:"criteria" json:"criteria"`
@@ -49,11 +49,11 @@ type ModelBirthrightMatchingCriteriaAttributesCriteriaItem struct {
 	MatchValues    customfield.List[types.String] `tfsdk:"match_values" json:"matchValues"`
 	Operator       types.String                   `tfsdk:"operator" json:"operator"`
 }
-type ModelBirthrightMatchingCriteriaCurrentTeam struct {
-	CustomRoles customfield.NestedObject[ModelBirthrightMatchingCriteriaCurrentTeamCustomRoles] `tfsdk:"custom_roles" json:"customRoles"`
-	TeamRoles   customfield.List[types.String]                                                  `tfsdk:"team_roles" json:"teamRoles"`
+type ModelBirthrightMatchingCriteriaCurrentWorkspace struct {
+	CustomRoles    customfield.NestedObject[ModelBirthrightMatchingCriteriaCurrentWorkspaceCustomRoles] `tfsdk:"custom_roles" json:"customRoles"`
+	WorkspaceRoles customfield.List[types.String]                                                       `tfsdk:"workspace_roles" json:"teamRoles"`
 }
-type ModelBirthrightMatchingCriteriaCurrentTeamCustomRoles struct {
+type ModelBirthrightMatchingCriteriaCurrentWorkspaceCustomRoles struct {
 	CustomRoleIDs customfield.List[types.String] `tfsdk:"custom_role_ids" json:"customRoleIds"`
 }
 type ModelBirthrightMatchingCriteriaGroups struct {
@@ -62,9 +62,9 @@ type ModelBirthrightMatchingCriteriaGroups struct {
 	MatchType        types.String                   `tfsdk:"match_type" json:"matchType"`
 }
 type ModelMatchingCriteria struct {
-	Attributes  customfield.NestedObject[ModelMatchingCriteriaAttributes]  `tfsdk:"attributes" json:"attributes"`
-	CurrentTeam customfield.NestedObject[ModelMatchingCriteriaCurrentTeam] `tfsdk:"current_team" json:"currentTeam"`
-	Groups      customfield.NestedObject[ModelMatchingCriteriaGroups]      `tfsdk:"groups" json:"groups"`
+	Attributes       customfield.NestedObject[ModelMatchingCriteriaAttributes]       `tfsdk:"attributes" json:"attributes"`
+	CurrentWorkspace customfield.NestedObject[ModelMatchingCriteriaCurrentWorkspace] `tfsdk:"current_workspace" json:"currentTeam"`
+	Groups           customfield.NestedObject[ModelMatchingCriteriaGroups]           `tfsdk:"groups" json:"groups"`
 }
 type ModelMatchingCriteriaAttributes struct {
 	Criteria customfield.List[customfield.NestedObject[ModelMatchingCriteriaAttributesCriteriaItem]] `tfsdk:"criteria" json:"criteria"`
@@ -76,11 +76,11 @@ type ModelMatchingCriteriaAttributesCriteriaItem struct {
 	MatchValues    customfield.List[types.String] `tfsdk:"match_values" json:"matchValues"`
 	Operator       types.String                   `tfsdk:"operator" json:"operator"`
 }
-type ModelMatchingCriteriaCurrentTeam struct {
-	CustomRoles customfield.NestedObject[ModelMatchingCriteriaCurrentTeamCustomRoles] `tfsdk:"custom_roles" json:"customRoles"`
-	TeamRoles   customfield.List[types.String]                                        `tfsdk:"team_roles" json:"teamRoles"`
+type ModelMatchingCriteriaCurrentWorkspace struct {
+	CustomRoles    customfield.NestedObject[ModelMatchingCriteriaCurrentWorkspaceCustomRoles] `tfsdk:"custom_roles" json:"customRoles"`
+	WorkspaceRoles customfield.List[types.String]                                             `tfsdk:"workspace_roles" json:"teamRoles"`
 }
-type ModelMatchingCriteriaCurrentTeamCustomRoles struct {
+type ModelMatchingCriteriaCurrentWorkspaceCustomRoles struct {
 	CustomRoleIDs customfield.List[types.String] `tfsdk:"custom_role_ids" json:"customRoleIds"`
 }
 type ModelMatchingCriteriaGroups struct {

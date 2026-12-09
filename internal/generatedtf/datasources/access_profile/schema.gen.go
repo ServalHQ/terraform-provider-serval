@@ -59,22 +59,22 @@ func Schema(ctx context.Context) schema.Schema {
 					CustomType:          customfield.NewNestedObjectType[ModelBirthrightMatchingCriteriaAttributes](ctx),
 					Computed:            true,
 					MarkdownDescription: "Omitted on update preserves attribute rules; an empty message clears them."},
-				"current_team": schema.SingleNestedAttribute{Attributes: map[string]schema.Attribute{
+				"current_workspace": schema.SingleNestedAttribute{Attributes: map[string]schema.Attribute{
 					"custom_roles": schema.SingleNestedAttribute{Attributes: map[string]schema.Attribute{
 						"custom_role_ids": schema.ListAttribute{ElementType: types.StringType,
 							CustomType:          customfield.NewListType[types.String](ctx),
 							Computed:            true,
 							MarkdownDescription: "svauth custom-role IDs."},
 					},
-						CustomType:          customfield.NewNestedObjectType[ModelBirthrightMatchingCriteriaCurrentTeamCustomRoles](ctx),
+						CustomType:          customfield.NewNestedObjectType[ModelBirthrightMatchingCriteriaCurrentWorkspaceCustomRoles](ctx),
 						Computed:            true,
 						MarkdownDescription: "Custom-role filter. A sub-message rather than a bare list so writes can\n tell \"not provided\" from \"provided empty\": on updates, omitting\n custom_roles preserves the profile's existing custom-role filter\n (callers predating this field can never silently wipe one), while\n providing it — even empty — replaces the filter exactly."},
-					"team_roles": schema.ListAttribute{ElementType: types.StringType,
+					"workspace_roles": schema.ListAttribute{ElementType: types.StringType,
 						CustomType:          customfield.NewListType[types.String](ctx),
 						Computed:            true,
 						MarkdownDescription: "Built-in workspace roles to match. Together with custom_roles: both empty\n means any role on the workspace matches; otherwise a member matches by\n holding any listed built-in role OR any listed custom role."},
 				},
-					CustomType:          customfield.NewNestedObjectType[ModelBirthrightMatchingCriteriaCurrentTeam](ctx),
+					CustomType:          customfield.NewNestedObjectType[ModelBirthrightMatchingCriteriaCurrentWorkspace](ctx),
 					Computed:            true,
 					MarkdownDescription: "Current-workspace matching criteria."},
 				"groups": schema.SingleNestedAttribute{Attributes: map[string]schema.Attribute{
@@ -135,22 +135,22 @@ func Schema(ctx context.Context) schema.Schema {
 				CustomType:          customfield.NewNestedObjectType[ModelMatchingCriteriaAttributes](ctx),
 				Computed:            true,
 				MarkdownDescription: "Omitted on update preserves attribute rules; an empty message clears them."},
-			"current_team": schema.SingleNestedAttribute{Attributes: map[string]schema.Attribute{
+			"current_workspace": schema.SingleNestedAttribute{Attributes: map[string]schema.Attribute{
 				"custom_roles": schema.SingleNestedAttribute{Attributes: map[string]schema.Attribute{
 					"custom_role_ids": schema.ListAttribute{ElementType: types.StringType,
 						CustomType:          customfield.NewListType[types.String](ctx),
 						Computed:            true,
 						MarkdownDescription: "svauth custom-role IDs."},
 				},
-					CustomType:          customfield.NewNestedObjectType[ModelMatchingCriteriaCurrentTeamCustomRoles](ctx),
+					CustomType:          customfield.NewNestedObjectType[ModelMatchingCriteriaCurrentWorkspaceCustomRoles](ctx),
 					Computed:            true,
 					MarkdownDescription: "Custom-role filter. A sub-message rather than a bare list so writes can\n tell \"not provided\" from \"provided empty\": on updates, omitting\n custom_roles preserves the profile's existing custom-role filter\n (callers predating this field can never silently wipe one), while\n providing it — even empty — replaces the filter exactly."},
-				"team_roles": schema.ListAttribute{ElementType: types.StringType,
+				"workspace_roles": schema.ListAttribute{ElementType: types.StringType,
 					CustomType:          customfield.NewListType[types.String](ctx),
 					Computed:            true,
 					MarkdownDescription: "Built-in workspace roles to match. Together with custom_roles: both empty\n means any role on the workspace matches; otherwise a member matches by\n holding any listed built-in role OR any listed custom role."},
 			},
-				CustomType:          customfield.NewNestedObjectType[ModelMatchingCriteriaCurrentTeam](ctx),
+				CustomType:          customfield.NewNestedObjectType[ModelMatchingCriteriaCurrentWorkspace](ctx),
 				Computed:            true,
 				MarkdownDescription: "Current-workspace matching criteria."},
 			"groups": schema.SingleNestedAttribute{Attributes: map[string]schema.Attribute{
