@@ -109,6 +109,13 @@ The provider does not automatically retry mutation requests. A failed
 write can leave successfully ingested source inventory, which a later apply can
 reuse.
 
+Background resource sync is optional and is not enabled by this operation. When
+it is disabled, later upstream group changes or deletions are not automatically
+reflected in Serval's stored resource inventory. Terraform refresh reads that
+stored state. Writing the external reference configuration again revalidates the
+upstream objects; missing objects fail the write without deleting existing source
+inventory. Keep normal resource sync enabled for ongoing inventory reconciliation.
+
 Destroying this Serval role does not delete the source group, its ingested Member
 role, or upstream Okta objects. The source inventory remains owned by the
 connection's ingestion lifecycle. Destroying the complete example also deletes
