@@ -27,6 +27,11 @@ variable "approver_user_id" {
   description = "Canonical Serval ID of the approval user."
 }
 
+variable "requester_workspace_roles" {
+  type        = set(string)
+  description = "Workspace roles allowed to request access, such as TEAM_ROLE_VIEWER. An empty set includes every workspace member."
+}
+
 variable "application_name" {
   type    = string
   default = "Engineering application"
@@ -122,6 +127,21 @@ resource "serval_app_resource_role" "application_user" {
     }
   }
   depends_on = [okta_app_group_assignment.application_users]
+}
+
+resource "serval_access_profile" "application_requesters" {
+  workspace_id = var.workspace_id
+  name         = "${var.application_name} requesters"
+  matching_criteria = {
+    current_workspace = {
+      workspace_roles = var.requester_workspace_roles
+    }
+  }
+}
+
+resource "serval_access_profile_grant" "application_requesters" {
+  access_profile_id    = serval_access_profile.application_requesters.id
+  app_resource_role_id = serval_app_resource_role.application_user.id
 }
 
 output "application_role_id" {

@@ -6230,7 +6230,7 @@ paths:
       x-serval-authorization:
         version: 1
         cases:
-          - label: Default request
+          - label: No external prerequisites
             resource: team
             organizationKey:
               supported: true
@@ -6242,6 +6242,22 @@ paths:
                 - - apps:write
             oauth: true
             anonymous: false
+            condition: The request does not include non-empty external role references.
+          - label: Resolve external prerequisites
+            resource: team
+            organizationKey:
+              supported: true
+              permissionSets:
+                - - apps:sync
+                  - apps:write
+            teamKey:
+              supported: true
+              permissionSets:
+                - - apps:sync
+                  - apps:write
+            oauth: true
+            anonymous: false
+            condition: The request includes external role references. Source connections must belong to the role’s owning workspace, and the caller must be allowed to synchronize them.
       x-mint:
         content: |
           ## Authentication and permissions
@@ -6252,11 +6268,15 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | `apps:write` |
-          | Workspace-scoped API key | `apps:write` |
+          | Organization-scoped API key | **No external prerequisites:** `apps:write`<br/>**Resolve external prerequisites:** `apps:sync` + `apps:write` |
+          | Workspace-scoped API key | **No external prerequisites:** `apps:write`<br/>**Resolve external prerequisites:** `apps:sync` + `apps:write` |
           | User-based token (OAuth) | Supported, subject to permissions |
 
           Permissions joined by **+** are all required; **or** separates alternatives. Full-access keys still cannot call endpoints marked unsupported. Workspace keys must allow every workspace checked by the request. OAuth access depends on the user’s roles and resource access.
+
+          - **No external prerequisites:** The request does not include non-empty external role references.
+
+          - **Resolve external prerequisites:** The request includes external role references. Source connections must belong to the role’s owning workspace, and the caller must be allowed to synchronize them.
   /v2/app-resource-roles/batch:
     put:
       tags:
@@ -6282,7 +6302,7 @@ paths:
       x-serval-authorization:
         version: 1
         cases:
-          - label: Default request
+          - label: No external prerequisites
             resource: team
             organizationKey:
               supported: true
@@ -6294,6 +6314,22 @@ paths:
                 - - apps:write
             oauth: true
             anonymous: false
+            condition: The request does not include non-empty external role references.
+          - label: Resolve external prerequisites
+            resource: team
+            organizationKey:
+              supported: true
+              permissionSets:
+                - - apps:sync
+                  - apps:write
+            teamKey:
+              supported: true
+              permissionSets:
+                - - apps:sync
+                  - apps:write
+            oauth: true
+            anonymous: false
+            condition: The request includes external role references. Source connections must belong to the role’s owning workspace, and the caller must be allowed to synchronize them.
       x-mint:
         content: |
           ## Authentication and permissions
@@ -6304,11 +6340,15 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | `apps:write` |
-          | Workspace-scoped API key | `apps:write` |
+          | Organization-scoped API key | **No external prerequisites:** `apps:write`<br/>**Resolve external prerequisites:** `apps:sync` + `apps:write` |
+          | Workspace-scoped API key | **No external prerequisites:** `apps:write`<br/>**Resolve external prerequisites:** `apps:sync` + `apps:write` |
           | User-based token (OAuth) | Supported, subject to permissions |
 
           Permissions joined by **+** are all required; **or** separates alternatives. Full-access keys still cannot call endpoints marked unsupported. Workspace keys must allow every workspace checked by the request. OAuth access depends on the user’s roles and resource access.
+
+          - **No external prerequisites:** The request does not include non-empty external role references.
+
+          - **Resolve external prerequisites:** The request includes external role references. Source connections must belong to the role’s owning workspace, and the caller must be allowed to synchronize them.
   /v2/app-resource-roles/search:
     post:
       tags:
@@ -6517,7 +6557,7 @@ paths:
       x-serval-authorization:
         version: 1
         cases:
-          - label: Default request
+          - label: No external prerequisites
             resource: team
             organizationKey:
               supported: true
@@ -6529,6 +6569,22 @@ paths:
                 - - apps:write
             oauth: true
             anonymous: false
+            condition: The request does not include non-empty external role references.
+          - label: Resolve external prerequisites
+            resource: team
+            organizationKey:
+              supported: true
+              permissionSets:
+                - - apps:sync
+                  - apps:write
+            teamKey:
+              supported: true
+              permissionSets:
+                - - apps:sync
+                  - apps:write
+            oauth: true
+            anonymous: false
+            condition: The request includes external role references. Source connections must belong to the role’s owning workspace, and the caller must be allowed to synchronize them.
       x-mint:
         content: |
           ## Authentication and permissions
@@ -6539,11 +6595,15 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | `apps:write` |
-          | Workspace-scoped API key | `apps:write` |
+          | Organization-scoped API key | **No external prerequisites:** `apps:write`<br/>**Resolve external prerequisites:** `apps:sync` + `apps:write` |
+          | Workspace-scoped API key | **No external prerequisites:** `apps:write`<br/>**Resolve external prerequisites:** `apps:sync` + `apps:write` |
           | User-based token (OAuth) | Supported, subject to permissions |
 
           Permissions joined by **+** are all required; **or** separates alternatives. Full-access keys still cannot call endpoints marked unsupported. Workspace keys must allow every workspace checked by the request. OAuth access depends on the user’s roles and resource access.
+
+          - **No external prerequisites:** The request does not include non-empty external role references.
+
+          - **Resolve external prerequisites:** The request includes external role references. Source connections must belong to the role’s owning workspace, and the caller must be allowed to synchronize them.
     delete:
       tags:
         - App Resource Role API

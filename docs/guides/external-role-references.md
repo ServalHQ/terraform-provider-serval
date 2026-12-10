@@ -18,10 +18,14 @@ The initial supported target is a native Okta `OKTA_GROUP` and its connector-def
 Member role using builtin provisioning. An existing Member role configured for
 manual or custom-workflow provisioning is incompatible; this operation does not
 replace that configuration. The application must be active and assigned to the
-group. The source
-connection must belong to the same Serval workspace as the managed destination
-role, and the API caller needs `SYNC_APP_INSTANCE` on that connection in addition
-to permission to manage the destination role.
+group. The source connection must belong to the same Serval workspace as the
+managed destination role, and the API caller needs `SYNC_APP_INSTANCE` on that
+connection in addition to permission to manage the destination role. A scoped API key needs both
+`apps:write` and the explicit `apps:sync` scope for this write; existing
+`apps:write` keys do not gain sync permission automatically. Normal provider
+reads also require `apps:read`. Creating the example's approval, policy and
+requester profile requires the corresponding `settings:read` and
+`settings:write` scopes.
 
 The source connection and external application are different identities:
 `source_app_instance_id` is the existing Serval connection's ID;
@@ -31,9 +35,15 @@ create Okta objects or assign groups to applications.
 
 The [complete same-apply example](https://github.com/ServalHQ/terraform-provider-serval/tree/main/examples/scenarios/external-role-references)
 creates an Okta OIDC application, group and assignment, then a Serval catalog app,
-approval procedure, access policy and separate User role. It uses the app's
-automatically created `access` resource. Supply provider credentials through the
-providers' environment configuration and an existing authorized Serval Okta
+approval procedure, access policy, separate User role and requester audience.
+The access profile and its grant determine which workspace members may request
+the role; `requests_enabled` alone does not establish that audience. Choose
+`requester_workspace_roles` for the intended employees, or adapt the profile's
+matching criteria to existing groups or user attributes. This profile controls
+request eligibility and does not automatically grant application access.
+The example uses the app's automatically created `access` resource. Supply
+provider credentials through the providers' environment configuration and an
+existing authorized Serval Okta
 connection; the example does not create connection credentials.
 
 The upstream resource fields follow the Okta provider's
@@ -93,6 +103,8 @@ objects, missing assignments, unsupported roles, and authorization failures fail
 the write. Each write revalidates the upstream objects and assignment. At most ten
 external references are accepted, with a 50-second backend resolution budget;
 this is not configurable polling or a synchronization SLA.
+That budget includes waiting for a workflow worker. A cold or unavailable worker
+can cause the write to time out before the upstream fetch begins.
 The provider does not automatically retry mutation requests. A failed
 write can leave successfully ingested source inventory, which a later apply can
 reuse.
