@@ -109,6 +109,7 @@ jobs:
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
         env:
           EXPECT_LATEST: ${{ steps.prepare.outputs.expect_latest }}
+          RELEASE_ID: ${{ steps.prepare.outputs.release_id }}
         with:
           script: await require('./.github/scripts/release.cjs').publish({github, context});
 

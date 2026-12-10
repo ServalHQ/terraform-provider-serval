@@ -51,14 +51,17 @@ async function prepare({github, context, core}) {
   if (!tagPattern.test(tag) || !/^[a-f0-9]{40}$/.test(sha)) throw new Error('Invalid release tag or SHA.');
   const existingSHA = await tagSHA(github, repo, tag);
   if (existingSHA && existingSHA !== sha) throw new Error('Existing tag points to a different commit; never move it.');
-  const release = await optional(() => github.rest.repos.getReleaseByTag({...repo, tag}));
   const version = tag.slice(1);
   const releases = await github.paginate(github.rest.repos.listReleases, {...repo, per_page: 100});
+  const matching = releases.filter(release => release.tag_name === tag);
+  if (matching.length > 1) throw new Error('Multiple releases have the candidate tag.');
+  let release = matching[0];
   const newerStable = releases.some(r => !r.draft && !r.prerelease && stableVersion.test(r.tag_name.slice(1)) &&
     compareStable(r.tag_name.slice(1), version) > 0);
   core.setOutput('expect_latest', String(stableVersion.test(version) && !newerStable));
   if (release && !release.draft) {
     if (existingSHA !== sha) throw new Error('Published release has no matching tag.');
+    core.setOutput('release_id', releaseID(release.id));
     core.setOutput('published', 'true');
     return;
   }
@@ -70,9 +73,23 @@ async function prepare({github, context, core}) {
     body += `\n\nSource commit: ${sha}\n`;
   }
   if (!existingSHA) await github.rest.git.createRef({...repo, ref: `refs/tags/${tag}`, sha});
-  if (!release) await github.rest.repos.createRelease({...repo, tag_name: tag, target_commitish: sha,
-    name: tag, body, draft: true, prerelease: !stableVersion.test(version), make_latest: 'false'});
+  if (!release) release = (await github.rest.repos.createRelease({...repo, tag_name: tag, target_commitish: sha,
+    name: tag, body, draft: true, prerelease: !stableVersion.test(version), make_latest: 'false'})).data;
+  const id = releaseID(release.id);
+  assertDraft(release, id, tag, sha);
+  core.setOutput('release_id', id);
   core.setOutput('published', 'false');
+}
+
+function releaseID(value) {
+  if (!/^[1-9]\d*$/.test(String(value)) || !Number.isSafeInteger(Number(value))) throw new Error('Invalid release ID.');
+  return Number(value);
+}
+
+function assertDraft(release, id, tag, sha) {
+  if (release.id !== id || release.draft !== true || release.tag_name !== tag || release.target_commitish !== sha) {
+    throw new Error('Expected the exact candidate draft ID, tag and SHA.');
+  }
 }
 
 function compareStable(left, right) {
@@ -86,9 +103,10 @@ async function publish({github, context}) {
   const repo = context.repo;
   const tag = process.env.RELEASE_TAG;
   const sha = process.env.RELEASE_SHA;
+  const id = releaseID(process.env.RELEASE_ID);
   if (await tagSHA(github, repo, tag) !== sha) throw new Error('Tag changed during the build.');
-  const release = (await github.rest.repos.getReleaseByTag({...repo, tag})).data;
-  if (!release.draft || release.target_commitish !== sha) throw new Error('Expected the exact candidate draft.');
+  const release = (await github.rest.repos.getRelease({...repo, release_id: id})).data;
+  assertDraft(release, id, tag, sha);
   const prefix = `terraform-provider-serval_${tag.slice(1)}`;
   const sums = fs.readFileSync(`dist/${prefix}_SHA256SUMS`, 'utf8').trim().split('\n');
   const expected = sums.map(line => {
@@ -112,4 +130,28 @@ async function publish({github, context}) {
     prerelease: !stableVersion.test(tag.slice(1)), make_latest: process.env.EXPECT_LATEST === 'true' ? 'true' : 'false'});
 }
 
-module.exports = {candidate, notesForVersion, prepare, publish, releaseBranch, stableVersion, tagPattern, tagSHA, compareStable};
+async function markPublished({github, context, core}) {
+  const repo = context.repo;
+  const tag = process.env.RELEASE_TAG;
+  const sha = process.env.RELEASE_SHA;
+  const issue_number = Number(process.env.RELEASE_PR);
+  if (!tagPattern.test(tag) || !/^[a-f0-9]{40}$/.test(sha) || !Number.isSafeInteger(issue_number) || issue_number < 1) {
+    throw new Error('Invalid release candidate for label reconciliation.');
+  }
+  const release = await optional(() => github.rest.repos.getReleaseByTag({...repo, tag}));
+  if (!release || release.draft !== false || !release.published_at) {
+    core.info('The candidate is not publicly released; leaving release PR labels unchanged.');
+    return;
+  }
+  if (release.tag_name !== tag || release.target_commitish !== sha || await tagSHA(github, repo, tag) !== sha) {
+    throw new Error('Public release does not match the candidate tag and SHA; leaving labels unchanged.');
+  }
+  await github.rest.issues.addLabels({...repo, issue_number, labels: ['autorelease: tagged', 'autorelease: published']});
+  try { await github.rest.issues.removeLabel({...repo, issue_number, name: 'autorelease: pending'}); }
+  catch (error) { if (error.status !== 404) throw error; }
+  if (process.env.PUBLISH_RESULT !== 'success') {
+    core.warning('GitHub publication succeeded, so the release PR is no longer pending. The failed publication or Registry verification jobs still require investigation.');
+  }
+}
+
+module.exports = {candidate, notesForVersion, prepare, publish, markPublished, releaseBranch, stableVersion, tagPattern, tagSHA, compareStable};

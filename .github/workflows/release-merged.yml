@@ -67,16 +67,21 @@ jobs:
 
   label:
     needs: [candidate, publish]
+    if: always() && needs.candidate.result == 'success'
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pull-requests: write
     steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ needs.candidate.outputs.sha }}
+          persist-credentials: false
       - uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
         env:
           RELEASE_PR: ${{ needs.candidate.outputs.pr }}
+          RELEASE_TAG: ${{ needs.candidate.outputs.tag }}
+          RELEASE_SHA: ${{ needs.candidate.outputs.sha }}
+          PUBLISH_RESULT: ${{ needs.publish.result }}
         with:
-          script: |
-            const issue_number = Number(process.env.RELEASE_PR);
-            await github.rest.issues.addLabels({...context.repo, issue_number, labels: ['autorelease: tagged', 'autorelease: published']});
-            try { await github.rest.issues.removeLabel({...context.repo, issue_number, name: 'autorelease: pending'}); }
-            catch (error) { if (error.status !== 404) throw error; }
+          script: await require('./.github/scripts/release.cjs').markPublished({github, context, core});
