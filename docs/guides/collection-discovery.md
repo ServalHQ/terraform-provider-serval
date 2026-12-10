@@ -27,7 +27,8 @@ data "serval_skills" "catalyst" {
 }
 ```
 
-Omitting `skill_type` lists help-desk skills. Catalyst reads require
+Omitting `skill_type` or setting `SKILL_TYPE_UNSPECIFIED` lists help-desk skills.
+Catalyst reads require
 `catalyst-skills:read` on a shared workspace; help-desk reads require
 `skills:read`. API keys cannot access personal workspaces.
 

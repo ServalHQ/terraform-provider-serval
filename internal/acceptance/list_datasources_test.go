@@ -239,6 +239,8 @@ func (f *listFixture) serveHTTP(w http.ResponseWriter, r *http.Request) {
 			expected.Del("skillType")
 		} else if f.mode == "help_desk_skill_type" {
 			expected.Set("skillType", "SKILL_TYPE_HELP_DESK")
+		} else if f.mode == "unspecified_skill_type" {
+			expected.Set("skillType", "SKILL_TYPE_UNSPECIFIED")
 		}
 	}
 	if token != "" {
@@ -291,7 +293,7 @@ func (f *listFixture) serveHTTP(w http.ResponseWriter, r *http.Request) {
 				object[key] = value
 			}
 			object["id"] = fmt.Sprintf("%s-%04d", kind, index)
-			if kind == "skill" && slices.Contains([]string{"default_skill_type", "help_desk_skill_type"}, f.mode) {
+			if kind == "skill" && slices.Contains([]string{"default_skill_type", "help_desk_skill_type", "unspecified_skill_type"}, f.mode) {
 				object["skillType"] = "SKILL_TYPE_HELP_DESK"
 			}
 			items = append(items, object)

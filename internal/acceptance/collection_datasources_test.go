@@ -12,6 +12,7 @@ func TestTerraformSkillCollectionTypes(t *testing.T) {
 	terraformExecutable(t)
 	for _, test := range []struct{ name, mode, configured, expected string }{
 		{"default help desk", "default_skill_type", "", "SKILL_TYPE_HELP_DESK"},
+		{"unspecified help desk", "unspecified_skill_type", "SKILL_TYPE_UNSPECIFIED", "SKILL_TYPE_HELP_DESK"},
 		{"explicit help desk", "help_desk_skill_type", "SKILL_TYPE_HELP_DESK", "SKILL_TYPE_HELP_DESK"},
 		{"Catalyst", "", "SKILL_TYPE_CATALYST", "SKILL_TYPE_CATALYST"},
 	} {
