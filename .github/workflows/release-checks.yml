@@ -1,0 +1,107 @@
+name: Release Checks
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:
+    inputs:
+      ref:
+        description: Exact provider commit SHA to validate
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  RELEASE_REF: ${{ inputs.ref || github.sha }}
+
+jobs:
+  automation:
+    name: Check release automation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      candidate: ${{ steps.scope.outputs.candidate }}
+    steps:
+      - name: Require an immutable candidate
+        run: '[[ "$RELEASE_REF" =~ ^[0-9a-f]{40}$ ]]'
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ env.RELEASE_REF }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify checked-out commit
+        run: test "$(git rev-parse HEAD)" = "$RELEASE_REF"
+      - name: Test release automation
+        run: |
+          python3 -m unittest discover -s scripts/tests -p 'test_*.py'
+          node --test .github/scripts/*.test.cjs
+      - name: Select candidate validation
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REQUESTED_REF: ${{ inputs.ref }}
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          candidate=true
+          if [[ -z "$REQUESTED_REF" && "$EVENT_NAME" == pull_request && "$HEAD_REF" != release-please* ]]; then
+            candidate=false
+            git diff --name-only "$BASE_SHA" "$RELEASE_REF" -- \
+              .github/workflows .github/scripts .goreleaser* release-please* \
+              .release-please* scripts > "$RUNNER_TEMP/release-paths.txt"
+            if [[ -s "$RUNNER_TEMP/release-paths.txt" ]]; then
+              candidate=true
+            fi
+          fi
+          echo "candidate=$candidate" >> "$GITHUB_OUTPUT"
+
+  candidate:
+    name: Validate release candidate
+    needs: automation
+    if: needs.automation.outputs.candidate == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GOTOOLCHAIN: local
+      GOWORK: 'off'
+      GOFLAGS: -mod=readonly
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ env.RELEASE_REF }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify checked-out commit
+        run: test "$(git rev-parse HEAD)" = "$RELEASE_REF"
+      - uses: actions/setup-go@4b73464bb391d4059bd26b0524d20df3927bd417 # v6.3.0
+        with:
+          go-version: '1.26.1'
+          cache-dependency-path: |
+            go.sum
+            tools/oapi-codegen/go.sum
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
+        with:
+          terraform_version: '1.13.5'
+          terraform_wrapper: false
+      - name: Verify snapshot, generated client, Terraform code, examples and docs
+        run: ./scripts/generate --check
+      - name: Test operation metadata and snapshot verification
+        working-directory: tools/oapi-codegen
+        run: go test -mod=readonly ./metadata ./verify
+      - name: Test provider, compiler, runtime and codecs
+        run: go test -mod=readonly -race -short ./... -count=1 -timeout=15m
+      - name: Test actual Terraform lifecycle against HTTP fixtures
+        run: TF_ACC_TERRAFORM_PATH="$(command -v terraform)" ./scripts/test-acceptance fixtures
+      - name: Build provider and tools
+        run: go build -mod=readonly ./...
+      - name: Validate generated examples with Terraform
+        run: ./scripts/validate-examples
+      - name: Check release packaging configuration
+        uses: goreleaser/goreleaser-action@9ed2f89a662bf1735a48bc8557fd212fa902bebf # v6.1.0
+        with:
+          version: v2.15.2
+          args: check
+      - name: Build unsigned release archives
+        run: goreleaser release --snapshot --clean --skip=publish,sign --parallelism=2

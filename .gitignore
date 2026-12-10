@@ -7,3 +7,4 @@ e2e-workspace/
 /e2etest
 
 /internal/tfgen/.catalog-build-*/
+__pycache__/

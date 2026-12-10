@@ -1,38 +1,152 @@
----
 name: Publish Release
-permissions:
-  contents: write
-
-concurrency:
-  group: publish
 
 on:
   push:
-    tags:
-      - "v*"
+    tags: ['v*']
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: true
+      tag:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
 jobs:
-  goreleaser:
+  resolve:
+    if: github.repository == 'ServalHQ/terraform-provider-serval'
     runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.resolve.outputs.sha }}
+      tag: ${{ steps.resolve.outputs.tag }}
     steps:
-    - name: Checkout
-      uses: actions/checkout@v6
-      with:
-        fetch-depth: 0
-    - name: Set up Go
-      uses: actions/setup-go@v5
-      with:
-        go-version-file: "go.mod"
-    - name: Import GPG key
-      id: import_gpg
-      uses: crazy-max/ghaction-import-gpg@v6
-      with:
-        gpg_private_key: ${{ secrets.SERVAL_GPG_SIGNING_KEY || secrets.GPG_SIGNING_KEY }}
-        passphrase: ${{ secrets.SERVAL_GPG_SIGNING_PASSWORD || secrets.GPG_SIGNING_PASSWORD }}
-    - name: Run GoReleaser
-      uses: goreleaser/goreleaser-action@v6.1.0
-      with:
-        version: latest
-        args: release --clean
-      env:
-        GPG_FINGERPRINT: ${{ steps.import_gpg.outputs.fingerprint }}
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - id: resolve
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          node -e 'if (!require("./.github/scripts/release.cjs").tagPattern.test(process.env.RELEASE_TAG)) process.exit(1)'
+          sha=$(git rev-parse HEAD)
+          git merge-base --is-ancestor "$sha" origin/main
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
+
+  checks:
+    needs: resolve
+    uses: ./.github/workflows/release-checks.yml
+    with:
+      ref: ${{ needs.resolve.outputs.sha }}
+
+  goreleaser:
+    needs: [resolve, checks]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      expect_latest: ${{ steps.prepare.outputs.expect_latest }}
+      signing_key: ${{ steps.signature.outputs.key }}
+    env:
+      RELEASE_SHA: ${{ needs.resolve.outputs.sha }}
+      RELEASE_TAG: ${{ needs.resolve.outputs.tag }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ needs.resolve.outputs.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        id: prepare
+        with:
+          script: await require('./.github/scripts/release.cjs').prepare({github, context, core});
+      - name: Fetch the exact tag
+        if: steps.prepare.outputs.published != 'true'
+        run: |
+          git fetch origin "refs/tags/$RELEASE_TAG:refs/tags/$RELEASE_TAG"
+          test "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")" = "$RELEASE_SHA"
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        if: steps.prepare.outputs.published != 'true'
+        with:
+          go-version-file: go.mod
+      - name: Import GPG key
+        if: steps.prepare.outputs.published != 'true'
+        id: import_gpg
+        uses: crazy-max/ghaction-import-gpg@e89d40939c28e39f97cf32126055eeae86ba74ec # v6
+        with:
+          gpg_private_key: ${{ secrets.SERVAL_GPG_SIGNING_KEY || secrets.GPG_SIGNING_KEY }}
+          passphrase: ${{ secrets.SERVAL_GPG_SIGNING_PASSWORD || secrets.GPG_SIGNING_PASSWORD }}
+      - name: Build, sign and upload draft artifacts
+        if: steps.prepare.outputs.published != 'true'
+        uses: goreleaser/goreleaser-action@9ed2f89a662bf1735a48bc8557fd212fa902bebf # v6.1.0
+        with:
+          version: v2.15.2
+          args: release --clean
+        env:
+          GORELEASER_CURRENT_TAG: ${{ needs.resolve.outputs.tag }}
+          GPG_FINGERPRINT: ${{ steps.import_gpg.outputs.fingerprint }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify checksum signature
+        id: signature
+        if: steps.prepare.outputs.published != 'true'
+        env:
+          GPG_FINGERPRINT: ${{ steps.import_gpg.outputs.fingerprint }}
+        run: |
+          prefix="dist/terraform-provider-serval_${RELEASE_TAG#v}_SHA256SUMS"
+          gpg --verify "$prefix.sig" "$prefix"
+          echo "key=${GPG_FINGERPRINT: -16}" >> "$GITHUB_OUTPUT"
+      - name: Publish the complete draft
+        if: steps.prepare.outputs.published != 'true'
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        env:
+          EXPECT_LATEST: ${{ steps.prepare.outputs.expect_latest }}
+        with:
+          script: await require('./.github/scripts/release.cjs').publish({github, context});
+
+  registry:
+    needs: [resolve, goreleaser]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            machine: x86_64
+          - runner: macos-15
+            machine: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    env:
+      RELEASE_TAG: ${{ needs.resolve.outputs.tag }}
+      EXPECT_LATEST: ${{ needs.goreleaser.outputs.expect_latest }}
+      SIGNING_KEY: ${{ needs.goreleaser.outputs.signing_key }}
+      EXPECTED_MACHINE: ${{ matrix.machine }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ needs.resolve.outputs.sha }}
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
+        with:
+          terraform_version: '1.13.5'
+          terraform_wrapper: false
+      - name: Verify Registry ingestion and installation
+        shell: bash
+        run: |
+          test "$(uname -m)" = "$EXPECTED_MACHINE"
+          args=("${RELEASE_TAG#v}")
+          if [ "$EXPECT_LATEST" = true ]; then args+=(--expect-latest); fi
+          if [ -n "$SIGNING_KEY" ]; then args+=(--signing-key-id "$SIGNING_KEY"); fi
+          scripts/verify-registry-release "${args[@]}"
+      - name: Report incomplete verification
+        if: failure()
+        run: |
+          echo "GitHub release $RELEASE_TAG is published, but Registry verification failed on $RUNNER_OS. Resume the release workflow after investigating; do not move the tag or overwrite published assets." >> "$GITHUB_STEP_SUMMARY"

@@ -168,6 +168,13 @@ validation in isolated temporary directories, without API calls. Set
 [documentation generation](docs/documentation-generation.md) for what is inferred
 and what requires explicit sample values.
 
+## Releasing the provider
+
+The [release pipeline](docs/release-pipeline.md) describes API snapshot updates,
+weekly release PRs, candidate tests, signing, Registry verification and recovery.
+Merging an API snapshot PR updates the provider source. Merging a release PR
+authorizes publishing its reviewed version.
+
 ## Formatting
 
 This library uses the standard gofmt code formatter:
