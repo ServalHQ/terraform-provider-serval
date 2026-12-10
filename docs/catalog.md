@@ -189,8 +189,11 @@ envelope still errors, so an unsupported endpoint cannot silently return drafts.
 
 ## Presence and readback
 
-A configurable top-level list of objects may declare `align_by` with one or more
-required scalar child names in Terraform spelling. For example,
+A configurable top-level list of objects may declare `align_by` with every
+writable configurable child name in Terraform spelling. All keys must be scalars
+and required, as inferred from the create API or set by an explicit required
+field override; an update-only requirement does not make a Terraform field
+required. For example,
 `align_by: [target_id, offset_seconds]` aligns an unordered API response with the
 plan or prior-state order by that tuple. Repeated tuples remain separate list
 elements: matching consumes each API row once, and unmatched API rows are appended
@@ -199,6 +202,8 @@ API order. Null or unknown prior keys do not select a row; invalid response keys
 fail the read. This does not reorder writes, sort an API collection, or assign
 identity to its rows. `align_by` is unsupported on sets, nested lists, computed-only
 fields, or keys that are optional, computed, excluded, or structured values.
+Partial tuples are rejected: rows sharing a tuple must not differ in other
+configured values, which would make response ordering ambiguous.
 
 A configurable top-level string may declare `pattern`, a Go regular expression
 checked by the generated Framework validator. Defaults and allowed values must

@@ -15,6 +15,50 @@ func (c *compiler) validateResponseAlignment(location string, attribute Compiled
 		c.error(path, "align_by requires a configurable top-level list of objects")
 		return
 	}
+	// Match the schema renderer: either write operation makes a child writable,
+	// but only create establishes its inferred Terraform requiredness.
+	writable, createRequired := map[string]bool{}, map[string]bool{}
+	for _, operation := range operations {
+		if operation.Role != "create" && operation.Role != "update" {
+			continue
+		}
+		for _, input := range operation.Inputs {
+			if input.Attribute != attribute.Name {
+				continue
+			}
+			for _, property := range listProperties(input.Type) {
+				if property.Type == nil {
+					continue
+				}
+				if property.Type.Schema != nil {
+					metadata, err := EffectiveSchema(property.Type.Schema)
+					if err != nil {
+						c.error(path, "write field %q: %s", property.Name, err)
+						continue
+					}
+					if metadata.ReadOnly {
+						continue
+					}
+				}
+				writable[property.Name] = true
+				if operation.Role == "create" && property.Required {
+					createRequired[property.Name] = true
+				}
+			}
+		}
+	}
+	// A partial tuple cannot distinguish rows whose remaining configured values
+	// differ. Requiring the whole writable row makes duplicate tuples equivalent
+	// in configuration, so consuming them in API order cannot swap user values.
+	for _, property := range attribute.Type.Items.Properties {
+		override := attribute.Fields[property.Name]
+		if writable[property.Name] && !override.Exclude && override.Mode != "computed" {
+			name := override.TerraformName(property.Name)
+			if !slices.Contains(attribute.AlignBy, name) {
+				c.error(path, "alignment must include every writable configurable row field; missing %q", name)
+			}
+		}
+	}
 	seen := map[string]bool{}
 	for _, key := range attribute.AlignBy {
 		if key == "" || seen[key] {
@@ -36,21 +80,8 @@ func (c *compiler) validateResponseAlignment(location string, attribute Compiled
 			continue
 		}
 		override := attribute.Fields[selected.Name]
-		writable, required := false, false
+		required := createRequired[selected.Name]
 		for _, operation := range operations {
-			if operation.Role == "create" || operation.Role == "update" {
-				for _, input := range operation.Inputs {
-					if input.Attribute != attribute.Name {
-						continue
-					}
-					for _, property := range listProperties(input.Type) {
-						if property.Name == selected.Name && property.Type != nil && (property.Type.Schema == nil || !property.Type.Schema.ReadOnly) {
-							writable = true
-							required = required || property.Required
-						}
-					}
-				}
-			}
 			if operation.Response != nil {
 				for _, field := range operation.Response.Fields {
 					if field.Attribute != attribute.Name {
@@ -65,7 +96,7 @@ func (c *compiler) validateResponseAlignment(location string, attribute Compiled
 		if override.Mode != "" {
 			required = override.Mode == "required"
 		}
-		if !writable || !required || override.Mode == "computed" || override.Mode == "optional_computed" {
+		if !writable[selected.Name] || !required {
 			c.error(path, "alignment key %q must be a required writable field", key)
 		}
 	}
