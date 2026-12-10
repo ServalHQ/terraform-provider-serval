@@ -48,7 +48,7 @@ func Schema(ctx context.Context) schema.Schema {
 			MarkdownDescription: "The list of skills."},
 		"skill_type": schema.StringAttribute{Optional: true,
 			MarkdownDescription: "Omitted or unspecified lists help desk skills. Catalyst skills require\n permission to view Catalyst skills on the workspace.",
-			Validators:          []validator.String{stringvalidator.OneOf("SKILL_TYPE_HELP_DESK", "SKILL_TYPE_CATALYST")}},
+			Validators:          []validator.String{stringvalidator.OneOf("SKILL_TYPE_UNSPECIFIED", "SKILL_TYPE_HELP_DESK", "SKILL_TYPE_CATALYST")}},
 		"workspace_id": schema.StringAttribute{Required: true,
 			MarkdownDescription: "The ID of the workspace."},
 	}}

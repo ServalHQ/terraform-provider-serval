@@ -153,6 +153,10 @@ func TestAccLiveCollectionDataSources(t *testing.T) {
 }
 provider "serval" {}
 data "serval_skills" "help_desk" { workspace_id = %[1]q }
+data "serval_skills" "unspecified" {
+ workspace_id = %[1]q
+ skill_type = "SKILL_TYPE_UNSPECIFIED"
+}
 data "serval_skills" "catalyst" {
  workspace_id = %[1]q
  skill_type = "SKILL_TYPE_CATALYST"
@@ -206,6 +210,7 @@ data "serval_skills" "other" { workspace_id = %[2]q }
 	}
 	checks := resource.ComposeTestCheckFunc(
 		contains("data.serval_skills.help_desk", helpDeskID, true), contains("data.serval_skills.help_desk", catalystID, false),
+		contains("data.serval_skills.unspecified", helpDeskID, true), contains("data.serval_skills.unspecified", catalystID, false),
 		contains("data.serval_skills.catalyst", catalystID, true), contains("data.serval_skills.catalyst", helpDeskID, false),
 		contains("data.serval_skills.other", helpDeskID, false), contains("data.serval_forms.drafts", formID, true),
 		contains("data.serval_approval_procedures.named", approvalID, true), contains("data.serval_access_profiles.profiles", profileID, true),

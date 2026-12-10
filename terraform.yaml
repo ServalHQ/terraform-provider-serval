@@ -1227,7 +1227,7 @@ data_sources:
     pagination: {request_token: pageToken, request_page_size: pageSize, page_size: 1000, response_token: [nextPageToken], items_attribute: items, item_identity: [id]}
     fields:
       teamId: {name: workspace_id, mode: required}
-      skillType: {mode: optional, allowed_values: [SKILL_TYPE_HELP_DESK, SKILL_TYPE_CATALYST]}
+      skillType: {mode: optional, allowed_values: [SKILL_TYPE_UNSPECIFIED, SKILL_TYPE_HELP_DESK, SKILL_TYPE_CATALYST]}
       nextPageToken: {exclude: true}
       data:
         name: items
