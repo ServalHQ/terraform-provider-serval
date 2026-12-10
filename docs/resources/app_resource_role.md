@@ -18,6 +18,15 @@ resource "serval_app_resource_role" "example_app_resource_role" {
   name = "Project administrator"
   provisioning_method = {
     linked_roles = {
+      external_roles = {
+        roles = [{
+          external_app_id        = "0oa-example-app"
+          external_id            = "00g-example-group"
+          resource_type          = "group"
+          role_name              = "Member"
+          source_app_instance_id = "00000000-0000-4000-8000-000000000003"
+        }]
+      }
       linked_role_ids = ["00000000-0000-4000-8000-000000000002"]
     }
   }
@@ -84,9 +93,36 @@ Optional:
 
 Optional:
 
+- `external_roles` (Attributes) External prerequisites are fetched and resolved during role writes, before
+ the role is saved. In API requests, an absent wrapper preserves existing
+ references; a present empty wrapper clears them. (see [below for nested schema](#nestedatt--provisioning_method--linked_roles--external_roles))
 - `linked_role_ids` (Set of String)
 - `linked_serval_groups` (Attributes) Locally managed Serval groups whose membership is manageable by the role's owning workspace.
  Omission preserves existing group links; a present empty wrapper clears them. (see [below for nested schema](#nestedatt--provisioning_method--linked_roles--linked_serval_groups))
+
+<a id="nestedatt--provisioning_method--linked_roles--external_roles"></a>
+### Nested Schema for `provisioning_method.linked_roles.external_roles`
+
+Optional:
+
+- `roles` (Attributes Set) (see [below for nested schema](#nestedatt--provisioning_method--linked_roles--external_roles--roles))
+
+<a id="nestedatt--provisioning_method--linked_roles--external_roles--roles"></a>
+### Nested Schema for `provisioning_method.linked_roles.external_roles.roles`
+
+Required:
+
+- `external_app_id` (String) The external application whose assignment to the resource is verified.
+- `external_id` (String)
+- `resource_type` (String)
+- `role_name` (String) Must name an entitlement declared by the connector, such as Member.
+- `source_app_instance_id` (String) The existing Serval connection authorized to read the external resource.
+
+Read-Only:
+
+- `resolved_role_id` (String) Canonical Serval role ID used by the existing linked-role provisioner.
+
+
 
 <a id="nestedatt--provisioning_method--linked_roles--linked_serval_groups"></a>
 ### Nested Schema for `provisioning_method.linked_roles.linked_serval_groups`

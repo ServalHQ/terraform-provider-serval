@@ -488,12 +488,15 @@ type roleFixture struct {
 	deleted                    map[string]bool
 	owners                     map[string][]any
 	createBodies, updateBodies []map[string]any
+	deleteIDs                  []string
 	creates, updates, deletes  int
 	malformedCreate            bool
 	reverseRelationships       bool
 	readAfterUpdateFails       bool
 	nextReadStatus             int
 	requireDeletedFilter       bool
+	beforeWrite                func(http.ResponseWriter, *http.Request, map[string]any) bool
+	transformResponse          func(map[string]any)
 }
 
 func newRoleFixture(t *testing.T) *roleFixture {
@@ -516,6 +519,9 @@ func (f *roleFixture) handle(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodPost || r.Method == http.MethodPut {
 		if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
 			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+		if f.beforeWrite != nil && !f.beforeWrite(w, r, input) {
 			return
 		}
 	}
@@ -554,6 +560,9 @@ func (f *roleFixture) handle(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id := strings.TrimPrefix(r.URL.Path, "/v2/app-resource-roles/")
+	if r.Method == http.MethodDelete {
+		f.deleteIDs = append(f.deleteIDs, id)
+	}
 	if r.Method == http.MethodGet && f.requireDeletedFilter && r.URL.Query().Get("includeDeleted") != "false" {
 		w.WriteHeader(http.StatusBadRequest)
 		_, _ = w.Write([]byte(`{"message":"Terraform reads must request includeDeleted=false"}`))
@@ -618,6 +627,9 @@ func (f *roleFixture) handle(w http.ResponseWriter, r *http.Request) {
 
 func (f *roleFixture) responseRole(record map[string]any) map[string]any {
 	result := maps.Clone(record)
+	if f.transformResponse != nil {
+		defer f.transformResponse(result)
+	}
 	provisioning, _ := record["provisioningMethod"].(map[string]any)
 	if provisioning == nil {
 		return result
@@ -641,6 +653,9 @@ func (f *roleFixture) responseRole(record map[string]any) map[string]any {
 	linked = provisioning["linkedRoles"].(map[string]any)
 	if _, exists := linked["linkedServalGroups"]; !exists {
 		linked["linkedServalGroups"] = map[string]any{"ids": []any{}}
+	}
+	if _, exists := linked["externalRoles"]; !exists {
+		linked["externalRoles"] = map[string]any{"roles": []any{}}
 	}
 	ids, _ := linked["linkedRoleIds"].([]any)
 	ids = slices.Clone(ids)
