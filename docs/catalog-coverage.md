@@ -1,9 +1,9 @@
 # First-release catalog coverage
 
-`terraform.yaml` generates 13 managed resources and 25 data sources: 16 known-ID
-reads and nine paginated lists. Only catalog entries are registered. This is an
-unreleased major-version implementation, not a compatible patch to the released
-provider.
+`terraform.yaml` generates 13 managed resources and 30 data sources: 16 known-ID
+reads and 14 collections (13 cursor lists and one complete list). Only catalog
+entries are registered. This is a major-version implementation, not a compatible
+patch to the released 0.x provider.
 
 ## Managed resources
 
@@ -37,12 +37,14 @@ Each managed kind also has an independent known-ID data source, alongside `user`
 `access_request` and `workflow_run`. Every read calls its typed Get operation and
 returns computed attributes. Reads do not adopt, mutate, discover or export.
 Read-only outputs can include fields that the managed resource cannot configure.
-Nine list data sources expose `items`: `app_instances`, `app_resources`,
+Fourteen collection data sources expose `items`: `app_instances`, `app_resources`,
 `app_resource_roles`, `users`, `groups`, `workspaces`, `access_policies`,
-`custom_services` and `workflows`. The shared runtime follows every cursor with
-1,000-item pages and sorts the complete result by object ID. There is no silent
-total-result cutoff. Page failures, repeated cursors and duplicate identities
-return diagnostics instead of partial results.
+`custom_services`, `workflows`, `skills`, `forms`, `access_profiles`,
+`access_profile_grants` and `approval_procedures`. Named approval procedures
+are returned in one complete response; the other lists follow every cursor with
+1,000-item pages. All collections sort the complete result by object ID. There
+is no silent total-result cutoff. Page failures, repeated cursors and duplicate
+identities return diagnostics instead of partial results.
 
 Filters bind to the existing API query parameters. App resources require a
 workspace or app instance; roles require a workspace, app instance or resource.
@@ -57,10 +59,13 @@ objects or trigger sync.
 List output follows the List response contract. Workflow lists are summaries and
 do not expose the Get-only named approval, package or folder fields. Use the
 known-ID workflow source for published configuration. The list runtime does not
-fetch every object's Get response. External-ID search, single-result selector
-lookups and bounded sync waiting remain separate extensions.
+fetch every object's Get response. Skill and form lists omit source content;
+use the singular sources to read published configuration. See
+[collection discovery](guides/collection-discovery.md) for skill-type selection,
+profile/grant filters and named approvals. The app-resource and role singular
+sources also offer scoped selector lookups and optional bounded waiting.
 
-Workflow/form/skill reads select the published view. An existing unpublished
+Singular workflow/form/skill reads select the published view. An existing unpublished
 object returns its ID/scope with null configuration. A missing publication
 envelope is an API compatibility error, never a fallback to draft content.
 Known-ID skill reads support both help-desk and Catalyst skills.

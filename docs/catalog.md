@@ -301,7 +301,7 @@ projections of recursive schemas. General recursive conversions remain unsupport
 
 ## Coverage and remaining work
 
-The catalog includes 13 managed resources, 16 known-ID data sources and nine
+The catalog includes 13 managed resources, 16 known-ID data sources and 14
 list data sources. See
 [catalog coverage](catalog-coverage.md) for the exact inventory, deliberate field
 choices and API prerequisites. Tags, folder/placement resources, workspace
