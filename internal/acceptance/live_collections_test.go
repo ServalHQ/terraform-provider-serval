@@ -123,7 +123,9 @@ func TestAccLiveCollectionDataSources(t *testing.T) {
 		func(ctx context.Context, id string) (*http.Response, error) {
 			return client.PAPI.SvrelayPublicv2PublicAPIServiceV2GetForm(ctx, id, nil)
 		})
-	approvalID := create("named approval", map[string]any{"teamId": workspace, "name": prefix + " approval", "steps": []any{map[string]any{"rule": "APPROVAL_PROCEDURE_STEP_RULE_ANY", "approvers": []any{map[string]any{"user": map[string]any{"userId": userID}, "notify": false}}}}},
+	// ANY steps require a primary (notify=true) approver. Creating this unused
+	// definition does not create an approval request or send a notification.
+	approvalID := create("named approval", map[string]any{"teamId": workspace, "name": prefix + " approval", "steps": []any{map[string]any{"rule": "APPROVAL_PROCEDURE_STEP_RULE_ANY", "approvers": []any{map[string]any{"user": map[string]any{"userId": userID}, "notify": true}}}}},
 		client.PAPI.SvrelayPublicv2PublicAPIServiceV2CreateApprovalProcedureWithBody, client.PAPI.SvrelayPublicv2PublicAPIServiceV2DeleteApprovalProcedure,
 		func(ctx context.Context, id string) (*http.Response, error) {
 			return client.PAPI.SvrelayPublicv2PublicAPIServiceV2GetApprovalProcedure(ctx, id)
