@@ -15,7 +15,10 @@ role before saving the managed role. For Okta groups, use `resource_type = "grou
 and `role_name = "Member"`.
 
 The initial supported target is a native Okta `OKTA_GROUP` and its connector-defined
-Member role. The application must be active and assigned to the group. The source
+Member role using builtin provisioning. An existing Member role configured for
+manual or custom-workflow provisioning is incompatible; this operation does not
+replace that configuration. The application must be active and assigned to the
+group. The source
 connection must belong to the same Serval workspace as the managed destination
 role, and the API caller needs `SYNC_APP_INSTANCE` on that connection in addition
 to permission to manage the destination role.
