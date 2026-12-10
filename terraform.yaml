@@ -92,7 +92,8 @@ resources:
         mode: optional_computed
         collection: set
         fields:
-          targetId: {reference: {resource_types: [user, group]}}
+          targetId: {mode: optional_computed, require_configuration: true, reference: {resource_types: [user, group]}}
+          targetType: {mode: optional_computed, require_configuration: true}
     operations:
       create:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateAppResource
@@ -154,7 +155,8 @@ resources:
         mode: optional_computed
         collection: set
         fields:
-          targetId: {reference: {resource_types: [user, group]}}
+          targetId: {mode: optional_computed, require_configuration: true, reference: {resource_types: [user, group]}}
+          targetType: {mode: optional_computed, require_configuration: true}
       provisioningMethod:
         fields:
           linkedRoles:
