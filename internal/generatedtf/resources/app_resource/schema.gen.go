@@ -5,11 +5,14 @@ package app_resource
 import (
 	"context"
 	"github.com/ServalHQ/terraform-provider-serval/internal/customfield"
+	"github.com/hashicorp/terraform-plugin-framework-validators/objectvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 )
 
 func Schema(ctx context.Context) schema.Schema {
@@ -39,10 +42,12 @@ func Schema(ctx context.Context) schema.Schema {
 			"subject_type": schema.StringAttribute{Computed: true,
 				MarkdownDescription: "The kind of subject this relationship is on."},
 			"target_id": schema.StringAttribute{Optional: true,
+				Computed:            true,
 				MarkdownDescription: "The ID of the target (user or group)."},
 			"target_type": schema.StringAttribute{Optional: true,
+				Computed:            true,
 				MarkdownDescription: "The type of the target."},
-		}, CustomType: customfield.NewNestedObjectType[ModelOwnersItem](ctx)},
+		}, CustomType: customfield.NewNestedObjectType[ModelOwnersItem](ctx), Validators: []validator.Object{objectvalidator.AlsoRequires(path.MatchRelative().AtName("target_id"), path.MatchRelative().AtName("target_type"))}},
 			CustomType:          customfield.NewSetType[customfield.NestedObject[ModelOwnersItem]](ctx),
 			Optional:            true,
 			Computed:            true,
