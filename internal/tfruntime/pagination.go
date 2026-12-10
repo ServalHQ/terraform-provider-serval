@@ -12,6 +12,7 @@ import (
 )
 
 type Pagination[M any] struct {
+	SinglePage    bool
 	Call          func(context.Context, papi.ClientInterface, M, map[string]bool, string) (*http.Response, error)
 	ItemsPath     []string
 	NextTokenPath []string
@@ -28,7 +29,7 @@ func (d *dataSource[M]) readPages(ctx context.Context, model M, visit func(json.
 		data, _, err := execute(ctx, d.client, d.definition.Read, model, nil)
 		return data, err
 	}
-	if p.Call == nil || len(p.ItemsPath) == 0 || len(p.NextTokenPath) == 0 || len(p.IdentityPath) == 0 {
+	if p.Call == nil || len(p.ItemsPath) == 0 || !p.SinglePage && len(p.NextTokenPath) == 0 || len(p.IdentityPath) == 0 {
 		return nil, fmt.Errorf("list pagination is not configured")
 	}
 	var token string
@@ -76,14 +77,16 @@ func (d *dataSource[M]) readPages(ctx context.Context, model M, visit func(json.
 				items[id] = item
 			}
 		}
-		raw, exists, err = apijson.GetPath(data, p.NextTokenPath)
-		if err != nil {
-			return nil, fmt.Errorf("invalid pagination cursor: %w", err)
-		}
 		token = ""
-		if exists {
-			if err := json.Unmarshal(raw, &token); err != nil {
-				return nil, fmt.Errorf("pagination cursor must be a string")
+		if !p.SinglePage {
+			raw, exists, err = apijson.GetPath(data, p.NextTokenPath)
+			if err != nil {
+				return nil, fmt.Errorf("invalid pagination cursor: %w", err)
+			}
+			if exists {
+				if err := json.Unmarshal(raw, &token); err != nil {
+					return nil, fmt.Errorf("pagination cursor must be a string")
+				}
 			}
 		}
 		if token == "" {
