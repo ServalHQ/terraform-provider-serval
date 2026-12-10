@@ -81,5 +81,11 @@ Import uses the relationship's own UUID, not the subject or target ID. Import an
 existing assignment instead of creating the same subject/type/target tuple
 again; the API rejects duplicate assignments. Removing a required tuple field
 from configuration is not a clear operation: destroy the relationship to remove
-the owner. Provider support does not imply automatic discovery or export of
-relationships by the backend export service.
+the owner.
+
+Export of independent owner relationships is explicitly disabled in this
+catalog. Exporting a parent with its full `owners` field alongside individual
+links would make the two configurations compete. Export requests containing
+`serval_access_relationship` fail without partial output. Resource CRUD, both
+data sources and UUID import remain available; backend export discovery is a
+separate capability.

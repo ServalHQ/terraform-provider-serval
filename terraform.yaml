@@ -3,6 +3,8 @@ spec: spec/openapi.yaml
 
 resources:
   access_relationship:
+    # Parent owner fields and individual links must not be exported together.
+    export: false
     example:
       values:
         subject_type: ACCESS_RELATIONSHIP_SUBJECT_TYPE_APP_INSTANCE

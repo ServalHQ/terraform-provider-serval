@@ -15,7 +15,7 @@ use Create/Get/Delete and replace when their parent or target changes.
 
 | Resource | Contract choices |
 | --- | --- |
-| `access_relationship` | One owner assignment on an app, resource, role, workspace or knowledge item. User/group target changes update in place; subject changes replace. Delete preserves unrelated owners. Do not combine with a configured full `owners` field on the subject. |
+| `access_relationship` | One owner assignment on an app, resource, role, workspace or knowledge item. User/group target changes update in place; subject changes replace. Delete preserves unrelated owners. Do not combine with a configured full `owners` field on the subject. Export is explicitly deferred to avoid competing ownership declarations. |
 | `app_instance` | Exactly one service or custom service. Workspace, service and external instance identity changes replace. Delete preserves an independently managed custom service. Omitted owners/default policy remain unmanaged; configured owners require explicit user and group sets. |
 | `app_resource` | Parent app and resource type changes replace. Owners use the API's replacement wrapper. Empty description/external ID can be cleared. Manage authored resources; synced-object adoption needs ownership review. |
 | `app_resource_role` | Typed provisioning variants, including linked roles. Parent/configured scoped-ID changes replace. Removing a policy override restores inheritance; explicit empty owners clear ownership. Reads exclude deleted previews. |

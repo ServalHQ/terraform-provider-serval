@@ -25,8 +25,8 @@ func exportFixtures(t *testing.T) map[string]json.RawMessage {
 
 func TestGeneratedExportCoverage(t *testing.T) {
 	fixtures := exportFixtures(t)
-	if len(SupportedResourceTypes()) != 14 {
-		t.Fatalf("managed coverage: %v", SupportedResourceTypes())
+	if len(SupportedResourceTypes()) != 13 {
+		t.Fatalf("export coverage: %v", SupportedResourceTypes())
 	}
 	for _, kind := range SupportedResourceTypes() {
 		t.Run(kind, func(t *testing.T) {
@@ -70,6 +70,31 @@ func TestGeneratedExportCoverage(t *testing.T) {
 				t.Fatal("exported draft content")
 			}
 		})
+	}
+}
+
+func TestExportDefersIndependentOwnersWithoutPartialOutput(t *testing.T) {
+	const relationshipType = "serval_access_relationship"
+	if _, supported := GetRegistryEntry(relationshipType); supported {
+		t.Fatal("independent owner exported despite catalog deferral")
+	}
+	if _, supported := DescribeResourceType(relationshipType); supported {
+		t.Fatal("deferred export type advertised to discovery")
+	}
+	fixtures := exportFixtures(t)
+	parent := Resource{Type: ResourceTypeAppInstance, Name: "app", RawJSON: fixtures["app_instance"]}
+	owner := Resource{Type: relationshipType, Name: "owner", RawJSON: fixtures["access_relationship"]}
+	// These fixtures name the same app and owner, so exposing both would let the
+	// full owner set recreate a deleted independent relationship.
+	for _, batch := range [][]Resource{{owner}, {parent, owner}, {owner, parent}} {
+		result, err := Generate(batch, DefaultOptions())
+		if result != nil || err == nil || !strings.Contains(err.Error(), "unsupported resource type") || !strings.Contains(err.Error(), relationshipType) {
+			t.Fatalf("competing export returned output: %+v, %v", result, err)
+		}
+	}
+	result, err := Generate([]Resource{parent}, DefaultOptions())
+	if err != nil || !strings.Contains(result.HCL, "owners") {
+		t.Fatalf("existing parent owner export changed: %v", err)
 	}
 }
 

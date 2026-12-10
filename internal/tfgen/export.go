@@ -17,7 +17,7 @@ import (
  "github.com/hashicorp/terraform-plugin-framework/resource/schema"
 `)
 	for _, item := range items {
-		if !item.dataSource {
+		if !item.dataSource && !item.exportDisabled {
 			fmt.Fprintf(&output, "%s %q\n", item.name, packagePath+"/resources/"+item.name)
 		}
 	}
@@ -72,7 +72,7 @@ func ExportBindings() map[string]ExportBinding {
  return map[string]ExportBinding{
 `)
 	for _, item := range items {
-		if !item.dataSource {
+		if !item.dataSource && !item.exportDisabled {
 			fmt.Fprintf(&output, "%q: { Schema: %s.Schema, SchemaVersion: %d, IdentityAttribute: %q, Decode: func(data json.RawMessage) (any,error) { return %s.DecodeRead(data, %s.Model{}) }, Description: ResourceDescription{Type:%q,IdentityAttribute:%q,SchemaVersion:%d,\n", "serval_"+item.name, item.name, item.version, item.identity, item.name, item.name, "serval_"+item.name, item.identity, item.version)
 			for _, op := range item.operations {
 				if op.Role == "read" {

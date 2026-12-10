@@ -12,6 +12,7 @@ type Definition struct {
 }
 
 type Resource struct {
+	Export        *bool                `yaml:"export,omitempty"`
 	Example       Example              `yaml:"example,omitempty"`
 	SchemaVersion int64                `yaml:"schema_version,omitempty"`
 	StateUpgrades []StateUpgrade       `yaml:"state_upgrades,omitempty"`
