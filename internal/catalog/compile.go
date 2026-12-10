@@ -582,7 +582,7 @@ func (c *compiler) attributes(path string, definitions map[string]Attribute, ope
 		if kind != nil && kind.Kind == "array" && collection == "" {
 			collection = "list"
 		}
-		compiled := CompiledAttribute{Reference: definition.Reference, Artifact: definition.Artifact, Name: name, Mode: definition.Mode, RequiresReplace: definition.RequiresReplace, UseStateForUnknown: definition.UseStateForUnknown, Sensitive: definition.Sensitive, Collection: collection, Type: kind}
+		compiled := CompiledAttribute{Reference: definition.Reference, Artifact: definition.Artifact, Name: name, Mode: definition.Mode, RequiresReplace: definition.RequiresReplace, UseStateForUnknown: definition.UseStateForUnknown, Sensitive: definition.Sensitive, Collection: collection, AlignBy: slices.Clone(definition.AlignBy), Pattern: definition.Pattern, Type: kind}
 		if definition.Default.Kind != 0 {
 			var value any
 			if err := definition.Default.Decode(&value); err == nil {
@@ -609,6 +609,7 @@ func (c *compiler) attributes(path string, definitions map[string]Attribute, ope
 		}
 		c.validateExportField(location, definition, compiled.Type)
 		compiled.Fields = c.nestedFields(location+".fields", definition.Fields, compiled.Type)
+		c.validateResponseAlignment(location, compiled, operations)
 		compiled.AllowedValues, compiled.Minimum = c.fieldRules(location, definition, compiled.Type, compiled.Default)
 		c.nestedDefaultRules(location+".default", compiled.Type, compiled.Fields, compiled.Default)
 		for _, operation := range operations {
@@ -670,7 +671,7 @@ func (c *compiler) nestedFields(path string, definitions map[string]Attribute, v
 		}
 		property := propertyInfo.Type
 		if definition.Exclude {
-			if definition.Name != "" || definition.Mode != "" || definition.RequiresReplace || definition.RequireConfiguration || definition.UseStateForUnknown || definition.Sensitive || definition.Collection != "" || definition.Default.Kind != 0 || len(definition.Fields) > 0 || definition.AllowedValues != nil || definition.Minimum != nil || definition.Reference != nil || definition.Artifact != nil {
+			if definition.Name != "" || definition.Mode != "" || definition.RequiresReplace || definition.RequireConfiguration || definition.UseStateForUnknown || definition.Sensitive || definition.Collection != "" || definition.AlignBy != nil || definition.Pattern != "" || definition.Default.Kind != 0 || len(definition.Fields) > 0 || definition.AllowedValues != nil || definition.Minimum != nil || definition.Reference != nil || definition.Artifact != nil {
 				c.error(location, "excluded nested fields cannot have other settings")
 			}
 			if propertyInfo.Required || variantProperty(value.Schema, name, map[*openapi3.Schema]bool{}) {
@@ -684,6 +685,12 @@ func (c *compiler) nestedFields(path string, definitions map[string]Attribute, v
 		}
 		if definition.UseStateForUnknown {
 			c.error(location+".use_state_for_unknown", "use_state_for_unknown applies only to root fields")
+		}
+		if definition.AlignBy != nil {
+			c.error(location+".align_by", "align_by applies only to top-level list fields")
+		}
+		if definition.Pattern != "" {
+			c.error(location+".pattern", "pattern applies only to top-level string fields")
 		}
 		if definition.Name != "" && !identifier.MatchString(definition.Name) {
 			c.error(location+".name", "name must be a Terraform attribute name")

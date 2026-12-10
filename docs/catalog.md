@@ -189,6 +189,24 @@ envelope still errors, so an unsupported endpoint cannot silently return drafts.
 
 ## Presence and readback
 
+A configurable top-level list of objects may declare `align_by` with one or more
+required scalar child names in Terraform spelling. For example,
+`align_by: [target_id, offset_seconds]` aligns an unordered API response with the
+plan or prior-state order by that tuple. Repeated tuples remain separate list
+elements: matching consumes each API row once, and unmatched API rows are appended
+so external additions remain visible as drift. Imports without prior rows retain
+API order. Null or unknown prior keys do not select a row; invalid response keys
+fail the read. This does not reorder writes, sort an API collection, or assign
+identity to its rows. `align_by` is unsupported on sets, nested lists, computed-only
+fields, or keys that are optional, computed, excluded, or structured values.
+
+A configurable top-level string may declare `pattern`, a Go regular expression
+checked by the generated Framework validator. Defaults and allowed values must
+also match. Use anchors when the whole value must match. This constrains accepted
+configuration; it never rewrites values to compensate for API normalization.
+Invalid expressions and patterns on nested or computed-only fields fail catalog
+compilation.
+
 Nested `fields` use API property names and support `name`, `exclude`, `mode`,
 `default`, `collection`, `allowed_values`, `minimum`, `require_configuration` and further `fields`. On
 arrays or maps, nested fields apply to properties inside each object element.

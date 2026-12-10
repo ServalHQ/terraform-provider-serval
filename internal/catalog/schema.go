@@ -90,6 +90,8 @@ type Attribute struct {
 	UseStateForUnknown   bool                 `yaml:"use_state_for_unknown,omitempty"`
 	Sensitive            bool                 `yaml:"sensitive,omitempty"`
 	Collection           string               `yaml:"collection,omitempty"`
+	AlignBy              []string             `yaml:"align_by,omitempty"`
+	Pattern              string               `yaml:"pattern,omitempty"`
 	Default              yaml.Node            `yaml:"default,omitempty"`
 	AllowedValues        []string             `yaml:"allowed_values,omitempty"`
 	Minimum              *int64               `yaml:"minimum,omitempty"`

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"go/format"
 	"go/token"
+	"regexp"
 	"slices"
 	"sort"
 	"strconv"
@@ -561,6 +562,17 @@ func (r *schemaRenderer) renderAttribute(attribute catalog.CompiledAttribute, t 
 			values = append(values, strconv.Quote(value))
 		}
 		t.validators = append(t.validators, "stringvalidator.OneOf("+strings.Join(values, ",")+")")
+	}
+	if attribute.Pattern != "" {
+		if t.category != "String" || attribute.Mode == "computed" {
+			return "", fmt.Errorf("%s: pattern requires a configurable string", path)
+		}
+		if _, err := regexp.Compile(attribute.Pattern); err != nil {
+			return "", fmt.Errorf("%s: invalid pattern: %w", path, err)
+		}
+		r.schemaImports["regexp"] = true
+		r.schemaImports["github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"] = true
+		t.validators = append(t.validators, fmt.Sprintf("stringvalidator.RegexMatches(regexp.MustCompile(%q), %q)", attribute.Pattern, "must match "+attribute.Pattern))
 	}
 	if attribute.Minimum != nil {
 		if t.category != "Int64" || attribute.Mode == "computed" {
