@@ -8,7 +8,7 @@ use the matching [Terraform Registry documentation](https://registry.terraform.i
 and pin that version. For local development, follow the
 [local provider setup](CONTRIBUTING.md#running-the-provider-locally).
 
-The successor supports 13 managed resources, 16 known-ID data sources and nine
+The current source catalog supports 14 managed resources, 17 known-ID data sources and ten
 list data sources. See [catalog coverage](docs/catalog-coverage.md) and
 [migration guidance](docs/successor-lifecycle.md) before upgrading an existing
 configuration. State upgrades do not automatically rewrite HCL or move resources

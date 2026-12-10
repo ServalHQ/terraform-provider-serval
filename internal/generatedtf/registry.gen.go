@@ -7,6 +7,8 @@ import (
 	datasources_access_policy "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/access_policy"
 	datasources_access_profile "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/access_profile"
 	datasources_access_profile_grant "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/access_profile_grant"
+	datasources_access_relationship "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/access_relationship"
+	datasources_access_relationships "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/access_relationships"
 	datasources_access_request "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/access_request"
 	datasources_app_instance "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/app_instance"
 	datasources_app_instances "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/app_instances"
@@ -31,6 +33,7 @@ import (
 	resources_access_policy "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/access_policy"
 	resources_access_profile "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/access_profile"
 	resources_access_profile_grant "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/access_profile_grant"
+	resources_access_relationship "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/access_relationship"
 	resources_app_instance "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/app_instance"
 	resources_app_resource "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/app_resource"
 	resources_app_resource_role "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/app_resource_role"
@@ -51,6 +54,7 @@ func Resources(client *tfruntime.ClientHolder) map[string]func() resource.Resour
 		"access_policy":        func() resource.Resource { return resources_access_policy.NewResource(client) },
 		"access_profile":       func() resource.Resource { return resources_access_profile.NewResource(client) },
 		"access_profile_grant": func() resource.Resource { return resources_access_profile_grant.NewResource(client) },
+		"access_relationship":  func() resource.Resource { return resources_access_relationship.NewResource(client) },
 		"app_instance":         func() resource.Resource { return resources_app_instance.NewResource(client) },
 		"app_resource":         func() resource.Resource { return resources_app_resource.NewResource(client) },
 		"app_resource_role":    func() resource.Resource { return resources_app_resource_role.NewResource(client) },
@@ -69,6 +73,8 @@ func DataSources(client *tfruntime.ClientHolder) map[string]func() datasource.Da
 		"access_policy":        func() datasource.DataSource { return datasources_access_policy.NewDataSource(client) },
 		"access_profile":       func() datasource.DataSource { return datasources_access_profile.NewDataSource(client) },
 		"access_profile_grant": func() datasource.DataSource { return datasources_access_profile_grant.NewDataSource(client) },
+		"access_relationship":  func() datasource.DataSource { return datasources_access_relationship.NewDataSource(client) },
+		"access_relationships": func() datasource.DataSource { return datasources_access_relationships.NewDataSource(client) },
 		"access_request":       func() datasource.DataSource { return datasources_access_request.NewDataSource(client) },
 		"app_instance":         func() datasource.DataSource { return datasources_app_instance.NewDataSource(client) },
 		"app_instances":        func() datasource.DataSource { return datasources_app_instances.NewDataSource(client) },

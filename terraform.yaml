@@ -2,6 +2,35 @@ version: 1
 spec: spec/openapi.yaml
 
 resources:
+  access_relationship:
+    example:
+      values:
+        subject_type: ACCESS_RELATIONSHIP_SUBJECT_TYPE_APP_INSTANCE
+        subject_id: "00000000-0000-4000-8000-000000000001"
+        relationship_type: ACCESS_RELATIONSHIP_TYPE_OWNER
+        target_type: ACCESS_RELATIONSHIP_TARGET_TYPE_USER
+        target_id: "00000000-0000-4000-8000-000000000002"
+    identity: {attribute: id, import: [id]}
+    fields:
+      subjectType: {mode: required, requires_replace: true, allowed_values: [ACCESS_RELATIONSHIP_SUBJECT_TYPE_APP_INSTANCE, ACCESS_RELATIONSHIP_SUBJECT_TYPE_RESOURCE, ACCESS_RELATIONSHIP_SUBJECT_TYPE_ENTITLEMENT, ACCESS_RELATIONSHIP_SUBJECT_TYPE_TEAM, ACCESS_RELATIONSHIP_SUBJECT_TYPE_KNOWLEDGE_ITEM]}
+      subjectId: {mode: required, requires_replace: true, reference: {resource_types: [app_instance, app_resource, app_resource_role, workspace]}}
+      relationshipType: {mode: required, allowed_values: [ACCESS_RELATIONSHIP_TYPE_OWNER]}
+      targetType: {mode: required, allowed_values: [ACCESS_RELATIONSHIP_TARGET_TYPE_USER, ACCESS_RELATIONSHIP_TARGET_TYPE_GROUP]}
+      targetId: {mode: required, reference: {resource_types: [user, group]}}
+      createdAt: {use_state_for_unknown: true}
+    operations:
+      create:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateAccessRelationship
+        response: {status: "200", path: [data]}
+      read:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.GetAccessRelationship
+        response: {status: "200", path: [data]}
+      update:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateAccessRelationship
+        response: {status: "200", path: [data]}
+      delete:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteAccessRelationship
+
   app_instance:
     example:
       values:
@@ -813,6 +842,31 @@ resources:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteAccessProfileGrant
 
 data_sources:
+  access_relationship:
+    lookup: {mode: id, attribute: id}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.GetAccessRelationship
+      response: {status: "200", path: [data]}
+
+  access_relationships:
+    lookup: {mode: list}
+    pagination: {request_token: pageToken, request_page_size: pageSize, page_size: 1000, response_token: [nextPageToken], items_attribute: items, item_identity: [id]}
+    fields:
+      subjectType: {mode: required, allowed_values: [ACCESS_RELATIONSHIP_SUBJECT_TYPE_APP_INSTANCE, ACCESS_RELATIONSHIP_SUBJECT_TYPE_RESOURCE, ACCESS_RELATIONSHIP_SUBJECT_TYPE_ENTITLEMENT, ACCESS_RELATIONSHIP_SUBJECT_TYPE_TEAM, ACCESS_RELATIONSHIP_SUBJECT_TYPE_KNOWLEDGE_ITEM]}
+      subjectId: {mode: required}
+      relationshipType: {mode: optional, allowed_values: [ACCESS_RELATIONSHIP_TYPE_OWNER]}
+      targetType: {mode: optional, allowed_values: [ACCESS_RELATIONSHIP_TARGET_TYPE_USER, ACCESS_RELATIONSHIP_TARGET_TYPE_GROUP]}
+      targetId: {mode: optional}
+      nextPageToken: {exclude: true}
+      data: {name: items}
+    example:
+      values:
+        subject_type: ACCESS_RELATIONSHIP_SUBJECT_TYPE_APP_INSTANCE
+        subject_id: "00000000-0000-4000-8000-000000000001"
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.ListAccessRelationships
+      response: {status: "200"}
+
   app_instance:
     lookup: {mode: id, attribute: id}
     fields:
