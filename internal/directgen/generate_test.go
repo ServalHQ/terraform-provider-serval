@@ -25,7 +25,7 @@ func exportFixtures(t *testing.T) map[string]json.RawMessage {
 
 func TestGeneratedExportCoverage(t *testing.T) {
 	fixtures := exportFixtures(t)
-	if len(SupportedResourceTypes()) != 13 {
+	if len(SupportedResourceTypes()) != 14 {
 		t.Fatalf("managed coverage: %v", SupportedResourceTypes())
 	}
 	for _, kind := range SupportedResourceTypes() {

@@ -1,4 +1,15 @@
 {
+  "access_relationship": {
+    "data": {
+      "id": "00000000-0000-4000-8000-000000000020",
+      "subjectId": "00000000-0000-4000-8000-000000000001",
+      "subjectType": "ACCESS_RELATIONSHIP_SUBJECT_TYPE_APP_INSTANCE",
+      "targetId": "00000000-0000-4000-8000-000000000014",
+      "targetType": "ACCESS_RELATIONSHIP_TARGET_TYPE_USER",
+      "relationshipType": "ACCESS_RELATIONSHIP_TYPE_OWNER",
+      "createdAt": "2026-01-01T00:00:00Z"
+    }
+  },
   "app_instance": {
     "data": {
       "id": "00000000-0000-4000-8000-000000000001",
