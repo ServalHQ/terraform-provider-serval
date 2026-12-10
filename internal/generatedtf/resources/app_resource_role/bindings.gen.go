@@ -244,7 +244,7 @@ func DecodeCreate(data json.RawMessage, inputs Model) (Model, error) {
 	if !exists7 {
 		raw7 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw7, &result.ProvisioningMethod); err != nil {
+	if err := apijson.DecodeResponseValue(raw7, &result.ProvisioningMethod, &apijson.ResponseProjection{Fields: map[string]*apijson.ResponseProjection{"linkedRoles": &apijson.ResponseProjection{Fields: map[string]*apijson.ResponseProjection{"externalRoles": &apijson.ResponseProjection{Default: json.RawMessage("{\"roles\":[]}"), Fields: map[string]*apijson.ResponseProjection{"roles": &apijson.ResponseProjection{Default: json.RawMessage("[]")}}}}}}}); err != nil {
 		return Model{}, fmt.Errorf("provisioning_method: %w", err)
 	}
 	raw8, exists8, err := apijson.GetPath(view, []string{"requestsEnabled"})
@@ -405,7 +405,7 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if !exists7 {
 		raw7 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw7, &result.ProvisioningMethod); err != nil {
+	if err := apijson.DecodeResponseValue(raw7, &result.ProvisioningMethod, &apijson.ResponseProjection{Fields: map[string]*apijson.ResponseProjection{"linkedRoles": &apijson.ResponseProjection{Fields: map[string]*apijson.ResponseProjection{"externalRoles": &apijson.ResponseProjection{Default: json.RawMessage("{\"roles\":[]}"), Fields: map[string]*apijson.ResponseProjection{"roles": &apijson.ResponseProjection{Default: json.RawMessage("[]")}}}}}}}); err != nil {
 		return Model{}, fmt.Errorf("provisioning_method: %w", err)
 	}
 	raw8, exists8, err := apijson.GetPath(view, []string{"requestsEnabled"})
@@ -694,7 +694,7 @@ func DecodeUpdate(data json.RawMessage, inputs Model) (Model, error) {
 	if !exists7 {
 		raw7 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw7, &result.ProvisioningMethod); err != nil {
+	if err := apijson.DecodeResponseValue(raw7, &result.ProvisioningMethod, &apijson.ResponseProjection{Fields: map[string]*apijson.ResponseProjection{"linkedRoles": &apijson.ResponseProjection{Fields: map[string]*apijson.ResponseProjection{"externalRoles": &apijson.ResponseProjection{Default: json.RawMessage("{\"roles\":[]}"), Fields: map[string]*apijson.ResponseProjection{"roles": &apijson.ResponseProjection{Default: json.RawMessage("[]")}}}}}}}); err != nil {
 		return Model{}, fmt.Errorf("provisioning_method: %w", err)
 	}
 	raw8, exists8, err := apijson.GetPath(view, []string{"requestsEnabled"})

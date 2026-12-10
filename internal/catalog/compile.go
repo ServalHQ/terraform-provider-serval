@@ -574,6 +574,9 @@ func (c *compiler) attributes(path string, definitions map[string]Attribute, ope
 		if definition.RequireConfiguration {
 			c.error(location+".require_configuration", "require_configuration applies only to nested fields")
 		}
+		if definition.ResponseDefault {
+			c.error(location+".response_default", "response_default applies only to nested fields")
+		}
 		kind := types[name]
 		if kind == nil {
 			c.error(location, "attribute has no resolved read response mapping")
@@ -673,7 +676,7 @@ func (c *compiler) nestedFields(path string, definitions map[string]Attribute, v
 		}
 		property := propertyInfo.Type
 		if definition.Exclude {
-			if definition.Name != "" || definition.Mode != "" || definition.RequiresReplace || definition.RequireConfiguration || definition.UseStateForUnknown || definition.Sensitive || definition.Collection != "" || definition.Default.Kind != 0 || len(definition.Fields) > 0 || definition.AllowedValues != nil || definition.Minimum != nil || definition.Reference != nil || definition.Artifact != nil {
+			if definition.Name != "" || definition.Mode != "" || definition.RequiresReplace || definition.RequireConfiguration || definition.UseStateForUnknown || definition.Sensitive || definition.Collection != "" || definition.Default.Kind != 0 || definition.ResponseDefault || len(definition.Fields) > 0 || definition.AllowedValues != nil || definition.Minimum != nil || definition.Reference != nil || definition.Artifact != nil {
 				c.error(location, "excluded nested fields cannot have other settings")
 			}
 			if propertyInfo.Required || variantProperty(value.Schema, name, map[*openapi3.Schema]bool{}) {
@@ -700,6 +703,9 @@ func (c *compiler) nestedFields(path string, definitions map[string]Attribute, v
 		if definition.Mode == "optional_computed" && definition.Default.Kind == 0 && !definition.RequireConfiguration {
 			c.error(location+".default", "nested optional_computed fields require an explicit default or require_configuration")
 		}
+		if definition.ResponseDefault && (definition.Mode != "optional_computed" || definition.Default.Kind == 0) {
+			c.error(location+".response_default", "response_default requires optional_computed with an explicit non-null default")
+		}
 		if definition.Collection != "" {
 			if definition.Collection != "list" && definition.Collection != "set" {
 				c.error(location+".collection", "collection must be list or set")
@@ -708,7 +714,7 @@ func (c *compiler) nestedFields(path string, definitions map[string]Attribute, v
 				c.error(location+".collection", "collection applies only to array attributes")
 			}
 		}
-		compiled := CompiledFieldOverride{Reference: definition.Reference, Artifact: definition.Artifact, Name: definition.Name, Mode: definition.Mode, Collection: definition.Collection, RequireConfiguration: definition.RequireConfiguration, Fields: c.nestedFields(location+".fields", definition.Fields, property)}
+		compiled := CompiledFieldOverride{Reference: definition.Reference, Artifact: definition.Artifact, Name: definition.Name, Mode: definition.Mode, Collection: definition.Collection, RequireConfiguration: definition.RequireConfiguration, ResponseDefault: definition.ResponseDefault, Fields: c.nestedFields(location+".fields", definition.Fields, property)}
 		if definition.Default.Kind != 0 {
 			if definition.Mode != "optional_computed" {
 				c.error(location+".default", "defaults require optional_computed mode")

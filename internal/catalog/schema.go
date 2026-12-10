@@ -90,6 +90,7 @@ type Attribute struct {
 	Sensitive            bool                 `yaml:"sensitive,omitempty"`
 	Collection           string               `yaml:"collection,omitempty"`
 	Default              yaml.Node            `yaml:"default,omitempty"`
+	ResponseDefault      bool                 `yaml:"response_default,omitempty"`
 	AllowedValues        []string             `yaml:"allowed_values,omitempty"`
 	Minimum              *int64               `yaml:"minimum,omitempty"`
 	Fields               map[string]Attribute `yaml:"fields,omitempty"`

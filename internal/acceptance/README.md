@@ -69,6 +69,12 @@ HTTP failures are not replayed automatically, and a later apply can retry.
 Destroy retains the simulated source inventory. These are local backend-contract
 simulations, not live Okta ingestion tests.
 
+Sparse-response cases create, import, add and clear external references while
+the API omits or returns null for either the empty wrapper or its roles member.
+Refresh and repeat applies must keep an empty plan, and clearing still sends an
+explicit empty wrapper. The existing generated-export no-op cases also cover
+older role responses that omit external references entirely.
+
 Ownership regressions refresh externally changed omitted fields and assert
 both an empty plan and omission from unrelated updates. Explicit nested-field
 validation is exercised before HTTP calls. State-upgrade cases use the actual

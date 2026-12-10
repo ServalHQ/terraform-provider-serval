@@ -141,11 +141,13 @@ resources:
               externalRoles:
                 mode: optional_computed
                 default: {roles: []}
+                response_default: true
                 fields:
                   roles:
                     mode: optional_computed
                     collection: set
                     default: []
+                    response_default: true
                     fields:
                       sourceAppInstanceId: {mode: required, reference: {resource_types: [app_instance]}}
                       externalAppId: {mode: required}

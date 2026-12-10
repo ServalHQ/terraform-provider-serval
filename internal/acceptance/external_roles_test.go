@@ -78,6 +78,37 @@ func TestTerraformExternalRoleReferencesReplaceAndClear(t *testing.T) {
 	f.assertDestroyed(t, 1, 2, 3)
 }
 
+func TestTerraformExternalRoleReferencesSparseResponses(t *testing.T) {
+	terraformExecutable(t)
+	for _, shape := range []string{"omitted_wrapper", "null_wrapper", "omitted_roles", "null_roles"} {
+		t.Run(shape, func(t *testing.T) {
+			f := newExternalRoleFixture(t)
+			f.sparseShape = shape
+			direct := roleConfig(f.roles.server.URL, "catalog-access", "Catalog access", `linked_roles = { linked_role_ids = ["direct-role"] }`, "")
+			mixed := f.config(false, "Catalog access")
+			var id string
+			checks := resource.ComposeTestCheckFunc(
+				checkRoleID(&id),
+				resource.TestCheckResourceAttr(roleAddress, "provisioning_method.linked_roles.external_roles.roles.#", "0"),
+			)
+			resource.Test(t, resource.TestCase{
+				IsUnitTest: true, ProtoV6ProviderFactories: factories(), CheckDestroy: f.roles.checkDestroyed,
+				Steps: []resource.TestStep{
+					{Config: direct, ConfigPlanChecks: emptyPlans(), Check: captureRoleID(&id)},
+					{ResourceName: roleAddress, ImportState: true, ImportStateVerify: true},
+					{Config: mixed, ConfigPlanChecks: emptyPlans(), Check: externalRoleStateChecks()},
+					{Config: direct, ConfigPlanChecks: emptyPlans(), Check: checks},
+					{Config: direct, PlanOnly: true},
+					{Config: direct, ConfigPlanChecks: resource.ConfigPlanChecks{
+						PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan(), externalRoleWritePlanCheck{fixture: f, attempts: 3}},
+					}, Check: checks},
+				},
+			})
+			f.assertDestroyed(t, 1, 2, 2)
+		})
+	}
+}
+
 func TestTerraformExternalRoleReferencesFailuresBlockCreate(t *testing.T) {
 	terraformExecutable(t)
 	for _, status := range []int{http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound, http.StatusConflict, http.StatusTooManyRequests, http.StatusInternalServerError} {
@@ -261,6 +292,7 @@ type externalRoleFixture struct {
 	attempts, completed int
 	failureStatus       int
 	delay               time.Duration
+	sparseShape         string
 	sourceInventory     map[string]string
 }
 
@@ -340,6 +372,18 @@ func (f *externalRoleFixture) transformResponse(record map[string]any) {
 		slices.Reverse(resolved)
 	}
 	linked["externalRoles"] = map[string]any{"roles": resolved}
+	if len(resolved) == 0 {
+		switch f.sparseShape {
+		case "omitted_wrapper":
+			delete(linked, "externalRoles")
+		case "null_wrapper":
+			linked["externalRoles"] = nil
+		case "omitted_roles":
+			linked["externalRoles"] = map[string]any{}
+		case "null_roles":
+			linked["externalRoles"] = map[string]any{"roles": nil}
+		}
+	}
 }
 
 func (f *externalRoleFixture) config(unknown bool, name string) string {
