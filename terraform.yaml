@@ -2,6 +2,37 @@ version: 1
 spec: spec/openapi.yaml
 
 resources:
+  assignment_rule:
+    example:
+      values:
+        workspace_id: "00000000-0000-4000-8000-000000000001"
+        conditions: [{conditions: [{ticket_priority: {operator: RULE_CONDITION_OPERATOR_IN, priorities: [urgent]}}]}]
+        actions: [{assigned_entity_id: "00000000-0000-4000-8000-000000000002", assigned_entity_type: ASSIGNED_ENTITY_TYPE_USER}]
+    identity: {attribute: id, import: [workspace_id, id]}
+    fields:
+      team_id: {name: workspace_id, mode: required, requires_replace: true, reference: {resource_types: [workspace], parent: true}}
+      conditions:
+        mode: required
+        fields:
+          conditions: {mode: required}
+      actions:
+        mode: required
+        fields:
+          assignedEntityId: {mode: required, reference: {resource_types: [user, group]}}
+          assignedEntityType: {mode: required}
+    operations:
+      create:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateAssignmentRule
+        response: {status: "200", path: [data]}
+      read:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.GetAssignmentRule
+        response: {status: "200", path: [data]}
+      update:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateAssignmentRule
+        response: {status: "200", path: [data]}
+      delete:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteAssignmentRule
+
   app_instance:
     example:
       values:
@@ -813,6 +844,29 @@ resources:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteAccessProfileGrant
 
 data_sources:
+  assignment_rule:
+    lookup: {mode: id, attribute: id}
+    example:
+      values: {workspace_id: "00000000-0000-4000-8000-000000000001", id: "00000000-0000-4000-8000-000000000002"}
+    fields:
+      team_id: {name: workspace_id, mode: required}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.GetAssignmentRule
+      response: {status: "200", path: [data]}
+
+  assignment_rules:
+    lookup: {mode: list}
+    pagination: {mode: single_page, items_attribute: items, item_identity: [id]}
+    example:
+      values: {workspace_id: "00000000-0000-4000-8000-000000000001"}
+    fields:
+      team_id: {name: workspace_id, mode: required}
+      data: {exclude: true}
+      items: {mode: computed}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.ListAssignmentRules
+      response: {status: "200", fields: {items: [data, rules]}}
+
   app_instance:
     lookup: {mode: id, attribute: id}
     fields:
