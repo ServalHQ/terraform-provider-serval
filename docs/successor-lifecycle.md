@@ -1,7 +1,7 @@
 # Successor lifecycle and migration
 
 The provider registers only the resources and data sources in `terraform.yaml`:
-13 managed resources, 16 known-ID data sources and nine list data sources. The
+13 managed resources, 16 known-ID data sources and 14 list data sources. The
 legacy SDK, registrations and prefetch settings are removed. This is a breaking
 major-version migration from v0.26.0; existing configuration needs review before
 upgrading.
@@ -107,9 +107,13 @@ page before returning their collection; they do not choose a first match.
 
 The other list data sources are `serval_groups`, `serval_workspaces`,
 `serval_app_instances`, `serval_app_resources`, `serval_app_resource_roles`,
-`serval_access_policies`, `serval_custom_services` and `serval_workflows`.
+`serval_access_policies`, `serval_custom_services`, `serval_workflows`,
+`serval_skills`, `serval_forms`, `serval_access_profiles`,
+`serval_access_profile_grants` and `serval_approval_procedures`.
 Legacy list names outside this set and the old `find_one_by` shape are removed.
 Review each list's required scope and response fields when rewriting a lookup.
+See [collection discovery](guides/collection-discovery.md) for skill-type filters,
+published configuration and named approval procedures.
 
 ## App resource roles
 

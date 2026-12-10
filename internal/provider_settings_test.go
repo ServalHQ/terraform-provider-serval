@@ -44,7 +44,7 @@ func TestProviderRegistrationBeforeConfiguration(t *testing.T) {
 	p := NewProvider("test")()
 	resources := p.Resources(ctx)
 	sources := p.DataSources(ctx)
-	if len(resources) != 14 || len(sources) != 27 {
+	if len(resources) != 14 || len(sources) != 32 {
 		t.Fatalf("registrations: %d resources, %d data sources", len(resources), len(sources))
 	}
 	seen := map[string]bool{}
@@ -97,6 +97,7 @@ func TestProviderRegistrationBeforeConfiguration(t *testing.T) {
 		"access_policy", "access_profile", "access_profile_grant", "access_relationship", "access_request", "app_instance", "app_resource",
 		"app_resource_role", "approval_procedure", "custom_service", "form", "group", "skill", "user", "workflow", "workflow_run", "workspace",
 		"access_policies", "access_relationships", "app_instances", "app_resources", "app_resource_roles", "custom_services", "groups", "users", "workflows", "workspaces",
+		"skills", "forms", "access_profiles", "access_profile_grants", "approval_procedures",
 	} {
 		if !seen["serval_"+name] {
 			t.Errorf("missing data source %s", name)

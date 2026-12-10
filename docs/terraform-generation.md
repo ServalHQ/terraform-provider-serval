@@ -51,7 +51,7 @@ refuses to overwrite handwritten files. Check mode performs no writes and catche
 missing, modified and extra generated files.
 
 The script generates all 13 managed resources, 16 singular data sources (two also
-accept exact-match selectors), and nine list data sources in the catalog. These changes target the unreleased successor
+accept exact-match selectors), and 14 list data sources in the catalog. These changes target the unreleased successor
 major version. `--capabilities` reports structural
 generation support for every entry; it does not establish backend behavior or
 release readiness. The CLI supports other explicit selections with `-resources`
