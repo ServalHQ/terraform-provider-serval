@@ -103,7 +103,13 @@ func renderOperation(output *strings.Builder, item entry, operation catalog.Comp
 		if paginated && isPaginationToken(item.pagination, input) {
 			fmt.Fprintf(output, "raw%d, _ := json.Marshal(pageToken)\nincluded%d := pageToken != \"\"\n", index, index)
 		} else if len(input.Constant) > 0 {
-			fmt.Fprintf(output, "raw%d := json.RawMessage(%q)\nincluded%d := true\n", index, string(input.Constant), index)
+			fmt.Fprintf(output, "raw%d := json.RawMessage(%q)\n", index, string(input.Constant))
+			if input.When == nil {
+				fmt.Fprintf(output, "included%d := true\n", index)
+			} else {
+				fmt.Fprintf(output, "included%d, err := apijson.MatchesInputCondition(ctx, model.%s, %q)\n", index, GoName(input.When.Attribute), input.When.State)
+				fmt.Fprintf(output, "if err != nil { return nil, fmt.Errorf(%q, err) }\n", input.When.Attribute+": %w")
+			}
 		} else {
 			field := GoName(input.Attribute)
 			fmt.Fprintf(output, "present%d := !model.%s.IsNull()\nif override, exists := presence[%q]; exists { present%d = override }\n", index, field, input.Attribute, index)

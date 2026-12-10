@@ -313,6 +313,19 @@ func (c *compiler) operation(path, role string, definition Operation, attributes
 			c.error(location, "exactly one of attribute or constant is required")
 			continue
 		}
+		if input.When != nil {
+			if input.Constant.Kind == 0 || input.In != "body" || compiled.Required {
+				c.error(location+".when", "conditions require an optional body constant input")
+			}
+			if input.When.State != "null" && input.When.State != "empty" {
+				c.error(location+".when.state", "expected null or empty")
+			}
+			attribute, exists := attributes[input.When.Attribute]
+			if !exists || attribute.Mode == "computed" {
+				c.error(location+".when.attribute", "condition must reference a configurable attribute")
+			}
+			compiled.When = input.When
+		}
 		if input.Constant.Kind != 0 {
 			if input.Presence != nil {
 				c.error(location+".presence", "constant inputs must not declare presence behavior")

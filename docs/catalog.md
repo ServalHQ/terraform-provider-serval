@@ -312,3 +312,17 @@ not prove deployed API behavior, safe adoption, publication semantics, state
 migration or a clean Terraform plan. Selected resources now run generated code
 through shared callbacks; no legacy factories are registered. Live
 customer-scenario tests and export migration remain separate work.
+
+An optional body constant can be conditional on another configurable attribute's
+value. `when: {attribute: schedule_id, state: null}` sends the constant only when
+that attribute is null; `state: empty` matches an empty string, list, set, map, or
+object. Null does not match `empty`, and unknown values fail before an API call.
+This supports APIs with separate clear flags without exposing those flags as
+Terraform state. The normal input mapping still controls non-null values.
+
+```yaml
+- in: body
+  path: [clearSchedule]
+  constant: true
+  when: {attribute: schedule_id, state: null}
+```

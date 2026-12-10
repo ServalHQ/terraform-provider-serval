@@ -148,6 +148,11 @@ func renderLifecycle(item entry) ([]byte, error) {
 				omitted = input.Presence.Omitted
 				null = input.Presence.Null
 			}
+			for _, candidate := range operation.Inputs {
+				if candidate.When != nil && candidate.When.Attribute == input.Attribute && candidate.When.State == "null" {
+					omitted = "clear"
+				}
+			}
 			fmt.Fprintf(&out, "{Name:%q,Mode:%q,Omitted:%q,Null:%q,HasDefault:%t},\n", input.Attribute, mode, omitted, null, hasDefault)
 		}
 		if len(item.selection.Selectors) > 0 {

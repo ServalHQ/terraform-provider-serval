@@ -285,3 +285,24 @@ func catalogCollectionType(t reflect.Type) bool {
 	return t == reflect.TypeOf(basetypes.ListValue{}) || t == reflect.TypeOf(basetypes.SetValue{}) ||
 		t == reflect.TypeOf(basetypes.MapValue{}) || t == reflect.TypeOf(basetypes.ObjectValue{})
 }
+
+func MatchesInputCondition(ctx context.Context, value attr.Value, state string) (bool, error) {
+	if value == nil || value.IsUnknown() {
+		return false, fmt.Errorf("apijson: condition input is unknown")
+	}
+	switch state {
+	case "null":
+		return value.IsNull(), nil
+	case "empty":
+		if value.IsNull() {
+			return false, nil
+		}
+		raw, err := encodeProjection(ctx, value, nil)
+		if err != nil {
+			return false, err
+		}
+		return emptyJSON(raw), nil
+	default:
+		return false, fmt.Errorf("apijson: invalid input condition")
+	}
+}

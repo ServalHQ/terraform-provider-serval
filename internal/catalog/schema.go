@@ -110,14 +110,20 @@ type Operation struct {
 	Response    *Response `yaml:"response,omitempty"`
 }
 
+type InputCondition struct {
+	Attribute string `yaml:"attribute" json:"attribute"`
+	State     string `yaml:"state" json:"state"`
+}
+
 type Input struct {
-	Singleton bool      `yaml:"singleton,omitempty"`
-	In        string    `yaml:"in"`
-	Name      string    `yaml:"name,omitempty"`
-	Path      []string  `yaml:"path,omitempty"`
-	Attribute string    `yaml:"attribute,omitempty"`
-	Constant  yaml.Node `yaml:"constant,omitempty"`
-	Presence  *Presence `yaml:"presence,omitempty"`
+	When      *InputCondition `yaml:"when,omitempty"`
+	Singleton bool            `yaml:"singleton,omitempty"`
+	In        string          `yaml:"in"`
+	Name      string          `yaml:"name,omitempty"`
+	Path      []string        `yaml:"path,omitempty"`
+	Attribute string          `yaml:"attribute,omitempty"`
+	Constant  yaml.Node       `yaml:"constant,omitempty"`
+	Presence  *Presence       `yaml:"presence,omitempty"`
 }
 
 type Presence struct {

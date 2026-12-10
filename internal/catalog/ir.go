@@ -85,6 +85,7 @@ type CompiledOperation struct {
 }
 
 type CompiledInput struct {
+	When      *InputCondition   `json:"when,omitempty"`
 	Singleton bool              `json:"singleton,omitempty"`
 	In        string            `json:"in"`
 	Name      string            `json:"name,omitempty"`

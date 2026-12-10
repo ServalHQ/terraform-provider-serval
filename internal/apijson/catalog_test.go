@@ -382,3 +382,35 @@ func TestCatalogDecodeRejectsInvalidInputWithoutExposingValues(t *testing.T) {
 		}
 	}
 }
+
+func TestInputConditions(t *testing.T) {
+	for _, tc := range []struct {
+		name, state string
+		value       attr.Value
+		want        bool
+		invalid     bool
+	}{
+		{"null", "null", types.StringNull(), true, false},
+		{"non_null", "null", types.StringValue("id"), false, false},
+		{"empty_is_not_null", "null", types.StringValue(""), false, false},
+		{"null_is_not_empty", "empty", types.StringNull(), false, false},
+		{"empty_string", "empty", types.StringValue(""), true, false},
+		{"nonempty_string", "empty", types.StringValue("id"), false, false},
+		{"empty_list", "empty", types.ListValueMust(types.StringType, nil), true, false},
+		{"nonempty_list", "empty", types.ListValueMust(types.StringType, []attr.Value{types.StringValue("id")}), false, false},
+		{"empty_set", "empty", types.SetValueMust(types.StringType, nil), true, false},
+		{"empty_map", "empty", types.MapValueMust(types.StringType, nil), true, false},
+		{"false", "empty", types.BoolValue(false), false, false},
+		{"zero", "empty", types.Int64Value(0), false, false},
+		{"unknown", "null", types.StringUnknown(), false, true},
+		{"nested_unknown", "empty", types.ListValueMust(types.StringType, []attr.Value{types.StringUnknown()}), false, true},
+		{"invalid", "other", types.StringValue(""), false, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := MatchesInputCondition(context.Background(), tc.value, tc.state)
+			if (err != nil) != tc.invalid || got != tc.want {
+				t.Fatalf("got %v, %v; want %v invalid=%v", got, err, tc.want, tc.invalid)
+			}
+		})
+	}
+}

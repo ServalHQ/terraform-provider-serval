@@ -211,3 +211,32 @@ func TestGeneratedFilesCheckAndOwnership(t *testing.T) {
 		t.Fatal("accepted output outside generated directory")
 	}
 }
+
+func TestConditionalConstantBindings(t *testing.T) {
+	compiled, metadata := firstSlice(t)
+	for index := range compiled.Resources {
+		resource := &compiled.Resources[index]
+		if resource.Name != "custom_service" {
+			continue
+		}
+		for opIndex := range resource.Operations {
+			operation := &resource.Operations[opIndex]
+			if operation.Role != "update" {
+				continue
+			}
+			operation.Inputs = append(operation.Inputs, catalog.CompiledInput{In: "body", Path: []string{"clearName"}, Constant: json.RawMessage("true"), When: &catalog.InputCondition{Attribute: "name", State: "null"}})
+		}
+	}
+	files, err := Generate(context.Background(), compiled, metadata, Selection{Resources: []string{"custom_service"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	bindings := string(files[filepath.Join("resources", "custom_service", "bindings.gen.go")])
+	if !strings.Contains(bindings, `apijson.MatchesInputCondition(ctx, model.Name, "null")`) {
+		t.Fatal("conditional constant was not gated")
+	}
+	lifecycle := string(files[filepath.Join("resources", "custom_service", "resource.gen.go")])
+	if !strings.Contains(lifecycle, `Name: "name", Mode: "required", Omitted: "clear"`) {
+		t.Fatal("conditional clearing was not declared to runtime")
+	}
+}

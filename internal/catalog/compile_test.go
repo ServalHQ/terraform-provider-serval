@@ -401,3 +401,22 @@ func TestCompileCancellation(t *testing.T) {
 		t.Fatalf("expected cancellation, got %v", err)
 	}
 }
+
+func TestConditionalConstants(t *testing.T) {
+	for _, tc := range []struct {
+		name, state, attribute string
+		invalid                bool
+	}{
+		{"null", "null", "name", false}, {"empty", "empty", "name", false}, {"bad_state", "value", "name", true}, {"missing", "null", "missing", true}, {"computed", "null", "id", true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			definition, spec := fixture(t)
+			spec.Paths.Value("/examples").Post.RequestBody.Value.Content["application/json"].Schema.Value.Properties["clearName"] = &openapi3.SchemaRef{Value: openapi3.NewBoolSchema()}
+			definition.Resources["example"].Operations.Create.Inputs = append(definition.Resources["example"].Operations.Create.Inputs, Input{In: "body", Path: []string{"clearName"}, Constant: literal(t, true), When: &InputCondition{Attribute: tc.attribute, State: tc.state}})
+			_, err := Compile(context.Background(), definition, spec)
+			if (err != nil) != tc.invalid {
+				t.Fatalf("conditional constant: %v", err)
+			}
+		})
+	}
+}
