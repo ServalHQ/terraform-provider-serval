@@ -1221,3 +1221,120 @@ data_sources:
     read:
       operation_id: svrelay.publicv2.PublicAPIServiceV2.ListWorkflows
       response: {status: "200"}
+
+  skills:
+    lookup: {mode: list}
+    pagination: {request_token: pageToken, request_page_size: pageSize, page_size: 1000, response_token: [nextPageToken], items_attribute: items, item_identity: [id]}
+    fields:
+      teamId: {name: workspace_id, mode: required}
+      skillType: {mode: optional, allowed_values: [SKILL_TYPE_HELP_DESK, SKILL_TYPE_CATALYST]}
+      nextPageToken: {exclude: true}
+      data:
+        name: items
+        fields:
+          teamId: {name: workspace_id}
+          content: {exclude: true}
+          folderId: {exclude: true}
+    example:
+      values: {workspace_id: "00000000-0000-4000-8000-000000000001", skill_type: SKILL_TYPE_CATALYST}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.ListSkills
+      response: {status: "200"}
+
+  forms:
+    lookup: {mode: list}
+    pagination: {request_token: pageToken, request_page_size: pageSize, page_size: 1000, response_token: [nextPageToken], items_attribute: items, item_identity: [id]}
+    fields:
+      teamId: {name: workspace_id, mode: required}
+      isPublished: {mode: optional}
+      nextPageToken: {exclude: true}
+      data:
+        name: items
+        fields:
+          teamId: {name: workspace_id}
+          content: {exclude: true}
+          folderId: {exclude: true}
+    example:
+      values: {workspace_id: "00000000-0000-4000-8000-000000000001", is_published: true}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.ListForms
+      response: {status: "200"}
+
+  access_profiles:
+    lookup: {mode: list}
+    pagination: {request_token: pageToken, request_page_size: pageSize, page_size: 1000, response_token: [nextPageToken], items_attribute: items, item_identity: [id]}
+    fields:
+      teamId: {name: workspace_id, mode: required}
+      workflowId: {mode: optional}
+      nextPageToken: {exclude: true}
+      data:
+        name: items
+        fields:
+          teamId: {name: workspace_id}
+          isTeamDefault: {name: is_workspace_default}
+          grants: {exclude: true}
+          matchingCriteria:
+            fields:
+              currentTeam:
+                name: current_workspace
+                fields:
+                  teamRoles: {name: workspace_roles}
+          birthright:
+            fields:
+              matchingCriteria:
+                fields:
+                  currentTeam:
+                    name: current_workspace
+                    fields:
+                      teamRoles: {name: workspace_roles}
+    example:
+      values: {workspace_id: "00000000-0000-4000-8000-000000000001"}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.ListAccessProfiles
+      response: {status: "200"}
+
+  access_profile_grants:
+    lookup: {mode: list}
+    pagination: {request_token: pageToken, request_page_size: pageSize, page_size: 1000, response_token: [nextPageToken], items_attribute: items, item_identity: [id]}
+    fields:
+      teamId: {name: workspace_id, mode: required}
+      nextPageToken: {exclude: true}
+      data:
+        name: items
+        fields:
+          tracksTeamDefaultAccessProfile: {name: tracks_workspace_default_access_profile}
+    example:
+      values: {workspace_id: "00000000-0000-4000-8000-000000000001", access_profile_id: "00000000-0000-4000-8000-000000000002"}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.ListAccessProfileGrants
+      response: {status: "200"}
+
+  approval_procedures:
+    lookup: {mode: list}
+    pagination: {mode: single_page, items_attribute: items, item_identity: [id]}
+    fields:
+      teamId: {name: workspace_id, mode: required}
+      data:
+        name: items
+        fields:
+          teamId: {name: workspace_id}
+          steps:
+            fields:
+              approvers:
+                collection: set
+                fields:
+                  teamOwner: {name: workspace_owner}
+              fallback:
+                fields:
+                  step:
+                    fields:
+                      fallback: {exclude: true}
+                      approvers:
+                        collection: set
+                        fields:
+                          teamOwner: {name: workspace_owner}
+    example:
+      values: {workspace_id: "00000000-0000-4000-8000-000000000001"}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.ListApprovalProcedures
+      response: {status: "200"}

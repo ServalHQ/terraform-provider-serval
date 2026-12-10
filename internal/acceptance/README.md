@@ -30,11 +30,16 @@ unpublish/republish with the same ID, kind-change replacement plans and propagat
 of API errors for restricted Catalyst channel filters. The corresponding typed
 skill API behavior must be deployed; these fixtures do not establish live support.
 
-List cases exercise all nine generated list data sources through real Terraform
+List cases exercise all 14 generated list data sources through real Terraform
 reads. They cover filters, opaque cursors, more than 1,000 results, stable ordering,
 empty and intermediate pages, synced-object outputs and scope validation before
 HTTP calls. Later-page failures, repeated cursors, duplicate identities and
 malformed responses fail the read, followed by a successful recovery read.
+
+Collection cases also cover default and explicit help-desk skill selection,
+Catalyst selection, unpublished-form filters, profile/grant filters, consistent
+workspace criteria names, and complete named approval lists without cursor
+parameters. Form and skill list output deliberately omits source content.
 
 External-ID lookup cases exercise both input routes of `serval_app_resource`
 and `serval_app_resource_role`: a canonical Serval ID, or a complete scoped
@@ -110,6 +115,21 @@ Live testing has no default API URL and rejects production/staging hosts. It
 uses only the explicitly supplied test credentials. A successful live run is
 separate evidence from the local HTTP fixtures; neither mode substitutes for
 the other.
+
+`TestAccLiveCollectionDataSources` requires the same base URL, two workspace IDs,
+user ID and client credentials above. It specifically uses machine credentials,
+not a bearer-token override. The key must read/write help-desk and Catalyst skills,
+forms, named approval procedures and access profiles/grants in the shared test
+workspace, and read skills in the second workspace. The user must be a valid
+approval participant. It seeds isolated objects through the typed PAPI client,
+reads all five collection types through Terraform, verifies type/scope isolation,
+filters and empty results, repeats plan/apply, and checks that discovery did not
+mutate the fixtures. Cleanup deletes and verifies every seeded object. Pagination
+and authorization failure recovery are covered by local HTTP fixture tests.
+
+```sh
+go test -mod=readonly ./internal/acceptance -run '^TestAccLiveCollectionDataSources$' -count=1 -v -timeout=10m
+```
 
 `TestAccLiveExternalIDLookupLinkedRole` uses the same native Terraform harness
 against an explicitly supplied dev-cloud deployment. Prepare a source app
