@@ -15,6 +15,8 @@ import (
 	datasources_app_resource_roles "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/app_resource_roles"
 	datasources_app_resources "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/app_resources"
 	datasources_approval_procedure "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/approval_procedure"
+	datasources_assignment_rule "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/assignment_rule"
+	datasources_assignment_rules "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/assignment_rules"
 	datasources_custom_service "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/custom_service"
 	datasources_custom_services "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/custom_services"
 	datasources_form "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/form"
@@ -35,6 +37,7 @@ import (
 	resources_app_resource "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/app_resource"
 	resources_app_resource_role "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/app_resource_role"
 	resources_approval_procedure "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/approval_procedure"
+	resources_assignment_rule "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/assignment_rule"
 	resources_custom_service "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/custom_service"
 	resources_form "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/form"
 	resources_group "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/group"
@@ -55,6 +58,7 @@ func Resources(client *tfruntime.ClientHolder) map[string]func() resource.Resour
 		"app_resource":         func() resource.Resource { return resources_app_resource.NewResource(client) },
 		"app_resource_role":    func() resource.Resource { return resources_app_resource_role.NewResource(client) },
 		"approval_procedure":   func() resource.Resource { return resources_approval_procedure.NewResource(client) },
+		"assignment_rule":      func() resource.Resource { return resources_assignment_rule.NewResource(client) },
 		"custom_service":       func() resource.Resource { return resources_custom_service.NewResource(client) },
 		"form":                 func() resource.Resource { return resources_form.NewResource(client) },
 		"group":                func() resource.Resource { return resources_group.NewResource(client) },
@@ -77,6 +81,8 @@ func DataSources(client *tfruntime.ClientHolder) map[string]func() datasource.Da
 		"app_resource_roles":   func() datasource.DataSource { return datasources_app_resource_roles.NewDataSource(client) },
 		"app_resources":        func() datasource.DataSource { return datasources_app_resources.NewDataSource(client) },
 		"approval_procedure":   func() datasource.DataSource { return datasources_approval_procedure.NewDataSource(client) },
+		"assignment_rule":      func() datasource.DataSource { return datasources_assignment_rule.NewDataSource(client) },
+		"assignment_rules":     func() datasource.DataSource { return datasources_assignment_rules.NewDataSource(client) },
 		"custom_service":       func() datasource.DataSource { return datasources_custom_service.NewDataSource(client) },
 		"custom_services":      func() datasource.DataSource { return datasources_custom_services.NewDataSource(client) },
 		"form":                 func() datasource.DataSource { return datasources_form.NewDataSource(client) },

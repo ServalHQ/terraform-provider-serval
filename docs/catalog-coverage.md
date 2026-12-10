@@ -1,7 +1,7 @@
 # First-release catalog coverage
 
-`terraform.yaml` generates 13 managed resources and 25 data sources: 16 known-ID
-reads and nine paginated lists. Only catalog entries are registered. This is an
+`terraform.yaml` generates 14 managed resources and 27 data sources: 17 known-ID
+reads and ten lists. Only catalog entries are registered. This is an
 unreleased major-version implementation, not a compatible patch to the released
 provider.
 
@@ -25,6 +25,7 @@ use Create/Get/Delete and replace when their parent or target changes.
 | `group` | Native organization and workspace-owned groups. Set `manager_workspace_id` to create in a workspace; changing it replaces the group. Omitted membership remains unmanaged; explicit empty membership clears it. ID-only reads/imports with workspace keys require ACL-aware group reads in PAPI. |
 | `access_profile` | Desired matching criteria replace existing criteria. Criteria explicitly supply condition groups and match values. Configured birthright/bundle settings require explicit nested values; omitted settings remain unmanaged. Inline grants are excluded. |
 | `access_profile_grant` | Independent relationship with exactly one workflow, role, form or skill target. Knowledge-item grants remain read-only. |
+| `assignment_rule` | Individual routing-rule contents within a workspace. Create appends; updates preserve precedence. `conditions = []` matches every ticket. `display_order` is computed. Import uses `<workspace_id>/<id>`. Ordering, fallback and automatic export are deferred; see [assignment rules](assignment-rules.md). |
 
 Folders/placements, tags, approval delegations, workspace memberships, managed
 users and legacy inline approval-procedure resources are outside this inventory.
@@ -37,9 +38,11 @@ Each managed kind also has an independent known-ID data source, alongside `user`
 `access_request` and `workflow_run`. Every read calls its typed Get operation and
 returns computed attributes. Reads do not adopt, mutate, discover or export.
 Read-only outputs can include fields that the managed resource cannot configure.
-Nine list data sources expose `items`: `app_instances`, `app_resources`,
+Ten list data sources expose `items`: `assignment_rules`, `app_instances`, `app_resources`,
 `app_resource_roles`, `users`, `groups`, `workspaces`, `access_policies`,
-`custom_services` and `workflows`. The shared runtime follows every cursor with
+`custom_services` and `workflows`. Assignment rules use a complete, unpaginated
+workspace response; `display_order` carries precedence rather than list position.
+For the other lists, the shared runtime follows every cursor with
 1,000-item pages and sorts the complete result by object ID. There is no silent
 total-result cutoff. Page failures, repeated cursors and duplicate identities
 return diagnostics instead of partial results.

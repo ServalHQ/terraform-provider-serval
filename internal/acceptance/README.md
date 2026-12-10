@@ -16,6 +16,14 @@ behaviors must be deployed before the generated role resource is released.
 These tests exercise the real Terraform CLI and provider, not a live backend
 deployment.
 
+Assignment-rule cases exercise scoped CLI/block imports, content updates,
+explicit empty-condition clearing, drift repair, empty plans and deletion while
+retaining a neighboring rule and both rules' precedence. The same lifecycle
+runs with machine client credentials against an explicit dev-cloud deployment
+as `TestAccLiveAssignmentRuleLifecycle`. It uses `SERVAL_TEST_WORKSPACE_ID` and
+`SERVAL_TEST_USER_ID`; the workspace should initially have no assignment rules.
+Its auxiliary rule is removed after the preservation check.
+
 Catalog cases connect workspaces, groups, custom services, apps, app resources
 and policies through HCL references. They exercise replacement, imports,
 default restoration, empty-value clearing and unordered relationships. Approval
