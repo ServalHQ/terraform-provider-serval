@@ -1,8 +1,6 @@
 name: Prepare Release
 
 on:
-  schedule:
-    - cron: '23 15 * * 1'
   workflow_dispatch:
 
 permissions:

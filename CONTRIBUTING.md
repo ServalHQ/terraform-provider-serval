@@ -170,10 +170,11 @@ and what requires explicit sample values.
 
 ## Releasing the provider
 
-The [release pipeline](docs/release-pipeline.md) describes API snapshot updates,
-weekly release PRs, candidate tests, signing, Registry verification and recovery.
-Merging an API snapshot PR updates the provider source. Merging a release PR
-authorizes publishing its reviewed version.
+The [release pipeline](docs/release-pipeline.md) describes intentional API snapshot
+updates, on-demand release PRs, candidate tests, signing, Registry verification
+and recovery. Run **Prepare Release** on `main` when merged changes are ready for
+a version proposal. Merging that release PR authorizes publication; preparation
+does not refresh the pinned API specs.
 
 ## Formatting
 

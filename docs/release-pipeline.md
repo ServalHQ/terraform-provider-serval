@@ -1,9 +1,10 @@
 # Provider release pipeline
 
-API snapshot updates and customer releases are separate pull requests. Merging a
-snapshot PR updates provider source. Intentionally merging a release PR authorizes
-publication of its version from that exact merge commit. Do not enable auto-merge
-on a release PR.
+Provider changes adopt newer API snapshots when needed. A maintainer requests
+release preparation on demand, then reviews and merges the resulting release PR
+to authorize publication from its exact merge commit. Do not enable auto-merge
+on a release PR. API changes and ordinary provider PR merges do not prepare or
+publish releases automatically.
 
 ## Flow and ownership
 
@@ -12,15 +13,14 @@ flowchart TD
   subgraph mono["ServalHQ/mono — private repository"]
     api["PAPI definitions and handlers"] --> spec["Existing OpenAPI generation and postprocessing"]
     spec --> upstream["Reviewed, committed public specs on main"]
-    upstream --> sync["GitHub Actions: spec change, weekly catch-up or manual sync"]
-    sync --> generation["Pin both repo SHAs; copy two specs and provenance; run provider scripts/generate"]
   end
   subgraph provider["ServalHQ/terraform-provider-serval — public repository"]
-    generation --> refresh["One rolling API-refresh PR"]
-    refresh --> review["Existing provider CI and review"]
-    local["Catalog, generator or shared-runtime PR"] --> review
+    adopt["Engineer selects a needed mono revision<br/>Update pinned specs and provenance; run scripts/generate"]
+    adopt --> change["Provider change PR"]
+    local["Catalog, generator or shared-runtime fix<br/>Keep current specs unless an update is needed"] --> change
+    change --> review["Existing provider CI and human review"]
     review --> main["Provider main"]
-    main --> prepare["GitHub Actions: weekly or manual release-please"]
+    main --> prepare["Maintainer dispatches Prepare Release on main<br/>GitHub Actions runs Release Please"]
     prepare --> releasepr["Release PR: version and changelog"]
     releasepr --> tests["Exact-candidate generation, unit, Terraform fixture and packaging checks"]
     tests --> decision["Maintainer reviews and merges release PR"]
@@ -28,24 +28,25 @@ flowchart TD
     merged --> build["Existing GoReleaser: build ZIPs, sign checksums, upload draft"]
     build --> assets["Verify signed artifacts, then publish GitHub Release"]
     live["Manual live acceptance on private-network test runner"] -. "Evidence for release review" .-> decision
+    verify["GitHub Actions: wait for ingestion; fresh init and schema load"]
   end
   subgraph distribution["Terraform Registry and customer installation"]
     assets --> webhook["Existing Registry release webhook"]
     webhook --> registry["Ingest version, signatures, platforms and versioned docs"]
-    registry --> verify["GitHub Actions: wait for ingestion; fresh init and schema load"]
+    registry --> verify
     registry --> users["terraform init selects by constraints and lock file"]
   end
+  upstream -->|"Intentional API adoption"| adopt
 ```
 
 The GitHub Actions workflows live in the repository that owns each operation:
 
 | Location | Responsibility |
 | --- | --- |
-| mono `.github/workflows/terraform-provider-sync.yaml` | Snapshot sync on committed spec changes, Monday catch-up and manual invocation |
-| mono `.github/scripts/sync_terraform_provider.py` | Copy allowlisted public snapshots, record provenance and safely update one provider PR |
+| mono public API definitions and generation | Produce the committed public API contracts selected for a provider change |
 | Provider `spec/`, `terraform.yaml`, `tools/`, `internal/` | Existing generation inputs, generators, shared runtime and generated provider |
 | Provider `scripts/generate` | Existing reproducible client, Terraform, examples and documentation generation |
-| Provider `.github/workflows/prepare-release.yml` | Weekly/manual version and changelog PR preparation |
+| Provider `.github/workflows/prepare-release.yml` | On-demand version and changelog PR preparation through `workflow_dispatch` |
 | Provider `.github/workflows/release-checks.yml` | Reusable exact-commit validation before publication |
 | Provider `.github/workflows/release-merged.yml` | Resolve the intentionally merged release PR and invoke publication |
 | Provider `.github/workflows/publish-release.yml`, `.goreleaser.yml` | Existing packaging/signing path, now gated and published from a complete draft |
@@ -55,28 +56,32 @@ The GitHub Actions workflows live in the repository that owns each operation:
 
 ## Snapshot updates
 
-Mono owns the API contract and already checks that its committed postprocessed
-OpenAPI files match generation. The sync consumes those committed files; it does
-not rebuild mono or add a second OpenAPI generator. It records the exact mono
-commit, original paths and SHA-256 hashes in `spec/provenance.json`.
+Mono owns the API contract and checks that its committed postprocessed OpenAPI
+files match generation. Adopt a newer snapshot in an ordinary provider PR when
+a feature or fix needs it. Copy both public specs from one selected mono commit,
+record that commit, source paths and SHA-256 hashes in `spec/provenance.json`, and run
+`./scripts/generate` followed by `./scripts/generate --check`. Commit the inputs
+and generated output together.
 
-Both specs come from the same mono commit. Generation uses an exact provider base
-commit and the existing provider scripts. It never edits `terraform.yaml` or adds
-new Terraform exposure automatically. A changed API can require a separate catalog
-or compatibility mapping edit before generation succeeds.
+New API endpoints do not automatically become Terraform resources. Resource
+exposure and behavior remain configured in `terraform.yaml`; API changes can
+require catalog or compatibility mapping edits before generation succeeds.
 
-Multiple API changes update one `automation/openapi-sync` PR. Unchanged spec bytes
-produce no provenance-only PR. A stale event cannot roll the snapshots backward.
-If provider main advances during generation, the workflow stops so a retry can
-regenerate against the new catalog and tools. The write job does not execute
-provider code; it only applies validated generated output with a scoped bot token.
+Runtime, catalog and generator fixes can release with the current pinned specs.
+Release preparation does not fetch mono or refresh snapshots. The shared Go
+client covers APIs beyond the Terraform catalog, so an unrelated endpoint can
+change generated client files without changing Terraform schemas. Conversely,
+an unchanged Terraform schema does not prove that client serialization or runtime
+behavior is unaffected. Review the relevant client and behavior changes before
+classifying an update as maintenance only.
 
 ## Release preparation and versions
 
-Prepare Release runs Mondays at 15:23 UTC and supports manual dispatch for an
-urgent fix. Release Please updates one `release-please--branches--main` PR with
-the proposed stable version and changelog. Runtime, catalog, generator and API
-snapshot changes all participate. A spec change alone never publishes a release.
+Run **Actions → Prepare Release → Run workflow**, selecting `main`, when merged
+provider changes are ready for a release proposal. Release Please updates one
+`release-please--branches--main` PR with the proposed stable version and changelog.
+Preparation has no scheduled or push trigger and does not publish a release.
+Rerun it to incorporate subsequent merged changes into the candidate.
 
 The first-stable configuration proposes `1.0.0` while no stable major version has
 been published. The existing `0.26.0` manifest remains the baseline until that
@@ -90,10 +95,12 @@ state or configuration changes a major release after 1.0. An API diff cannot
 decide Terraform compatibility automatically. Document deliberate removals and
 migration steps; a major release is allowed to break compatibility.
 
-The visible `chore` changelog section makes snapshot-only updates eligible for a
-patch proposal. Reviewers must classify added or breaking Terraform behavior
-before merging the snapshot PR, using `feat` or `BREAKING CHANGE` as appropriate,
-then confirm the resulting version in the release PR.
+Non-breaking `chore` commits are hidden from the changelog and do not independently
+qualify for a release proposal. Use that classification for confirmed maintenance,
+including spec refreshes with no provider behavior change. Classify actual fixes
+as `fix`, additions as `feat`, and breaking changes with `!` or `BREAKING CHANGE`;
+then confirm the proposed version in the release PR. Maintenance changes already
+on main remain included in the next released commit.
 
 Release Please uses `GITHUB_TOKEN`, whose generated PRs do not trigger ordinary
 PR workflows. Prepare Release therefore explicitly validates the PR's exact head
@@ -106,7 +113,7 @@ publisher. It does not rely on a token-created tag triggering another workflow.
 | Stage | Existing checks reused / new checks | Evidence |
 | --- | --- | --- |
 | Mono API PR | Existing OpenAPI generation drift check | Committed public contract matches generation |
-| Snapshot sync | New copy/provenance, allowed-path, stale-base and rolling-branch checks; existing `scripts/generate` | Snapshot and generated provider derive from identified inputs |
+| Snapshot adoption | Existing snapshot hash verification and `scripts/generate --check` | Pinned inputs match their provenance and regenerate the committed output |
 | Provider PR and candidate | Existing generated-output checks, client/catalog/runtime/codec tests, provider build and example validation | Deterministic generation and internal behavior |
 | Candidate Terraform tests | Existing real Terraform CLI tests against local HTTP fixtures | CRUD, import, drift, unknown/null/empty values, state handling and lookup behavior |
 | Live acceptance | Existing opt-in lifecycle and linked-role suites, now exposed through a manual workflow | Selected behavior against the configured backend and credentials |
@@ -117,7 +124,8 @@ The acceptance wrapper fails if no selected tests run or if a selected test skip
 Ordinary CI requires no Serval credentials. Live acceptance is separate: fixture
 tests and a source SHA do not prove that required APIs are deployed. Run the live
 suite for a release that depends on changed backend behavior and attach its exact
-SHA/run evidence to the release PR.
+SHA/run evidence to the release PR. Live acceptance is a separate manual workflow,
+not an automatic publication dependency.
 
 The live suites create and delete test objects. They deliberately accept only
 explicit disposable test-deployment URLs, not production. They do not establish
@@ -126,20 +134,19 @@ full Okta synchronization or external AWS provisioning. See the existing
 
 ## Activation
 
-1. Land the provider workflows before enabling mono snapshot sync. Leave the
-   existing Registry integration and signing key in place.
-2. Configure mono's dedicated `terraform-provider-sync` environment and scoped
-   GitHub App credentials according to its sync documentation. The public provider
-   repository receives no credential that reads the private monorepo.
-3. Allow provider GitHub Actions to create pull requests. Keep release PRs under
-   maintainer review and inspect their `release-candidate` status before merging.
+1. Land the provider workflows and allow provider GitHub Actions to create pull
+   requests. Keep release PRs under maintainer review and inspect their
+   `release-candidate` status before merging.
    Do not make that status a globally required main-branch check: ordinary PRs
    do not receive it. The publication workflow itself always requires validation
    of the exact merge commit, independent of branch-protection settings.
-4. Preserve the existing signing secrets: `SERVAL_GPG_SIGNING_KEY` and
-   `SERVAL_GPG_SIGNING_PASSWORD` (existing `GPG_SIGNING_KEY` /
-   `GPG_SIGNING_PASSWORD` fallbacks remain supported).
-5. For live tests, configure `TERRAFORM_ACCEPTANCE_RUNNER` as JSON labels including
+2. Preserve the existing Registry integration and signing secrets:
+   `SERVAL_GPG_SIGNING_KEY` and `SERVAL_GPG_SIGNING_PASSWORD` (existing
+   `GPG_SIGNING_KEY` / `GPG_SIGNING_PASSWORD` fallbacks remain supported).
+3. Dispatch Prepare Release on `main` and inspect the proposed version, changelog
+   and `release-candidate` checks. Leave the release PR unmerged until ready to
+   publish. Confirm Registry ingestion and installation checks after publication.
+4. For live tests, configure `TERRAFORM_ACCEPTANCE_RUNNER` as JSON labels including
    `self-hosted` and `linux` for a trusted runner with test-deployment network
    access. Restrict the `terraform-provider-acceptance` environment to the trusted
    main workflow and require approval of the reviewed candidate SHA. Store its
@@ -147,14 +154,16 @@ full Okta synchronization or external AWS provisioning. See the existing
    environment secrets, matching the acceptance guide. The workflow fails early
    if the runner configuration is absent.
 
-The implementation does not provision a GitHub App, runner, environment, signing
-key, test fixtures or Registry account. Validate this configuration before calling
-the automation enabled. Repository rules should restrict release tags and release
-workflow changes to maintainers.
+No cross-repository GitHub App or mono sync environment is needed for this release
+process. Live testing requires its separately configured runner, environment and
+fixtures. Repository rules should restrict release tags and release workflow
+changes to maintainers and enforce any required approving reviews.
 
-Manual release tags must point to commits containing this pipeline. GitHub runs
-the workflow from the tagged commit; tagging an older historical commit can run
-its older, ungated workflow. Code in main cannot retroactively change that behavior.
+The existing manual `v*` tag entry point also invokes the publisher and its checks
+without a release PR. These tags must point to commits containing this pipeline.
+GitHub runs the workflow from the tagged commit; tagging an older historical
+commit can run its older, ungated workflow. Code in main cannot retroactively
+change that behavior.
 
 ## Recovery and verification
 
@@ -165,9 +174,10 @@ same SHA. Never move it to a new candidate.
 
 After publication, Registry verification can still fail or time out. The release
 is already public in that case. Inspect the Registry webhook/ingestion status and
-rerun verification; do not rebuild or replace the published assets. A publisher
-retry recognizes an existing public release and only verifies it. Fixes to a
-published provider require a new version.
+rerun verification; do not replace the published assets. A publisher retry reruns
+candidate checks, recognizes an existing public release, and verifies its Registry
+installation without replacing its assets. Fixes to a published provider require
+a new version.
 
 Verify an existing stable release without a publishing action:
 
