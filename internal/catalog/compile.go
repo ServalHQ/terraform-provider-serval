@@ -56,7 +56,7 @@ func Compile(ctx context.Context, definition *Definition, spec *openapi3.T) (*Ca
 		if !exists || identity.Mode != "computed" {
 			c.error(path+".identity.attribute", "identity must name a computed attribute")
 		}
-		compiled := CompiledResource{Name: name, SchemaVersion: resource.SchemaVersion, StateUpgrades: c.stateUpgrades(path, resource), Identity: resource.Identity, Constraints: resource.Constraints, Operations: []CompiledOperation{}}
+		compiled := CompiledResource{Name: name, PreserveNoopComputed: resource.PreserveNoopComputed, SchemaVersion: resource.SchemaVersion, StateUpgrades: c.stateUpgrades(path, resource), Identity: resource.Identity, Constraints: resource.Constraints, Operations: []CompiledOperation{}}
 		roles := []struct {
 			name      string
 			operation *Operation
@@ -75,6 +75,15 @@ func Compile(ctx context.Context, definition *Definition, spec *openapi3.T) (*Ca
 			compiled.Operations = append(compiled.Operations, op)
 		}
 		compiled.Attributes = c.attributes(path, resource.Attributes, compiled.Operations, false, resource.Identity.Import)
+		if resource.PreserveNoopComputed {
+			for _, operation := range compiled.Operations {
+				for _, input := range operation.Inputs {
+					if input.Attribute != "" && resource.Attributes[input.Attribute].Mode == "optional_computed" && input.Presence != nil && input.Presence.Omitted == "clear" {
+						c.error(path+".preserve_noop_computed", "computed-only plan preservation cannot clear an omitted optional_computed input")
+					}
+				}
+			}
+		}
 		compiled.Example = c.compileExample(path, resource.Example, compiled.Attributes)
 		c.validateStateUpgradePaths(path, compiled)
 		c.validateLifecycle(path, resource, compiled)

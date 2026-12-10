@@ -27,18 +27,19 @@ type Capability struct {
 }
 
 type entry struct {
-	name        string
-	dataSource  bool
-	attributes  []catalog.CompiledAttribute
-	operations  []catalog.CompiledOperation
-	constraints []catalog.Constraint
-	identity    string
-	imports     []string
-	lookup      string
-	selection   catalog.Lookup
-	pagination  *catalog.Pagination
-	version     int64
-	upgrades    []catalog.StateUpgrade
+	preserveNoopComputed bool
+	name                 string
+	dataSource           bool
+	attributes           []catalog.CompiledAttribute
+	operations           []catalog.CompiledOperation
+	constraints          []catalog.Constraint
+	identity             string
+	imports              []string
+	lookup               string
+	selection            catalog.Lookup
+	pagination           *catalog.Pagination
+	version              int64
+	upgrades             []catalog.StateUpgrade
 }
 
 func (e entry) kind() string {
@@ -51,7 +52,7 @@ func (e entry) kind() string {
 func entries(compiled *catalog.Catalog) []entry {
 	var result []entry
 	for _, resource := range compiled.Resources {
-		result = append(result, entry{name: resource.Name, attributes: resource.Attributes, operations: resource.Operations, constraints: resource.Constraints, identity: resource.Identity.Attribute, imports: resource.Identity.Import, version: resource.SchemaVersion, upgrades: resource.StateUpgrades})
+		result = append(result, entry{name: resource.Name, preserveNoopComputed: resource.PreserveNoopComputed, attributes: resource.Attributes, operations: resource.Operations, constraints: resource.Constraints, identity: resource.Identity.Attribute, imports: resource.Identity.Import, version: resource.SchemaVersion, upgrades: resource.StateUpgrades})
 	}
 	for _, source := range compiled.DataSources {
 		operations := []catalog.CompiledOperation{source.Read}

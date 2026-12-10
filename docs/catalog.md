@@ -344,3 +344,12 @@ not prove deployed API behavior, safe adoption, publication semantics, state
 migration or a clean Terraform plan. Selected resources now run generated code
 through shared callbacks; no legacy factories are registered. Live
 customer-scenario tests and export migration remain separate work.
+
+`preserve_noop_computed: true` is an opt-in resource setting for APIs whose omitted
+optional-computed fields retain their current values. It suppresses a repeated
+update only when every difference from refreshed state is an unconfigured
+computed unknown. Known changes, explicit null/empty clears, default resets,
+configured unknowns, creation, and changed collection structure retain normal
+planning. The shared runtime inspects Framework schema and value paths; it does
+not infer resource-specific business rules. Catalogs that clear omitted
+optional-computed inputs cannot enable this setting.
