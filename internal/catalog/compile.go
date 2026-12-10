@@ -314,7 +314,8 @@ func (c *compiler) operation(path, role string, definition Operation, attributes
 			continue
 		}
 		if input.When != nil {
-			if input.Constant.Kind == 0 || input.In != "body" || compiled.Required {
+			requiredPath := slices.ContainsFunc(compiled.Ancestors, func(step PathStep) bool { return step.Required })
+			if input.Constant.Kind == 0 || input.In != "body" || compiled.Required || requiredPath {
 				c.error(location+".when", "conditions require an optional body constant input")
 			}
 			if input.When.State != "null" && input.When.State != "empty" {

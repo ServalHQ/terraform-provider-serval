@@ -236,7 +236,7 @@ func TestConditionalConstantBindings(t *testing.T) {
 		t.Fatal("conditional constant was not gated")
 	}
 	lifecycle := string(files[filepath.Join("resources", "custom_service", "resource.gen.go")])
-	if !strings.Contains(lifecycle, `Name: "name", Mode: "required", Omitted: "clear"`) {
-		t.Fatal("conditional clearing was not declared to runtime")
+	if !strings.Contains(lifecycle, `Name: "name", Mode: "required", Omitted: "error"`) {
+		t.Fatal("conditional clearing changed required-input presence")
 	}
 }

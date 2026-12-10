@@ -107,8 +107,18 @@ func renderOperation(output *strings.Builder, item entry, operation catalog.Comp
 			if input.When == nil {
 				fmt.Fprintf(output, "included%d := true\n", index)
 			} else {
-				fmt.Fprintf(output, "included%d, err := apijson.MatchesInputCondition(ctx, model.%s, %q)\n", index, GoName(input.When.Attribute), input.When.State)
+				computed := slices.ContainsFunc(item.attributes, func(attribute catalog.CompiledAttribute) bool {
+					return attribute.Name == input.When.Attribute && attribute.Mode == "optional_computed"
+				})
+				fmt.Fprintf(output, "included%d := false\n", index)
+				if computed {
+					fmt.Fprintf(output, "if presence[%q] {\n", input.When.Attribute)
+				}
+				fmt.Fprintf(output, "included%d, err = apijson.MatchesInputCondition(ctx, model.%s, %q)\n", index, GoName(input.When.Attribute), input.When.State)
 				fmt.Fprintf(output, "if err != nil { return nil, fmt.Errorf(%q, err) }\n", input.When.Attribute+": %w")
+				if computed {
+					fmt.Fprintln(output, "}")
+				}
 			}
 		} else {
 			field := GoName(input.Attribute)

@@ -316,7 +316,10 @@ customer-scenario tests and export migration remain separate work.
 An optional body constant can be conditional on another configurable attribute's
 value. `when: {attribute: schedule_id, state: "null"}` sends the constant only when
 that attribute is null; `state: empty` matches an empty string, list, set, map, or
-object. Null does not match `empty`, and unknown values fail before an API call.
+object. For `optional_computed` triggers, conditions run only when configuration
+or a Terraform default supplies the value; omitted server-owned values never
+trigger a flag. Null does not match `empty`, and configured unknown values fail
+before an API call. Every path segment of a conditional API input must be optional.
 This supports APIs with separate clear flags without exposing those flags as
 Terraform state. The normal input mapping still controls non-null values.
 

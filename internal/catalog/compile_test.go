@@ -365,6 +365,34 @@ func TestNestedRequiredCoverage(t *testing.T) {
 	}
 }
 
+func TestConditionalConstantCannotSatisfyRequiredNestedField(t *testing.T) {
+	for _, required := range []bool{false, true} {
+		t.Run(map[bool]string{false: "optional_leaf", true: "required_leaf"}[required], func(t *testing.T) {
+			d, s := fixture(t)
+			body := s.Paths.Value("/examples").Post.RequestBody.Value.Content["application/json"].Schema.Value
+			parent := openapi3.NewObjectSchema().WithProperty("reason", openapi3.NewStringSchema()).WithProperty("enabled", openapi3.NewBoolSchema())
+			parent.Required = []string{"reason"}
+			if required {
+				parent.Required = append(parent.Required, "enabled")
+			}
+			body.Properties["details"] = openapi3.NewSchemaRef("", parent)
+			create := d.Resources["example"].Operations.Create
+			create.Inputs = append(create.Inputs,
+				Input{In: "body", Path: []string{"details", "reason"}, Constant: literal(t, "manual")},
+				Input{In: "body", Path: []string{"details", "enabled"}, Constant: literal(t, true), When: &InputCondition{Attribute: "name", State: "null"}},
+			)
+			_, err := Compile(context.Background(), d, s)
+			if required {
+				if err == nil || !strings.Contains(err.Error(), "conditions require an optional body constant input") {
+					t.Fatalf("conditional constant cannot guarantee a required child of an optional parent: %v", err)
+				}
+			} else if err != nil {
+				t.Fatalf("conditional optional sibling should remain supported: %v", err)
+			}
+		})
+	}
+}
+
 func TestShapeMetadataAndUnsupportedShapes(t *testing.T) {
 	schema := openapi3.NewArraySchema().WithItems(openapi3.NewStringSchema().WithEnum("a", "b"))
 	schema.MinItems = 1
@@ -418,5 +446,16 @@ func TestConditionalConstants(t *testing.T) {
 				t.Fatalf("conditional constant: %v", err)
 			}
 		})
+	}
+}
+
+func TestConditionalConstantCannotBeOnlyRequiredParentInput(t *testing.T) {
+	d, s := fixture(t)
+	body := s.Paths.Value("/examples").Post.RequestBody.Value.Content["application/json"].Schema.Value
+	body.Properties["details"] = openapi3.NewSchemaRef("", openapi3.NewObjectSchema().WithProperty("enabled", openapi3.NewBoolSchema()))
+	body.Required = append(body.Required, "details")
+	d.Resources["example"].Operations.Create.Inputs = append(d.Resources["example"].Operations.Create.Inputs, Input{In: "body", Path: []string{"details", "enabled"}, Constant: literal(t, true), When: &InputCondition{Attribute: "name", State: "null"}})
+	if _, err := Compile(context.Background(), d, s); err == nil || !strings.Contains(err.Error(), "conditions require an optional body constant input") {
+		t.Fatalf("conditional field cannot guarantee its required parent: %v", err)
 	}
 }

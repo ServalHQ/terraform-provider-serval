@@ -130,30 +130,40 @@ func renderLifecycle(item entry) ([]byte, error) {
 		}
 		fmt.Fprintln(&out, "Fields:[]tfruntime.Field{")
 		seen := map[string]bool{}
-		for _, input := range operation.Inputs {
-			if input.Attribute == "" || seen[input.Attribute] {
-				continue
-			}
-			seen[input.Attribute] = true
+		renderField := func(name, omitted, null string) {
+			seen[name] = true
 			mode := ""
 			hasDefault := false
 			for _, attribute := range item.attributes {
-				if attribute.Name == input.Attribute {
+				if attribute.Name == name {
 					mode = attribute.Mode
 					hasDefault = len(attribute.Default) != 0
 				}
+			}
+			if omitted == "omit" && null == "reject" {
+				for _, candidate := range operation.Inputs {
+					if candidate.When != nil && candidate.When.Attribute == name && candidate.When.State == "null" {
+						omitted = "clear"
+					}
+				}
+			}
+			fmt.Fprintf(&out, "{Name:%q,Mode:%q,Omitted:%q,Null:%q,HasDefault:%t},\n", name, mode, omitted, null, hasDefault)
+		}
+		for _, input := range operation.Inputs {
+			if input.Attribute == "" || seen[input.Attribute] {
+				continue
 			}
 			omitted, null := "omit", "reject"
 			if input.Presence != nil {
 				omitted = input.Presence.Omitted
 				null = input.Presence.Null
 			}
-			for _, candidate := range operation.Inputs {
-				if candidate.When != nil && candidate.When.Attribute == input.Attribute && candidate.When.State == "null" {
-					omitted = "clear"
-				}
+			renderField(input.Attribute, omitted, null)
+		}
+		for _, input := range operation.Inputs {
+			if input.When != nil && !seen[input.When.Attribute] {
+				renderField(input.When.Attribute, "omit", "reject")
 			}
-			fmt.Fprintf(&out, "{Name:%q,Mode:%q,Omitted:%q,Null:%q,HasDefault:%t},\n", input.Attribute, mode, omitted, null, hasDefault)
 		}
 		if len(item.selection.Selectors) > 0 {
 			for _, attribute := range item.attributes {
