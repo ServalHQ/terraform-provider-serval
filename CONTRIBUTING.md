@@ -168,6 +168,16 @@ validation in isolated temporary directories, without API calls. Set
 [documentation generation](docs/documentation-generation.md) for what is inferred
 and what requires explicit sample values.
 
+## Releasing the provider
+
+The [release pipeline](docs/release-pipeline.md) describes intentional API snapshot
+updates, manually created release PRs, candidate tests, signing, Registry
+verification and recovery. Use `./scripts/prepare-release VERSION --notes FILE`
+from a clean `release/vVERSION` branch at `origin/main`, review the updated files,
+then commit, push and open the release PR using your GitHub account. Merging that
+PR authorizes automated publication. Preparation keeps the pinned API specs and
+requires no permission for Actions to create or approve PRs.
+
 ## Formatting
 
 This library uses the standard gofmt code formatter:
