@@ -28456,6 +28456,68 @@ paths:
       security:
         - BearerAuth: []
       x-hidden: true
+  /v2/teams/{team_id}/requester-workflows:
+    get:
+      tags:
+        - Ticket API
+      summary: Search Team Workflows
+      description: Search the workflows a team's help desk runs for the caller as its requester, with the JSON Schema each one's arguments must match. Run one with Run Team Workflow.
+      operationId: svrelay.publicv2.PublicAPIServiceV2.SearchTeamWorkflows
+      parameters:
+        - name: team_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: team_id
+            description: The team whose requester workflows to search.
+        - name: query
+          in: query
+          schema:
+            type: string
+            title: query
+            description: |-
+              Optional. Words that must each appear in a workflow's name or
+               description. When unset, every workflow the team runs for the caller is
+               listed, up to 50.
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/svhelp.publicapi.SearchTeamWorkflowsResponse'
+      x-serval-authorization:
+        version: 1
+        cases:
+          - label: Search the workflows you can run
+            resource: team
+            organizationKey:
+              supported: false
+              permissionSets: []
+            teamKey:
+              supported: false
+              permissionSets: []
+            oauth: true
+            anonymous: false
+        condition: Lists only the workflows the workspace's help desk runs for you as a requester.
+      x-mint:
+        content: |
+          ## Authentication and permissions
+
+          > **Token requirements:** **User-based token (OAuth)**.
+          >
+          > Send a bearer access token for one of these identities. The permissions and resource restrictions below also apply.
+
+          | Credential | Access requirements |
+          | --- | --- |
+          | Organization-scoped API key | Unsupported |
+          | Workspace-scoped API key | Unsupported |
+          | User-based token (OAuth) | Supported, subject to permissions |
+
+          Permissions joined by **+** are all required; **or** separates alternatives. Full-access keys still cannot call endpoints marked unsupported. Workspace keys must allow every workspace checked by the request. OAuth access depends on the user’s roles and resource access.
+
+          Lists only the workflows the workspace's help desk runs for you as a requester.
   /v2/teams/{team_id}/workflows/{workflow_id}/ticket-runs:
     post:
       tags:
@@ -43655,6 +43717,23 @@ components:
           title: incident_open_refused
           description: Ticket creation refused the responder's request.
           x-stainless-terraform-configurability: computed_optional
+        worstSeverity:
+          oneOf:
+            - $ref: '#/components/schemas/svevent.publicapi.EventSeverity'
+            - type: "null"
+          title: worst_severity
+          description: |-
+            The most severe current severity among the group's unresolved alerts, or
+             among all its alerts when none are unresolved. Unset when the group has
+             no alerts.
+          x-stainless-terraform-configurability: optional
+        sourceIds:
+          type: array
+          items:
+            type: string
+          title: source_ids
+          description: The event sources of the group's alerts, the source with the most alerts first.
+          x-stainless-terraform-configurability: optional
       title: AlertGroup
       additionalProperties: false
       description: Related alerts Serval grouped together, usually one problem.
@@ -48541,18 +48620,13 @@ components:
           title: source_app_instance_id
           description: The existing Serval connection authorized to read the external resource.
           x-stainless-terraform-configurability: required
-        externalAppId:
-          type: string
-          title: external_app_id
-          description: The external application whose assignment to the resource is verified.
-          x-stainless-terraform-configurability: required
         resourceType:
           type: string
           title: resource_type
           x-stainless-terraform-configurability: required
-        externalId:
+        externalResourceId:
           type: string
-          title: external_id
+          title: external_resource_id
           x-stainless-terraform-configurability: required
         roleName:
           type: string
@@ -48568,9 +48642,8 @@ components:
       title: ExternalRoleReference
       required:
         - sourceAppInstanceId
-        - externalAppId
         - resourceType
-        - externalId
+        - externalResourceId
         - roleName
       additionalProperties: false
     svflow.pubapimodels.ExternalRoles:
@@ -60767,6 +60840,24 @@ components:
           title: feedback
           description: The answered feedback on the ticket.
           x-stainless-terraform-configurability: optional
+        originSourceType:
+          type:
+            - string
+            - "null"
+          title: origin_source_type
+          x-stainless-terraform-configurability: optional
+        originChannelId:
+          type:
+            - string
+            - "null"
+          title: origin_channel_id
+          x-stainless-terraform-configurability: optional
+        originChannelName:
+          type:
+            - string
+            - "null"
+          title: origin_channel_name
+          x-stainless-terraform-configurability: optional
       title: AnalyticsTicket
       additionalProperties: false
       description: |-
@@ -63625,6 +63716,30 @@ components:
              resolved_outside_serval, canceled, open, or excluded. Analytics omits
              excluded tickets from its totals. Absent when the bucket is unavailable
              or the caller cannot view it. Mutation responses omit this field.
+          readOnly: true
+          x-stainless-terraform-configurability: computed
+        originSourceType:
+          type:
+            - string
+            - "null"
+          title: origin_source_type
+          description: External intake method that created the ticket (e.g. "email", "slack", "microsoft", "googlechat"). Absent when the ticket has no external origin.
+          readOnly: true
+          x-stainless-terraform-configurability: computed
+        originChannelId:
+          type:
+            - string
+            - "null"
+          title: origin_channel_id
+          description: connected_services id (chat) or email_intake_configs id (email) when applicable.
+          readOnly: true
+          x-stainless-terraform-configurability: computed
+        originChannelName:
+          type:
+            - string
+            - "null"
+          title: origin_channel_name
+          description: Display name of the intake channel or email inbox (e.g. "it-help", "Direct message", "help@acme.com").
           readOnly: true
           x-stainless-terraform-configurability: computed
       title: Ticket
@@ -75855,6 +75970,42 @@ components:
           x-stainless-terraform-configurability: optional
       title: SearchProjectsResponse
       additionalProperties: false
+    svhelp.publicapi.SearchTeamWorkflowsRequest:
+      type: object
+      properties:
+        teamId:
+          type: string
+          title: team_id
+          description: The team whose requester workflows to search.
+          x-stainless-terraform-configurability: optional
+        query:
+          type:
+            - string
+            - "null"
+          title: query
+          description: |-
+            Optional. Words that must each appear in a workflow's name or
+             description. When unset, every workflow the team runs for the caller is
+             listed, up to 50.
+          x-stainless-terraform-configurability: optional
+      title: SearchTeamWorkflowsRequest
+      additionalProperties: false
+    svhelp.publicapi.SearchTeamWorkflowsResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/svhelp.publicapi.TeamWorkflow'
+          title: data
+          x-stainless-terraform-configurability: optional
+        truncated:
+          type: boolean
+          title: truncated
+          description: More than 50 workflows matched; a narrower query lists the rest.
+          x-stainless-terraform-configurability: computed_optional
+      title: SearchTeamWorkflowsResponse
+      additionalProperties: false
     svhelp.publicapi.SearchTicketMessagesRequest:
       type: object
       properties:
@@ -78621,6 +78772,39 @@ components:
           x-stainless-terraform-configurability: optional
       title: TeamFormSubmission
       additionalProperties: false
+    svhelp.publicapi.TeamWorkflow:
+      type: object
+      properties:
+        teamId:
+          type: string
+          title: team_id
+          x-stainless-terraform-configurability: optional
+        workflowId:
+          type: string
+          title: workflow_id
+          x-stainless-terraform-configurability: optional
+        name:
+          type: string
+          title: name
+          x-stainless-terraform-configurability: optional
+        description:
+          type: string
+          title: description
+          x-stainless-terraform-configurability: optional
+        inputSchema:
+          type:
+            - string
+            - "null"
+          title: input_schema
+          description: |-
+            The JSON Schema that Run Team Workflow's arguments must match. Unset
+             when the workflow's inputs cannot be written as JSON Schema.
+          x-stainless-terraform-configurability: optional
+      title: TeamWorkflow
+      additionalProperties: false
+      description: |-
+        A workflow a team's help desk runs for the caller as its requester, which
+         Run Team Workflow runs.
     svhelp.publicapi.TeamWorkflowRun:
       type: object
       properties:
@@ -105220,7 +105404,9 @@ components:
           items:
             $ref: '#/components/schemas/svstore.EntityRecordLoadCell'
           title: changed
-          description: The cells an UPDATE changes.
+          description: |-
+            The cells an UPDATE changes. Empty once the load's publish has started
+             writing: the matched record then holds what the row gave it.
           x-stainless-terraform-configurability: optional
       title: EntityRecordLoadRow
       additionalProperties: false

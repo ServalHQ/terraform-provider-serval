@@ -9,29 +9,28 @@ description: |-
 
 A managed `serval_app_resource_role` can link to an external group through
 `provisioning_method.linked_roles.external_roles`. During create or update,
-Serval fetches the specified group through an existing authorized connection,
-verifies its assignment to the external application, and resolves the connector's
-role before saving the managed role. For Okta groups, use `resource_type = "group"`
-and `role_name = "Member"`.
+Serval fetches the specified group through an existing authorized connection
+and resolves the connector's role before saving the managed role. For Okta groups,
+use `resource_type = "group"` and `role_name = "Member"`.
 
 The initial supported target is a native Okta `OKTA_GROUP` and its connector-defined
 Member role using builtin provisioning. An existing Member role configured for
 manual or custom-workflow provisioning is incompatible; this operation does not
-replace that configuration. The application must be active and assigned to the
-group. The source connection must belong to the same Serval workspace as the
-managed destination role, and the API caller needs `SYNC_APP_INSTANCE` on that
-connection in addition to permission to manage the destination role. A scoped API key needs both
+replace that configuration. No Okta application or application-group assignment
+is required to resolve the group. The source connection must belong to the same
+Serval workspace as the managed destination role, and the API caller needs
+`SYNC_APP_INSTANCE` on that connection in addition to permission to manage the
+destination role. A scoped API key needs both
 `apps:write` and the explicit `apps:sync` scope for this write; existing
 `apps:write` keys do not gain sync permission automatically. Normal provider
 reads also require `apps:read`. Creating the example's approval, policy and
 requester profile requires the corresponding `settings:read` and
 `settings:write` scopes.
 
-The source connection and external application are different identities:
 `source_app_instance_id` is the existing Serval connection's ID;
-`external_app_id` is the application's ID in Okta. The group and application
-assignment must already exist when the role write runs. This operation does not
-create Okta objects or assign groups to applications.
+`external_resource_id` is the group's ID in Okta. The group must already exist
+when the role write runs. This operation does not create Okta objects, look up
+Okta applications, or verify or create application-group assignments.
 
 The [complete same-apply example](https://github.com/ServalHQ/terraform-provider-serval/tree/main/examples/scenarios/external-role-references)
 creates an Okta OIDC application, group and assignment, then a Serval catalog app,
@@ -66,9 +65,8 @@ resource "serval_app_resource_role" "application_access" {
       external_roles = {
         roles = [{
           source_app_instance_id = var.serval_okta_connection_id
-          external_app_id        = var.okta_app_id
           resource_type          = "group"
-          external_id            = var.okta_group_id
+          external_resource_id   = var.okta_group_id
           role_name              = "Member"
         }]
       }
@@ -77,11 +75,13 @@ resource "serval_app_resource_role" "application_access" {
 }
 ```
 
-When the same configuration creates the Okta objects, replace the external ID
-variables with those resource attributes. Add an explicit `depends_on` reference
-to the Okta application-group assignment resource: referencing the application
-and group alone does not establish that the assignment has finished. Unknown
-IDs remain unknown during planning and are resolved before the role is created.
+When the same configuration creates the Okta group, use its `id` attribute as
+`external_resource_id`. Unknown IDs remain unknown during planning and are
+resolved before the role is created. The complete application's example also
+waits for its Okta application-group assignment with `depends_on` so that group
+membership grants application access when the configuration completes. That
+dependency belongs to the application's setup; a standalone group needs only
+the external group reference above.
 
 `linked_role_ids` remains available for explicitly configured Serval role IDs
 and can be combined with external references. Each external reference exposes
@@ -99,9 +99,9 @@ canonical Serval ID and include its external references in the configuration.
 
 Plan, refresh, and import read existing Serval state; they do not trigger targeted
 ingestion. Create and update wait for the backend operation to finish. Missing
-objects, missing assignments, unsupported roles, and authorization failures fail
-the write. Each write revalidates the upstream objects and assignment. At most ten
-external references are accepted, with a 50-second backend resolution budget;
+objects, unsupported roles, and authorization failures fail the write. Each write
+revalidates the upstream groups. At most ten external references are accepted,
+with a 50-second backend resolution budget;
 this is not configurable polling or a synchronization SLA.
 That budget includes waiting for a workflow worker. A cold or unavailable worker
 can cause the write to time out before the upstream fetch begins.

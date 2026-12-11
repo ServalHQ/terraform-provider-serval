@@ -48,8 +48,7 @@ type ModelItemsItemProvisioningMethodLinkedRolesExternalRoles struct {
 	Roles customfield.List[customfield.NestedObject[ModelItemsItemProvisioningMethodLinkedRolesExternalRolesRolesItem]] `tfsdk:"roles" json:"roles"`
 }
 type ModelItemsItemProvisioningMethodLinkedRolesExternalRolesRolesItem struct {
-	ExternalAppID       types.String `tfsdk:"external_app_id" json:"externalAppId"`
-	ExternalID          types.String `tfsdk:"external_id" json:"externalId"`
+	ExternalResourceID  types.String `tfsdk:"external_resource_id" json:"externalResourceId"`
 	ResolvedRoleID      types.String `tfsdk:"resolved_role_id" json:"resolvedRoleId"`
 	ResourceType        types.String `tfsdk:"resource_type" json:"resourceType"`
 	RoleName            types.String `tfsdk:"role_name" json:"roleName"`

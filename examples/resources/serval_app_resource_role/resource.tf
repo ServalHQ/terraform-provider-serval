@@ -5,8 +5,7 @@ resource "serval_app_resource_role" "example_app_resource_role" {
     linked_roles = {
       external_roles = {
         roles = [{
-          external_app_id        = "0oa-example-app"
-          external_id            = "00g-example-group"
+          external_resource_id   = "00g-example-group"
           resource_type          = "group"
           role_name              = "Member"
           source_app_instance_id = "00000000-0000-4000-8000-000000000003"

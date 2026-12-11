@@ -19,9 +19,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 )
 
-// terraform_data models unknown upstream IDs; targeted ingestion is simulated by
-// the write handler, without webhook delivery or scheduled sync.
-func TestTerraformExternalRoleReferencesLifecycle(t *testing.T) {
+// terraform_data models an unknown standalone group ID; targeted ingestion is
+// simulated without an application, assignment, webhook, or scheduled sync.
+func TestTerraformExternalRoleReferencesStandaloneGroupLifecycle(t *testing.T) {
 	terraformExecutable(t)
 	f := newExternalRoleFixture(t)
 	f.delay = 50 * time.Millisecond
@@ -171,7 +171,7 @@ func TestTerraformExternalRoleReferencesRetryAfterRejectedCreate(t *testing.T) {
 
 func TestTerraformExternalRoleReferencesRequireCompleteSelector(t *testing.T) {
 	terraformExecutable(t)
-	for _, field := range []string{"source_app_instance_id", "external_app_id", "resource_type", "external_id", "role_name"} {
+	for _, field := range []string{"source_app_instance_id", "resource_type", "external_resource_id", "role_name"} {
 		t.Run(field, func(t *testing.T) {
 			f := newExternalRoleFixture(t)
 			config := f.config(false, "Catalog access")
@@ -269,7 +269,7 @@ func externalRoleStateChecks() resource.TestCheckFunc {
 			"source_app_instance_id": "source-connection", "resource_type": "group", "role_name": "Member", "resolved_role_id": "external-member-1",
 		}),
 		resource.TestCheckTypeSetElemNestedAttrs(roleAddress, "provisioning_method.linked_roles.external_roles.roles.*", map[string]string{
-			"external_id": "external-group-two", "resolved_role_id": "external-member-2",
+			"external_resource_id": "external-group-two", "resolved_role_id": "external-member-2",
 		}),
 	)
 }
@@ -317,15 +317,17 @@ func (f *externalRoleFixture) beforeWrite(w http.ResponseWriter, r *http.Request
 	references, _ := external["roles"].([]any)
 	for _, raw := range references {
 		ref := raw.(map[string]any)
-		for _, field := range []string{"sourceAppInstanceId", "externalAppId", "resourceType", "externalId", "roleName"} {
+		for _, field := range []string{"sourceAppInstanceId", "resourceType", "externalResourceId", "roleName"} {
 			if value, ok := ref[field].(string); !ok || value == "" {
 				w.WriteHeader(http.StatusBadRequest)
 				return false
 			}
 		}
-		if _, exists := ref["resolvedRoleId"]; exists {
-			w.WriteHeader(http.StatusBadRequest)
-			return false
+		for _, field := range []string{"externalAppId", "externalId", "resolvedRoleId"} {
+			if _, exists := ref[field]; exists {
+				w.WriteHeader(http.StatusBadRequest)
+				return false
+			}
 		}
 	}
 	if f.delay > 0 {
@@ -339,7 +341,7 @@ func (f *externalRoleFixture) beforeWrite(w http.ResponseWriter, r *http.Request
 	}
 	for _, raw := range references {
 		ref := raw.(map[string]any)
-		key := ref["externalId"].(string)
+		key := ref["externalResourceId"].(string)
 		if _, exists := f.sourceInventory[key]; !exists {
 			id := "external-member-1"
 			if key == "external-group-two" {
@@ -365,7 +367,7 @@ func (f *externalRoleFixture) transformResponse(record map[string]any) {
 	resolved := make([]any, 0, len(references))
 	for _, raw := range references {
 		ref := maps.Clone(raw.(map[string]any))
-		ref["resolvedRoleId"] = f.sourceInventory[ref["externalId"].(string)]
+		ref["resolvedRoleId"] = f.sourceInventory[ref["externalResourceId"].(string)]
 		resolved = append(resolved, ref)
 	}
 	if f.roles.reverseRelationships {
@@ -387,16 +389,12 @@ func (f *externalRoleFixture) transformResponse(record map[string]any) {
 }
 
 func (f *externalRoleFixture) config(unknown bool, name string) string {
-	app, group := `"external-app"`, `"external-group-one"`
+	group := `"external-group-one"`
 	upstream := ""
 	if unknown {
-		app, group = "terraform_data.app.id", "terraform_data.group.id"
+		group = "terraform_data.group.id"
 		upstream = `
-resource "terraform_data" "app" {}
 resource "terraform_data" "group" {}
-resource "terraform_data" "assignment" {
-  input = { app_id = terraform_data.app.id, group_id = terraform_data.group.id }
-}
 `
 	}
 	provisioning := fmt.Sprintf(`linked_roles = {
@@ -404,25 +402,19 @@ resource "terraform_data" "assignment" {
     external_roles = { roles = [
       {
         source_app_instance_id = "source-connection"
-        external_app_id = %s
         resource_type = "group"
-        external_id = %s
+        external_resource_id = %s
         role_name = "Member"
       },
       {
         source_app_instance_id = "source-connection"
-        external_app_id = "external-app"
         resource_type = "group"
-        external_id = "external-group-two"
+        external_resource_id = "external-group-two"
         role_name = "Member"
       }
     ] }
-  }`, app, group)
-	extra := ""
-	if unknown {
-		extra = "  depends_on = [terraform_data.assignment]"
-	}
-	return roleConfig(f.roles.server.URL, "catalog-access", name, provisioning, extra) + upstream
+  }`, group)
+	return roleConfig(f.roles.server.URL, "catalog-access", name, provisioning, "") + upstream
 }
 
 func (f *externalRoleFixture) setFailure(status int) {

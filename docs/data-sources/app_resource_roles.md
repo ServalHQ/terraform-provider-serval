@@ -103,8 +103,7 @@ Read-Only:
 
 Read-Only:
 
-- `external_app_id` (String) The external application whose assignment to the resource is verified.
-- `external_id` (String)
+- `external_resource_id` (String)
 - `resolved_role_id` (String) Canonical Serval role ID used by the existing linked-role provisioner.
 - `resource_type` (String)
 - `role_name` (String) Must name an entitlement declared by the connector, such as Member.

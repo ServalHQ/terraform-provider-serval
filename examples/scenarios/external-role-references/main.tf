@@ -118,9 +118,8 @@ resource "serval_app_resource_role" "application_user" {
       external_roles = {
         roles = [{
           source_app_instance_id = var.serval_okta_connection_id
-          external_app_id        = okta_app_oauth.application.id
           resource_type          = "group"
-          external_id            = okta_group.application_users.id
+          external_resource_id   = okta_group.application_users.id
           role_name              = "Member"
         }]
       }

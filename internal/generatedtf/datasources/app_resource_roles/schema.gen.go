@@ -49,9 +49,7 @@ func Schema(ctx context.Context) schema.Schema {
 				"linked_roles": schema.SingleNestedAttribute{Attributes: map[string]schema.Attribute{
 					"external_roles": schema.SingleNestedAttribute{Attributes: map[string]schema.Attribute{
 						"roles": schema.ListNestedAttribute{NestedObject: schema.NestedAttributeObject{Attributes: map[string]schema.Attribute{
-							"external_app_id": schema.StringAttribute{Computed: true,
-								MarkdownDescription: "The external application whose assignment to the resource is verified."},
-							"external_id": schema.StringAttribute{Computed: true},
+							"external_resource_id": schema.StringAttribute{Computed: true},
 							"resolved_role_id": schema.StringAttribute{Computed: true,
 								MarkdownDescription: "Canonical Serval role ID used by the existing linked-role provisioner."},
 							"resource_type": schema.StringAttribute{Computed: true},

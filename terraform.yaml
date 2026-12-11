@@ -109,9 +109,8 @@ resources:
             external_roles:
               roles:
                 - source_app_instance_id: "00000000-0000-4000-8000-000000000003"
-                  external_app_id: "0oa-example-app"
                   resource_type: group
-                  external_id: "00g-example-group"
+                  external_resource_id: "00g-example-group"
                   role_name: Member
     schema_version: 1
     state_upgrades:
@@ -150,9 +149,8 @@ resources:
                     response_default: true
                     fields:
                       sourceAppInstanceId: {mode: required, reference: {resource_types: [app_instance]}}
-                      externalAppId: {mode: required}
                       resourceType: {mode: required}
-                      externalId: {mode: required}
+                      externalResourceId: {mode: required}
                       roleName: {mode: required}
                       resolvedRoleId: {reference: {resource_types: [app_resource_role]}}
               linkedServalGroups:

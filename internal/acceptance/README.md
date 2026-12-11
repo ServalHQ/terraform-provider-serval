@@ -59,10 +59,12 @@ recovers without changing the managed role. These fixtures simulate upstream
 sync; they do not create Okta groups or establish live Okta integration support.
 
 External-role reference cases use the same role fixture and production provider.
-They model initially unknown upstream application/group IDs and an assignment
-dependency with `terraform_data`, then delay the role write while the fixture
-resolves source roles. They cover mixed direct/external references, computed
-canonical IDs, import, unordered responses, selector replacement and clearing,
+They model initially unknown standalone group IDs with `terraform_data`, with no
+application or assignment, then delay the role write while the fixture resolves
+source roles. The fixture rejects application selector fields and the old
+external-ID field, verifying the scoped `external_resource_id` contract. They cover
+mixed direct/external references, computed canonical IDs, import, unordered
+responses, selector replacement and clearing,
 empty second plans and repeat applies. Plan and refresh checks assert zero new
 writes. Rejected creates and updates preserve existing managed state; mutation
 HTTP failures are not replayed automatically, and a later apply can retry.

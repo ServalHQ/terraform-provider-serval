@@ -9498,12 +9498,20 @@ type SveventPublicapiAlertGroup struct {
 	// PrimaryEntityId The configuration item (entity) the group is about, once known.
 	PrimaryEntityId nullable.Nullable[string]                  `json:"primaryEntityId,omitempty"`
 	ResolvedAt      nullable.Nullable[GoogleProtobufTimestamp] `json:"resolvedAt,omitempty"`
-	Status          *SveventPublicapiAlertGroupStatus          `json:"status,omitempty"`
-	TeamId          *string                                    `json:"teamId,omitempty"`
+
+	// SourceIds The event sources of the group's alerts, the source with the most alerts first.
+	SourceIds *[]string                         `json:"sourceIds,omitempty"`
+	Status    *SveventPublicapiAlertGroupStatus `json:"status,omitempty"`
+	TeamId    *string                           `json:"teamId,omitempty"`
 
 	// ThresholdMetAt When the group reached the alert count that makes it an incident candidate.
 	ThresholdMetAt nullable.Nullable[GoogleProtobufTimestamp] `json:"thresholdMetAt,omitempty"`
 	Title          *string                                    `json:"title,omitempty"`
+
+	// WorstSeverity The most severe current severity among the group's unresolved alerts, or
+	//  among all its alerts when none are unresolved. Unset when the group has
+	//  no alerts.
+	WorstSeverity nullable.Nullable[SveventPublicapiEventSeverity] `json:"worstSeverity,omitempty"`
 }
 
 // SveventPublicapiAlertGroupGroupingPattern defines model for svevent.publicapi.AlertGroupGroupingPattern.
@@ -11834,9 +11842,7 @@ type SvflowPubapimodelsEntitlement struct {
 
 // SvflowPubapimodelsExternalRoleReference defines model for svflow.pubapimodels.ExternalRoleReference.
 type SvflowPubapimodelsExternalRoleReference struct {
-	// ExternalAppId The external application whose assignment to the resource is verified.
-	ExternalAppId string `json:"externalAppId"`
-	ExternalId    string `json:"externalId"`
+	ExternalResourceId string `json:"externalResourceId"`
 
 	// ResolvedRoleId Canonical Serval role ID used by the existing linked-role provisioner.
 	ResolvedRoleId *string `json:"resolvedRoleId,omitempty"`
@@ -18273,15 +18279,18 @@ type SvhelpPubapimodelsAnalyticsTicket struct {
 	Name *string `json:"name,omitempty"`
 
 	// NumWorkflowCalls Workflow runs attached to the ticket.
-	NumWorkflowCalls *int32                                     `json:"numWorkflowCalls,omitempty"`
-	Priority         *SvhelpPubapimodelsPriority                `json:"priority,omitempty"`
-	RequesterUserId  *string                                    `json:"requesterUserId,omitempty"`
-	SlaBreachesAt    nullable.Nullable[GoogleProtobufTimestamp] `json:"slaBreachesAt,omitempty"`
-	SlaStartedAt     nullable.Nullable[GoogleProtobufTimestamp] `json:"slaStartedAt,omitempty"`
-	Status           *SvhelpPubapimodelsStatus                  `json:"status,omitempty"`
-	TeamId           *string                                    `json:"teamId,omitempty"`
-	TeamName         *string                                    `json:"teamName,omitempty"`
-	Type             *SvhelpModelsBaseTicketType                `json:"type,omitempty"`
+	NumWorkflowCalls  *int32                                     `json:"numWorkflowCalls,omitempty"`
+	OriginChannelId   nullable.Nullable[string]                  `json:"originChannelId,omitempty"`
+	OriginChannelName nullable.Nullable[string]                  `json:"originChannelName,omitempty"`
+	OriginSourceType  nullable.Nullable[string]                  `json:"originSourceType,omitempty"`
+	Priority          *SvhelpPubapimodelsPriority                `json:"priority,omitempty"`
+	RequesterUserId   *string                                    `json:"requesterUserId,omitempty"`
+	SlaBreachesAt     nullable.Nullable[GoogleProtobufTimestamp] `json:"slaBreachesAt,omitempty"`
+	SlaStartedAt      nullable.Nullable[GoogleProtobufTimestamp] `json:"slaStartedAt,omitempty"`
+	Status            *SvhelpPubapimodelsStatus                  `json:"status,omitempty"`
+	TeamId            *string                                    `json:"teamId,omitempty"`
+	TeamName          *string                                    `json:"teamName,omitempty"`
+	Type              *SvhelpModelsBaseTicketType                `json:"type,omitempty"`
 }
 
 // SvhelpPubapimodelsAssignedEntityType defines model for svhelp.pubapimodels.AssignedEntityType.
@@ -19821,6 +19830,15 @@ type SvhelpPubapimodelsTicket struct {
 
 	// NameTranslations Per-language translations for the ticket name. Key = BCP 47 language code.
 	NameTranslations *map[string]string `json:"nameTranslations,omitempty"`
+
+	// OriginChannelId connected_services id (chat) or email_intake_configs id (email) when applicable.
+	OriginChannelId nullable.Nullable[string] `json:"originChannelId,omitempty"`
+
+	// OriginChannelName Display name of the intake channel or email inbox (e.g. "it-help", "Direct message", "help@acme.com").
+	OriginChannelName nullable.Nullable[string] `json:"originChannelName,omitempty"`
+
+	// OriginSourceType External intake method that created the ticket (e.g. "email", "slack", "microsoft", "googlechat"). Absent when the ticket has no external origin.
+	OriginSourceType nullable.Nullable[string] `json:"originSourceType,omitempty"`
 
 	// ParentTicketId The ID of this ticket's parent ticket. Only set for task tickets that have a parent.
 	ParentTicketId nullable.Nullable[string] `json:"parentTicketId,omitempty"`
@@ -26050,6 +26068,25 @@ type SvhelpPublicapiSearchProjectsResponse struct {
 	NextPageToken nullable.Nullable[string] `json:"nextPageToken,omitempty"`
 }
 
+// SvhelpPublicapiSearchTeamWorkflowsRequest defines model for svhelp.publicapi.SearchTeamWorkflowsRequest.
+type SvhelpPublicapiSearchTeamWorkflowsRequest struct {
+	// Query Optional. Words that must each appear in a workflow's name or
+	//  description. When unset, every workflow the team runs for the caller is
+	//  listed, up to 50.
+	Query nullable.Nullable[string] `json:"query,omitempty"`
+
+	// TeamId The team whose requester workflows to search.
+	TeamId *string `json:"teamId,omitempty"`
+}
+
+// SvhelpPublicapiSearchTeamWorkflowsResponse defines model for svhelp.publicapi.SearchTeamWorkflowsResponse.
+type SvhelpPublicapiSearchTeamWorkflowsResponse struct {
+	Data *[]SvhelpPublicapiTeamWorkflow `json:"data,omitempty"`
+
+	// Truncated More than 50 workflows matched; a narrower query lists the rest.
+	Truncated *bool `json:"truncated,omitempty"`
+}
+
 // SvhelpPublicapiSearchTicketMessagesRequest defines model for svhelp.publicapi.SearchTicketMessagesRequest.
 type SvhelpPublicapiSearchTicketMessagesRequest struct {
 	// AuthorRoles Optional. Filter by author roles. Returns messages matching ANY of the
@@ -27353,6 +27390,20 @@ type SvhelpPublicapiTeamFormSubmission struct {
 
 	// TicketId The ticket the submission created; set when submitted.
 	TicketId *string `json:"ticketId,omitempty"`
+}
+
+// SvhelpPublicapiTeamWorkflow A workflow a team's help desk runs for the caller as its requester, which
+//
+//	Run Team Workflow runs.
+type SvhelpPublicapiTeamWorkflow struct {
+	Description *string `json:"description,omitempty"`
+
+	// InputSchema The JSON Schema that Run Team Workflow's arguments must match. Unset
+	//  when the workflow's inputs cannot be written as JSON Schema.
+	InputSchema nullable.Nullable[string] `json:"inputSchema,omitempty"`
+	Name        *string                   `json:"name,omitempty"`
+	TeamId      *string                   `json:"teamId,omitempty"`
+	WorkflowId  *string                   `json:"workflowId,omitempty"`
 }
 
 // SvhelpPublicapiTeamWorkflowRun defines model for svhelp.publicapi.TeamWorkflowRun.
@@ -45134,7 +45185,8 @@ type SvstoreEntityRecordLoadOutcome string
 
 // SvstoreEntityRecordLoadRow One staged row with its dry-run or publish outcome.
 type SvstoreEntityRecordLoadRow struct {
-	// Changed The cells an UPDATE changes.
+	// Changed The cells an UPDATE changes. Empty once the load's publish has started
+	//  writing: the matched record then holds what the row gave it.
 	Changed    *[]SvstoreEntityRecordLoadCell `json:"changed,omitempty"`
 	ExternalId *string                        `json:"externalId,omitempty"`
 
@@ -51845,6 +51897,11 @@ type SvrelayPublicv2PublicAPIServiceV2DismissReclamationCandidateJSONBody struct
 // SvrelayPublicv2PublicAPIServiceV2ReclaimReclamationCandidateJSONBody defines body for SvrelayPublicv2PublicAPIServiceV2ReclaimReclamationCandidate for application/json ContentType.
 type SvrelayPublicv2PublicAPIServiceV2ReclaimReclamationCandidateJSONBody struct {
 	Justification nullable.Nullable[string] `json:"justification,omitempty"`
+}
+
+// SvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflowsParams defines parameters for SvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflows.
+type SvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflowsParams struct {
+	Query *string `form:"query,omitempty" json:"query,omitempty"`
 }
 
 // SvrelayPublicv2PublicAPIServiceV2ListSchedulesParams defines parameters for SvrelayPublicv2PublicAPIServiceV2ListSchedules.
@@ -87937,6 +87994,13 @@ type ClientInterface interface {
 	// Corresponds with POST /v2/teams/{team_id}/reclamation-candidates/{id}/reclaim (the `SvrelayPublicv2PublicAPIServiceV2ReclaimReclamationCandidate` operationId).
 	SvrelayPublicv2PublicAPIServiceV2ReclaimReclamationCandidate(ctx context.Context, teamId string, id string, body SvrelayPublicv2PublicAPIServiceV2ReclaimReclamationCandidateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// SvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflows Search Team Workflows
+	//
+	// Search the workflows a team's help desk runs for the caller as its requester, with the JSON Schema each one's arguments must match. Run one with Run Team Workflow.
+	//
+	// Corresponds with GET /v2/teams/{team_id}/requester-workflows (the `SvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflows` operationId).
+	SvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflows(ctx context.Context, teamId string, params *SvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflowsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// SvrelayPublicv2PublicAPIServiceV2ListSchedules List Schedules
 	//
 	// List a workspace's recurring schedules. Filter by kind to select WORK_HOURS or BLACKOUT schedules.
@@ -103583,6 +103647,23 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2ReclaimReclamationCandidateWit
 // Corresponds with POST /v2/teams/{team_id}/reclamation-candidates/{id}/reclaim (the `SvrelayPublicv2PublicAPIServiceV2ReclaimReclamationCandidate` operationId).
 func (c *Client) SvrelayPublicv2PublicAPIServiceV2ReclaimReclamationCandidate(ctx context.Context, teamId string, id string, body SvrelayPublicv2PublicAPIServiceV2ReclaimReclamationCandidateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSvrelayPublicv2PublicAPIServiceV2ReclaimReclamationCandidateRequest(c.Server, teamId, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflows Search Team Workflows
+//
+// Search the workflows a team's help desk runs for the caller as its requester, with the JSON Schema each one's arguments must match. Run one with Run Team Workflow.
+//
+// Corresponds with GET /v2/teams/{team_id}/requester-workflows (the `SvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflows` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflows(ctx context.Context, teamId string, params *SvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflowsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflowsRequest(c.Server, teamId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -135765,6 +135846,67 @@ func NewSvrelayPublicv2PublicAPIServiceV2ReclaimReclamationCandidateRequestWithB
 	return req, nil
 }
 
+// NewSvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflowsRequest constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflows method
+func NewSvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflowsRequest(server string, teamId string, params *SvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflowsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "team_id", teamId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v2/teams/" + pathParam0 + "/requester-workflows"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Query != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "query", *params.Query, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewSvrelayPublicv2PublicAPIServiceV2ListSchedulesRequest constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2ListSchedules method
 func NewSvrelayPublicv2PublicAPIServiceV2ListSchedulesRequest(server string, teamId string, params *SvrelayPublicv2PublicAPIServiceV2ListSchedulesParams) (*http.Request, error) {
 	var err error
@@ -151563,6 +151705,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /v2/teams/{team_id}/reclamation-candidates/{id}/reclaim (the `SvrelayPublicv2PublicAPIServiceV2ReclaimReclamationCandidate` operationId).
 	SvrelayPublicv2PublicAPIServiceV2ReclaimReclamationCandidateWithResponse(ctx context.Context, teamId string, id string, body SvrelayPublicv2PublicAPIServiceV2ReclaimReclamationCandidateJSONRequestBody, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2ReclaimReclamationCandidateResponse, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflowsWithResponse Search Team Workflows
+	//
+	// Search the workflows a team's help desk runs for the caller as its requester, with the JSON Schema each one's arguments must match. Run one with Run Team Workflow.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v2/teams/{team_id}/requester-workflows (the `SvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflows` operationId).
+	SvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflowsWithResponse(ctx context.Context, teamId string, params *SvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflowsParams, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflowsResponse, error)
 
 	// SvrelayPublicv2PublicAPIServiceV2ListSchedulesWithResponse List Schedules
 	//
@@ -175390,6 +175541,47 @@ func (r SvrelayPublicv2PublicAPIServiceV2ReclaimReclamationCandidateResponse) Co
 	return ""
 }
 
+type SvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflowsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SvhelpPublicapiSearchTeamWorkflowsResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflowsResponse) GetJSON200() *SvhelpPublicapiSearchTeamWorkflowsResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r SvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflowsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflowsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflowsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflowsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type SvrelayPublicv2PublicAPIServiceV2ListSchedulesResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -193706,6 +193898,21 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2ReclaimReclamatio
 	return ParseSvrelayPublicv2PublicAPIServiceV2ReclaimReclamationCandidateResponse(rsp)
 }
 
+// SvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflowsWithResponse Search Team Workflows
+//
+// Search the workflows a team's help desk runs for the caller as its requester, with the JSON Schema each one's arguments must match. Run one with Run Team Workflow.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v2/teams/{team_id}/requester-workflows (the `SvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflows` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflowsWithResponse(ctx context.Context, teamId string, params *SvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflowsParams, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflowsResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflows(ctx, teamId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflowsResponse(rsp)
+}
+
 // SvrelayPublicv2PublicAPIServiceV2ListSchedulesWithResponse List Schedules
 //
 // List a workspace's recurring schedules. Filter by kind to select WORK_HOURS or BLACKOUT schedules.
@@ -211180,6 +211387,32 @@ func ParseSvrelayPublicv2PublicAPIServiceV2ReclaimReclamationCandidateResponse(r
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest SvhelpPublicapiReclaimReclamationCandidateResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflowsResponse parses an HTTP response from a SvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflowsWithResponse call
+func ParseSvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflowsResponse(rsp *http.Response) (*SvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflowsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SvrelayPublicv2PublicAPIServiceV2SearchTeamWorkflowsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SvhelpPublicapiSearchTeamWorkflowsResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
