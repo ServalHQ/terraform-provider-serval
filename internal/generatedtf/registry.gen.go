@@ -20,7 +20,11 @@ import (
 	datasources_form "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/form"
 	datasources_group "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/group"
 	datasources_groups "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/groups"
+	datasources_schedule "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/schedule"
+	datasources_schedules "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/schedules"
 	datasources_skill "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/skill"
+	datasources_sla_definition "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/sla_definition"
+	datasources_sla_definitions "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/sla_definitions"
 	datasources_user "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/user"
 	datasources_users "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/users"
 	datasources_workflow "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/datasources/workflow"
@@ -38,7 +42,9 @@ import (
 	resources_custom_service "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/custom_service"
 	resources_form "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/form"
 	resources_group "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/group"
+	resources_schedule "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/schedule"
 	resources_skill "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/skill"
+	resources_sla_definition "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/sla_definition"
 	resources_workflow "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/workflow"
 	resources_workspace "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/workspace"
 	"github.com/ServalHQ/terraform-provider-serval/internal/tfruntime"
@@ -58,7 +64,9 @@ func Resources(client *tfruntime.ClientHolder) map[string]func() resource.Resour
 		"custom_service":       func() resource.Resource { return resources_custom_service.NewResource(client) },
 		"form":                 func() resource.Resource { return resources_form.NewResource(client) },
 		"group":                func() resource.Resource { return resources_group.NewResource(client) },
+		"schedule":             func() resource.Resource { return resources_schedule.NewResource(client) },
 		"skill":                func() resource.Resource { return resources_skill.NewResource(client) },
+		"sla_definition":       func() resource.Resource { return resources_sla_definition.NewResource(client) },
 		"workflow":             func() resource.Resource { return resources_workflow.NewResource(client) },
 		"workspace":            func() resource.Resource { return resources_workspace.NewResource(client) },
 	}
@@ -82,7 +90,11 @@ func DataSources(client *tfruntime.ClientHolder) map[string]func() datasource.Da
 		"form":                 func() datasource.DataSource { return datasources_form.NewDataSource(client) },
 		"group":                func() datasource.DataSource { return datasources_group.NewDataSource(client) },
 		"groups":               func() datasource.DataSource { return datasources_groups.NewDataSource(client) },
+		"schedule":             func() datasource.DataSource { return datasources_schedule.NewDataSource(client) },
+		"schedules":            func() datasource.DataSource { return datasources_schedules.NewDataSource(client) },
 		"skill":                func() datasource.DataSource { return datasources_skill.NewDataSource(client) },
+		"sla_definition":       func() datasource.DataSource { return datasources_sla_definition.NewDataSource(client) },
+		"sla_definitions":      func() datasource.DataSource { return datasources_sla_definitions.NewDataSource(client) },
 		"user":                 func() datasource.DataSource { return datasources_user.NewDataSource(client) },
 		"users":                func() datasource.DataSource { return datasources_users.NewDataSource(client) },
 		"workflow":             func() datasource.DataSource { return datasources_workflow.NewDataSource(client) },

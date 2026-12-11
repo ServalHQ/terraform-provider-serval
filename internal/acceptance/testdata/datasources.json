@@ -197,5 +197,176 @@
   },
   "workflow_run": {
     "data": {"id": "00000000-0000-4000-8000-000000000016", "workflowId": "00000000-0000-4000-8000-000000000006", "teamId": "00000000-0000-4000-8000-000000000010", "status": "WORKFLOW_RUN_STATUS_COMPLETED", "createdAt": "2026-01-02T00:00:00Z", "completedAt": "2026-01-02T00:00:01Z", "initiatedByUserId": "00000000-0000-4000-8000-000000000014", "targetUserId": null, "inputs": "{\"enabled\":false}", "output": "{\"ok\":false,\"count\":0}", "linkedTicketId": null, "approvalRequestId": null, "statusUpdatedAt": "2026-01-02T00:00:01Z", "parentWorkflowRunId": "parent-workflow-run", "parentWorkflowRunStepNumber": "9007199254740993"}
+  },
+  "schedule": {
+    "data": {
+      "id": "00000000-0000-4000-8000-000000000017",
+      "teamId": "00000000-0000-4000-8000-000000000010",
+      "scopedId": "sched_abcdefghijklmnopqrstuv",
+      "name": "Engineering hours",
+      "timezone": "America/New_York",
+      "kind": "SCHEDULE_KIND_WORK_HOURS",
+      "timezoneSource": "SCHEDULE_TIMEZONE_SOURCE_FIXED",
+      "weeklyHours": {
+        "monday": [
+          {
+            "start": "10:00",
+            "end": "15:00"
+          }
+        ],
+        "tuesday": [],
+        "wednesday": [],
+        "thursday": [],
+        "friday": [],
+        "saturday": [],
+        "sunday": []
+      },
+      "respectedHolidayWindowIds": [],
+      "createdAt": "2026-01-01T00:00:00Z",
+      "updatedAt": "2026-01-01T00:00:00Z"
+    }
+  },
+  "sla_definition": {
+    "data": {
+      "id": "00000000-0000-4000-8000-000000000018",
+      "teamId": "00000000-0000-4000-8000-000000000010",
+      "scopedId": "sla_abcdefghijklmnopqrstuv",
+      "name": "Engineering response",
+      "description": "",
+      "scheduleId": "00000000-0000-4000-8000-000000000017",
+      "targetDurationSeconds": 3600,
+      "useCalendarTime": false,
+      "archived": false,
+      "useAssignedGroupSchedule": false,
+      "metric": "SLA_METRIC_RESOLUTION",
+      "startingPoint": "SLA_STARTING_POINT_FROM_ATTACHMENT",
+      "policyGroup": "engineering",
+      "attachmentCriteria": [
+        {
+          "type": "ticket_escalated",
+          "value": "true",
+          "field": "",
+          "logicOp": "",
+          "op": "",
+          "values": []
+        }
+      ],
+      "pauseConditions": [
+        {
+          "id": "00000000-0000-4000-8000-000000000018-pause-0",
+          "slaDefinitionId": "00000000-0000-4000-8000-000000000018",
+          "conditionType": "SLA_CONDITION_TYPE_PAUSE",
+          "conditionRule": {
+            "type": "ticket_escalated",
+            "value": "true",
+            "field": "",
+            "logicOp": "",
+            "op": "",
+            "values": []
+          },
+          "resumePolicy": "condition_no_longer_matches",
+          "priority": 7
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000018-pause-1",
+          "slaDefinitionId": "00000000-0000-4000-8000-000000000018",
+          "conditionType": "SLA_CONDITION_TYPE_PAUSE",
+          "conditionRule": {
+            "type": "ticket_escalated",
+            "value": "false",
+            "field": "",
+            "logicOp": "",
+            "op": "",
+            "values": []
+          },
+          "resumePolicy": "condition_no_longer_matches",
+          "priority": 1
+        }
+      ],
+      "stopConditions": [
+        {
+          "id": "00000000-0000-4000-8000-000000000018-stop",
+          "slaDefinitionId": "00000000-0000-4000-8000-000000000018",
+          "conditionType": "SLA_CONDITION_TYPE_STOP",
+          "conditionRule": {
+            "type": "ticket_status",
+            "value": "done",
+            "field": "",
+            "logicOp": "",
+            "op": "",
+            "values": []
+          },
+          "resumePolicy": "",
+          "priority": 0
+        }
+      ],
+      "conditions": [
+        {
+          "id": "00000000-0000-4000-8000-000000000018-stop",
+          "slaDefinitionId": "00000000-0000-4000-8000-000000000018",
+          "conditionType": "SLA_CONDITION_TYPE_STOP",
+          "conditionRule": {
+            "type": "ticket_status",
+            "value": "done",
+            "field": "",
+            "logicOp": "",
+            "op": "",
+            "values": []
+          },
+          "resumePolicy": "",
+          "priority": 0
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000018-pause-1",
+          "slaDefinitionId": "00000000-0000-4000-8000-000000000018",
+          "conditionType": "SLA_CONDITION_TYPE_PAUSE",
+          "conditionRule": {
+            "type": "ticket_escalated",
+            "value": "false",
+            "field": "",
+            "logicOp": "",
+            "op": "",
+            "values": []
+          },
+          "resumePolicy": "condition_no_longer_matches",
+          "priority": 1
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000018-pause-0",
+          "slaDefinitionId": "00000000-0000-4000-8000-000000000018",
+          "conditionType": "SLA_CONDITION_TYPE_PAUSE",
+          "conditionRule": {
+            "type": "ticket_escalated",
+            "value": "true",
+            "field": "",
+            "logicOp": "",
+            "op": "",
+            "values": []
+          },
+          "resumePolicy": "condition_no_longer_matches",
+          "priority": 7
+        }
+      ],
+      "actionDefinitions": [
+        {
+          "id": "00000000-0000-4000-8000-000000000018-action",
+          "slaDefinitionId": "00000000-0000-4000-8000-000000000018",
+          "workflowId": "00000000-0000-4000-8000-000000000006",
+          "offsetSeconds": 60,
+          "createdAt": "2026-01-01T00:00:00Z",
+          "updatedAt": "2026-01-01T00:00:00Z"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000018-action-duplicate",
+          "slaDefinitionId": "00000000-0000-4000-8000-000000000018",
+          "workflowId": "00000000-0000-4000-8000-000000000006",
+          "offsetSeconds": 60,
+          "createdAt": "2026-01-01T00:00:00Z",
+          "updatedAt": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "createdAt": "2026-01-01T00:00:00Z",
+      "updatedAt": "2026-01-01T00:00:00Z"
+    }
   }
 }
