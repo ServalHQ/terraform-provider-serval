@@ -14,6 +14,7 @@ type Catalog struct {
 }
 
 type CompiledResource struct {
+	Export        *bool               `json:"export,omitempty"`
 	Example       CompiledExample     `json:"example,omitempty"`
 	Name          string              `json:"name"`
 	SchemaVersion int64               `json:"schema_version,omitempty"`

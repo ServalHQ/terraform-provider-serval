@@ -16,7 +16,8 @@ import (
 )
 
 var dataSourcePaths = map[string]string{
-	"app_instance": "app-instances", "app_resource": "app-resources", "app_resource_role": "app-resource-roles",
+	"access_relationship": "access-relationships",
+	"app_instance":        "app-instances", "app_resource": "app-resources", "app_resource_role": "app-resource-roles",
 	"access_policy": "access-policies", "approval_procedure": "approval-procedures", "workflow": "workflows",
 	"form": "forms", "skill": "skills", "custom_service": "custom-services", "workspace": "teams",
 	"group": "groups", "access_profile": "access-profiles", "access_profile_grant": "access-profile-grants",

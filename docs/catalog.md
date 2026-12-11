@@ -76,17 +76,25 @@ Terraform schema or inferred request/response bindings.
 | --- | --- |
 | `identity.attribute` / `identity.import` | Canonical string ID; currently import by that single ID |
 | `schema_version` / `state_upgrades` | Terraform state version and declarative upgrades from previous versions |
+| `export` | Defaults to true; false omits this managed type from export bindings without disabling Terraform CRUD, data sources or import |
 | `fields` | Overrides keyed by exact API property name, or an explicitly mapped field |
 | `operations` | Exact create/read/update/delete operation IDs and response views |
 | `example.values` | Optional example literals keyed by final Terraform attribute names; required inputs are otherwise inferred from the built schema and API metadata |
 | `constraints` | Cross-field Terraform rules: `exactly_one_of` or `at_least_one_of` |
 | `data_sources` | Independent known-ID or paginated list read contracts |
 
-There is no `scope` or `export` setting. Required API parameters are represented
+There is no separate `scope` setting. Required API parameters are represented
 by operation inputs, and the compiler checks which identifiers import needs.
 PAPI owns authorization. Export discovery, exclusions and dependency handling
 remain in the monorepo exporter; provider schemas/codecs describe how selected
 objects are represented.
+
+Use `export: false` when a managed resource cannot yet be exported safely. The
+exporter rejects a batch containing that type with no partial HCL or state. This
+is a capability boundary, not automatic discovery: enabling export does not
+cause the backend to find or select that kind. Individual owner relationships
+defer export because exporting them alongside a parent's full owner set would
+declare competing ownership of the same assignments.
 
 ## State upgrades
 
