@@ -1,10 +1,10 @@
 # Provider release pipeline
 
-Provider changes adopt newer API snapshots when needed. A maintainer requests
-release preparation on demand, then reviews and merges the resulting release PR
-to authorize publication from its exact merge commit. Do not enable auto-merge
-on a release PR. API changes and ordinary provider PR merges do not prepare or
-publish releases automatically.
+Provider changes adopt newer API snapshots when needed. A maintainer chooses a
+version, prepares its files locally and opens a release PR using their GitHub
+account. Reviewing and merging that PR authorizes automated publication from its
+exact merge commit. Do not enable auto-merge on a release PR. API changes and
+ordinary provider PR merges do not publish releases automatically.
 
 ## Flow and ownership
 
@@ -20,8 +20,8 @@ flowchart TD
     local["Catalog, generator or shared-runtime fix<br/>Keep current specs unless an update is needed"] --> change
     change --> review["Existing provider CI and human review"]
     review --> main["Provider main"]
-    main --> prepare["Maintainer dispatches Prepare Release on main<br/>GitHub Actions runs Release Please"]
-    prepare --> releasepr["Release PR: version and changelog"]
+    main --> prepare["Maintainer chooses version and writes notes<br/>Local scripts/prepare-release updates release files"]
+    prepare --> releasepr["Maintainer commits, pushes and opens release/vVERSION PR<br/>Uses their normal GitHub account"]
     releasepr --> tests["Exact-candidate generation, unit, Terraform fixture and packaging checks"]
     tests --> decision["Maintainer reviews and merges release PR"]
     decision --> merged["GitHub Actions: validate exact merge SHA"]
@@ -46,7 +46,7 @@ The GitHub Actions workflows live in the repository that owns each operation:
 | mono public API definitions and generation | Produce the committed public API contracts selected for a provider change |
 | Provider `spec/`, `terraform.yaml`, `tools/`, `internal/` | Existing generation inputs, generators, shared runtime and generated provider |
 | Provider `scripts/generate` | Existing reproducible client, Terraform, examples and documentation generation |
-| Provider `.github/workflows/prepare-release.yml` | On-demand version and changelog PR preparation through `workflow_dispatch` |
+| Provider `scripts/prepare-release` | Local version and changelog preparation; the maintainer opens the PR |
 | Provider `.github/workflows/release-checks.yml` | Reusable exact-commit validation before publication |
 | Provider `.github/workflows/release-merged.yml` | Resolve the intentionally merged release PR and invoke publication |
 | Provider `.github/workflows/publish-release.yml`, `.goreleaser.yml` | Existing packaging/signing path, now gated and published from a complete draft |
@@ -75,38 +75,65 @@ an unchanged Terraform schema does not prove that client serialization or runtim
 behavior is unaffected. Review the relevant client and behavior changes before
 classifying an update as maintenance only.
 
-## Release preparation and versions
+## Prepare and release a version
 
-Run **Actions → Prepare Release → Run workflow**, selecting `main`, when merged
-provider changes are ready for a release proposal. Release Please updates one
-`release-please--branches--main` PR with the proposed stable version and changelog.
-Preparation has no scheduled or push trigger and does not publish a release.
-Rerun it to incorporate subsequent merged changes into the candidate.
+Use a clean checkout of `ServalHQ/terraform-provider-serval` containing this
+pipeline, with that repository as `origin`. The helper needs Python 3 and Git;
+pushing and opening the PR use your normal Git and GitHub CLI login. Keep the
+release notes outside the checkout so they do not make it dirty.
 
-The first-stable configuration proposes `1.0.0` while no stable major version has
-been published. The existing `0.26.0` manifest remains the baseline until that
-release PR is reviewed and merged. Merely merging the pipeline implementation
-does not authorize `1.0.0`. Subsequent releases use Release Please's normal SemVer
-rules and conventional commits (`fix`, `feat`, and `!`/`BREAKING CHANGE`).
+For the first stable release, write the customer-facing notes to
+`/tmp/serval-1.0.0-notes.md`. Include relevant features, fixes, breaking changes and
+migration steps. The helper adds the version heading; the notes should contain
+paragraphs, lists and optional `###` sections, without `#` or `##` headings.
 
-Review the generated version and notes before merging. Additive Terraform behavior
-normally warrants a minor release, compatible fixes a patch, and breaking schema,
-state or configuration changes a major release after 1.0. An API diff cannot
-decide Terraform compatibility automatically. Document deliberate removals and
-migration steps; a major release is allowed to break compatibility.
+Fetch the intended source and prepare the release files:
 
-Non-breaking `chore` commits are hidden from the changelog and do not independently
-qualify for a release proposal. Use that classification for confirmed maintenance,
-including spec refreshes with no provider behavior change. Classify actual fixes
-as `fix`, additions as `feat`, and breaking changes with `!` or `BREAKING CHANGE`;
-then confirm the proposed version in the release PR. Maintenance changes already
-on main remain included in the next released commit.
+```sh
+git fetch origin --tags
+git switch -c release/v1.0.0 origin/main
+./scripts/prepare-release 1.0.0 --notes /tmp/serval-1.0.0-notes.md
+git diff -- .release-please-manifest.json version.txt internal/version.go CHANGELOG.md
+```
 
-Release Please uses `GITHUB_TOKEN`, whose generated PRs do not trigger ordinary
-PR workflows. Prepare Release therefore explicitly validates the PR's exact head
-and posts the `release-candidate` commit status. After intentional merge, Release
-Merged PR validates the exact merge SHA again and directly calls the reusable
+The helper requires a clean `release/vVERSION` branch at the fetched `origin/main`
+commit, matching existing version metadata, a newer stable version and no existing
+local tag for that version. It updates the existing manifest, `version.txt`,
+`internal/version.go` and `CHANGELOG.md`. It does not contact GitHub, create a
+branch, commit, push, open a PR or publish. The manifest retains its existing
+filename, `.release-please-manifest.json`, as version metadata for the publisher.
+
+After reviewing the files, commit them and open the PR yourself:
+
+```sh
+git add .release-please-manifest.json version.txt internal/version.go CHANGELOG.md
+git commit -m 'release: 1.0.0'
+git push -u origin release/v1.0.0
+gh pr create --repo ServalHQ/terraform-provider-serval --base main \
+  --head release/v1.0.0 --title 'release: 1.0.0' \
+  --body-file /tmp/serval-1.0.0-notes.md
+```
+
+This human-created PR triggers ordinary PR workflows, including **Release Checks
+→ Validate release candidate**. Wait for its checks, review the version and
+changelog, and attach relevant live-test evidence before manually merging. Keep
+the release PR current with `main`; review any newly included changes and rerun
+checks before merging. The branch must be `release/vVERSION`, the title must be
+`release: VERSION`, and the version metadata and changelog must agree.
+
+Merging the release PR authorizes publication without another approval. **Release
+Merged PR** validates the exact merge commit and directly calls the reusable
 publisher. It does not rely on a token-created tag triggering another workflow.
+Monitor the publication and Registry verification jobs through completion.
+Merging the pipeline implementation itself does not authorize `1.0.0`.
+
+For later releases, choose the version and replace `1.0.0` in the commands above.
+Additive Terraform behavior normally warrants a minor release, compatible fixes
+a patch, and breaking schema, state or configuration changes a major release
+after 1.0. An API diff cannot decide Terraform compatibility automatically.
+Maintenance-only changes can wait for the next useful release; they are included
+when the chosen provider commit is released. Release preparation does not refresh
+the API specs or change backend deployments.
 
 ## Tests and what they establish
 
@@ -134,18 +161,16 @@ full Okta synchronization or external AWS provisioning. See the existing
 
 ## Activation
 
-1. Land the provider workflows and allow provider GitHub Actions to create pull
-   requests. Keep release PRs under maintainer review and inspect their
-   `release-candidate` status before merging.
-   Do not make that status a globally required main-branch check: ordinary PRs
-   do not receive it. The publication workflow itself always requires validation
-   of the exact merge commit, independent of branch-protection settings.
+1. Land the provider workflows. Maintainers open release PRs using their normal
+   GitHub accounts and review **Release Checks → Validate release candidate**
+   before merging. Publication always requires validation of the exact merge
+   commit, independent of branch-protection settings.
 2. Preserve the existing Registry integration and signing secrets:
    `SERVAL_GPG_SIGNING_KEY` and `SERVAL_GPG_SIGNING_PASSWORD` (existing
    `GPG_SIGNING_KEY` / `GPG_SIGNING_PASSWORD` fallbacks remain supported).
-3. Dispatch Prepare Release on `main` and inspect the proposed version, changelog
-   and `release-candidate` checks. Leave the release PR unmerged until ready to
-   publish. Confirm Registry ingestion and installation checks after publication.
+3. Prepare a release locally and open its PR as described above. Leave it unmerged
+   until ready to publish. Confirm Registry ingestion and installation checks
+   after publication.
 4. For live tests, configure `TERRAFORM_ACCEPTANCE_RUNNER` as JSON labels including
    `self-hosted` and `linux` for a trusted runner with test-deployment network
    access. Restrict the `terraform-provider-acceptance` environment to the trusted
@@ -154,10 +179,14 @@ full Okta synchronization or external AWS provisioning. See the existing
    environment secrets, matching the acceptance guide. The workflow fails early
    if the runner configuration is absent.
 
-No cross-repository GitHub App or mono sync environment is needed for this release
-process. Live testing requires its separately configured runner, environment and
-fixtures. Repository rules should restrict release tags and release workflow
-changes to maintainers and enforce any required approving reviews.
+GitHub Actions does not create or approve release PRs, so the **Allow GitHub
+Actions to create and approve pull requests** setting can remain disabled. No
+cross-repository App, mono sync environment or stored personal access token is
+needed. The publisher requests `contents: write` for its release job; the default
+workflow token permissions can remain read-only. Live testing requires its
+separately configured runner, environment and fixtures. Repository rules should
+restrict release tags and release workflow changes to maintainers and enforce
+any required approving reviews.
 
 The existing manual `v*` tag entry point also invokes the publisher and its checks
 without a release PR. These tags must point to commits containing this pipeline.

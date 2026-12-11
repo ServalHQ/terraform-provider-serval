@@ -33,6 +33,15 @@ jobs:
           persist-credentials: false
       - name: Verify checked-out commit
         run: test "$(git rev-parse HEAD)" = "$RELEASE_REF"
+      - name: Verify release version files and changelog
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          node - <<'JS'
+          const branch = process.env.HEAD_REF;
+          const expected = branch.startsWith('release/v') ? branch.slice('release/v'.length) : undefined;
+          require('./.github/scripts/release.cjs').validateVersionFiles(expected);
+          JS
       - name: Test release automation
         run: |
           python3 -m unittest discover -s scripts/tests -p 'test_*.py'
@@ -46,11 +55,11 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           candidate=true
-          if [[ -z "$REQUESTED_REF" && "$EVENT_NAME" == pull_request && "$HEAD_REF" != release-please* ]]; then
+          if [[ -z "$REQUESTED_REF" && "$EVENT_NAME" == pull_request && "$HEAD_REF" != release/v* ]]; then
             candidate=false
             git diff --name-only "$BASE_SHA" "$RELEASE_REF" -- \
-              .github/workflows .github/scripts .goreleaser* release-please* \
-              .release-please* scripts > "$RUNNER_TEMP/release-paths.txt"
+              .github/workflows .github/scripts .goreleaser* scripts \
+              .release-please-manifest.json version.txt internal/version.go CHANGELOG.md > "$RUNNER_TEMP/release-paths.txt"
             if [[ -s "$RUNNER_TEMP/release-paths.txt" ]]; then
               candidate=true
             fi

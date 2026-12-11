@@ -171,10 +171,12 @@ and what requires explicit sample values.
 ## Releasing the provider
 
 The [release pipeline](docs/release-pipeline.md) describes intentional API snapshot
-updates, on-demand release PRs, candidate tests, signing, Registry verification
-and recovery. Run **Prepare Release** on `main` when merged changes are ready for
-a version proposal. Merging that release PR authorizes publication; preparation
-does not refresh the pinned API specs.
+updates, manually created release PRs, candidate tests, signing, Registry
+verification and recovery. Use `./scripts/prepare-release VERSION --notes FILE`
+from a clean `release/vVERSION` branch at `origin/main`, review the updated files,
+then commit, push and open the release PR using your GitHub account. Merging that
+PR authorizes automated publication. Preparation keeps the pinned API specs and
+requires no permission for Actions to create or approve PRs.
 
 ## Formatting
 

@@ -23,7 +23,7 @@ jobs:
     if: >-
       github.repository == 'ServalHQ/terraform-provider-serval' &&
       ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
-       (github.event.pull_request.merged && github.event.pull_request.head.ref == 'release-please--branches--main' &&
+       (github.event.pull_request.merged && startsWith(github.event.pull_request.head.ref, 'release/v') &&
         github.event.pull_request.head.repo.full_name == github.repository))
     runs-on: ubuntu-latest
     permissions:
@@ -32,7 +32,6 @@ jobs:
     outputs:
       sha: ${{ steps.candidate.outputs.sha }}
       tag: ${{ steps.candidate.outputs.tag }}
-      pr: ${{ steps.candidate.outputs.pr }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -53,7 +52,6 @@ jobs:
             const resolved = candidate(pr, `${context.repo.owner}/${context.repo.repo}`, manifest);
             core.setOutput('sha', resolved.sha);
             core.setOutput('tag', resolved.tag);
-            core.setOutput('pr', pull_number);
 
   publish:
     needs: candidate
@@ -64,24 +62,3 @@ jobs:
       ref: ${{ needs.candidate.outputs.sha }}
       tag: ${{ needs.candidate.outputs.tag }}
     secrets: inherit
-
-  label:
-    needs: [candidate, publish]
-    if: always() && needs.candidate.result == 'success'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          ref: ${{ needs.candidate.outputs.sha }}
-          persist-credentials: false
-      - uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
-        env:
-          RELEASE_PR: ${{ needs.candidate.outputs.pr }}
-          RELEASE_TAG: ${{ needs.candidate.outputs.tag }}
-          RELEASE_SHA: ${{ needs.candidate.outputs.sha }}
-          PUBLISH_RESULT: ${{ needs.publish.result }}
-        with:
-          script: await require('./.github/scripts/release.cjs').markPublished({github, context, core});

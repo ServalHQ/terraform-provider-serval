@@ -36,7 +36,12 @@ jobs:
         env:
           RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
-          node -e 'if (!require("./.github/scripts/release.cjs").tagPattern.test(process.env.RELEASE_TAG)) process.exit(1)'
+          node - <<'JS'
+          const {tagPattern, stableVersion, validateVersionFiles} = require('./.github/scripts/release.cjs');
+          const tag = process.env.RELEASE_TAG;
+          if (!tagPattern.test(tag)) throw new Error('Invalid release tag.');
+          if (stableVersion.test(tag.slice(1))) validateVersionFiles(tag.slice(1));
+          JS
           sha=$(git rev-parse HEAD)
           git merge-base --is-ancestor "$sha" origin/main
           echo "sha=$sha" >> "$GITHUB_OUTPUT"

@@ -4,15 +4,16 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const {createHash} = require('node:crypto');
-const {candidate, notesForVersion, prepare, publish, markPublished, tagSHA, compareStable} = require('./release.cjs');
+const {candidate, notesForVersion, validateVersionFiles, prepare, publish, tagSHA, compareStable} = require('./release.cjs');
 
 const sha = 'a'.repeat(40);
-const pr = {merged: true, base: {ref: 'main'}, head: {ref: 'release-please--branches--main', repo: {full_name: 'ServalHQ/terraform-provider-serval'}},
+const pr = {merged: true, base: {ref: 'main'}, head: {ref: 'release/v1.0.0', repo: {full_name: 'ServalHQ/terraform-provider-serval'}},
   merged_by: {type: 'User'}, title: 'release: 1.0.0', merge_commit_sha: sha};
 
 test('only a merged release PR with an agreeing stable version authorizes publication', () => {
   assert.deepEqual(candidate(pr, 'ServalHQ/terraform-provider-serval', {'.': '1.0.0'}), {sha, tag: 'v1.0.0'});
   for (const patch of [{merged: false}, {head: {...pr.head, ref: 'feature'}}, {merged_by: {type: 'Bot'}},
+    {head: {...pr.head, ref: 'release/v2.0.0'}}, {head: {...pr.head, ref: 'release-please--branches--main'}},
     {auto_merge: {}}, {base: {ref: 'other'}}, {title: 'release: 2.0.0'}, {merge_commit_sha: 'main'},
     {head: {...pr.head, repo: {full_name: 'someone/fork'}}}]) {
     assert.throws(() => candidate({...pr, ...patch}, 'ServalHQ/terraform-provider-serval', {'.': '1.0.0'}));
@@ -24,6 +25,38 @@ test('release notes contain only the reviewed version section', () => {
   const text = '# Changelog\n\n## [1.0.0](compare-url) (date)\n\n### Features\n- New API\n\n## 0.26.0 (date)\n- Old API\n';
   assert.equal(notesForVersion(text, '1.0.0'), '## [1.0.0](compare-url) (date)\n\n### Features\n- New API');
   assert.throws(() => notesForVersion(text, '1.1.0'));
+  assert.throws(() => notesForVersion(`${text}\n## 1.0.0\n- Duplicate\n`, '1.0.0'));
+});
+
+test('manual release metadata must agree across the tag, manifest, both version files and reviewed notes', () => {
+  const original = process.cwd();
+  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'release-metadata-'));
+  const files = {
+    '.release-please-manifest.json': '{".":"1.0.0"}\n',
+    'version.txt': '1.0.0\n',
+    'internal/version.go': 'package internal\n\nconst PackageVersion = "1.0.0" // x-release-please-version\n',
+    'CHANGELOG.md': '# Changelog\n\n## 1.0.0 (2026-12-10)\n\n- Reviewed release notes.\n',
+  };
+  try {
+    process.chdir(temporary);
+    fs.mkdirSync('internal');
+    for (const [name, content] of Object.entries(files)) fs.writeFileSync(name, content);
+    assert.equal(validateVersionFiles(), '1.0.0');
+    assert.equal(validateVersionFiles('1.0.0'), '1.0.0');
+    assert.throws(() => validateVersionFiles('1.0.1'), /must agree/);
+    for (const [name, content] of Object.entries(files)) {
+      fs.writeFileSync(name, content.replaceAll('1.0.0', '1.0.1'));
+      assert.throws(() => validateVersionFiles('1.0.0'));
+      fs.writeFileSync(name, content);
+    }
+    fs.writeFileSync('CHANGELOG.md', '# Changelog\n\n## 1.0.0\n\n');
+    assert.throws(() => validateVersionFiles('1.0.0'), /reviewed changelog/);
+    fs.writeFileSync('internal/version.go', `${files['internal/version.go']}const PackageVersion = "1.0.0"\n`);
+    assert.throws(() => validateVersionFiles('1.0.0'), /must agree/);
+  } finally {
+    process.chdir(original);
+    fs.rmSync(temporary, {recursive: true, force: true});
+  }
 });
 
 test('annotated tags resolve to their commit', async () => {
@@ -158,53 +191,4 @@ test('publication requires every checksum, signature and manifest asset with mat
     process.chdir(original);
     fs.rmSync(temporary, {recursive: true, force: true});
   }
-});
-
-test('a public release clears pending after Registry failure and retains the failure warning', async () => {
-  process.env.RELEASE_SHA = sha;
-  process.env.RELEASE_TAG = 'v1.0.0';
-  process.env.RELEASE_PR = '111';
-  process.env.PUBLISH_RESULT = 'failure';
-  const mutations = [];
-  const warnings = [];
-  const github = {rest: {
-    git: {getRef: async () => ({data: {object: {type: 'commit', sha}}})},
-    repos: {getReleaseByTag: async () => ({data: {id: 42, draft: false, tag_name: 'v1.0.0', target_commitish: sha, published_at: '2026-12-10T00:00:00Z'}})},
-    issues: {
-      addLabels: async args => mutations.push(args),
-      removeLabel: async args => mutations.push(args),
-    },
-  }};
-  await markPublished({github, context: {repo: {}}, core: {warning: value => warnings.push(value)}});
-  assert.deepEqual(mutations, [
-    {issue_number: 111, labels: ['autorelease: tagged', 'autorelease: published']},
-    {issue_number: 111, name: 'autorelease: pending'},
-  ]);
-  assert.equal(warnings.length, 1);
-  assert.match(warnings[0], /still require investigation/);
-});
-
-test('pending stays when publication did not complete or the release no longer matches the candidate', async () => {
-  process.env.RELEASE_SHA = sha;
-  process.env.RELEASE_TAG = 'v1.0.0';
-  process.env.RELEASE_PR = '111';
-  const release = {id: 42, draft: false, tag_name: 'v1.0.0', target_commitish: sha, published_at: '2026-12-10T00:00:00Z'};
-  const github = {rest: {
-    git: {getRef: async () => ({data: {object: {type: 'commit', sha}}})},
-    repos: {},
-  }};
-  const args = {github, context: {repo: {}}, core: {info() {}}};
-  github.rest.repos.getReleaseByTag = async () => { throw Object.assign(new Error('Not Found'), {status: 404}); };
-  await markPublished(args);
-  for (const patch of [{draft: true}, {published_at: null}]) {
-    github.rest.repos.getReleaseByTag = async () => ({data: {...release, ...patch}});
-    await markPublished(args);
-  }
-  for (const patch of [{tag_name: 'v1.0.1'}, {target_commitish: 'b'.repeat(40)}]) {
-    github.rest.repos.getReleaseByTag = async () => ({data: {...release, ...patch}});
-    await assert.rejects(markPublished(args), /does not match the candidate/);
-  }
-  github.rest.repos.getReleaseByTag = async () => ({data: release});
-  github.rest.git.getRef = async () => ({data: {object: {type: 'commit', sha: 'b'.repeat(40)}}});
-  await assert.rejects(markPublished(args), /does not match the candidate/);
 });

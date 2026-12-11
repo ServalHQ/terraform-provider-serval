@@ -3,16 +3,15 @@ const {createHash} = require('node:crypto');
 
 const stableVersion = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const tagPattern = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?$/;
-const releaseBranch = 'release-please--branches--main';
 
 function candidate(pr, repository, manifest) {
   if (!pr.merged || pr.base.ref !== 'main' || pr.head.repo?.full_name !== repository ||
-      pr.head.ref !== releaseBranch || pr.merged_by?.type !== 'User' || pr.auto_merge) {
+      pr.merged_by?.type !== 'User' || pr.auto_merge) {
     throw new Error('Publication requires an intentionally merged, same-repository release PR on main.');
   }
   const version = manifest['.'];
-  if (!stableVersion.test(version) || pr.title !== `release: ${version}`) {
-    throw new Error('Release PR title and stable manifest version must agree.');
+  if (!stableVersion.test(version) || pr.head.ref !== `release/v${version}` || pr.title !== `release: ${version}`) {
+    throw new Error('Release PR branch, title and stable manifest version must agree.');
   }
   if (!/^[a-f0-9]{40}$/.test(pr.merge_commit_sha)) throw new Error('Missing exact merge SHA.');
   return {sha: pr.merge_commit_sha, tag: `v${version}`};
@@ -20,12 +19,26 @@ function candidate(pr, repository, manifest) {
 
 function notesForVersion(changelog, version) {
   const sections = changelog.split(/(?=^## )/m);
-  const section = sections.find(section => {
+  const matching = sections.filter(section => {
     const match = section.match(/^## (?:\[([^\]]+)\]|([^\s]+))/);
     return (match?.[1] || match?.[2]) === version;
   });
-  if (!section || !section.trim().includes('\n')) throw new Error(`Missing reviewed changelog for ${version}.`);
-  return section.trim();
+  if (matching.length !== 1 || !matching[0].trim().includes('\n')) {
+    throw new Error(`Expected exactly one reviewed changelog section for ${version}.`);
+  }
+  return matching[0].trim();
+}
+
+function validateVersionFiles(expectedVersion) {
+  const version = JSON.parse(fs.readFileSync('.release-please-manifest.json', 'utf8'))['.'];
+  const internalVersions = [...fs.readFileSync('internal/version.go', 'utf8').matchAll(/^const PackageVersion = "([^"]+)"/gm)];
+  if (!stableVersion.test(version) || (expectedVersion !== undefined && version !== expectedVersion) ||
+      fs.readFileSync('version.txt', 'utf8').trim() !== version ||
+      internalVersions.length !== 1 || internalVersions[0][1] !== version) {
+    throw new Error('Release tag, manifest, version.txt and internal version must agree on a stable version.');
+  }
+  notesForVersion(fs.readFileSync('CHANGELOG.md', 'utf8'), version);
+  return version;
 }
 
 async function optional(request) {
@@ -130,28 +143,4 @@ async function publish({github, context}) {
     prerelease: !stableVersion.test(tag.slice(1)), make_latest: process.env.EXPECT_LATEST === 'true' ? 'true' : 'false'});
 }
 
-async function markPublished({github, context, core}) {
-  const repo = context.repo;
-  const tag = process.env.RELEASE_TAG;
-  const sha = process.env.RELEASE_SHA;
-  const issue_number = Number(process.env.RELEASE_PR);
-  if (!tagPattern.test(tag) || !/^[a-f0-9]{40}$/.test(sha) || !Number.isSafeInteger(issue_number) || issue_number < 1) {
-    throw new Error('Invalid release candidate for label reconciliation.');
-  }
-  const release = await optional(() => github.rest.repos.getReleaseByTag({...repo, tag}));
-  if (!release || release.draft !== false || !release.published_at) {
-    core.info('The candidate is not publicly released; leaving release PR labels unchanged.');
-    return;
-  }
-  if (release.tag_name !== tag || release.target_commitish !== sha || await tagSHA(github, repo, tag) !== sha) {
-    throw new Error('Public release does not match the candidate tag and SHA; leaving labels unchanged.');
-  }
-  await github.rest.issues.addLabels({...repo, issue_number, labels: ['autorelease: tagged', 'autorelease: published']});
-  try { await github.rest.issues.removeLabel({...repo, issue_number, name: 'autorelease: pending'}); }
-  catch (error) { if (error.status !== 404) throw error; }
-  if (process.env.PUBLISH_RESULT !== 'success') {
-    core.warning('GitHub publication succeeded, so the release PR is no longer pending. The failed publication or Registry verification jobs still require investigation.');
-  }
-}
-
-module.exports = {candidate, notesForVersion, prepare, publish, markPublished, releaseBranch, stableVersion, tagPattern, tagSHA, compareStable};
+module.exports = {candidate, notesForVersion, validateVersionFiles, prepare, publish, stableVersion, tagPattern, tagSHA, compareStable};
