@@ -82,6 +82,9 @@ func TestRejectInvalidNestedFieldOverrides(t *testing.T) {
 		{"unknown computed", map[string]Attribute{"roleIds": {Mode: "optional_computed"}}, "require an explicit default"},
 		{"default mode", map[string]Attribute{"roleIds": {Default: yaml.Node{Kind: yaml.SequenceNode, Tag: "!!seq"}}}, "defaults require optional_computed"},
 		{"wrong default", map[string]Attribute{"roleIds": {Mode: "optional_computed", Default: yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: "wrong"}}}, "constant does not match the API schema"},
+		{"response default without default", map[string]Attribute{"roleIds": {Mode: "optional_computed", RequireConfiguration: true, ResponseDefault: true}}, "response_default requires"},
+		{"response default mode", map[string]Attribute{"roleIds": {Mode: "optional", ResponseDefault: true, Default: yaml.Node{Kind: yaml.SequenceNode, Tag: "!!seq"}}}, "response_default requires"},
+		{"excluded response default", map[string]Attribute{"roleIds": {Exclude: true, ResponseDefault: true}}, "excluded nested fields cannot have other settings"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			definition, spec := nestedFieldFixture(t)
@@ -90,6 +93,27 @@ func TestRejectInvalidNestedFieldOverrides(t *testing.T) {
 				t.Fatalf("expected %q, got %v", test.want, err)
 			}
 		})
+	}
+}
+
+func TestNestedResponseDefault(t *testing.T) {
+	definition, spec := nestedFieldFixture(t)
+	fields := definition.Resources["example"].Attributes["method"].Fields["linked"].Fields
+	ids := fields["roleIds"]
+	ids.ResponseDefault = true
+	fields["roleIds"] = ids
+	compiled, err := Compile(context.Background(), definition, spec)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !inferredAttribute(t, compiled.Resources[0], "method").Fields["linked"].Fields["roleIds"].ResponseDefault {
+		t.Fatal("response default setting lost")
+	}
+	method := definition.Resources["example"].Attributes["method"]
+	method.ResponseDefault = true
+	definition.Resources["example"].Attributes["method"] = method
+	if _, err := Compile(context.Background(), definition, spec); err == nil || !strings.Contains(err.Error(), "response_default applies only to nested fields") {
+		t.Fatalf("root response default accepted: %v", err)
 	}
 }
 

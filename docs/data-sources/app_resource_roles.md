@@ -84,9 +84,32 @@ Read-Only:
 
 Read-Only:
 
+- `external_roles` (Attributes) External prerequisites are fetched and resolved during role writes, before
+ the role is saved. In API requests, an absent wrapper preserves existing
+ references; a present empty wrapper clears them. (see [below for nested schema](#nestedatt--items--provisioning_method--linked_roles--external_roles))
 - `linked_role_ids` (List of String)
 - `linked_serval_groups` (Attributes) Locally managed Serval groups whose membership is manageable by the role's owning workspace.
  Omission preserves existing group links; a present empty wrapper clears them. (see [below for nested schema](#nestedatt--items--provisioning_method--linked_roles--linked_serval_groups))
+
+<a id="nestedatt--items--provisioning_method--linked_roles--external_roles"></a>
+### Nested Schema for `items.provisioning_method.linked_roles.external_roles`
+
+Read-Only:
+
+- `roles` (Attributes List) (see [below for nested schema](#nestedatt--items--provisioning_method--linked_roles--external_roles--roles))
+
+<a id="nestedatt--items--provisioning_method--linked_roles--external_roles--roles"></a>
+### Nested Schema for `items.provisioning_method.linked_roles.external_roles.roles`
+
+Read-Only:
+
+- `external_resource_id` (String)
+- `resolved_role_id` (String) Canonical Serval role ID used by the existing linked-role provisioner.
+- `resource_type` (String)
+- `role_name` (String) Must name an entitlement declared by the connector, such as Member.
+- `source_app_instance_id` (String) The existing Serval connection authorized to read the external resource.
+
+
 
 <a id="nestedatt--items--provisioning_method--linked_roles--linked_serval_groups"></a>
 ### Nested Schema for `items.provisioning_method.linked_roles.linked_serval_groups`

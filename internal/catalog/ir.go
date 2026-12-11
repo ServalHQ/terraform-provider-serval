@@ -60,6 +60,7 @@ type CompiledFieldOverride struct {
 	Mode                 string                           `json:"mode,omitempty"`
 	Collection           string                           `json:"collection,omitempty"`
 	Default              json.RawMessage                  `json:"default,omitempty"`
+	ResponseDefault      bool                             `json:"response_default,omitempty"`
 	AllowedValues        []string                         `json:"allowed_values,omitempty"`
 	Minimum              *int64                           `json:"minimum,omitempty"`
 	Fields               map[string]CompiledFieldOverride `json:"fields,omitempty"`

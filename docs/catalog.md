@@ -127,6 +127,7 @@ infer required read inputs and computed outputs.
 | `artifact.path_pattern` | Relative content file path with a single `{slug}` placeholder, such as `workflow_content/{slug}/src/index.ts`; at most one top-level string field per kind |
 | `sensitive: true` | Terraform sensitivity metadata, not encryption or inspection redaction |
 | `default` | Typed default for optional_computed fields, validated against API inputs |
+| `response_default: true` | For a nested optional-computed field with a non-null default, decode an absent or null API field using that default |
 | `allowed_values` | Explicit subset of API-valid string values, enforced by Framework's enum validator |
 | `minimum` | Integer lower bound, enforced by Framework's range validator |
 | `require_configuration: true` | Nested optional-computed field must be explicitly configured when its parent object is configured; no default is applied |
@@ -181,7 +182,7 @@ envelope still errors, so an unsupported endpoint cannot silently return drafts.
 ## Presence and readback
 
 Nested `fields` use API property names and support `name`, `exclude`, `mode`,
-`default`, `collection`, `allowed_values`, `minimum`, `require_configuration` and further `fields`. On
+`default`, `response_default`, `collection`, `allowed_values`, `minimum`, `require_configuration` and further `fields`. On
 arrays or maps, nested fields apply to properties inside each object element.
 Nested replacement and sensitivity settings currently fail explicitly. Required
 API inputs and exclusive variant members cannot be excluded. For example, unordered linked-role IDs use
@@ -193,6 +194,12 @@ avoid accepting metadata that the current request conversion cannot honor.
 Exclusions can terminate recursive API schemas at an explicit supported boundary.
 They remove fields from generated schemas and wire mappings; Terraform's object
 conversion may silently discard extra nested HCL keys before provider validation.
+
+`response_default: true` reuses the field's validated `default` for missing or
+null fields in create, read and update responses. Enable it only when absence
+has the same API meaning as that default. Present values are preserved, and an
+absent parent or unselected provisioning variant is not created to supply a
+child's default. Other fields keep their ordinary readback behavior.
 
 Use explicit configuration for children whose defaults could overwrite an
 omitted parent or change set-element identity. For example:

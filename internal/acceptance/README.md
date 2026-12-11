@@ -58,6 +58,25 @@ lookups block creation; a missing Member role on refresh blocks an update and
 recovers without changing the managed role. These fixtures simulate upstream
 sync; they do not create Okta groups or establish live Okta integration support.
 
+External-role reference cases use the same role fixture and production provider.
+They model initially unknown standalone group IDs with `terraform_data`, with no
+application or assignment, then delay the role write while the fixture resolves
+source roles. The fixture rejects application selector fields and the old
+external-ID field, verifying the scoped `external_resource_id` contract. They cover
+mixed direct/external references, computed canonical IDs, import, unordered
+responses, selector replacement and clearing,
+empty second plans and repeat applies. Plan and refresh checks assert zero new
+writes. Rejected creates and updates preserve existing managed state; mutation
+HTTP failures are not replayed automatically, and a later apply can retry.
+Destroy retains the simulated source inventory. These are local backend-contract
+simulations, not live Okta ingestion tests.
+
+Sparse-response cases create, import, add and clear external references while
+the API omits or returns null for either the empty wrapper or its roles member.
+Refresh and repeat applies must keep an empty plan, and clearing still sends an
+explicit empty wrapper. The existing generated-export no-op cases also cover
+older role responses that omit external references entirely.
+
 Ownership regressions refresh externally changed omitted fields and assert
 both an empty plan and omission from unrelated updates. Explicit nested-field
 validation is exercised before HTTP calls. State-upgrade cases use the actual
@@ -75,6 +94,9 @@ binary using the same harness:
 TF_ACC_TERRAFORM_PATH=/path/to/terraform go test -mod=readonly ./internal/acceptance -run '^TestTerraformExternalIDLookup' -count=1 -timeout=5m
 TF_ACC_PROVIDER_HOST=registry.opentofu.org TF_ACC_TERRAFORM_PATH=/path/to/tofu go test -mod=readonly ./internal/acceptance -run '^TestTerraformExternalIDLookup' -count=1 -timeout=5m
 ```
+
+Use `-run '^TestTerraformExternalRoleReferences'` with the same commands to run
+the external-role write cases.
 
 The standard `terraform-plugin-testing` harness installs Terraform 1.13.5 by
 default, verifying the release signature. Set `TF_ACC_TERRAFORM_PATH` to an
