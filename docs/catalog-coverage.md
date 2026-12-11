@@ -1,9 +1,9 @@
 # First-release catalog coverage
 
 `terraform.yaml` generates 13 managed resources and 25 data sources: 16 known-ID
-reads and nine paginated lists. Only catalog entries are registered. This is an
-unreleased major-version implementation, not a compatible patch to the released
-provider.
+reads and nine paginated lists. Only catalog entries are registered. Version 1.0.0
+is a breaking major release from the 0.x provider; review the
+[migration guide](successor-lifecycle.md) before upgrading.
 
 ## Managed resources
 
