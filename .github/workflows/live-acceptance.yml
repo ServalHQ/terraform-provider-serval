@@ -1,0 +1,103 @@
+name: Live Provider Acceptance
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Exact reviewed provider commit SHA to test
+        required: true
+        type: string
+      suite:
+        description: Existing dev-cloud acceptance suite
+        required: true
+        type: choice
+        default: live
+        options: [live, live-lookup, live-all]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terraform-provider-acceptance
+  cancel-in-progress: false
+
+jobs:
+  configuration:
+    name: Check live runner configuration
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      runner: ${{ steps.runner.outputs.labels }}
+    steps:
+      - name: Require an immutable candidate and configured private-network runner
+        id: runner
+        env:
+          PROVIDER_SHA: ${{ inputs.ref }}
+          RUNNER_LABELS: ${{ vars.TERRAFORM_ACCEPTANCE_RUNNER }}
+          WORKFLOW_REF: ${{ github.ref }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          if [[ "$WORKFLOW_REF" != refs/heads/main || "$REPOSITORY" != ServalHQ/terraform-provider-serval ]]; then
+            echo 'Run this workflow from main in ServalHQ/terraform-provider-serval.' >&2
+            exit 1
+          fi
+          [[ "$PROVIDER_SHA" =~ ^[0-9a-f]{40}$ ]]
+          python3 - <<'PY'
+          import json
+          import os
+          raw = os.environ["RUNNER_LABELS"]
+          if not raw:
+              raise SystemExit("Set repository variable TERRAFORM_ACCEPTANCE_RUNNER to JSON labels for a self-hosted Linux runner with dev-cloud network access.")
+          labels = json.loads(raw)
+          if not isinstance(labels, list) or not all(isinstance(label, str) and label for label in labels) or not {"self-hosted", "linux"}.issubset(labels):
+              raise SystemExit("TERRAFORM_ACCEPTANCE_RUNNER must be a JSON array including self-hosted and linux labels.")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"labels={json.dumps(labels)}\n")
+          PY
+
+  acceptance:
+    name: Test reviewed candidate against dev-cloud
+    needs: configuration
+    runs-on: ${{ fromJSON(needs.configuration.outputs.runner) }}
+    environment: terraform-provider-acceptance
+    timeout-minutes: 25
+    env:
+      GOTOOLCHAIN: local
+      GOWORK: 'off'
+      GOFLAGS: -mod=readonly
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - name: Verify checked-out commit
+        env:
+          PROVIDER_SHA: ${{ inputs.ref }}
+        run: test "$(git rev-parse HEAD)" = "$PROVIDER_SHA"
+      - uses: actions/setup-go@4b73464bb391d4059bd26b0524d20df3927bd417 # v6.3.0
+        with:
+          go-version: '1.26.1'
+          cache-dependency-path: go.sum
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
+        with:
+          terraform_version: '1.13.5'
+          terraform_wrapper: false
+      - name: Run live lifecycle and verify it executes
+        env:
+          SUITE: ${{ inputs.suite }}
+          SERVAL_TEST_BASE_URL: ${{ vars.SERVAL_TEST_BASE_URL }}
+          SERVAL_TEST_WORKSPACE_ID: ${{ vars.SERVAL_TEST_WORKSPACE_ID }}
+          SERVAL_TEST_OTHER_WORKSPACE_ID: ${{ vars.SERVAL_TEST_OTHER_WORKSPACE_ID }}
+          SERVAL_TEST_USER_ID: ${{ vars.SERVAL_TEST_USER_ID }}
+          SERVAL_TEST_LOOKUP_APP_INSTANCE_ID: ${{ vars.SERVAL_TEST_LOOKUP_APP_INSTANCE_ID }}
+          SERVAL_TEST_LOOKUP_EXTERNAL_ID: ${{ vars.SERVAL_TEST_LOOKUP_EXTERNAL_ID }}
+          SERVAL_TEST_LOOKUP_RESOURCE_TYPE: ${{ vars.SERVAL_TEST_LOOKUP_RESOURCE_TYPE }}
+          SERVAL_TEST_LOOKUP_RESOURCE_ID: ${{ vars.SERVAL_TEST_LOOKUP_RESOURCE_ID }}
+          SERVAL_TEST_LOOKUP_ROLE_ID: ${{ vars.SERVAL_TEST_LOOKUP_ROLE_ID }}
+          SERVAL_TEST_LOOKUP_ROLE_NAME: ${{ vars.SERVAL_TEST_LOOKUP_ROLE_NAME }}
+          SERVAL_TEST_LOOKUP_DESTINATION_RESOURCE_ID: ${{ vars.SERVAL_TEST_LOOKUP_DESTINATION_RESOURCE_ID }}
+          SERVAL_TEST_LOOKUP_ACCESS_POLICY_ID: ${{ vars.SERVAL_TEST_LOOKUP_ACCESS_POLICY_ID }}
+          SERVAL_TEST_BEARER_TOKEN: ${{ secrets.SERVAL_TEST_BEARER_TOKEN }}
+          SERVAL_TEST_CLIENT_ID: ${{ secrets.SERVAL_TEST_CLIENT_ID }}
+          SERVAL_TEST_CLIENT_SECRET: ${{ secrets.SERVAL_TEST_CLIENT_SECRET }}
+        run: TF_ACC_TERRAFORM_PATH="$(command -v terraform)" ./scripts/test-acceptance "$SUITE"

@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+import argparse
+import datetime
+import json
+from pathlib import Path
+import re
+import shlex
+import subprocess
+import sys
+
+
+ROOT = Path(__file__).resolve().parents[1]
+VERSION = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
+GO_VERSION = re.compile(r'^(const PackageVersion = ")([^"\n]+)(".*)$', re.MULTILINE)
+FILES = (".release-please-manifest.json", "version.txt", "internal/version.go", "CHANGELOG.md")
+
+
+def git(*arguments):
+    return subprocess.check_output(["git", "-C", str(ROOT), *arguments], text=True).strip()
+
+
+def version_parts(value):
+    if not isinstance(value, str) or not VERSION.fullmatch(value):
+        raise ValueError("Expected a stable version such as 1.0.0, without a v prefix or prerelease suffix.")
+    return tuple(map(int, value.split(".")))
+
+
+def prepare(version, notes_path):
+    requested = version_parts(version)
+    branch = f"release/v{version}"
+    if git("status", "--porcelain"):
+        raise ValueError("Use a clean checkout; commit or preserve existing changes before preparing a release.")
+    if git("branch", "--show-current") != branch:
+        raise ValueError(f"Create and switch to {branch} from freshly fetched origin/main first.")
+    if git("rev-parse", "HEAD") != git("rev-parse", "--verify", "origin/main^{commit}"):
+        raise ValueError("The release branch must start at origin/main; fetch and use a fresh release branch.")
+    if git("tag", "--list", f"v{version}"):
+        raise ValueError(f"Tag v{version} already exists; never reuse a released version.")
+
+    contents = {}
+    for name in FILES:
+        path = ROOT / name
+        if path.is_symlink() or not path.is_file():
+            raise ValueError(f"Expected a regular release metadata file: {name}")
+        contents[name] = path.read_text()
+    manifest = json.loads(contents[FILES[0]])
+    if not isinstance(manifest, dict) or "." not in manifest:
+        raise ValueError("The release manifest must contain the root package version under '.'.")
+    current = manifest["."]
+    if requested <= version_parts(current):
+        raise ValueError(f"Release version must be newer than {current}.")
+    matches = list(GO_VERSION.finditer(contents[FILES[2]]))
+    if (contents[FILES[1]].strip() != current or len(matches) != 1
+            or matches[0].group(2) != current):
+        raise ValueError("Manifest, version.txt and internal/version.go must agree before preparation.")
+
+    changelog = contents[FILES[3]]
+    if not changelog.startswith("# Changelog\n"):
+        raise ValueError("Expected CHANGELOG.md to begin with '# Changelog'.")
+    if re.search(rf"^## (?:{re.escape(version)}(?=\s|$)|\[{re.escape(version)}\])", changelog, re.MULTILINE):
+        raise ValueError(f"CHANGELOG.md already contains version {version}.")
+    notes = notes_path.read_text().strip()
+    if not notes or re.search(r"^ {0,3}#{1,2}(?:\s|$)", notes, re.MULTILINE):
+        raise ValueError("Provide nonempty release notes without level-one or level-two headings; ### sections are allowed.")
+
+    manifest["."] = version
+    contents[FILES[0]] = json.dumps(manifest, indent=2) + ("\n" if contents[FILES[0]].endswith("\n") else "")
+    contents[FILES[1]] = f"{version}\n"
+    contents[FILES[2]] = GO_VERSION.sub(lambda match: f"{match.group(1)}{version}{match.group(3)}", contents[FILES[2]])
+    date = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    contents[FILES[3]] = f"# Changelog\n\n## {version} ({date})\n\n{notes}\n\n" + changelog[len("# Changelog\n"):].lstrip("\n")
+    for name, content in contents.items():
+        (ROOT / name).write_text(content)
+
+    print(f"Prepared {version} locally. Review the diff and release notes before opening the PR:\n")
+    print("git diff --check && git diff")
+    print("git add " + " ".join(FILES))
+    print(f'git commit -m "release: {version}"')
+    print(f"git push -u origin {branch}")
+    print(f'gh pr create --repo ServalHQ/terraform-provider-serval --base main --head {branch} '
+          f'--title "release: {version}" --body-file {shlex.quote(str(notes_path))}')
+    print("\nWait for Validate release candidate and review the PR before manually merging it. Merging authorizes publication.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Prepare release metadata locally without creating a commit, tag, or pull request.")
+    parser.add_argument("version", help="Explicit stable version, for example 1.0.0")
+    parser.add_argument("--notes", required=True, type=Path, help="Reviewed Markdown release notes stored outside the checkout")
+    args = parser.parse_args()
+    try:
+        prepare(args.version, args.notes.resolve())
+    except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as error:
+        print(f"Release preparation failed: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

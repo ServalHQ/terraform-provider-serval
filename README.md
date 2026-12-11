@@ -2,10 +2,10 @@
 
 Manage Serval configuration with Terraform through the [Serval public API](https://docs.serval.com).
 
-This branch contains the **unreleased successor provider**. Its catalog, examples
-and schemas differ from the published 0.x provider. For a released installation,
+Version **1.0.0** is the first stable release of the successor provider. Its catalog,
+examples and schemas differ from the 0.x provider. For a released installation,
 use the matching [Terraform Registry documentation](https://registry.terraform.io/providers/ServalHQ/serval/latest/docs)
-and pin that version. To try this branch, follow the
+and pin that version. For local development, follow the
 [local provider setup](CONTRIBUTING.md#running-the-provider-locally).
 
 The successor supports 13 managed resources, 16 known-ID data sources and nine

@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+
+
+REGISTRY = "https://registry.terraform.io"
+PROVIDER = "ServalHQ/serval"
+SOURCE = "registry.terraform.io/servalhq/serval"
+VERSION = re.compile(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?")
+
+
+def fetch_json(path):
+    request = urllib.request.Request(REGISTRY + path, headers={"User-Agent": "serval-provider-release-verification"})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        return json.load(response)
+
+
+def registry_ready(version, expect_latest, fetch=fetch_json):
+    metadata = fetch(f"/v1/providers/{PROVIDER}/{version}")
+    if metadata.get("version") != version:
+        return False, "version metadata is not available"
+    documents = metadata.get("docs", [])
+    if not any(document.get("category") == "overview" for document in documents):
+        return False, "Registry overview documentation has not been ingested"
+    if not any(document.get("category") == "resources" for document in documents):
+        return False, "Registry resource documentation has not been ingested"
+    if expect_latest:
+        latest = fetch(f"/v2/providers/{PROVIDER}/provider-versions/latest")
+        actual = latest.get("data", {}).get("attributes", {}).get("version")
+        if actual != version:
+            return False, f"Registry latest is still {actual!r}"
+    return True, "version and documentation are available"
+
+
+def wait_for_registry(version, expect_latest, timeout, interval):
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            ready, reason = registry_ready(version, expect_latest)
+            if ready:
+                print(f"Registry {version}: {reason}", flush=True)
+                return
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as error:
+            reason = str(error)
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise RuntimeError(f"Registry verification timed out for {version}: {reason}")
+        print(f"Waiting for Registry {version}: {reason}", flush=True)
+        time.sleep(min(interval, remaining))
+
+
+def isolated_environment(directory):
+    environment = {
+        key: value for key, value in os.environ.items()
+        if not key.startswith(("TF_CLI_ARGS", "TF_LOG", "SERVAL_"))
+        and key not in {"TF_PLUGIN_CACHE_DIR", "TF_PLUGIN_CACHE_MAY_BREAK_DEPENDENCY_LOCK_FILE", "TF_DATA_DIR", "TF_REATTACH_PROVIDERS"}
+    }
+    configuration = directory / "terraform.tfrc"
+    configuration.write_text("provider_installation {\n  direct {}\n}\n")
+    environment.update(TF_CLI_CONFIG_FILE=str(configuration), TF_IN_AUTOMATION="1", CHECKPOINT_DISABLE="1")
+    return environment
+
+
+def verify_schema(schema):
+    providers = schema.get("provider_schemas", {})
+    provider = next((value for key, value in providers.items() if key.lower() == SOURCE), None)
+    if not provider or not provider.get("resource_schemas") or not provider.get("data_source_schemas"):
+        raise RuntimeError("Installed provider returned no Serval resource/data-source schemas")
+    return len(provider["resource_schemas"]), len(provider["data_source_schemas"])
+
+
+def verify_installation(version, terraform, signing_key_id):
+    with tempfile.TemporaryDirectory(prefix="serval-registry-") as temporary:
+        directory = Path(temporary)
+        directory.joinpath("main.tf").write_text(
+            'terraform {\n  required_providers {\n    serval = {\n'
+            f'      source = "{PROVIDER}"\n      version = "= {version}"\n'
+            '    }\n  }\n}\n'
+        )
+        environment = isolated_environment(directory)
+        installed = subprocess.run(
+            [terraform, "init", "-backend=false", "-input=false", "-no-color"],
+            cwd=directory, env=environment, text=True, stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT, timeout=300, check=True,
+        )
+        print(installed.stdout, flush=True)
+        if signing_key_id and signing_key_id.upper() not in installed.stdout.upper():
+            raise RuntimeError(f"Terraform did not report expected signing key {signing_key_id}")
+        result = subprocess.run(
+            [terraform, "providers", "schema", "-json"], cwd=directory, env=environment,
+            text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120, check=True,
+        )
+        resources, data_sources = verify_schema(json.loads(result.stdout))
+        print(f"Installed {version}: {resources} resources, {data_sources} data sources; no Serval API calls")
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Verify a published Serval provider through the public Terraform Registry.")
+    parser.add_argument("version")
+    parser.add_argument("--expect-latest", action="store_true")
+    parser.add_argument("--timeout", type=int, default=1200, help="Registry ingestion wait in seconds")
+    parser.add_argument("--interval", type=int, default=30)
+    parser.add_argument("--terraform", default="terraform")
+    parser.add_argument("--signing-key-id", default="")
+    arguments = parser.parse_args()
+    if not VERSION.fullmatch(arguments.version):
+        parser.error("version must be a SemVer version without the v prefix")
+    if arguments.expect_latest and "-" in arguments.version:
+        parser.error("--expect-latest is only valid for stable releases")
+    if arguments.timeout < 0 or arguments.interval <= 0:
+        parser.error("timeout must be nonnegative and interval must be positive")
+    if arguments.signing_key_id and not re.fullmatch(r"[0-9A-Fa-f]{16}", arguments.signing_key_id):
+        parser.error("--signing-key-id must be a 16-character hexadecimal GPG key ID")
+    terraform = shutil.which(arguments.terraform)
+    if not terraform:
+        parser.error(f"Terraform executable not found: {arguments.terraform}")
+    wait_for_registry(arguments.version, arguments.expect_latest, arguments.timeout, arguments.interval)
+    verify_installation(arguments.version, terraform, arguments.signing_key_id)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (RuntimeError, subprocess.SubprocessError, json.JSONDecodeError) as error:
+        print(f"Release verification failed: {error}", file=sys.stderr)
+        if isinstance(error, subprocess.CalledProcessError):
+            print(error.stdout or "", file=sys.stderr)
+            print(error.stderr or "", file=sys.stderr)
+        sys.exit(1)

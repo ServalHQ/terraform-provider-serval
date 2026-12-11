@@ -1,0 +1,64 @@
+name: Release Merged PR
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      release_pr:
+        description: Merged release PR number to resume
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-merged
+  cancel-in-progress: false
+
+jobs:
+  candidate:
+    if: >-
+      github.repository == 'ServalHQ/terraform-provider-serval' &&
+      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+       (github.event.pull_request.merged && startsWith(github.event.pull_request.head.ref, 'release/v') &&
+        github.event.pull_request.head.repo.full_name == github.repository))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      sha: ${{ steps.candidate.outputs.sha }}
+      tag: ${{ steps.candidate.outputs.tag }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        id: candidate
+        env:
+          RELEASE_PR: ${{ inputs.release_pr || github.event.pull_request.number }}
+        with:
+          script: |
+            const {candidate} = require('./.github/scripts/release.cjs');
+            if (!/^[1-9]\d*$/.test(process.env.RELEASE_PR)) throw new Error('Expected a release PR number.');
+            const pull_number = Number(process.env.RELEASE_PR);
+            const {data: pr} = await github.rest.pulls.get({...context.repo, pull_number});
+            if (!pr.merged) throw new Error('Release PR is not merged.');
+            const {data: file} = await github.rest.repos.getContent({...context.repo, path: '.release-please-manifest.json', ref: pr.merge_commit_sha});
+            const manifest = JSON.parse(Buffer.from(file.content, 'base64').toString());
+            const resolved = candidate(pr, `${context.repo.owner}/${context.repo.repo}`, manifest);
+            core.setOutput('sha', resolved.sha);
+            core.setOutput('tag', resolved.tag);
+
+  publish:
+    needs: candidate
+    permissions:
+      contents: write
+    uses: ./.github/workflows/publish-release.yml
+    with:
+      ref: ${{ needs.candidate.outputs.sha }}
+      tag: ${{ needs.candidate.outputs.tag }}
+    secrets: inherit

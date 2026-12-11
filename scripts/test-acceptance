@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+minimum_tests=1
+case "${1:-}" in
+  fixtures)
+    pattern='^TestTerraform'
+    export SERVAL_TEST_LIVE=0
+    ;;
+  live)
+    pattern='^TestAccLiveLifecycle$'
+    export TF_ACC=1 SERVAL_TEST_LIVE=1
+    ;;
+  live-lookup)
+    pattern='^TestAccLiveExternalIDLookupLinkedRole$'
+    export TF_ACC=1 SERVAL_TEST_LIVE=1
+    ;;
+  live-all)
+    pattern='^TestAccLive(Lifecycle|ExternalIDLookupLinkedRole)$'
+    minimum_tests=2
+    export TF_ACC=1 SERVAL_TEST_LIVE=1
+    ;;
+  *)
+    echo 'Usage: scripts/test-acceptance fixtures|live|live-lookup|live-all' >&2
+    exit 2
+    ;;
+esac
+if [[ "$#" != 1 ]]; then
+  echo 'Expected exactly one acceptance suite.' >&2
+  exit 2
+fi
+
+export GOWORK=off
+temporary_directory="$(mktemp -d)"
+trap 'rm -rf "$temporary_directory"' EXIT
+go test -mod=readonly -race -json ./internal/acceptance -run "$pattern" -count=1 -timeout=15m \
+  | tee "$temporary_directory/results.json"
+
+python3 - "$temporary_directory/results.json" "$pattern" "$minimum_tests" <<'PY'
+import json
+import re
+import sys
+
+pattern = re.compile(sys.argv[2])
+started, passed, skipped = set(), set(), set()
+with open(sys.argv[1]) as results:
+    for line in results:
+        event = json.loads(line)
+        name = event.get("Test", "")
+        if not pattern.search(name.split("/")[0]):
+            continue
+        if event["Action"] == "skip":
+            skipped.add(name)
+        if "/" not in name:
+            if event["Action"] == "run":
+                started.add(name)
+            elif event["Action"] == "pass":
+                passed.add(name)
+if len(started) < int(sys.argv[3]) or started != passed or skipped:
+    raise SystemExit(
+        f"Acceptance suite did not fully execute: started={len(started)}, "
+        f"passed={len(passed)}, skipped={sorted(skipped)}"
+    )
+print(f"Verified {len(passed)} acceptance tests executed without skips.")
+PY

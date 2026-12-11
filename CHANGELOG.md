@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.0.0 (2026-12-11)
+
+The first stable release of the successor Serval Terraform provider uses typed public APIs and a generated resource catalog. This is a breaking major release from v0.26.0.
+
+### Features
+
+- Manage 13 resource types, with 16 singular data sources and nine paginated list data sources. See the [catalog coverage](https://github.com/ServalHQ/terraform-provider-serval/blob/v1.0.0/docs/catalog-coverage.md).
+- Manage workspace-owned groups, named approval procedures, independent access-profile grants, and both help-desk and Catalyst skills.
+- Workflow, form and skill writes publish their configuration; reads use the published view.
+- Resolve app resources by app instance and external ID, and roles by resource and name. Optional bounded waiting supports objects that become available after upstream synchronization; lookups do not adopt or modify synced objects.
+- Preserve supported existing resource identities through declared state upgrades, with generated examples and reference documentation.
+
+### Fixes since 1.0.0-rc.1
+
+- Preserve workspace conditions when copying access-profile data-source criteria into managed profiles, including birthright criteria.
+- Add scoped selectors to the existing app-resource and app-resource-role data sources, while retaining canonical-ID reads.
+
+### Breaking changes and migration
+
+- Review the [migration guide](https://github.com/ServalHQ/terraform-provider-serval/blob/v1.0.0/docs/successor-lifecycle.md) before upgrading from v0.26.0. Back up state, update HCL and inspect the plan before applying. State upgrades do not rewrite HCL or automatically move resources between type names.
+- Replace `serval_team` with `serval_workspace` and `serval_guidance` with `serval_skill`. Parent-bound approval-procedure resources are replaced by named procedures and explicit references; preserve existing approval gates during migration.
+- Managed `serval_user`, `serval_team_user`, `serval_tag` and `serval_approval_delegation` types have no replacement in this release. Decide how existing objects will be managed before upgrading.
+- Remove `prefetch_for_teams`, `prefetch_cache_path` and legacy `find_one_by` configuration. Review workspace field names, nested provisioning shapes, defaults and approval references.
+- For rc.1 configurations, update access-profile data-source traversals from `current_team.team_roles` to `current_workspace.workspace_roles`, and from `current_team.custom_roles` to `current_workspace.custom_roles`, under both criteria paths. Refresh the data source and review the plan.
+
+### Compatibility
+
+Required backend API behavior and permission scopes are documented in the catalog and migration guide. Publishing this provider does not update the provider version selected by `serval tf pull`.
+
 ## 0.26.0 (2026-03-26)
 
 Full Changelog: [v0.25.0...v0.26.0](https://github.com/ServalHQ/terraform-provider-serval/compare/v0.25.0...v0.26.0)

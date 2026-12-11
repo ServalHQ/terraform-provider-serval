@@ -1,6 +1,6 @@
 {
   "repository": "ServalHQ/mono",
-  "commit": "50ceacc01816fa2b7b5402cd4540f6f2bbe7bb6d",
+  "commit": "18692efae4f66b15b244e1d9e80b951f93fc031d",
   "files": [
     {
       "path": "spec/openapi.yaml",
