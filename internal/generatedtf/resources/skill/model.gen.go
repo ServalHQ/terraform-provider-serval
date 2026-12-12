@@ -13,6 +13,7 @@ type Model struct {
 	Description     types.String                                 `tfsdk:"description" json:"description"`
 	ID              types.String                                 `tfsdk:"id" json:"id"`
 	Name            types.String                                 `tfsdk:"name" json:"name"`
+	Publish         types.Bool                                   `tfsdk:"publish" json:"publish"`
 	ScopedID        types.String                                 `tfsdk:"scoped_id" json:"scoped_id"`
 	ShouldAlwaysUse types.Bool                                   `tfsdk:"should_always_use" json:"should_always_use"`
 	SkillType       types.String                                 `tfsdk:"skill_type" json:"skill_type"`

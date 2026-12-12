@@ -258,7 +258,7 @@ func (c *compiler) inferFields(path string, overrides map[string]Attribute, oper
 		if !seen[name] {
 			c.error(path+".fields."+name, "field override does not match an API field or explicit binding")
 		}
-		if override := overrides[name]; override.Exclude && (override.Name != "" || override.Mode != "" || override.RequiresReplace || override.RequireConfiguration || override.UseStateForUnknown || override.Sensitive || override.Collection != "" || override.Default.Kind != 0 || len(override.Fields) != 0 || override.AllowedValues != nil || override.Minimum != nil || override.Reference != nil || override.Artifact != nil) {
+		if override := overrides[name]; override.Exclude && (override.Name != "" || override.Description != "" || override.PreserveInput || override.Mode != "" || override.RequiresReplace || override.RequireConfiguration || override.UseStateForUnknown || override.Sensitive || override.Collection != "" || override.Default.Kind != 0 || len(override.Fields) != 0 || override.AllowedValues != nil || override.Minimum != nil || override.Reference != nil || override.Artifact != nil) {
 			c.error(path+".fields."+name, "excluded fields cannot declare Terraform behavior")
 		}
 	}
@@ -322,7 +322,7 @@ func (c *compiler) inferFields(path string, overrides map[string]Attribute, oper
 			for _, apiName := range sortedKeys(shape.response) {
 				name := fieldName(apiName, overrides)
 				view, _ := effectiveSchema(shape.response[apiName].Value, map[*openapi3.Schema]bool{})
-				if _, exists := attributes[name]; !exists || overrides[apiName].Exclude || view != nil && view.WriteOnly {
+				if _, exists := attributes[name]; !exists || attributes[name].PreserveInput || overrides[apiName].Exclude || view != nil && view.WriteOnly {
 					continue
 				}
 				if _, overridden := op.Response.Fields[name]; !overridden {

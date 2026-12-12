@@ -26,6 +26,9 @@ func renderLifecycle(item entry) ([]byte, error) {
 	if item.selection.Wait {
 		fmt.Fprintln(&out, `"context"; "time"; "github.com/hashicorp/terraform-plugin-framework/diag"`)
 	}
+	if len(item.importOptional) > 0 {
+		fmt.Fprintln(&out, `"strings"; "github.com/hashicorp/terraform-plugin-framework/diag"; "github.com/ServalHQ/terraform-provider-serval/internal/importpath"`)
+	}
 	fmt.Fprintln(&out, ")")
 	fmt.Fprintf(&out, "func New%s(client *tfruntime.ClientHolder) %s.%s {\n", kind, frameworkKind, kind)
 	fmt.Fprintf(&out, "return tfruntime.New%s(client, tfruntime.%sDefinition[Model]{\nName:%q, Schema:Schema, Validators:ConfigValidators,\n", kind, kind, item.name)
@@ -74,6 +77,9 @@ func renderLifecycle(item entry) ([]byte, error) {
 		}
 		field := GoName(item.identity)
 		fmt.Fprintf(&out, "Identity:%q, GetIdentity:func(model Model) types.String {return model.%s}, SetIdentity:func(model *Model,id types.String){model.%s=id},\nVersion:%d,\n", item.identity, field, field, item.version)
+		if len(item.importOptional) > 0 {
+			fmt.Fprintln(&out, "Import:importModel,")
+		}
 		if len(item.upgrades) > 0 {
 			fmt.Fprintln(&out, "Upgrades:map[int64]tfruntime.StateUpgrade{")
 			for _, upgrade := range item.upgrades {
@@ -157,6 +163,17 @@ func renderLifecycle(item entry) ([]byte, error) {
 		fmt.Fprintln(&out, "}},")
 	}
 	fmt.Fprintln(&out, "})\n}")
+	if len(item.importOptional) > 0 {
+		if len(item.importOptional) != 1 {
+			return nil, fmt.Errorf("only one optional import input is supported")
+		}
+		name := item.importOptional[0]
+		fmt.Fprintln(&out, "func importModel(value string) (Model, diag.Diagnostics) {\nvar model Model\nvar diagnostics diag.Diagnostics\nvar id string\nvar option bool")
+		fmt.Fprintf(&out, "if strings.Contains(value, \"/\") {\ndiagnostics.Append(importpath.ParseImportID(value, %q, &id, &option)...)\nmodel.%s = types.BoolValue(option)\n} else {\ndiagnostics.Append(importpath.ParseImportID(value, %q, &id)...)\n}\n", "<"+item.identity+">/<"+name+">", GoName(name), "<"+item.identity+">")
+		fmt.Fprintln(&out, "if diagnostics.HasError() { return model, diagnostics }\nif id == \"\" { diagnostics.AddError(\"Invalid import identity\", \"The import identity must not be empty.\"); return model, diagnostics }")
+		fmt.Fprintf(&out, "model.%s = types.StringValue(id)\n", GoName(item.identity))
+		fmt.Fprintln(&out, "model, err := inputDefaults(model)\nif err != nil { diagnostics.AddError(\"Invalid import inputs\", err.Error()) }\nreturn model, diagnostics\n}")
+	}
 	return []byte(out.String()), nil
 }
 

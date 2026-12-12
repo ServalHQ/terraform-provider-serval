@@ -74,7 +74,8 @@ Terraform schema or inferred request/response bindings.
 
 | Setting | Responsibility |
 | --- | --- |
-| `identity.attribute` / `identity.import` | Canonical string ID; currently import by that single ID |
+| `identity.attribute` / `identity.import` | Canonical string ID; import by that single ID |
+| `identity.import_optional` | One optional preserved boolean input after the ID, using the existing URL-segment parser; omitted values use its default |
 | `schema_version` / `state_upgrades` | Terraform state version and declarative upgrades from previous versions |
 | `fields` | Overrides keyed by exact API property name, or an explicitly mapped field |
 | `operations` | Exact create/read/update/delete operation IDs and response views |
@@ -177,6 +178,44 @@ per-field mappings are not a substitute for validating complete requests.
 object only when its containing envelope exists. Published configuration uses
 this with `[publishedConfiguration, data]` and root identity mappings. An absent
 envelope still errors, so an unsupported endpoint cannot silently return drafts.
+
+Root fields can set `preserve_input: true` to retain a configurable request value
+independently of the API response. Its schema is inferred from the existing write
+input. The compiler rejects response mappings for it and requires a non-null
+default for optional preserved inputs. Generated decoders initialize that default
+for prior state, bare-ID import and export; configured false remains false.
+`description` overrides the root field's generated documentation.
+
+A boolean input can select another response path without a resource-specific
+runtime branch:
+
+```yaml
+fields:
+  isPublished:
+    name: publish
+    mode: optional_computed
+    default: true
+    preserve_input: true
+operations:
+  read:
+    operation_id: svrelay.publicv2.PublicAPIServiceV2.GetWorkflow
+    inputs:
+      - {in: query, name: includePublished, constant: true}
+    response:
+      status: "200"
+      path: [publishedConfiguration, data]
+      null_view: empty
+      path_when: {attribute: publish, value: false, path: [data]}
+      root_fields: {id: [data, id], workspace_id: [data, teamId]}
+```
+
+`path_when` requires a preserved boolean with a default. Both object views and
+all shared field mappings are checked against OpenAPI. The alternate view has
+its own optional `null_view`; omission means missing/null content is an error.
+There is no expression language or additional HTTP operation. Export keeps the
+default view. `identity: {attribute: id, import: [id], import_optional: [publish]}`
+adds `<id>/false` imports while preserving existing `<id>` imports. Generated
+import examples use the value selected by `example.values`.
 
 ## Presence and readback
 

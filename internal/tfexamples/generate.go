@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/ServalHQ/terraform-provider-serval/internal/catalog"
@@ -21,12 +22,13 @@ import (
 const exampleID = "00000000-0000-4000-8000-000000000001"
 
 type entry struct {
-	name        string
-	dataSource  bool
-	attributes  []catalog.CompiledAttribute
-	example     catalog.CompiledExample
-	constraints []catalog.Constraint
-	lookup      string
+	name           string
+	dataSource     bool
+	attributes     []catalog.CompiledAttribute
+	example        catalog.CompiledExample
+	constraints    []catalog.Constraint
+	lookup         string
+	importOptional []string
 }
 
 func Generate(ctx context.Context, compiled *catalog.Catalog, server tfprotov6.ProviderServer) (map[string][]byte, error) {
@@ -39,7 +41,7 @@ func Generate(ctx context.Context, compiled *catalog.Catalog, server tfprotov6.P
 	}
 	var entries []entry
 	for _, resource := range compiled.Resources {
-		entries = append(entries, entry{name: resource.Name, attributes: resource.Attributes, example: resource.Example, constraints: resource.Constraints})
+		entries = append(entries, entry{name: resource.Name, attributes: resource.Attributes, example: resource.Example, constraints: resource.Constraints, importOptional: resource.Identity.ImportOptional})
 	}
 	for _, source := range compiled.DataSources {
 		lookup := ""
@@ -121,7 +123,17 @@ func Generate(ctx context.Context, compiled *catalog.Catalog, server tfprotov6.P
 		path := filepath.Join(kind, "serval_"+item.name)
 		files[filepath.Join(path, filename)] = append([]byte("# Generated from terraform.yaml and the provider schema. DO NOT EDIT.\n"), file.Bytes()...)
 		if !item.dataSource {
-			files[filepath.Join(path, "import.sh")] = []byte(fmt.Sprintf("# Generated from terraform.yaml. DO NOT EDIT.\nterraform import serval_%s.example_%s '%s'\n", item.name, item.name, exampleID))
+			importID := exampleID
+			for _, name := range item.importOptional {
+				if value, ok := values[name]; ok && string(value) != "null" {
+					var option bool
+					if err := json.Unmarshal(value, &option); err != nil {
+						return nil, fmt.Errorf("%s.%s.example.%s: optional import input must be boolean", kind, item.name, name)
+					}
+					importID += "/" + strconv.FormatBool(option)
+				}
+			}
+			files[filepath.Join(path, "import.sh")] = []byte(fmt.Sprintf("# Generated from terraform.yaml. DO NOT EDIT.\nterraform import serval_%s.example_%s '%s'\n", item.name, item.name, importID))
 		}
 	}
 	return files, nil

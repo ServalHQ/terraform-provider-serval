@@ -42,7 +42,7 @@ These resource types are no longer registered:
 | Previous type | Successor or migration decision |
 | --- | --- |
 | `serval_team` | Use `serval_workspace` with the same remote ID. |
-| `serval_guidance` | Use `serval_skill` for the same help-desk skill. The successor always publishes and reads the published configuration. |
+| `serval_guidance` | Use `serval_skill` for the same help-desk skill. Set `publish = false` to manage editable content without publishing; the default manages published content. |
 | `serval_access_policy_approval_procedure` | Create a named `serval_approval_procedure` and attach its ID to the policy. |
 | `serval_workflow_approval_procedure` | Create a named `serval_approval_procedure` and attach its ID to the workflow. |
 | `serval_user`, `serval_team_user`, `serval_tag`, `serval_approval_delegation` | No managed replacement is included. Decide how these objects will be managed before upgrading. Known-ID user reads remain available. |
@@ -160,11 +160,58 @@ HTTP 404, and ordinary CRUD acceptance does not prove database-failure handling.
 Nested per-child clear policies and additional discovery endpoints remain outside
 the catalog. Export discovery stays with the exporter.
 
-Workflow, form and skill create/update calls always publish. Reads use the
-published configuration: UI draft edits do not cause drift, publishing different
-content does, and unpublishing an existing object retains its ID so the next
-apply republishes it. A missing published-view envelope is an API compatibility
-error. Both help-desk and Catalyst skills use `serval_skill`:
+## Published and editable configuration
+
+Workflow, form and skill resources default to `publish = true`. Create/update
+publishes the configured content and refresh reads the published configuration.
+UI draft edits do not cause drift in this mode. Publishing different content
+causes drift; an unpublished object retains its ID and the next apply publishes it.
+
+Set `publish = false` to save editable content without publishing. Refresh reads
+the existing editable Get response. Changing true to false leaves any previous
+publication live; it does not unpublish. Changing false to true publishes the
+configured content. Removing an explicit false restores the default true and
+publishes on the next apply. The setting is retained in Terraform state even if
+the object already has a publication.
+
+```hcl
+resource "serval_workflow" "draft" {
+  workspace_id = var.workspace_id
+  name         = "Employee onboarding"
+  description  = "Prepare employee accounts."
+  content      = file("${path.module}/workflows/onboarding.ts")
+  publish      = false
+}
+```
+
+Import an editable object with its canonical ID followed by `/false`:
+
+```shell
+terraform import serval_workflow.draft '<workflow-id>/false'
+```
+
+The same format works in an import block and for forms and both skill kinds.
+The suffix selects the initial read mode; the stored `id` remains the canonical
+ID. Set `publish = false` in the corresponding HCL. Bare IDs keep the published
+default. Import only reads; it never publishes or unpublishes.
+
+Publication controls content writes, not all resource settings. Approval links,
+catalog settings, skill channels and other unversioned settings retain their
+existing immediate behavior. One Terraform resource owns one remote object;
+do not create separate draft and published resources for the same ID. Draft mode
+does not submit publishing approval requests or bypass server permissions.
+
+Both modes reuse existing PAPI operations and serializers. Catalyst editable
+reads require the accepted-version read fix so unaccepted AI suggestions do not
+appear as managed configuration. Missing or malformed selected views are errors
+that preserve state; published mode accepts an explicitly empty publication view.
+Known-ID data sources and export continue to use published configuration.
+
+When migrating old workflow HCL, replace `is_published = false` with
+`publish = false`; the previous publication flag is not automatically a new
+configuration choice. Existing v1 state without `publish` defaults to true.
+
+Both help-desk and Catalyst skills use `serval_skill`:
 
 ```hcl
 resource "serval_skill" "catalyst" {

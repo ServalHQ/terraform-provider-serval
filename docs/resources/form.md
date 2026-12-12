@@ -26,6 +26,7 @@ export const main = view({
 });
 EOT
   name         = "Request details"
+  publish      = false
   workspace_id = "00000000-0000-4000-8000-000000000001"
 }
 ```
@@ -43,6 +44,7 @@ EOT
 ### Optional
 
 - `description` (String) A description of the form.
+- `publish` (Boolean) Publish content after each create or update. Defaults to true. Set false to manage editable content without publishing; an existing publication remains live. This setting does not stage other live resource settings. Removing an explicit false restores true and publishes on the next apply.
 - `scoped_id` (String) The copy-invariant scoped ID of the form (e.g. "form_..."), stable
  across cross-workspace copies. Set it explicitly at create time to push a
  form between teams or environments under one identity; resolve it back
@@ -66,5 +68,5 @@ The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/c
 
 ```shell
 # Generated from terraform.yaml. DO NOT EDIT.
-terraform import serval_form.example_form '00000000-0000-4000-8000-000000000001'
+terraform import serval_form.example_form '00000000-0000-4000-8000-000000000001/false'
 ```

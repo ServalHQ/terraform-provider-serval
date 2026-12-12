@@ -541,7 +541,9 @@ func (r *schemaRenderer) renderAttribute(attribute catalog.CompiledAttribute, t 
 	if attribute.Sensitive {
 		parts = append(parts, "Sensitive: true")
 	}
-	if metadata != nil && metadata.Description != "" {
+	if attribute.Description != "" {
+		parts = append(parts, "MarkdownDescription: "+strconv.Quote(attribute.Description))
+	} else if metadata != nil && metadata.Description != "" {
 		parts = append(parts, "MarkdownDescription: "+strconv.Quote(metadata.Description))
 	} else if path == r.identity {
 		// tfplugindocs otherwise labels an undocumented top-level ID as read-only.

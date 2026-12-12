@@ -321,6 +321,7 @@ resources:
   workflow:
     example:
       values:
+        publish: false
         name: Hello world
         description: Return a greeting.
         workspace_id: "00000000-0000-4000-8000-000000000001"
@@ -335,7 +336,7 @@ resources:
       - from_version: 0
         renames: {team_id: workspace_id}
         removals: [execution_scope, tag_ids, is_published, has_unpublished_changes]
-    identity: {attribute: id, import: [id]}
+    identity: {attribute: id, import: [id], import_optional: [publish]}
     fields:
       content: {artifact: {path_pattern: "workflow_content/{slug}/src/index.ts"}}
       approvalProcedureId: {reference: {resource_types: [approval_procedure]}}
@@ -347,7 +348,16 @@ resources:
       package: {mode: optional_computed}
       teamId: {name: workspace_id, requires_replace: true, reference: {resource_types: [workspace], parent: true}}
       tagIds: {exclude: true}
-      isPublished: {exclude: true}
+      isPublished:
+        name: publish
+        mode: optional_computed
+        default: true
+        preserve_input: true
+        description: >-
+          Publish content after each create or update. Defaults to true. Set false
+          to manage editable content without publishing; an existing publication
+          remains live. This setting does not stage other live resource settings.
+          Removing an explicit false restores true and publishes on the next apply.
       hasUnpublishedChanges: {exclude: true}
       folderId: {exclude: true}
     operations:
@@ -368,7 +378,8 @@ resources:
             presence: {omitted: error, "null": reject, empty: reject}
           - in: body
             path: [isPublished]
-            constant: true
+            attribute: publish
+            presence: {omitted: error, "null": reject, empty: send}
         response: {status: "200", path: [data]}
       read:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.GetWorkflow
@@ -380,6 +391,7 @@ resources:
           status: "200"
           path: [publishedConfiguration, data]
           null_view: empty
+          path_when: {attribute: publish, value: false, path: [data]}
           root_fields: {id: [data, id], workspace_id: [data, teamId], scoped_id: [data, scopedId]}
       update:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateWorkflow
@@ -402,7 +414,8 @@ resources:
             presence: {omitted: omit, "null": clear, clear_value: "", empty: reject}
           - in: body
             path: [isPublished]
-            constant: true
+            attribute: publish
+            presence: {omitted: error, "null": reject, empty: send}
         response: {status: "200", path: [data]}
       delete:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteWorkflow
@@ -410,6 +423,7 @@ resources:
   form:
     example:
       values:
+        publish: false
         name: Request details
         workspace_id: "00000000-0000-4000-8000-000000000001"
         content: |
@@ -421,12 +435,21 @@ resources:
               return <Form><Details required /></Form>;
             },
           });
-    identity: {attribute: id, import: [id]}
+    identity: {attribute: id, import: [id], import_optional: [publish]}
     fields:
       content: {artifact: {path_pattern: "form_content/{slug}/src/index.ts"}}
       description: {mode: optional_computed, default: ""}
       teamId: {name: workspace_id, requires_replace: true, reference: {resource_types: [workspace], parent: true}}
-      isPublished: {exclude: true}
+      isPublished:
+        name: publish
+        mode: optional_computed
+        default: true
+        preserve_input: true
+        description: >-
+          Publish content after each create or update. Defaults to true. Set false
+          to manage editable content without publishing; an existing publication
+          remains live. This setting does not stage other live resource settings.
+          Removing an explicit false restores true and publishes on the next apply.
       hasUnpublishedChanges: {exclude: true}
       folderId: {exclude: true}
       scopedId: {mode: optional_computed, requires_replace: true}
@@ -449,7 +472,8 @@ resources:
             presence: {omitted: omit, "null": reject, empty: send}
           - in: body
             path: [isPublished]
-            constant: true
+            attribute: publish
+            presence: {omitted: error, "null": reject, empty: send}
         response: {status: "200", path: [data]}
       read:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.GetForm
@@ -461,6 +485,7 @@ resources:
           status: "200"
           path: [publishedConfiguration, data]
           null_view: empty
+          path_when: {attribute: publish, value: false, path: [data]}
           root_fields: {id: [data, id], workspace_id: [data, teamId], scoped_id: [data, scopedId]}
       update:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateForm
@@ -479,7 +504,8 @@ resources:
             presence: {omitted: omit, "null": reject, empty: send}
           - in: body
             path: [isPublished]
-            constant: true
+            attribute: publish
+            presence: {omitted: error, "null": reject, empty: send}
         response: {status: "200", path: [data]}
       delete:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteForm
@@ -487,6 +513,7 @@ resources:
   skill:
     example:
       values:
+        publish: false
         name: Troubleshoot a VPN connection
         skill_type: SKILL_TYPE_HELP_DESK
         description: Use when someone cannot connect to the company VPN.
@@ -495,7 +522,7 @@ resources:
           Ask which operating system and VPN client the requester uses.
           Confirm their internet connection works, then guide them through
           restarting the VPN client. Escalate persistent errors to the help desk.
-    identity: {attribute: id, import: [id]}
+    identity: {attribute: id, import: [id], import_optional: [publish]}
     fields:
       content: {artifact: {path_pattern: "skill_content/{slug}.md"}}
       shouldAlwaysUse: {mode: optional_computed, default: false}
@@ -505,7 +532,16 @@ resources:
         fields:
           channels: {mode: optional_computed, collection: set, default: []}
       teamId: {name: workspace_id, requires_replace: true, reference: {resource_types: [workspace], parent: true}}
-      isPublished: {exclude: true}
+      isPublished:
+        name: publish
+        mode: optional_computed
+        default: true
+        preserve_input: true
+        description: >-
+          Publish content after each create or update. Defaults to true. Set false
+          to manage editable content without publishing; an existing publication
+          remains live. This setting does not stage other live resource settings.
+          Removing an explicit false restores true and publishes on the next apply.
       hasUnpublishedChanges: {exclude: true}
       folderId: {exclude: true}
       skillType:
@@ -519,7 +555,8 @@ resources:
         inputs:
           - in: body
             path: [isPublished]
-            constant: true
+            attribute: publish
+            presence: {omitted: error, "null": reject, empty: send}
         response: {status: "200", path: [data]}
       read:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.GetSkill
@@ -531,13 +568,15 @@ resources:
           status: "200"
           path: [publishedConfiguration, data]
           null_view: empty
+          path_when: {attribute: publish, value: false, path: [data]}
           root_fields: {id: [data, id], workspace_id: [data, teamId], scoped_id: [data, scopedId], skill_type: [data, skillType]}
       update:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateSkill
         inputs:
           - in: body
             path: [isPublished]
-            constant: true
+            attribute: publish
+            presence: {omitted: error, "null": reject, empty: send}
         response: {status: "200", path: [data]}
       delete:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteSkill
