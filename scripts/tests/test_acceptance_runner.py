@@ -67,12 +67,21 @@ class AcceptanceRunnerTests(unittest.TestCase):
         ], suite="live")
         self.assertNotEqual(result.returncode, 0)
 
-    def test_both_live_suites_must_execute(self):
+    def test_all_live_suites_must_execute(self):
         result = self.run_suite([
             {"Action": "run", "Test": "TestAccLiveLifecycle"},
             {"Action": "pass", "Test": "TestAccLiveLifecycle"},
+            {"Action": "run", "Test": "TestAccLiveExternalIDLookupLinkedRole"},
+            {"Action": "pass", "Test": "TestAccLiveExternalIDLookupLinkedRole"},
         ], suite="live-all")
         self.assertNotEqual(result.returncode, 0)
+
+    def test_live_drafts_must_execute(self):
+        result = self.run_suite([
+            {"Action": "run", "Test": "TestAccLiveDraftLifecycle"},
+            {"Action": "pass", "Test": "TestAccLiveDraftLifecycle"},
+        ], suite="live-drafts")
+        self.assertEqual(result.returncode, 0, result.stderr)
 
 
 if __name__ == "__main__":

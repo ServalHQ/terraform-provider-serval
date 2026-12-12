@@ -11,5 +11,6 @@ export const main = view({
 });
 EOT
   name         = "Request details"
+  publish      = false
   workspace_id = "00000000-0000-4000-8000-000000000001"
 }

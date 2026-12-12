@@ -9,5 +9,6 @@ export const main = workflow({
 EOT
   description  = "Return a greeting."
   name         = "Hello world"
+  publish      = false
   workspace_id = "00000000-0000-4000-8000-000000000001"
 }

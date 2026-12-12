@@ -177,6 +177,15 @@ and authorization failure recovery are covered by local HTTP fixture tests.
 go test -mod=readonly ./internal/acceptance -run '^TestAccLiveCollectionDataSources$' -count=1 -v -timeout=10m
 ```
 
+`TestAccLiveDraftLifecycle` uses the same live URL/authentication variables and
+`SERVAL_TEST_WORKSPACE_ID`. It manages a workflow, a form, a help-desk skill and
+a Catalyst skill through draft saves, publication and subsequent draft changes.
+It reads both PAPI views to verify publication isolation, imports draft state,
+checks repeated plans and deletes its fixtures. Run `./scripts/test-acceptance
+live-drafts`; `live-all` includes this suite. The target must include the Catalyst
+accepted-read fix. Offline `TestTerraformDraft*` cases also exercise partial
+failures, read recovery and upgrade from state without a publication input.
+
 `TestAccLiveExternalIDLookupLinkedRole` uses the same native Terraform harness
 against an explicitly supplied dev-cloud deployment. Prepare a source app
 resource and role marked as ingested test fixtures, plus a separate destination

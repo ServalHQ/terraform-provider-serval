@@ -14,6 +14,7 @@ type Model struct {
 	IsEnabled                 types.Bool   `tfsdk:"is_enabled" json:"is_enabled"`
 	Name                      types.String `tfsdk:"name" json:"name"`
 	Package                   types.String `tfsdk:"package" json:"package"`
+	Publish                   types.Bool   `tfsdk:"publish" json:"publish"`
 	RequireFormConfirmation   types.Bool   `tfsdk:"require_form_confirmation" json:"require_form_confirmation"`
 	ScopedID                  types.String `tfsdk:"scoped_id" json:"scoped_id"`
 	ServiceCatalogDescription types.String `tfsdk:"service_catalog_description" json:"service_catalog_description"`

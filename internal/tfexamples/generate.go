@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/ServalHQ/terraform-provider-serval/internal/catalog"
@@ -22,13 +23,14 @@ import (
 const exampleID = "00000000-0000-4000-8000-000000000001"
 
 type entry struct {
-	name        string
-	dataSource  bool
-	attributes  []catalog.CompiledAttribute
-	example     catalog.CompiledExample
-	constraints []catalog.Constraint
-	lookup      string
-	imports     []string
+	name           string
+	dataSource     bool
+	attributes     []catalog.CompiledAttribute
+	example        catalog.CompiledExample
+	constraints    []catalog.Constraint
+	lookup         string
+	imports        []string
+	importOptional []string
 }
 
 func Generate(ctx context.Context, compiled *catalog.Catalog, server tfprotov6.ProviderServer) (map[string][]byte, error) {
@@ -41,7 +43,7 @@ func Generate(ctx context.Context, compiled *catalog.Catalog, server tfprotov6.P
 	}
 	var entries []entry
 	for _, resource := range compiled.Resources {
-		entries = append(entries, entry{name: resource.Name, attributes: resource.Attributes, example: resource.Example, constraints: resource.Constraints, imports: resource.Identity.Import})
+		entries = append(entries, entry{name: resource.Name, attributes: resource.Attributes, example: resource.Example, constraints: resource.Constraints, imports: resource.Identity.Import, importOptional: resource.Identity.ImportOptional})
 	}
 	for _, source := range compiled.DataSources {
 		lookup := ""
@@ -126,6 +128,15 @@ func Generate(ctx context.Context, compiled *catalog.Catalog, server tfprotov6.P
 			identity, err := importExample(item.imports, values)
 			if err != nil {
 				return nil, fmt.Errorf("%s.%s.import: %w", kind, item.name, err)
+			}
+			for _, name := range item.importOptional {
+				if value, ok := values[name]; ok && string(value) != "null" {
+					var option bool
+					if err := json.Unmarshal(value, &option); err != nil {
+						return nil, fmt.Errorf("%s.%s.import.%s: %w", kind, item.name, name, err)
+					}
+					identity += "/" + strconv.FormatBool(option)
+				}
 			}
 			files[filepath.Join(path, "import.sh")] = []byte(fmt.Sprintf("# Generated from terraform.yaml. DO NOT EDIT.\nterraform import serval_%s.example_%s '%s'\n", item.name, item.name, identity))
 		}

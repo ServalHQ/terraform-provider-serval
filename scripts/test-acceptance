@@ -16,13 +16,17 @@ case "${1:-}" in
     pattern='^TestAccLiveExternalIDLookupLinkedRole$'
     export TF_ACC=1 SERVAL_TEST_LIVE=1
     ;;
+  live-drafts)
+    pattern='^TestAccLiveDraftLifecycle$'
+    export TF_ACC=1 SERVAL_TEST_LIVE=1
+    ;;
   live-all)
-    pattern='^TestAccLive(Lifecycle|ExternalIDLookupLinkedRole)$'
-    minimum_tests=2
+    pattern='^TestAccLive(Lifecycle|ExternalIDLookupLinkedRole|DraftLifecycle)$'
+    minimum_tests=3
     export TF_ACC=1 SERVAL_TEST_LIVE=1
     ;;
   *)
-    echo 'Usage: scripts/test-acceptance fixtures|live|live-lookup|live-all' >&2
+    echo 'Usage: scripts/test-acceptance fixtures|live|live-lookup|live-drafts|live-all' >&2
     exit 2
     ;;
 esac

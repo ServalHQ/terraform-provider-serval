@@ -13,6 +13,7 @@ type Model struct {
 	ID          types.String                   `tfsdk:"id" json:"id"`
 	IsEnabled   types.Bool                     `tfsdk:"is_enabled" json:"is_enabled"`
 	Name        types.String                   `tfsdk:"name" json:"name"`
+	Publish     types.Bool                     `tfsdk:"publish" json:"publish"`
 	ScopedID    types.String                   `tfsdk:"scoped_id" json:"scoped_id"`
 	WorkflowIDs customfield.List[types.String] `tfsdk:"workflow_ids" json:"workflow_ids"`
 	WorkspaceID types.String                   `tfsdk:"workspace_id" json:"workspace_id"`

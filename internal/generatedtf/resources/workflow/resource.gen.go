@@ -3,9 +3,12 @@
 package workflow
 
 import (
+	"github.com/ServalHQ/terraform-provider-serval/internal/importpath"
 	"github.com/ServalHQ/terraform-provider-serval/internal/tfruntime"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"strings"
 )
 
 func NewResource(client *tfruntime.ClientHolder) resource.Resource {
@@ -13,6 +16,7 @@ func NewResource(client *tfruntime.ClientHolder) resource.Resource {
 		Name: "workflow", Schema: Schema, Validators: ConfigValidators,
 		Identity: "id", GetIdentity: func(model Model) types.String { return model.ID }, SetIdentity: func(model *Model, id types.String) { model.ID = id },
 		Version: 1,
+		Import:  importModel,
 		Upgrades: map[int64]tfruntime.StateUpgrade{
 			0: {Renames: map[string]string{"team_id": "workspace_id"}, Moves: map[string]string{}, JSONDecodes: [][]string{}, Removals: []string{"execution_scope", "tag_ids", "is_published", "has_unpublished_changes"}},
 		},
@@ -20,6 +24,7 @@ func NewResource(client *tfruntime.ClientHolder) resource.Resource {
 			{Name: "name", Mode: "required", Omitted: "error", Null: "reject", HasDefault: false},
 			{Name: "description", Mode: "required", Omitted: "error", Null: "reject", HasDefault: false},
 			{Name: "content", Mode: "required", Omitted: "error", Null: "reject", HasDefault: false},
+			{Name: "publish", Mode: "optional_computed", Omitted: "error", Null: "reject", HasDefault: true},
 			{Name: "approval_procedure_id", Mode: "optional", Omitted: "omit", Null: "reject", HasDefault: false},
 			{Name: "package", Mode: "optional_computed", Omitted: "omit", Null: "reject", HasDefault: false},
 			{Name: "require_form_confirmation", Mode: "optional_computed", Omitted: "omit", Null: "reject", HasDefault: true},
@@ -35,6 +40,7 @@ func NewResource(client *tfruntime.ClientHolder) resource.Resource {
 			{Name: "description", Mode: "required", Omitted: "error", Null: "reject", HasDefault: false},
 			{Name: "content", Mode: "required", Omitted: "error", Null: "reject", HasDefault: false},
 			{Name: "approval_procedure_id", Mode: "optional", Omitted: "omit", Null: "clear", HasDefault: false},
+			{Name: "publish", Mode: "optional_computed", Omitted: "error", Null: "reject", HasDefault: true},
 			{Name: "id", Mode: "computed", Omitted: "error", Null: "reject", HasDefault: false},
 			{Name: "package", Mode: "optional_computed", Omitted: "omit", Null: "reject", HasDefault: false},
 			{Name: "require_form_confirmation", Mode: "optional_computed", Omitted: "omit", Null: "reject", HasDefault: true},
@@ -45,4 +51,29 @@ func NewResource(client *tfruntime.ClientHolder) resource.Resource {
 			{Name: "id", Mode: "computed", Omitted: "error", Null: "reject", HasDefault: false},
 		}},
 	})
+}
+func importModel(value string) (Model, diag.Diagnostics) {
+	var model Model
+	var diagnostics diag.Diagnostics
+	var id string
+	var option bool
+	if strings.Contains(value, "/") {
+		diagnostics.Append(importpath.ParseImportID(value, "<id>/<publish>", &id, &option)...)
+		model.Publish = types.BoolValue(option)
+	} else {
+		diagnostics.Append(importpath.ParseImportID(value, "<id>", &id)...)
+	}
+	if diagnostics.HasError() {
+		return model, diagnostics
+	}
+	if id == "" {
+		diagnostics.AddError("Invalid import identity", "The import identity must not be empty.")
+		return model, diagnostics
+	}
+	model.ID = types.StringValue(id)
+	model, err := inputDefaults(model)
+	if err != nil {
+		diagnostics.AddError("Invalid import inputs", err.Error())
+	}
+	return model, diagnostics
 }
