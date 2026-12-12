@@ -65,12 +65,13 @@ func TestTerraformDraftResourceLifecycles(t *testing.T) {
 		resource.TestStep{PreConfig: func() { fixture.setDraftReadFailure(true, false) }, Config: laterDraft, PlanOnly: true, ExpectError: regexp.MustCompile(`(?i)(response|object|data|decode)`)},
 		resource.TestStep{PreConfig: func() { fixture.setDraftReadFailure(false, true) }, Config: laterDraft, PlanOnly: true, ExpectError: regexp.MustCompile(`(?i)(response|object|data|decode)`)},
 		resource.TestStep{PreConfig: func() { fixture.setDraftReadFailure(false, false) }, Config: laterDraft, Check: check("Later draft", false, "Later draft", "Updated"), ConfigPlanChecks: draftEmptyPrePlan()},
+		resource.TestStep{Config: draftConfig(fixture.server.URL, draftWorkspace, "Later draft", nil), Check: check("Later draft", true, "Later draft", "Later draft"), ConfigPlanChecks: draftUpdatePlans()},
 	)
 	resource.Test(t, resource.TestCase{IsUnitTest: true, ProtoV6ProviderFactories: factories(), CheckDestroy: fixture.checkDestroyed, Steps: steps})
 	fixture.mu.Lock()
 	defer fixture.mu.Unlock()
 	for endpoint, count := range map[string]int{"workflows": 1, "forms": 1, "skills": 2} {
-		if fixture.creates[endpoint] != count || fixture.updates[endpoint] != 4*count || fixture.deletes[endpoint] != count {
+		if fixture.creates[endpoint] != count || fixture.updates[endpoint] != 5*count || fixture.deletes[endpoint] != count {
 			t.Errorf("%s unexpected lifecycle writes: create=%d update=%d delete=%d", endpoint, fixture.creates[endpoint], fixture.updates[endpoint], fixture.deletes[endpoint])
 		}
 	}
@@ -87,7 +88,7 @@ func TestTerraformDraftResourceLifecycles(t *testing.T) {
 			t.Errorf("publication control was omitted: %v", write.body)
 		}
 	}
-	if trueWrites != 4 || falseWrites != 16 || len(fixture.unexpected) != 0 {
+	if trueWrites != 8 || falseWrites != 16 || len(fixture.unexpected) != 0 {
 		t.Fatalf("unexpected publication writes: true=%d false=%d requests=%v", trueWrites, falseWrites, fixture.unexpected)
 	}
 }
@@ -191,6 +192,10 @@ func draftImportSteps(fixture *publishedFixture, publish bool) []resource.TestSt
 				return nil
 			},
 		})
+		blockImport := steps[len(steps)-1]
+		blockImport.ImportStateKind = resource.ImportBlockWithID
+		blockImport.ImportStateVerify = false
+		steps = append(steps, blockImport)
 	}
 	return steps
 }
