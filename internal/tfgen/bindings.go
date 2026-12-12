@@ -205,6 +205,15 @@ func renderResponse(output *strings.Builder, item entry, operation catalog.Compi
 		} else {
 			fmt.Fprintf(output, "if err := apijson.DecodeResponseValue(raw%d, &result.%s, %s); err != nil { return Model{}, fmt.Errorf(%q, err) }\n", index, GoName(field.Attribute), projection, field.Attribute+": %w")
 		}
+		for _, attribute := range item.attributes {
+			if attribute.Name == field.Attribute && len(attribute.AlignBy) > 0 {
+				if attribute.Collection != "list" || attribute.Type == nil || attribute.Type.Kind != "array" || attribute.Type.Items == nil || attribute.Type.Items.Kind != "object" {
+					return fmt.Errorf("%s: alignment requires a list of objects", field.Attribute)
+				}
+				fmt.Fprintf(output, "result.%s, err = apijson.AlignList(context.Background(), result.%s, inputs.%s, %s)\n", GoName(field.Attribute), GoName(field.Attribute), GoName(field.Attribute), stringSlice(attribute.AlignBy))
+				fmt.Fprintf(output, "if err != nil { return Model{}, fmt.Errorf(%q, err) }\n", field.Attribute+": %w")
+			}
+		}
 		if preserveScope {
 			fmt.Fprintln(output, "}")
 		}

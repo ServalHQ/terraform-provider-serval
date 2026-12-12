@@ -44,6 +44,8 @@ type CompiledAttribute struct {
 	UseStateForUnknown bool                             `json:"use_state_for_unknown,omitempty"`
 	Sensitive          bool                             `json:"sensitive,omitempty"`
 	Collection         string                           `json:"collection,omitempty"`
+	AlignBy            []string                         `json:"align_by,omitempty"`
+	Pattern            string                           `json:"pattern,omitempty"`
 	Default            json.RawMessage                  `json:"default,omitempty"`
 	AllowedValues      []string                         `json:"allowed_values,omitempty"`
 	Minimum            *int64                           `json:"minimum,omitempty"`
