@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/url"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -27,6 +28,7 @@ type entry struct {
 	example     catalog.CompiledExample
 	constraints []catalog.Constraint
 	lookup      string
+	imports     []string
 }
 
 func Generate(ctx context.Context, compiled *catalog.Catalog, server tfprotov6.ProviderServer) (map[string][]byte, error) {
@@ -39,7 +41,7 @@ func Generate(ctx context.Context, compiled *catalog.Catalog, server tfprotov6.P
 	}
 	var entries []entry
 	for _, resource := range compiled.Resources {
-		entries = append(entries, entry{name: resource.Name, attributes: resource.Attributes, example: resource.Example, constraints: resource.Constraints})
+		entries = append(entries, entry{name: resource.Name, attributes: resource.Attributes, example: resource.Example, constraints: resource.Constraints, imports: resource.Identity.Import})
 	}
 	for _, source := range compiled.DataSources {
 		lookup := ""
@@ -121,10 +123,30 @@ func Generate(ctx context.Context, compiled *catalog.Catalog, server tfprotov6.P
 		path := filepath.Join(kind, "serval_"+item.name)
 		files[filepath.Join(path, filename)] = append([]byte("# Generated from terraform.yaml and the provider schema. DO NOT EDIT.\n"), file.Bytes()...)
 		if !item.dataSource {
-			files[filepath.Join(path, "import.sh")] = []byte(fmt.Sprintf("# Generated from terraform.yaml. DO NOT EDIT.\nterraform import serval_%s.example_%s '%s'\n", item.name, item.name, exampleID))
+			identity, err := importExample(item.imports, values)
+			if err != nil {
+				return nil, fmt.Errorf("%s.%s.import: %w", kind, item.name, err)
+			}
+			files[filepath.Join(path, "import.sh")] = []byte(fmt.Sprintf("# Generated from terraform.yaml. DO NOT EDIT.\nterraform import serval_%s.example_%s '%s'\n", item.name, item.name, identity))
 		}
 	}
 	return files, nil
+}
+
+func importExample(fields []string, values map[string]json.RawMessage) (string, error) {
+	segments := make([]string, len(fields))
+	for i, field := range fields {
+		value := exampleID
+		if raw, exists := values[field]; exists {
+			var configured string
+			if err := json.Unmarshal(raw, &configured); err != nil || configured == "" {
+				return "", fmt.Errorf("import attribute %q needs a nonempty string example", field)
+			}
+			value = configured
+		}
+		segments[i] = url.PathEscape(value)
+	}
+	return strings.Join(segments, "/"), nil
 }
 
 func valueTokens(value cty.Value) (hclwrite.Tokens, error) {

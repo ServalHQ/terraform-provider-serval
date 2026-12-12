@@ -56,9 +56,6 @@ func Compile(ctx context.Context, definition *Definition, spec *openapi3.T) (*Ca
 		if !exists || identity.Mode != "computed" {
 			c.error(path+".identity.attribute", "identity must name a computed attribute")
 		}
-		if len(resource.Identity.Import) != 1 || resource.Identity.Import[0] != resource.Identity.Attribute {
-			c.error(path+".identity.import", "v1 supports only a single identity attribute as the import ID")
-		}
 		compiled := CompiledResource{Name: name, SchemaVersion: resource.SchemaVersion, StateUpgrades: c.stateUpgrades(path, resource), Identity: resource.Identity, Constraints: resource.Constraints, Operations: []CompiledOperation{}}
 		roles := []struct {
 			name      string
@@ -77,7 +74,7 @@ func Compile(ctx context.Context, definition *Definition, spec *openapi3.T) (*Ca
 			}
 			compiled.Operations = append(compiled.Operations, op)
 		}
-		compiled.Attributes = c.attributes(path, resource.Attributes, compiled.Operations, false)
+		compiled.Attributes = c.attributes(path, resource.Attributes, compiled.Operations, false, resource.Identity.Import)
 		compiled.Example = c.compileExample(path, resource.Example, compiled.Attributes)
 		c.validateStateUpgradePaths(path, compiled)
 		c.validateLifecycle(path, resource, compiled)
@@ -131,7 +128,7 @@ func Compile(ctx context.Context, definition *Definition, spec *openapi3.T) (*Ca
 			compiled.Resolve = &resolve
 			operations = append(operations, resolve)
 		}
-		compiled.Attributes = c.attributes(path, source.Attributes, operations, true)
+		compiled.Attributes = c.attributes(path, source.Attributes, operations, true, nil)
 		compiled.Example = c.compileExample(path, source.Example, compiled.Attributes)
 		c.validateConstraints(path, Resource{Attributes: source.Attributes, Constraints: source.Constraints})
 		c.validatePagination(path, source, compiled)
@@ -547,7 +544,7 @@ func (c *compiler) presence(path string, definition *Presence, kind *TerraformTy
 	return result
 }
 
-func (c *compiler) attributes(path string, definitions map[string]Attribute, operations []CompiledOperation, allowInputOnly bool) []CompiledAttribute {
+func (c *compiler) attributes(path string, definitions map[string]Attribute, operations []CompiledOperation, allowInputOnly bool, importFields []string) []CompiledAttribute {
 	types := map[string]*TerraformType{}
 	for _, operation := range operations {
 		if operation.Role == "read" && operation.Response != nil {
@@ -556,11 +553,11 @@ func (c *compiler) attributes(path string, definitions map[string]Attribute, ope
 			}
 		}
 	}
-	if allowInputOnly {
+	if allowInputOnly || len(importFields) > 1 {
 		for _, operation := range operations {
 			if operation.Role == "read" {
 				for _, input := range operation.Inputs {
-					if input.Attribute != "" && definitions[input.Attribute].Mode != "computed" && types[input.Attribute] == nil {
+					if input.Attribute != "" && (allowInputOnly || slices.Contains(importFields, input.Attribute)) && definitions[input.Attribute].Mode != "computed" && types[input.Attribute] == nil {
 						types[input.Attribute] = input.Type
 					}
 				}
@@ -744,6 +741,7 @@ func (c *compiler) nestedFields(path string, definitions map[string]Attribute, v
 }
 
 func (c *compiler) validateLifecycle(path string, definition Resource, compiled CompiledResource) {
+	c.validateImportIdentity(path, definition, compiled)
 	for _, attribute := range compiled.Attributes {
 		if attribute.Name == definition.Identity.Attribute && attribute.Type != nil && attribute.Type.Kind != "string" {
 			c.error(path+".identity.attribute", "v1 identities require a string attribute")
@@ -795,6 +793,49 @@ func (c *compiler) validateLifecycle(path string, definition Resource, compiled 
 			}
 			if !found {
 				c.error(path+".operations."+operation.Role+".inputs", "%s must bind the identity to a required parameter", operation.Role)
+			}
+		}
+	}
+}
+
+func (c *compiler) validateImportIdentity(path string, definition Resource, compiled CompiledResource) {
+	location := path + ".identity.import"
+	if !slices.Contains(definition.Identity.Import, definition.Identity.Attribute) {
+		c.error(location, "import must include the canonical identity attribute")
+	}
+	seen := map[string]bool{}
+	for _, name := range definition.Identity.Import {
+		if seen[name] {
+			c.error(location, "duplicate import attribute %q", name)
+		}
+		seen[name] = true
+		found := false
+		for _, attribute := range compiled.Attributes {
+			if attribute.Name != name {
+				continue
+			}
+			found = true
+			if attribute.Type == nil || attribute.Type.Kind != "string" {
+				c.error(location, "import attribute %q must be a string", name)
+			}
+			if name != definition.Identity.Attribute && (attribute.Mode != "required" || !attribute.RequiresReplace) {
+				c.error(location, "import scope %q must be required and require replacement", name)
+			}
+		}
+		if !found {
+			c.error(location, "unknown import attribute %q", name)
+		}
+		if name != definition.Identity.Attribute {
+			used := false
+			for _, operation := range compiled.Operations {
+				for _, input := range operation.Inputs {
+					if operation.Role == "read" && input.Attribute == name && (input.Required || input.Presence != nil && input.Presence.Omitted == "error") {
+						used = true
+					}
+				}
+			}
+			if !used {
+				c.error(location, "import scope %q must bind a required read input", name)
 			}
 		}
 	}

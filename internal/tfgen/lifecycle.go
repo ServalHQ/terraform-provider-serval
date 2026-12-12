@@ -78,6 +78,13 @@ func renderLifecycle(item entry) ([]byte, error) {
 		}
 		field := GoName(item.identity)
 		fmt.Fprintf(&out, "Identity:%q, GetIdentity:func(model Model) types.String {return model.%s}, SetIdentity:func(model *Model,id types.String){model.%s=id},\nVersion:%d,\n", item.identity, field, field, item.version)
+		if len(item.imports) > 1 {
+			fmt.Fprintln(&out, "ImportFields:[]tfruntime.ImportField[Model]{")
+			for _, name := range item.imports {
+				fmt.Fprintf(&out, "{Name:%q,Get:func(model Model) types.String{return model.%s},Set:func(model *Model,value types.String){model.%s=value}},\n", name, GoName(name), GoName(name))
+			}
+			fmt.Fprintln(&out, "},")
+		}
 		if len(item.upgrades) > 0 {
 			fmt.Fprintln(&out, "Upgrades:map[int64]tfruntime.StateUpgrade{")
 			for _, upgrade := range item.upgrades {

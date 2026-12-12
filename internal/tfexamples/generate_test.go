@@ -45,6 +45,18 @@ func TestCatalogExamplesPassActualProviderValidation(t *testing.T) {
 	}
 }
 
+func TestCompoundImportExampleUsesScopeAndEscapesSegments(t *testing.T) {
+	got, err := importExample([]string{"workspace_id", "id"}, map[string]json.RawMessage{"workspace_id": json.RawMessage(`"workspace/one"`)})
+	if err != nil || got != "workspace%2Fone/"+exampleID {
+		t.Fatalf("import example: %q, %v", got, err)
+	}
+	for _, value := range []string{`""`, `12`, `null`} {
+		if _, err := importExample([]string{"workspace_id", "id"}, map[string]json.RawMessage{"workspace_id": json.RawMessage(value)}); err == nil {
+			t.Fatalf("invalid scope example %s", value)
+		}
+	}
+}
+
 func TestNestedExamplesRespectProviderConfigurability(t *testing.T) {
 	attributes := []*tfprotov6.SchemaAttribute{{Name: "settings", Optional: true, NestedType: &tfprotov6.SchemaObject{Nesting: tfprotov6.SchemaObjectNestingModeSingle, Attributes: []*tfprotov6.SchemaAttribute{
 		{Name: "required_child", Required: true, Type: tftypes.String},

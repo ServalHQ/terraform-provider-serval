@@ -74,7 +74,7 @@ Terraform schema or inferred request/response bindings.
 
 | Setting | Responsibility |
 | --- | --- |
-| `identity.attribute` / `identity.import` | Canonical string ID; currently import by that single ID |
+| `identity.attribute` / `identity.import` | Canonical string ID and ordered import fields; import segments are URL-encoded and separated by `/` |
 | `schema_version` / `state_upgrades` | Terraform state version and declarative upgrades from previous versions |
 | `fields` | Overrides keyed by exact API property name, or an explicitly mapped field |
 | `operations` | Exact create/read/update/delete operation IDs and response views |
@@ -87,6 +87,15 @@ by operation inputs, and the compiler checks which identifiers import needs.
 PAPI owns authorization. Export discovery, exclusions and dependency handling
 remain in the monorepo exporter; provider schemas/codecs describe how selected
 objects are represented.
+
+For scoped APIs, `identity: {attribute: id, import: [workspace_id, id]}` imports
+`<workspace_id>/<id>` while keeping `id` as the canonical resource ID. Every
+additional import field must be a required string that requires replacement.
+It must bind a required read input; that input can supply its type when the API
+does not repeat the scope in its response. Direct export omits resources whose
+required configuration cannot be reconstructed from a read response alone.
+The runtime validates all segments before reading the object and retains the
+scope alongside the canonical ID if create read-back fails.
 
 ## State upgrades
 
