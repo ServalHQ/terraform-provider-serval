@@ -17,6 +17,7 @@ import (
 
 func renderBindings(item entry, metadata Metadata) ([]byte, error) {
 	var functions strings.Builder
+	renderInputDefaults(&functions, item)
 	hasBody := false
 	hasReadOnly := false
 	for _, operation := range item.operations {
@@ -173,6 +174,9 @@ func renderOperation(output *strings.Builder, item entry, operation catalog.Comp
 
 func renderResponse(output *strings.Builder, item entry, operation catalog.CompiledOperation) error {
 	fmt.Fprintf(output, "\nfunc Decode%s(data json.RawMessage, inputs Model) (Model, error) {\nresult := inputs\n", GoName(operation.Role))
+	if hasPreservedInputs(item) {
+		fmt.Fprintln(output, "var err error\nresult, err = inputDefaults(result)\nif err != nil { return Model{}, err }")
+	}
 	view := "_"
 	if slices.ContainsFunc(operation.Response.Fields, func(field catalog.CompiledField) bool { return !field.FromRoot }) {
 		view = "view"
@@ -181,7 +185,18 @@ func renderResponse(output *strings.Builder, item entry, operation catalog.Compi
 	if operation.Response.Items {
 		responsePath = nil
 	}
-	fmt.Fprintf(output, "%s, err := apijson.ObjectView(data, %s, %t)\n", view, stringSlice(responsePath), operation.Response.NullView == "empty")
+	pathExpression := stringSlice(responsePath)
+	emptyExpression := strconv.FormatBool(operation.Response.NullView == "empty")
+	if condition := operation.Response.PathWhen; condition != nil {
+		fmt.Fprintf(output, "responsePath := %s\nallowEmpty := %s\n", pathExpression, emptyExpression)
+		fmt.Fprintf(output, "if result.%s.ValueBool() == %t { responsePath = %s; allowEmpty = %t }\n", GoName(condition.Attribute), condition.Value, stringSlice(condition.Path), condition.NullView == "empty")
+		pathExpression, emptyExpression = "responsePath", "allowEmpty"
+	}
+	assign := ":="
+	if view == "_" && hasPreservedInputs(item) {
+		assign = "="
+	}
+	fmt.Fprintf(output, "%s, err %s apijson.ObjectView(data, %s, %s)\n", view, assign, pathExpression, emptyExpression)
 	fmt.Fprintln(output, `if err != nil { return Model{}, err }`)
 	for index, field := range operation.Response.Fields {
 		projection, err := renderResponseProjection(field.Type, attributeFields(item, field.Attribute))
@@ -203,6 +218,30 @@ func renderResponse(output *strings.Builder, item entry, operation catalog.Compi
 	}
 	fmt.Fprintln(output, "return result, nil\n}")
 	return nil
+}
+
+func hasPreservedInputs(item entry) bool {
+	return slices.ContainsFunc(item.attributes, func(attribute catalog.CompiledAttribute) bool { return attribute.PreserveInput })
+}
+
+func renderInputDefaults(output *strings.Builder, item entry) {
+	if !hasPreservedInputs(item) {
+		return
+	}
+	fmt.Fprintln(output, "func inputDefaults(model Model) (Model, error) {")
+	for _, attribute := range item.attributes {
+		if !attribute.PreserveInput {
+			continue
+		}
+		field := GoName(attribute.Name)
+		fmt.Fprintf(output, "if model.%s.IsUnknown() { return Model{}, fmt.Errorf(%q) }\n", field, attribute.Name+": value must be known")
+		if len(attribute.Default) > 0 {
+			fmt.Fprintf(output, "if model.%s.IsNull() { if err := apijson.DecodeValue(json.RawMessage(%q), &model.%s); err != nil { return Model{}, err } }\n", field, string(attribute.Default), field)
+		} else {
+			fmt.Fprintf(output, "if model.%s.IsNull() { return Model{}, fmt.Errorf(%q) }\n", field, attribute.Name+": value is required")
+		}
+	}
+	fmt.Fprintln(output, "return model, nil\n}")
 }
 
 func attributeFields(item entry, name string) map[string]catalog.CompiledFieldOverride {

@@ -22,6 +22,7 @@ type ResourceDefinition[M any] struct {
 	Identity    string
 	GetIdentity func(M) types.String
 	SetIdentity func(*M, types.String)
+	Import      func(string) (M, diag.Diagnostics)
 	Version     int64
 	Upgrades    map[int64]StateUpgrade
 	Create      Operation[M]
@@ -188,6 +189,15 @@ func (r *managedResource[M]) Delete(ctx context.Context, request resource.Delete
 }
 
 func (r *managedResource[M]) ImportState(ctx context.Context, request resource.ImportStateRequest, response *resource.ImportStateResponse) {
+	if r.definition.Import != nil {
+		model, diagnostics := r.definition.Import(request.ID)
+		response.Diagnostics.Append(diagnostics...)
+		if response.Diagnostics.HasError() {
+			return
+		}
+		r.importModel(ctx, model, response)
+		return
+	}
 	var id string
 	response.Diagnostics.Append(importpath.ParseImportID(request.ID, "<"+r.definition.Identity+">", &id)...)
 	if response.Diagnostics.HasError() {
@@ -199,6 +209,10 @@ func (r *managedResource[M]) ImportState(ctx context.Context, request resource.I
 	}
 	var model M
 	r.definition.SetIdentity(&model, types.StringValue(id))
+	r.importModel(ctx, model, response)
+}
+
+func (r *managedResource[M]) importModel(ctx context.Context, model M, response *resource.ImportStateResponse) {
 	refreshed, _, err := r.read(ctx, model)
 	if err != nil {
 		operationError(&response.Diagnostics, "import resource", err)

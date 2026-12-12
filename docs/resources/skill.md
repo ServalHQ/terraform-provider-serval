@@ -22,6 +22,7 @@ restarting the VPN client. Escalate persistent errors to the help desk.
 EOT
   description  = "Use when someone cannot connect to the company VPN."
   name         = "Troubleshoot a VPN connection"
+  publish      = false
   skill_type   = "SKILL_TYPE_HELP_DESK"
   workspace_id = "00000000-0000-4000-8000-000000000001"
 }
@@ -41,6 +42,7 @@ EOT
 
 - `channel_filter` (Attributes) The channels where the help desk agent can use the skill. Empty means
  every channel, including channels added later. (see [below for nested schema](#nestedatt--channel_filter))
+- `publish` (Boolean) Publish content after each create or update. Defaults to true. Set false to manage editable content without publishing; an existing publication remains live. This setting does not stage other live resource settings. Removing an explicit false restores true and publishes on the next apply.
 - `should_always_use` (Boolean) Whether the help desk agent always uses this skill instead of selecting
  it by its description.
 - `skill_type` (String) Which agent the skill is for.
@@ -66,5 +68,5 @@ The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/c
 
 ```shell
 # Generated from terraform.yaml. DO NOT EDIT.
-terraform import serval_skill.example_skill '00000000-0000-4000-8000-000000000001'
+terraform import serval_skill.example_skill '00000000-0000-4000-8000-000000000001/false'
 ```

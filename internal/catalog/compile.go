@@ -78,6 +78,8 @@ func Compile(ctx context.Context, definition *Definition, spec *openapi3.T) (*Ca
 			compiled.Operations = append(compiled.Operations, op)
 		}
 		compiled.Attributes = c.attributes(path, resource.Attributes, compiled.Operations, false)
+		c.validateResponseSelectors(path, compiled.Attributes, compiled.Operations)
+		c.validateOptionalImport(path, compiled)
 		compiled.Example = c.compileExample(path, resource.Example, compiled.Attributes)
 		c.validateStateUpgradePaths(path, compiled)
 		c.validateLifecycle(path, resource, compiled)
@@ -132,6 +134,7 @@ func Compile(ctx context.Context, definition *Definition, spec *openapi3.T) (*Ca
 			operations = append(operations, resolve)
 		}
 		compiled.Attributes = c.attributes(path, source.Attributes, operations, true)
+		c.validateResponseSelectors(path, compiled.Attributes, operations)
 		compiled.Example = c.compileExample(path, source.Example, compiled.Attributes)
 		c.validateConstraints(path, Resource{Attributes: source.Attributes, Constraints: source.Constraints})
 		c.validatePagination(path, source, compiled)
@@ -186,6 +189,13 @@ func (c *compiler) validateAttributes(path string, attributes map[string]Attribu
 		}
 		if attribute.UseStateForUnknown && (dataSource || attribute.Mode != "computed" && attribute.Mode != "optional_computed" || attribute.Default.Kind != 0) {
 			c.error(location+".use_state_for_unknown", "use_state_for_unknown requires a computed or optional_computed resource field without a default")
+		}
+		if attribute.PreserveInput {
+			var defaultValue any
+			err := attribute.Default.Decode(&defaultValue)
+			if dataSource || attribute.Mode != "optional_computed" || attribute.Default.Kind == 0 || err != nil || defaultValue == nil {
+				c.error(location+".preserve_input", "preserve_input requires an optional_computed resource field with a non-null default")
+			}
 		}
 		if attribute.Collection != "" && attribute.Collection != "list" && attribute.Collection != "set" {
 			c.error(location+".collection", "collection must be list or set")
@@ -444,6 +454,10 @@ func (c *compiler) operation(path, role string, definition Operation, attributes
 				c.error(location, "unknown attribute %q", attribute)
 				continue
 			}
+			if attributes[attribute].PreserveInput {
+				c.error(location, "preserved input fields cannot have response mappings")
+				continue
+			}
 			field, steps, err := fieldSchema(mapping.root, mapping.fields[attribute])
 			if err != nil {
 				c.error(location, "%s", err)
@@ -461,6 +475,7 @@ func (c *compiler) operation(path, role string, definition Operation, attributes
 			result.Response.Fields = append(result.Response.Fields, CompiledField{Attribute: attribute, FromRoot: mapping.fromRoot, Path: mapping.fields[attribute], Type: typeInfo, Ancestors: steps})
 		}
 	}
+	result.Response.PathWhen = c.responsePathWhen(path+".response.path_when", response.PathWhen, root, result.Response)
 	return result
 }
 
@@ -567,6 +582,16 @@ func (c *compiler) attributes(path string, definitions map[string]Attribute, ope
 			}
 		}
 	}
+	for _, operation := range operations {
+		if operation.Role != "create" && operation.Role != "update" {
+			continue
+		}
+		for _, input := range operation.Inputs {
+			if input.Attribute != "" && definitions[input.Attribute].PreserveInput && types[input.Attribute] == nil {
+				types[input.Attribute] = input.Type
+			}
+		}
+	}
 	result := make([]CompiledAttribute, 0, len(definitions))
 	for _, name := range sortedKeys(definitions) {
 		definition := definitions[name]
@@ -578,6 +603,9 @@ func (c *compiler) attributes(path string, definitions map[string]Attribute, ope
 		if kind == nil {
 			c.error(location, "attribute has no resolved read response mapping")
 		}
+		if definition.PreserveInput && kind != nil && !slices.Contains([]string{"boolean", "string", "integer", "number"}, kind.Kind) {
+			c.error(location+".preserve_input", "preserved inputs support only primitive field types")
+		}
 		if definition.Collection != "" && kind != nil && kind.Kind != "array" {
 			c.error(location+".collection", "collection applies only to array attributes")
 		}
@@ -585,7 +613,7 @@ func (c *compiler) attributes(path string, definitions map[string]Attribute, ope
 		if kind != nil && kind.Kind == "array" && collection == "" {
 			collection = "list"
 		}
-		compiled := CompiledAttribute{Reference: definition.Reference, Artifact: definition.Artifact, Name: name, Mode: definition.Mode, RequiresReplace: definition.RequiresReplace, UseStateForUnknown: definition.UseStateForUnknown, Sensitive: definition.Sensitive, Collection: collection, Type: kind}
+		compiled := CompiledAttribute{Reference: definition.Reference, Artifact: definition.Artifact, Name: name, Description: definition.Description, PreserveInput: definition.PreserveInput, Mode: definition.Mode, RequiresReplace: definition.RequiresReplace, UseStateForUnknown: definition.UseStateForUnknown, Sensitive: definition.Sensitive, Collection: collection, Type: kind}
 		if definition.Default.Kind != 0 {
 			var value any
 			if err := definition.Default.Decode(&value); err == nil {
@@ -673,7 +701,7 @@ func (c *compiler) nestedFields(path string, definitions map[string]Attribute, v
 		}
 		property := propertyInfo.Type
 		if definition.Exclude {
-			if definition.Name != "" || definition.Mode != "" || definition.RequiresReplace || definition.RequireConfiguration || definition.UseStateForUnknown || definition.Sensitive || definition.Collection != "" || definition.Default.Kind != 0 || len(definition.Fields) > 0 || definition.AllowedValues != nil || definition.Minimum != nil || definition.Reference != nil || definition.Artifact != nil {
+			if definition.Name != "" || definition.Description != "" || definition.PreserveInput || definition.Mode != "" || definition.RequiresReplace || definition.RequireConfiguration || definition.UseStateForUnknown || definition.Sensitive || definition.Collection != "" || definition.Default.Kind != 0 || len(definition.Fields) > 0 || definition.AllowedValues != nil || definition.Minimum != nil || definition.Reference != nil || definition.Artifact != nil {
 				c.error(location, "excluded nested fields cannot have other settings")
 			}
 			if propertyInfo.Required || variantProperty(value.Schema, name, map[*openapi3.Schema]bool{}) {
@@ -687,6 +715,12 @@ func (c *compiler) nestedFields(path string, definitions map[string]Attribute, v
 		}
 		if definition.UseStateForUnknown {
 			c.error(location+".use_state_for_unknown", "use_state_for_unknown applies only to root fields")
+		}
+		if definition.PreserveInput {
+			c.error(location+".preserve_input", "preserve_input applies only to root fields")
+		}
+		if definition.Description != "" {
+			c.error(location+".description", "description overrides apply only to root fields")
 		}
 		if definition.Name != "" && !identifier.MatchString(definition.Name) {
 			c.error(location+".name", "name must be a Terraform attribute name")

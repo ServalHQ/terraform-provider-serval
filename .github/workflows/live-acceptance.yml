@@ -12,7 +12,7 @@ on:
         required: true
         type: choice
         default: live
-        options: [live, live-lookup, live-all]
+        options: [live, live-lookup, live-drafts, live-all]
 
 permissions:
   contents: read

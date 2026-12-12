@@ -43,6 +43,21 @@ func TestCatalogExamplesPassActualProviderValidation(t *testing.T) {
 	if err != nil || !reflect.DeepEqual(files, again) {
 		t.Fatalf("example generation is not deterministic: %v", err)
 	}
+	for index := range compiled.Resources {
+		item := &compiled.Resources[index]
+		for _, name := range item.Identity.ImportOptional {
+			item.Example.Values[name] = json.RawMessage("null")
+		}
+	}
+	defaulted, err := Generate(ctx, compiled, server)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, contents := range defaulted {
+		if strings.HasSuffix(name, "import.sh") && strings.Contains(string(contents), "/null") {
+			t.Fatalf("null configuration must use the import default, not an invalid segment: %s", contents)
+		}
+	}
 }
 
 func TestNestedExamplesRespectProviderConfigurability(t *testing.T) {

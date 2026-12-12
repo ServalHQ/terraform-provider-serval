@@ -55,8 +55,9 @@ type Pagination struct {
 }
 
 type Identity struct {
-	Attribute string   `yaml:"attribute" json:"attribute"`
-	Import    []string `yaml:"import" json:"import"`
+	Attribute      string   `yaml:"attribute" json:"attribute"`
+	Import         []string `yaml:"import" json:"import"`
+	ImportOptional []string `yaml:"import_optional,omitempty" json:"import_optional,omitempty"`
 }
 
 type Lookup struct {
@@ -82,6 +83,8 @@ type Attribute struct {
 	Reference            *Reference           `yaml:"reference,omitempty"`
 	Artifact             *Artifact            `yaml:"artifact,omitempty"`
 	Name                 string               `yaml:"name,omitempty"`
+	Description          string               `yaml:"description,omitempty"`
+	PreserveInput        bool                 `yaml:"preserve_input,omitempty"`
 	Exclude              bool                 `yaml:"exclude,omitempty"`
 	Mode                 string               `yaml:"mode"`
 	RequiresReplace      bool                 `yaml:"requires_replace,omitempty"`
@@ -127,10 +130,18 @@ type Presence struct {
 }
 
 type Response struct {
-	Items      bool                `yaml:"items,omitempty"`
-	Status     string              `yaml:"status"`
-	Path       []string            `yaml:"path,omitempty"`
-	NullView   string              `yaml:"null_view,omitempty"`
-	Fields     map[string][]string `yaml:"fields"`
-	RootFields map[string][]string `yaml:"root_fields,omitempty"`
+	Items      bool                        `yaml:"items,omitempty"`
+	Status     string                      `yaml:"status"`
+	Path       []string                    `yaml:"path,omitempty"`
+	NullView   string                      `yaml:"null_view,omitempty"`
+	PathWhen   *ResponsePathWhenDefinition `yaml:"path_when,omitempty"`
+	Fields     map[string][]string         `yaml:"fields"`
+	RootFields map[string][]string         `yaml:"root_fields,omitempty"`
+}
+
+type ResponsePathWhenDefinition struct {
+	Attribute string   `yaml:"attribute"`
+	Value     *bool    `yaml:"value"`
+	Path      []string `yaml:"path"`
+	NullView  string   `yaml:"null_view,omitempty"`
 }

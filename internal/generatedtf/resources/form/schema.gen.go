@@ -8,6 +8,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
@@ -28,6 +29,10 @@ func Schema(ctx context.Context) schema.Schema {
 			MarkdownDescription: "Whether the form accepts new sessions. A form that is not enabled keeps\n its versions and its published state; it just stops being fillable."},
 		"name": schema.StringAttribute{Required: true,
 			MarkdownDescription: "The name of the form."},
+		"publish": schema.BoolAttribute{Optional: true,
+			Computed:            true,
+			MarkdownDescription: "Publish content after each create or update. Defaults to true. Set false to manage editable content without publishing; an existing publication remains live. This setting does not stage other live resource settings. Removing an explicit false restores true and publishes on the next apply.",
+			Default:             booldefault.StaticBool(true)},
 		"scoped_id": schema.StringAttribute{Optional: true,
 			Computed:            true,
 			MarkdownDescription: "The copy-invariant scoped ID of the form (e.g. \"form_...\"), stable\n across cross-workspace copies. Set it explicitly at create time to push a\n form between teams or environments under one identity; resolve it back\n to a form id with ResolveScopedRefs.",

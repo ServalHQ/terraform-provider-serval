@@ -17,9 +17,9 @@ use Create/Get/Delete and replace when their parent or target changes.
 | `app_resource_role` | Typed provisioning variants, including linked roles. Parent/configured scoped-ID changes replace. Removing a policy override restores inheritance; explicit empty owners clear ownership. Reads exclude deleted previews. |
 | `access_policy` | Named `approval_procedure_id`, canonical default gates/duration, empty description clearing. Omitted recommended duration remains unmanaged; the API has no clear-to-null operation for it. |
 | `approval_procedure` | Named procedures, ordered steps, unordered approvers and one fallback. Use `ANY` for a single participant and `ALL` for multiple participants; the API canonicalizes single-participant `ALL` to `ANY`. |
-| `workflow` | Writes always publish; reads use published configuration. Named approval references support detach. Package omission remains unmanaged. |
-| `form` | Writes always publish; reads use published configuration. Description can be cleared. Enabled state is computed because creation cannot configure it. |
-| `skill` | Help-desk and Catalyst skills use the same resource. Writes always publish; reads use published configuration. A configured kind change replaces the skill. Omitted kind defaults to help desk on creation and preserves an existing object's kind. |
+| `workflow` | `publish` defaults to true; false saves and reads editable content without publishing. Named approval references support detach. Package omission remains unmanaged. |
+| `form` | `publish` defaults to true; false saves and reads editable content without publishing. Description can be cleared. Enabled state is computed because creation cannot configure it. |
+| `skill` | Help-desk and Catalyst skills use the same resource. `publish` defaults to true; false saves and reads editable content without publishing. A configured kind change replaces the skill. Omitted kind defaults to help desk on creation and preserves an existing object's kind. |
 | `custom_service` | Nonempty domain required by the API; workspace changes replace. |
 | `workspace` | Workspace terminology over the existing Team API. Omitted prefix uses server generation. |
 | `group` | Native organization and workspace-owned groups. Set `manager_workspace_id` to create in a workspace; changing it replaces the group. Omitted membership remains unmanaged; explicit empty membership clears it. ID-only reads/imports with workspace keys require ACL-aware group reads in PAPI. |
@@ -60,10 +60,12 @@ known-ID workflow source for published configuration. The list runtime does not
 fetch every object's Get response. External-ID search, single-result selector
 lookups and bounded sync waiting remain separate extensions.
 
-Workflow/form/skill reads select the published view. An existing unpublished
+Workflow/form/skill data sources and default managed-resource reads select the published view. An existing unpublished
 object returns its ID/scope with null configuration. A missing publication
 envelope is an API compatibility error, never a fallback to draft content.
-Known-ID skill reads support both help-desk and Catalyst skills.
+Known-ID skill reads support both help-desk and Catalyst skills. Managed resources
+can select editable content with `publish = false`; existing publications remain
+live. Editable Catalyst reads require PAPI to select the accepted version.
 
 ## API prerequisites and release boundaries
 
