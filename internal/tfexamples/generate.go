@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/ServalHQ/terraform-provider-serval/internal/catalog"
@@ -125,7 +126,11 @@ func Generate(ctx context.Context, compiled *catalog.Catalog, server tfprotov6.P
 			importID := exampleID
 			for _, name := range item.importOptional {
 				if value, ok := values[name]; ok && string(value) != "null" {
-					importID += "/" + string(value)
+					var option bool
+					if err := json.Unmarshal(value, &option); err != nil {
+						return nil, fmt.Errorf("%s.%s.example.%s: optional import input must be boolean", kind, item.name, name)
+					}
+					importID += "/" + strconv.FormatBool(option)
 				}
 			}
 			files[filepath.Join(path, "import.sh")] = []byte(fmt.Sprintf("# Generated from terraform.yaml. DO NOT EDIT.\nterraform import serval_%s.example_%s '%s'\n", item.name, item.name, importID))
