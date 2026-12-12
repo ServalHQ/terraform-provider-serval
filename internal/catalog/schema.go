@@ -12,13 +12,14 @@ type Definition struct {
 }
 
 type Resource struct {
-	Example       Example              `yaml:"example,omitempty"`
-	SchemaVersion int64                `yaml:"schema_version,omitempty"`
-	StateUpgrades []StateUpgrade       `yaml:"state_upgrades,omitempty"`
-	Identity      Identity             `yaml:"identity"`
-	Attributes    map[string]Attribute `yaml:"fields,omitempty"`
-	Operations    Operations           `yaml:"operations"`
-	Constraints   []Constraint         `yaml:"constraints,omitempty"`
+	PreserveNoopComputed bool                 `yaml:"preserve_noop_computed,omitempty"`
+	Example              Example              `yaml:"example,omitempty"`
+	SchemaVersion        int64                `yaml:"schema_version,omitempty"`
+	StateUpgrades        []StateUpgrade       `yaml:"state_upgrades,omitempty"`
+	Identity             Identity             `yaml:"identity"`
+	Attributes           map[string]Attribute `yaml:"fields,omitempty"`
+	Operations           Operations           `yaml:"operations"`
+	Constraints          []Constraint         `yaml:"constraints,omitempty"`
 }
 
 type StateUpgrade struct {

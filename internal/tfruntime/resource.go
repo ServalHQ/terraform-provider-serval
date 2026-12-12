@@ -17,19 +17,20 @@ import (
 )
 
 type ResourceDefinition[M any] struct {
-	Name         string
-	Schema       func(context.Context) schema.Schema
-	Validators   func(context.Context) []resource.ConfigValidator
-	Identity     string
-	GetIdentity  func(M) types.String
-	SetIdentity  func(*M, types.String)
-	ImportFields []ImportField[M]
-	Version      int64
-	Upgrades     map[int64]StateUpgrade
-	Create       Operation[M]
-	Read         Operation[M]
-	Update       Operation[M]
-	Delete       Operation[M]
+	PreserveNoopComputed bool
+	Name                 string
+	Schema               func(context.Context) schema.Schema
+	Validators           func(context.Context) []resource.ConfigValidator
+	Identity             string
+	GetIdentity          func(M) types.String
+	SetIdentity          func(*M, types.String)
+	ImportFields         []ImportField[M]
+	Version              int64
+	Upgrades             map[int64]StateUpgrade
+	Create               Operation[M]
+	Read                 Operation[M]
+	Update               Operation[M]
+	Delete               Operation[M]
 }
 
 type ImportField[M any] struct {

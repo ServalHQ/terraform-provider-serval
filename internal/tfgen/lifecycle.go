@@ -29,6 +29,9 @@ func renderLifecycle(item entry) ([]byte, error) {
 	fmt.Fprintln(&out, ")")
 	fmt.Fprintf(&out, "func New%s(client *tfruntime.ClientHolder) %s.%s {\n", kind, frameworkKind, kind)
 	fmt.Fprintf(&out, "return tfruntime.New%s(client, tfruntime.%sDefinition[Model]{\nName:%q, Schema:Schema, Validators:ConfigValidators,\n", kind, kind, item.name)
+	if item.preserveNoopComputed {
+		fmt.Fprintln(&out, "PreserveNoopComputed:true,")
+	}
 	if item.pagination != nil {
 		var itemsPath []string
 		call := "ReadPage"

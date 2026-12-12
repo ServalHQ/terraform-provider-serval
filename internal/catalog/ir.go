@@ -14,14 +14,15 @@ type Catalog struct {
 }
 
 type CompiledResource struct {
-	Example       CompiledExample     `json:"example,omitempty"`
-	Name          string              `json:"name"`
-	SchemaVersion int64               `json:"schema_version,omitempty"`
-	StateUpgrades []StateUpgrade      `json:"state_upgrades,omitempty"`
-	Identity      Identity            `json:"identity"`
-	Attributes    []CompiledAttribute `json:"attributes"`
-	Operations    []CompiledOperation `json:"operations"`
-	Constraints   []Constraint        `json:"constraints,omitempty"`
+	PreserveNoopComputed bool                `json:"preserve_noop_computed,omitempty"`
+	Example              CompiledExample     `json:"example,omitempty"`
+	Name                 string              `json:"name"`
+	SchemaVersion        int64               `json:"schema_version,omitempty"`
+	StateUpgrades        []StateUpgrade      `json:"state_upgrades,omitempty"`
+	Identity             Identity            `json:"identity"`
+	Attributes           []CompiledAttribute `json:"attributes"`
+	Operations           []CompiledOperation `json:"operations"`
+	Constraints          []Constraint        `json:"constraints,omitempty"`
 }
 
 type CompiledDataSource struct {
