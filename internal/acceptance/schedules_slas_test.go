@@ -10,6 +10,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
@@ -212,6 +213,8 @@ type scheduleSLAFixture struct {
 	objects                          map[string]map[string]any
 	kinds                            map[string]string
 	sequence                         int
+	updates                          int
+	actionSequence                   int
 	clearedSchedule, clearedCriteria bool
 }
 
@@ -317,6 +320,10 @@ func (f *scheduleSLAFixture) serve(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
+	if r.Method == http.MethodPut {
+		f.updates++
+		obj["updatedAt"] = time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC).Add(time.Duration(f.updates) * time.Second).Format(time.RFC3339)
+	}
 	for key, value := range body {
 		switch key {
 		case "schedule":
@@ -342,6 +349,13 @@ func (f *scheduleSLAFixture) serve(w http.ResponseWriter, r *http.Request) {
 			} else {
 				obj[key] = value
 			}
+		case "archived":
+			if value == true && obj[key] != true {
+				obj["archivedAt"] = obj["updatedAt"]
+			} else if value != true {
+				delete(obj, "archivedAt")
+			}
+			obj[key] = value
 		case "respectedHolidayWindowIds":
 			if wrapper, ok := value.(map[string]any); ok {
 				obj[key] = wrapper["ids"]
@@ -363,11 +377,24 @@ func (f *scheduleSLAFixture) serve(w http.ResponseWriter, r *http.Request) {
 			obj[key] = rows
 		case "actionDefinitions":
 			rows := value.(map[string]any)["actions"].([]any)
+			available := map[string][]map[string]any{}
+			for _, row := range obj[key].([]any) {
+				child := row.(map[string]any)
+				key := fmt.Sprintf("%s/%v", child["workflowId"], child["offsetSeconds"])
+				available[key] = append(available[key], child)
+			}
 			for i, row := range rows {
 				child := row.(map[string]any)
-				child["id"] = fmt.Sprintf("%s-action-%d", id, i)
+				key := fmt.Sprintf("%s/%v", child["workflowId"], child["offsetSeconds"])
+				if matches := available[key]; len(matches) > 0 {
+					rows[i] = matches[0]
+					available[key] = matches[1:]
+					continue
+				}
+				f.actionSequence++
+				child["id"] = fmt.Sprintf("%s-action-%d", id, f.actionSequence)
 				child["slaDefinitionId"] = id
-				child["createdAt"], child["updatedAt"] = obj["createdAt"], obj["updatedAt"]
+				child["createdAt"], child["updatedAt"] = obj["updatedAt"], obj["updatedAt"]
 			}
 			sort.SliceStable(rows, func(i, j int) bool {
 				return rows[i].(map[string]any)["offsetSeconds"].(float64) < rows[j].(map[string]any)["offsetSeconds"].(float64)

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"net/http"
 	"net/url"
 	"os"
@@ -237,11 +238,86 @@ func TestAccLiveSchedulesAndSLAs(t *testing.T) {
  action_definitions = [{workflow_id = %q, offset_seconds = %d}, {workflow_id = %q, offset_seconds = %d}, {workflow_id = %q, offset_seconds = %d}]`, workflow.Data.ID, -offset, workflow.Data.ID, -offset, workflow.Data.ID, offset), 1)
 	}
 	initial := withActions(`provider "serval" {}`+scheduleSLAConfig(workspace, name, false), 60)
+	omittedCriteria := strings.Replace(initial, ` attachment_criteria = [{type = "ticket_escalated"}]`, "", 1)
 	unmanagedCriteria := strings.Replace(withActions(`provider "serval" {}`+scheduleSLAConfig(workspace, name+" unmanaged criteria", false), 60), ` attachment_criteria = [{type = "ticket_escalated"}]`, "", 1)
+	targetUpdated := strings.Replace(unmanagedCriteria, "target_duration_seconds = 3600", "target_duration_seconds = 7200", 1)
 	actionsUpdated := withActions(`provider "serval" {}`+scheduleSLAConfig(workspace, name, false), 120)
 	actionsReordered := strings.Replace(actionsUpdated, "offset_seconds = -120", "offset_seconds = 120", 1)
 	updated := `provider "serval" {}` + scheduleSLAConfig(workspace, name+" updated", true)
 	var id, scheduleID string
+	var initialAttributes map[string]string
+	var lastUpdatedAt time.Time
+	checkTimestamp := func(advanced bool) resource.TestCheckFunc {
+		return func(s *terraform.State) error {
+			attributes := s.RootModule().Resources[slaAddress].Primary.Attributes
+			updatedAt, err := time.Parse(time.RFC3339Nano, attributes["updated_at"])
+			if err != nil {
+				return fmt.Errorf("parse SLA updated_at: %w", err)
+			}
+			if initialAttributes == nil {
+				initialAttributes = maps.Clone(attributes)
+			} else {
+				if attributes["id"] != initialAttributes["id"] || attributes["created_at"] != initialAttributes["created_at"] {
+					return fmt.Errorf("SLA update changed its identity or creation timestamp")
+				}
+				if advanced && !updatedAt.After(lastUpdatedAt) || !advanced && !updatedAt.Equal(lastUpdatedAt) {
+					return fmt.Errorf("SLA updated_at changed from %s to %s; expected advancement: %t", lastUpdatedAt.Format(time.RFC3339Nano), updatedAt.Format(time.RFC3339Nano), advanced)
+				}
+			}
+			lastUpdatedAt = updatedAt
+			return nil
+		}
+	}
+	unchangedChildren := func(s *terraform.State) error {
+		attributes := s.RootModule().Resources[slaAddress].Primary.Attributes
+		for key, value := range initialAttributes {
+			if strings.HasSuffix(key, ".id") && (strings.HasPrefix(key, "action_definitions.") || strings.HasPrefix(key, "pause_conditions.") || strings.HasPrefix(key, "stop_conditions.")) && attributes[key] != value {
+				return fmt.Errorf("unrelated SLA edit changed %s from %q to %q", key, value, attributes[key])
+			}
+		}
+		return nil
+	}
+	newActionIDs := func(s *terraform.State) error {
+		attributes := s.RootModule().Resources[slaAddress].Primary.Attributes
+		oldIDs := map[string]bool{}
+		for key, value := range initialAttributes {
+			if strings.HasPrefix(key, "action_definitions.") && strings.HasSuffix(key, ".id") {
+				oldIDs[value] = true
+			}
+		}
+		newIDs := map[string]bool{}
+		for index := range 3 {
+			key := fmt.Sprintf("action_definitions.%d.id", index)
+			if attributes[key] == "" || oldIDs[attributes[key]] || newIDs[attributes[key]] {
+				return fmt.Errorf("changed SLA action tuple did not receive a fresh distinct identity at %s", key)
+			}
+			newIDs[attributes[key]] = true
+		}
+		return nil
+	}
+	recordServerUpdate := func(response *http.Response, err error) {
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer response.Body.Close()
+		if err := apiclient.CheckResponse(response); err != nil {
+			t.Fatal(err)
+		}
+		var result struct {
+			Data struct {
+				UpdatedAt time.Time `json:"updatedAt"`
+			} `json:"data"`
+		}
+		if err := json.NewDecoder(response.Body).Decode(&result); err != nil {
+			t.Fatal(err)
+		}
+		if !result.Data.UpdatedAt.After(lastUpdatedAt) {
+			t.Fatal("external SLA mutation did not advance updated_at")
+		}
+		lastUpdatedAt = result.Data.UpdatedAt
+	}
+	noChangePlans := emptyPlans()
+	noChangePlans.PreApply = []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()}
 	resource.Test(t, resource.TestCase{ProtoV6ProviderFactories: factories(), CheckDestroy: func(*terraform.State) error {
 		response, err := client.PAPI.SvrelayPublicv2PublicAPIServiceV2GetSchedule(context.Background(), scheduleID)
 		if err != nil {
@@ -281,30 +357,34 @@ func TestAccLiveSchedulesAndSLAs(t *testing.T) {
 			id = s.RootModule().Resources[slaAddress].Primary.ID
 			scheduleID = s.RootModule().Resources[scheduleAddress].Primary.ID
 			return nil
-		}, resource.TestCheckResourceAttr(slaAddress, "pause_conditions.0.priority", "7"), resource.TestCheckResourceAttr(slaAddress, "pause_conditions.0.resume_policy", "condition_no_longer_matches"), resource.TestCheckResourceAttr(slaAddress, "action_definitions.#", "3"), resource.TestCheckResourceAttr(slaAddress, "action_definitions.0.offset_seconds", "-60"), resource.TestCheckResourceAttr(slaAddress, "action_definitions.1.offset_seconds", "-60"))},
+		}, checkTimestamp(false), resource.TestCheckResourceAttr(slaAddress, "pause_conditions.0.priority", "7"), resource.TestCheckResourceAttr(slaAddress, "pause_conditions.0.resume_policy", "condition_no_longer_matches"), resource.TestCheckResourceAttr(slaAddress, "action_definitions.#", "3"), resource.TestCheckResourceAttr(slaAddress, "action_definitions.0.offset_seconds", "-60"), resource.TestCheckResourceAttr(slaAddress, "action_definitions.1.offset_seconds", "-60"))},
 		{ResourceName: scheduleAddress, ImportState: true, ImportStateVerify: true},
 		{ResourceName: slaAddress, ImportState: true, ImportStateVerify: true},
 		{ResourceName: slaAddress, ImportState: true, ImportStateKind: resource.ImportBlockWithID},
 		{Config: initial, PlanOnly: true},
-		{Config: unmanagedCriteria, ConfigPlanChecks: emptyPlans(), Check: resource.TestCheckResourceAttr(slaAddress, "attachment_criteria.#", "1")},
+		{Config: omittedCriteria, ConfigPlanChecks: noChangePlans, Check: resource.ComposeTestCheckFunc(checkTimestamp(false), unchangedChildren, resource.TestCheckResourceAttr(slaAddress, "attachment_criteria.#", "1"))},
+		{Config: omittedCriteria, ConfigPlanChecks: noChangePlans, Check: checkTimestamp(false)},
+		{Config: unmanagedCriteria, ConfigPlanChecks: emptyPlans(), Check: resource.ComposeTestCheckFunc(checkTimestamp(true), unchangedChildren, resource.TestCheckResourceAttr(slaAddress, "attachment_criteria.#", "1"))},
+		{Config: targetUpdated, ConfigPlanChecks: emptyPlans(), Check: resource.ComposeTestCheckFunc(checkTimestamp(true), unchangedChildren, resource.TestCheckResourceAttr(slaAddress, "target_duration_seconds", "7200"))},
 		{PreConfig: func() {
 			response, err := client.PAPI.SvrelayPublicv2PublicAPIServiceV2UpdateSlaDefinitionWithBody(context.Background(), id, "application/json", strings.NewReader(`{"attachmentCriteria":[{"type":"ticket_status","op":"equals","value":"Done"}]}`))
-			checkLiveMutation(t, response, err)
-		}, Config: unmanagedCriteria, ConfigPlanChecks: emptyPlans(), Check: resource.TestCheckResourceAttr(slaAddress, "attachment_criteria.0.type", "ticket_status")},
-		{Config: actionsUpdated, ConfigPlanChecks: emptyPlans(), Check: resource.TestCheckResourceAttr(slaAddress, "action_definitions.2.offset_seconds", "120")},
+			recordServerUpdate(response, err)
+		}, Config: targetUpdated, ConfigPlanChecks: emptyPlans(), Check: resource.ComposeTestCheckFunc(checkTimestamp(false), unchangedChildren, resource.TestCheckResourceAttr(slaAddress, "attachment_criteria.0.type", "ticket_status"))},
+		{Config: actionsUpdated, ConfigPlanChecks: emptyPlans(), Check: resource.ComposeTestCheckFunc(checkTimestamp(true), newActionIDs, resource.TestCheckResourceAttr(slaAddress, "action_definitions.2.offset_seconds", "120"))},
 		{ResourceName: slaAddress, ImportState: true, ImportStateVerify: true},
 		{Config: actionsUpdated, PlanOnly: true},
-		{Config: actionsReordered, ConfigPlanChecks: emptyPlans(), Check: resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(slaAddress, "action_definitions.#", "3"), resource.TestCheckResourceAttr(slaAddress, "action_definitions.0.offset_seconds", "120"))},
+		{Config: actionsReordered, ConfigPlanChecks: emptyPlans(), Check: resource.ComposeTestCheckFunc(checkTimestamp(true), resource.TestCheckResourceAttr(slaAddress, "action_definitions.#", "3"), resource.TestCheckResourceAttr(slaAddress, "action_definitions.0.offset_seconds", "120"))},
 		{Config: actionsReordered, PlanOnly: true},
 		{Config: updated, ConfigPlanChecks: emptyPlans(), Check: resource.ComposeTestCheckFunc(func(s *terraform.State) error {
 			if s.RootModule().Resources[slaAddress].Primary.ID != id {
 				return fmt.Errorf("SLA identity changed")
 			}
 			return nil
-		}, resource.TestCheckResourceAttr(slaAddress, "schedule_id", ""), resource.TestCheckNoResourceAttr(slaAddress, "policy_group"), resource.TestCheckResourceAttr(slaAddress, "pause_conditions.#", "0"), resource.TestCheckResourceAttr(slaAddress, "attachment_criteria.#", "0"), resource.TestCheckResourceAttr(slaAddress, "archived", "true"), resource.TestCheckResourceAttr(slaAddress, "action_definitions.#", "0"))},
+		}, checkTimestamp(true), resource.TestCheckResourceAttr(slaAddress, "schedule_id", ""), resource.TestCheckNoResourceAttr(slaAddress, "policy_group"), resource.TestCheckResourceAttr(slaAddress, "pause_conditions.#", "0"), resource.TestCheckResourceAttr(slaAddress, "attachment_criteria.#", "0"), resource.TestCheckResourceAttr(slaAddress, "archived", "true"), resource.TestCheckResourceAttrSet(slaAddress, "archived_at"), resource.TestCheckResourceAttr(slaAddress, "action_definitions.#", "0"))},
 		{PreConfig: func() {
 			response, err := client.PAPI.SvrelayPublicv2PublicAPIServiceV2UpdateSlaDefinitionWithBody(context.Background(), id, "application/json", strings.NewReader(`{"name":"External drift"}`))
-			checkLiveMutation(t, response, err)
-		}, Config: updated, ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(slaAddress, plancheck.ResourceActionUpdate)}, PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()}}},
+			recordServerUpdate(response, err)
+		}, Config: updated, ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(slaAddress, plancheck.ResourceActionUpdate)}, PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()}}, Check: checkTimestamp(true)},
+		{Config: strings.Replace(updated, "archived = true", "archived = false", 1), ConfigPlanChecks: emptyPlans(), Check: resource.ComposeTestCheckFunc(checkTimestamp(true), resource.TestCheckResourceAttr(slaAddress, "archived", "false"), resource.TestCheckNoResourceAttr(slaAddress, "archived_at"))},
 	}})
 }
