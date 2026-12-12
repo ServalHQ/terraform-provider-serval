@@ -66,6 +66,9 @@ func (c *compiler) inferDataSource(path string, source DataSource) DataSource {
 			name  string
 			value any
 		}{{p.RequestToken, ""}, {p.RequestPageSize, p.PageSize}} {
+			if p.Mode == "single_page" {
+				break
+			}
 			var constant yaml.Node
 			_ = constant.Encode(binding.value)
 			input := Input{In: "query", Name: binding.name, Constant: constant}

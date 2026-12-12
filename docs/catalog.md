@@ -280,6 +280,15 @@ They neither adopt objects nor trigger synchronization. Exact-match search,
 bounded waiting and batch selectors incompatible with cursor pagination remain
 separate extensions.
 
+An endpoint that returns its complete collection without cursor parameters uses
+`pagination: {mode: single_page, items_attribute: items, item_identity: [id]}`.
+This keeps the same identity validation, duplicate rejection and stable ordering
+as cursor lists, while making exactly one API request per read. Query filters
+are still inferred. Cursor and page-size settings are invalid in this mode.
+Use it only when the API guarantees a complete collection; the compiler cannot
+prove that an endpoint does not silently truncate its response. The default
+mode, `cursor`, continues to require explicit request and response cursor fields.
+
 Primitive, object, array and map projections retain their API schemas. Field
 discovery can traverse composed object views without merging API validation
 constraints. Heterogeneous variants and canonical recursive references use a

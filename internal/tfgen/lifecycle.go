@@ -48,7 +48,11 @@ func renderLifecycle(item entry) ([]byte, error) {
 		if len(itemsPath) == 0 {
 			return nil, fmt.Errorf("list items must have a response field mapping")
 		}
-		fmt.Fprintf(&out, "Pagination:&tfruntime.Pagination[Model]{Call:%s, ItemsPath:%s, NextTokenPath:%s, IdentityPath:%s},\n", call, stringSlice(itemsPath), stringSlice(item.pagination.ResponseToken), stringSlice(item.pagination.ItemIdentity))
+		fmt.Fprintf(&out, "Pagination:&tfruntime.Pagination[Model]{Call:%s, ItemsPath:%s, NextTokenPath:%s, IdentityPath:%s,", call, stringSlice(itemsPath), stringSlice(item.pagination.ResponseToken), stringSlice(item.pagination.ItemIdentity))
+		if item.pagination.Mode == "single_page" {
+			fmt.Fprint(&out, "SinglePage:true,")
+		}
+		fmt.Fprintln(&out, "},")
 	}
 	if len(item.selection.Selectors) > 0 {
 		field := GoName(item.lookup)
