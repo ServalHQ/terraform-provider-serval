@@ -326,7 +326,7 @@ func TestPinnedCatalogCoversSelectedV1Inventory(t *testing.T) {
 	}
 	wantResources := []string{
 		"access_policy", "access_profile", "access_profile_grant", "app_instance", "app_resource", "app_resource_role",
-		"approval_procedure", "custom_service", "form", "group", "skill", "workflow", "workspace",
+		"approval_procedure", "custom_service", "form", "group", "schedule", "skill", "sla_definition", "workflow", "workspace",
 	}
 	var resources, dataSources []string
 	for _, resource := range compiled.Resources {
@@ -339,7 +339,7 @@ func TestPinnedCatalogCoversSelectedV1Inventory(t *testing.T) {
 		t.Fatalf("managed resource inventory = %v, want %v", resources, wantResources)
 	}
 	wantDataSources := append(slices.Clone(wantResources), "access_request", "user", "workflow_run")
-	wantDataSources = append(wantDataSources, "app_instances", "app_resources", "app_resource_roles", "users", "groups", "workspaces", "access_policies", "custom_services", "workflows")
+	wantDataSources = append(wantDataSources, "app_instances", "app_resources", "app_resource_roles", "users", "groups", "workspaces", "access_policies", "custom_services", "workflows", "schedules", "sla_definitions")
 	slices.Sort(wantDataSources)
 	if !slices.Equal(dataSources, wantDataSources) {
 		t.Fatalf("data source inventory = %v, want %v", dataSources, wantDataSources)

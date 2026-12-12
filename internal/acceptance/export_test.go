@@ -49,6 +49,17 @@ func TestTerraformGeneratedExportNoop(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Run("workspace-owned group", func(t *testing.T) { testGeneratedExportNoop(t, fixtures) })
+	var sla map[string]any
+	if err = json.Unmarshal(fixtures["sla_definition"], &sla); err != nil {
+		t.Fatal(err)
+	}
+	sla["data"].(map[string]any)["scheduleId"] = ""
+	sla["data"].(map[string]any)["useCalendarTime"] = true
+	fixtures["sla_definition"], err = json.Marshal(sla)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Run("unlinked SLA", func(t *testing.T) { testGeneratedExportNoop(t, fixtures) })
 }
 
 func testGeneratedExportNoop(t *testing.T, fixtures map[string]json.RawMessage) {

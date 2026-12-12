@@ -138,3 +138,17 @@ Use the same live URL/authentication variables above and supply:
 ```sh
 go test -mod=readonly ./internal/acceptance -run '^TestAccLiveExternalIDLookupLinkedRole$' -count=1 -v -timeout=10m
 ```
+
+`TestTerraformSchedulesAndSLAs` covers the two managed resources and their ID/list
+reads with native Terraform: defaults, explicit null reset, non-default imports,
+condition order, duplicate actions and response reordering, collection/reference clearing,
+drift repair and destruction. `TestAccLiveSchedules` uses a disposable holiday
+window and a dependent SLA to verify holiday clearing and schedule deletion
+protection. `TestAccLiveSchedulesAndSLAs` exercises full policy reads, creates a
+harmless published workflow for action add/update/clear checks, and removes it
+without executing it. It requires grouped pause/stop response fields and workflow
+read/write/deploy scopes. Both live tests use the
+existing `TF_ACC`, `SERVAL_TEST_LIVE`, client credentials and workspace settings.
+`TestAccLiveSLADeletionRecovery` requires authorized reads of a deleted SLA to
+return 404. It deletes the test policy through PAPI, verifies Terraform recreates
+it with a fresh identity, and checks no-change planning and final deletion.

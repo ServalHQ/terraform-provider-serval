@@ -21,6 +21,7 @@ var dataSourcePaths = map[string]string{
 	"form": "forms", "skill": "skills", "custom_service": "custom-services", "workspace": "teams",
 	"group": "groups", "access_profile": "access-profiles", "access_profile_grant": "access-profile-grants",
 	"user": "users", "access_request": "access-requests", "workflow_run": "workflow-runs",
+	"schedule": "schedules", "sla_definition": "sla-definitions",
 }
 
 func TestTerraformKnownIDDataSources(t *testing.T) {
@@ -34,6 +35,11 @@ func TestTerraformKnownIDDataSources(t *testing.T) {
 	}
 	sort.Strings(kinds)
 	checks = append(checks,
+		dataSourceAttr("schedule", "workspace_id", fixture.id("workspace")),
+		dataSourceAttr("schedule", "weekly_hours.monday.0.start", "10:00"),
+		dataSourceAttr("sla_definition", "schedule_id", fixture.id("schedule")),
+		dataSourceAttr("sla_definition", "pause_conditions.0.priority", "7"),
+		dataSourceAttr("sla_definition", "pause_conditions.1.priority", "1"),
 		dataSourceAttr("app_instance", "workspace_id", fixture.id("workspace")),
 		dataSourceAttr("app_instance", "custom_service_id", fixture.id("custom_service")),
 		dataSourceAttr("app_instance", "access_requests_enabled", "false"),

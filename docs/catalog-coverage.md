@@ -1,7 +1,7 @@
 # First-release catalog coverage
 
-`terraform.yaml` generates 13 managed resources and 25 data sources: 16 known-ID
-reads and nine paginated lists. Only catalog entries are registered. Version 1.0.0
+`terraform.yaml` generates 15 managed resources and 29 data sources: 18 known-ID
+reads and 11 lists. Only catalog entries are registered. Version 1.0.0
 is a breaking major release from the 0.x provider; review the
 [migration guide](successor-lifecycle.md) before upgrading.
 
@@ -20,6 +20,8 @@ use Create/Get/Delete and replace when their parent or target changes.
 | `workflow` | Writes always publish; reads use published configuration. Named approval references support detach. Package omission remains unmanaged. |
 | `form` | Writes always publish; reads use published configuration. Description can be cleared. Enabled state is computed because creation cannot configure it. |
 | `skill` | Help-desk and Catalyst skills use the same resource. Writes always publish; reads use published configuration. A configured kind change replaces the skill. Omitted kind defaults to help desk on creation and preserves an existing object's kind. |
+| `schedule` | Workspace-scoped hours, blackout/work-hours kind, timezone source and holiday links. Delete refuses live dependencies. |
+| `sla_definition` | Complete policy criteria, pause/stop conditions, workflow actions, schedule references and archival. Delete refuses active ticket instances. |
 | `custom_service` | Nonempty domain required by the API; workspace changes replace. |
 | `workspace` | Workspace terminology over the existing Team API. Omitted prefix uses server generation. |
 | `group` | Native organization and workspace-owned groups. Set `manager_workspace_id` to create in a workspace; changing it replaces the group. Omitted membership remains unmanaged; explicit empty membership clears it. ID-only reads/imports with workspace keys require ACL-aware group reads in PAPI. |
@@ -37,10 +39,11 @@ Each managed kind also has an independent known-ID data source, alongside `user`
 `access_request` and `workflow_run`. Every read calls its typed Get operation and
 returns computed attributes. Reads do not adopt, mutate, discover or export.
 Read-only outputs can include fields that the managed resource cannot configure.
-Nine list data sources expose `items`: `app_instances`, `app_resources`,
+Eleven list data sources expose `items`: `app_instances`, `app_resources`,
 `app_resource_roles`, `users`, `groups`, `workspaces`, `access_policies`,
-`custom_services` and `workflows`. The shared runtime follows every cursor with
-1,000-item pages and sorts the complete result by object ID. There is no silent
+`custom_services`, `workflows`, `schedules` and `sla_definitions`. The shared runtime follows every cursor with
+the configured page size, or reads a declared complete single-page response,
+and sorts the complete result by object ID. There is no silent
 total-result cutoff. Page failures, repeated cursors and duplicate identities
 return diagnostics instead of partial results.
 
@@ -115,3 +118,47 @@ The shared generator supports typed variants and explicit finite projections of
 recursive schemas. Approval fallbacks stop at the API-supported single level.
 Terraform can discard extra nested HCL keys during object conversion; exclusions
 remove schema/state/wire fields but cannot promise rejection of extra keys.
+
+## Schedules and SLA policies
+
+Schedules and SLA definitions have managed resources, ID data sources and list
+data sources. Schedule lists follow API cursors. SLA lists return the complete
+single-page response and can include archived policies.
+
+`weekly_hours` defaults to the API's documented Monday-Friday 09:00-17:00 hours.
+Omitting it or assigning null selects that Terraform default, including after a
+custom schedule was configured. An explicitly configured object closes omitted
+days; `weekly_hours = {}` closes every day. Reads and imports retain the actual
+remote hours. When importing a custom schedule, configure those hours to avoid
+planning a reset to the default. Timezone, kind and timezone source are accepted
+from the API when omitted. Holiday-window IDs refer to existing windows in the
+same workspace; that resource is not managed by this catalog. Set the ID set to
+`[]` to clear holiday links.
+
+SLA schedule references can be removed when calendar time is selected. Set
+`attachment_criteria`, `pause_conditions`, `stop_conditions` or
+`action_definitions` to `[]` to clear that collection; omitting these fields
+preserves the API state. Removing `policy_group` selects the default group.
+Condition lists retain their written order. Workflow actions are lists that retain
+duplicate workflow/offset pairs. Reads align actions to the prior configured order
+while preserving additions and removals. Imports and exports without prior state
+use the API's offset order; match that order in HCL to avoid an ordering-only update.
+Empty timezone and scoped ID strings are rejected; omit them for defaults.
+An omitted, null, or empty `schedule_id` selects the API's empty-string absence
+value and clears a previously configured schedule when calendar time is selected.
+When importing a linked SLA, configure its schedule reference to retain that link.
+Policy groups must be nonempty without leading or trailing whitespace.
+Workflow actions must reference a saved workflow in the same workspace. The API
+owns condition validation, schedule resolution, workflow reference checks and
+deletion guards. Schedules in use and SLA policies with active ticket instances
+cannot be deleted. Archiving a policy prevents new attachments while existing
+instances continue.
+
+SLA support requires the API deployment from
+[mono PR #58357](https://github.com/ServalHQ/mono/pull/58357), including presence-aware
+schedule/criteria updates, grouped condition responses, and authorized
+deleted-policy reads. That API always returns
+explicit `archived` state for live and staged policies. Older API response formats
+that expose only `archived_at` are unsupported; the provider consumes the explicit
+boolean without deriving backend state. Provider support is separate from
+automatic export; this change does not extend backend export.

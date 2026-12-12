@@ -812,6 +812,205 @@ resources:
       delete:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteAccessProfileGrant
 
+  schedule:
+    example:
+      values:
+        workspace_id: "00000000-0000-4000-8000-000000000001"
+        name: Business hours
+        timezone: America/New_York
+    identity: {attribute: id, import: [id]}
+    fields:
+      teamId: {name: workspace_id, mode: required, requires_replace: true, reference: {resource_types: [workspace], parent: true}}
+      name: {mode: required}
+      timezone: {mode: optional_computed}
+      kind: {mode: optional_computed, allowed_values: [SCHEDULE_KIND_WORK_HOURS, SCHEDULE_KIND_BLACKOUT]}
+      timezoneSource: {mode: optional_computed, allowed_values: [SCHEDULE_TIMEZONE_SOURCE_FIXED, SCHEDULE_TIMEZONE_SOURCE_REQUESTER, SCHEDULE_TIMEZONE_SOURCE_ASSIGNEE]}
+      scopedId: {mode: optional_computed}
+      respectedHolidayWindowIds: {mode: optional_computed, collection: set}
+      weeklyHours:
+        mode: optional_computed
+        default: {monday: [{start: "09:00", end: "17:00"}], tuesday: [{start: "09:00", end: "17:00"}], wednesday: [{start: "09:00", end: "17:00"}], thursday: [{start: "09:00", end: "17:00"}], friday: [{start: "09:00", end: "17:00"}], saturday: [], sunday: []}
+        fields:
+          monday:
+            mode: optional_computed
+            default: []
+            fields:
+              start: {mode: required}
+              end: {mode: required}
+          tuesday:
+            mode: optional_computed
+            default: []
+            fields:
+              start: {mode: required}
+              end: {mode: required}
+          wednesday:
+            mode: optional_computed
+            default: []
+            fields:
+              start: {mode: required}
+              end: {mode: required}
+          thursday:
+            mode: optional_computed
+            default: []
+            fields:
+              start: {mode: required}
+              end: {mode: required}
+          friday:
+            mode: optional_computed
+            default: []
+            fields:
+              start: {mode: required}
+              end: {mode: required}
+          saturday:
+            mode: optional_computed
+            default: []
+            fields:
+              start: {mode: required}
+              end: {mode: required}
+          sunday:
+            mode: optional_computed
+            default: []
+            fields:
+              start: {mode: required}
+              end: {mode: required}
+    operations:
+      create:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateSchedule
+        inputs:
+          - {in: path, name: team_id, attribute: workspace_id}
+          - {in: body, path: [timezone], attribute: timezone, presence: {omitted: omit, "null": reject, empty: reject}}
+          - {in: body, path: [scopedId], attribute: scoped_id, presence: {omitted: omit, "null": reject, empty: reject}}
+        response: {status: "200", path: [data]}
+      read:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.GetSchedule
+        response: {status: "200", path: [data]}
+      update:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateSchedule
+        inputs:
+          - {in: body, path: [timezone], attribute: timezone, presence: {omitted: omit, "null": reject, empty: reject}}
+          - {in: body, path: [scopedId], attribute: scoped_id, presence: {omitted: omit, "null": reject, empty: reject}}
+          - in: body
+            path: [respectedHolidayWindowIds, ids]
+            attribute: respected_holiday_window_ids
+        response: {status: "200", path: [data]}
+      delete:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteSchedule
+
+  sla_definition:
+    preserve_noop_computed: true
+    example:
+      values:
+        workspace_id: "00000000-0000-4000-8000-000000000001"
+        name: Four hour resolution
+        target_duration_seconds: 14400
+        use_calendar_time: true
+    identity: {attribute: id, import: [id]}
+    fields:
+      teamId: {name: workspace_id, mode: required, requires_replace: true, reference: {resource_types: [workspace], parent: true}}
+      name: {mode: required}
+      targetDurationSeconds: {mode: required, minimum: 1}
+      useCalendarTime: {mode: required}
+      description: {mode: optional_computed, default: ""}
+      scheduleId: {mode: optional_computed, default: "", reference: {resource_types: [schedule]}}
+      scopedId: {mode: optional_computed}
+      policyGroup: {mode: optional, pattern: '^[^\pZ\s\x{85}\x{B}](?:[\s\S]*[^\pZ\s\x{85}\x{B}])?$'}
+      archived: {mode: optional_computed}
+      useAssignedGroupSchedule: {mode: optional_computed}
+      metric: {mode: optional_computed, allowed_values: [SLA_METRIC_RESOLUTION, SLA_METRIC_FIRST_RESPONSE]}
+      startingPoint: {mode: optional_computed, allowed_values: [SLA_STARTING_POINT_FROM_ATTACHMENT, SLA_STARTING_POINT_FROM_CREATION]}
+      expectedPolicy: {exclude: true}
+      clearSchedule: {exclude: true}
+      clearAttachmentCriteria: {exclude: true}
+      attachmentCriteria:
+        mode: optional_computed
+        fields:
+          type: {mode: required}
+          field: {mode: optional_computed, default: ""}
+          op: {mode: optional_computed, default: ""}
+          value: {mode: optional_computed, default: ""}
+          values: {mode: optional_computed, default: []}
+          logicOp: {mode: optional_computed, default: ""}
+      pauseConditions:
+        mode: optional_computed
+        fields:
+          conditionRule:
+            mode: required
+            fields:
+              type: {mode: required}
+              field: {mode: optional_computed, default: ""}
+              op: {mode: optional_computed, default: ""}
+              value: {mode: optional_computed, default: ""}
+              values: {mode: optional_computed, default: []}
+              logicOp: {mode: optional_computed, default: ""}
+          resumePolicy: {mode: optional_computed, default: condition_no_longer_matches}
+          priority: {mode: optional_computed, default: 0}
+      stopConditions:
+        mode: optional_computed
+        fields:
+          conditionRule:
+            mode: required
+            fields:
+              type: {mode: required}
+              field: {mode: optional_computed, default: ""}
+              op: {mode: optional_computed, default: ""}
+              value: {mode: optional_computed, default: ""}
+              values: {mode: optional_computed, default: []}
+              logicOp: {mode: optional_computed, default: ""}
+          resumePolicy: {mode: optional_computed, default: "", allowed_values: [""]}
+          priority: {mode: optional_computed, default: 0}
+      actionDefinitions:
+        mode: optional_computed
+        collection: list
+        align_by: [workflow_id, offset_seconds]
+        fields:
+          workflowId: {mode: required, reference: {resource_types: [workflow]}}
+          offsetSeconds: {mode: required}
+    operations:
+      create:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateSlaDefinition
+        inputs:
+          - {in: path, name: team_id, attribute: workspace_id}
+          - {in: body, path: [scheduleId], attribute: schedule_id, presence: {omitted: omit, "null": reject, empty: send}}
+          - {in: body, path: [scopedId], attribute: scoped_id, presence: {omitted: omit, "null": reject, empty: reject}}
+          - {in: body, path: [policyGroup], attribute: policy_group, presence: {omitted: omit, "null": reject, empty: reject}}
+          - in: body
+            path: [pauseConditions, conditions]
+            attribute: pause_conditions
+          - in: body
+            path: [stopConditions, conditions]
+            attribute: stop_conditions
+          - in: body
+            path: [actionDefinitions, actions]
+            attribute: action_definitions
+        response: {status: "200", path: [data]}
+      read:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.GetSlaDefinition
+        response: {status: "200", path: [data]}
+      update:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateSlaDefinition
+        inputs:
+          - {in: body, path: [schedule, id], attribute: schedule_id, presence: {omitted: omit, "null": reject, empty: send}}
+          - {in: body, path: [scopedId], attribute: scoped_id, presence: {omitted: omit, "null": reject, empty: reject}}
+          - in: body
+            path: [attachmentCriteriaUpdate, rules]
+            attribute: attachment_criteria
+          - in: body
+            path: [pauseConditions, conditions]
+            attribute: pause_conditions
+          - in: body
+            path: [stopConditions, conditions]
+            attribute: stop_conditions
+          - in: body
+            path: [actionDefinitions, actions]
+            attribute: action_definitions
+          - in: body
+            path: [policyGroup]
+            attribute: policy_group
+            presence: {omitted: omit, "null": clear, clear_value: "", empty: reject}
+        response: {status: "200", path: [data]}
+      delete:
+        operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteSlaDefinition
+
 data_sources:
   app_instance:
     lookup: {mode: id, attribute: id}
@@ -1220,4 +1419,53 @@ data_sources:
       values: {workspace_id: "00000000-0000-4000-8000-000000000001"}
     read:
       operation_id: svrelay.publicv2.PublicAPIServiceV2.ListWorkflows
+      response: {status: "200"}
+
+  schedule:
+    lookup: {mode: id, attribute: id}
+    fields:
+      teamId: {name: workspace_id}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.GetSchedule
+      response: {status: "200", path: [data]}
+
+  schedules:
+    lookup: {mode: list}
+    pagination:
+      request_token: pageToken
+      request_page_size: pageSize
+      page_size: 100
+      response_token: [nextPageToken]
+      items_attribute: items
+      item_identity: [id]
+    fields:
+      team_id: {name: workspace_id, mode: required}
+      nextPageToken: {exclude: true}
+      data:
+        name: items
+        fields:
+          teamId: {name: workspace_id}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.ListSchedules
+      response: {status: "200"}
+
+  sla_definition:
+    lookup: {mode: id, attribute: id}
+    fields:
+      teamId: {name: workspace_id}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.GetSlaDefinition
+      response: {status: "200", path: [data]}
+
+  sla_definitions:
+    lookup: {mode: list}
+    pagination: {mode: single_page, items_attribute: items, item_identity: [id]}
+    fields:
+      team_id: {name: workspace_id, mode: required}
+      data:
+        name: items
+        fields:
+          teamId: {name: workspace_id}
+    read:
+      operation_id: svrelay.publicv2.PublicAPIServiceV2.ListSlaDefinitions
       response: {status: "200"}
