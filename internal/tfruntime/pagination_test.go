@@ -170,3 +170,50 @@ func TestListReadCancellationBetweenPages(t *testing.T) {
 		})
 	}
 }
+
+func TestSinglePageListRead(t *testing.T) {
+	for _, test := range []struct {
+		name, body, message string
+		status              int
+		count               int
+	}{
+		{"sorted", `{"data":[{"id":"z"},{"id":"a"}]}`, "", 200, 2},
+		{"empty", `{"data":[]}`, "", 200, 0},
+		{"null", `{"data":null}`, "", 200, 0},
+		{"omitted", `{}`, "", 200, 0},
+		{"duplicate", `{"data":[{"id":"a"},{"id":"a"}]}`, "duplicate object identity", 200, 0},
+		{"invalid identity", `{"data":[{}]}`, "invalid list item", 200, 0},
+		{"malformed collection", `{"data":{}}`, "must be an array", 200, 0},
+		{"forbidden", `{"message":"forbidden"}`, "403", 403, 0},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			calls := 0
+			d := listFixture(t, func(_ context.Context, token string) (*http.Response, error) {
+				calls++
+				if token != "" || calls != 1 {
+					t.Fatalf("single-page collection paginated: token=%q calls=%d", token, calls)
+				}
+				return response(test.status, test.body), nil
+			})
+			d.definition.Pagination.SinglePage = true
+			d.definition.Pagination.NextTokenPath = nil
+			result := readListFixture(t, d, context.Background())
+			if test.message != "" {
+				if !result.Diagnostics.HasError() || !strings.Contains(fmt.Sprint(result.Diagnostics), test.message) {
+					t.Fatalf("want %q, got %v", test.message, result.Diagnostics)
+				}
+				return
+			}
+			if result.Diagnostics.HasError() {
+				t.Fatal(result.Diagnostics)
+			}
+			var model listFixtureModel
+			result.State.Get(context.Background(), &model)
+			var ids []string
+			model.Items.ElementsAs(context.Background(), &ids, false)
+			if model.Items.IsNull() || len(ids) != test.count || test.count > 0 && !reflect.DeepEqual(ids, []string{"a", "z"}) {
+				t.Fatalf("unexpected single-page collection: %v", ids)
+			}
+		})
+	}
+}

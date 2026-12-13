@@ -74,7 +74,7 @@ Terraform schema or inferred request/response bindings.
 
 | Setting | Responsibility |
 | --- | --- |
-| `identity.attribute` / `identity.import` | Canonical string ID; currently import by that single ID |
+| `identity.attribute` / `identity.import` | Canonical string ID and ordered import fields; import segments are URL-encoded and separated by `/` |
 | `schema_version` / `state_upgrades` | Terraform state version and declarative upgrades from previous versions |
 | `fields` | Overrides keyed by exact API property name, or an explicitly mapped field |
 | `operations` | Exact create/read/update/delete operation IDs and response views |
@@ -87,6 +87,15 @@ by operation inputs, and the compiler checks which identifiers import needs.
 PAPI owns authorization. Export discovery, exclusions and dependency handling
 remain in the monorepo exporter; provider schemas/codecs describe how selected
 objects are represented.
+
+For scoped APIs, `identity: {attribute: id, import: [workspace_id, id]}` imports
+`<workspace_id>/<id>` while keeping `id` as the canonical resource ID. Every
+additional import field must be a required string that requires replacement.
+It must bind a required read input; that input can supply its type when the API
+does not repeat the scope in its response. Direct export omits resources whose
+required configuration cannot be reconstructed from a read response alone.
+The runtime validates all segments before reading the object and retains the
+scope alongside the canonical ID if create read-back fails.
 
 ## State upgrades
 
@@ -286,6 +295,15 @@ These reads use the List response schema, without issuing a Get for each item.
 They neither adopt objects nor trigger synchronization. Exact-match search,
 bounded waiting and batch selectors incompatible with cursor pagination remain
 separate extensions.
+
+An endpoint that returns its complete collection without cursor parameters uses
+`pagination: {mode: single_page, items_attribute: items, item_identity: [id]}`.
+This keeps the same identity validation, duplicate rejection and stable ordering
+as cursor lists, while making exactly one API request per read. Query filters
+are still inferred. Cursor and page-size settings are invalid in this mode.
+Use it only when the API guarantees a complete collection; the compiler cannot
+prove that an endpoint does not silently truncate its response. The default
+mode, `cursor`, continues to require explicit request and response cursor fields.
 
 Primitive, object, array and map projections retain their API schemas. Field
 discovery can traverse composed object views without merging API validation

@@ -17,7 +17,7 @@ import (
  "github.com/hashicorp/terraform-plugin-framework/resource/schema"
 `)
 	for _, item := range items {
-		if !item.dataSource {
+		if exportable(item) {
 			fmt.Fprintf(&output, "%s %q\n", item.name, packagePath+"/resources/"+item.name)
 		}
 	}
@@ -72,7 +72,7 @@ func ExportBindings() map[string]ExportBinding {
  return map[string]ExportBinding{
 `)
 	for _, item := range items {
-		if !item.dataSource {
+		if exportable(item) {
 			fmt.Fprintf(&output, "%q: { Schema: %s.Schema, SchemaVersion: %d, IdentityAttribute: %q, Decode: func(data json.RawMessage) (any,error) { return %s.DecodeRead(data, %s.Model{}) }, Description: ResourceDescription{Type:%q,IdentityAttribute:%q,SchemaVersion:%d,\n", "serval_"+item.name, item.name, item.version, item.identity, item.name, item.name, "serval_"+item.name, item.identity, item.version)
 			for _, op := range item.operations {
 				if op.Role == "read" {
@@ -106,6 +106,28 @@ func ExportBindings() map[string]ExportBinding {
 	}
 	output.WriteString("}\n}\n")
 	return format.Source([]byte(output.String()))
+}
+
+// Direct export decodes a read response without request inputs. A scoped resource
+// whose required fields exist only in the request cannot be reconstructed safely.
+func exportable(item entry) bool {
+	if item.dataSource {
+		return false
+	}
+	readFields := map[string]bool{}
+	for _, op := range item.operations {
+		if op.Role == "read" && op.Response != nil {
+			for _, field := range op.Response.Fields {
+				readFields[field.Attribute] = true
+			}
+		}
+	}
+	for _, attribute := range item.attributes {
+		if attribute.Mode == "required" && !readFields[attribute.Name] {
+			return false
+		}
+	}
+	return true
 }
 
 func exportFieldMetadata(path []string, value *catalog.TerraformType, reference *catalog.Reference, artifact *catalog.Artifact, fields map[string]catalog.CompiledFieldOverride, references, artifacts *[]string) error {

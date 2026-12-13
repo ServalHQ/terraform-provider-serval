@@ -173,7 +173,7 @@ func TestCompileSelectorLookupRejectsInvalidMetadata(t *testing.T) {
 		}},
 		{"scope duplicate", "duplicate scope", func(s *DataSource, _ *openapi3.T) { s.Lookup.Scope = []string{"parent_id", "parent_id"} }},
 		{"missing selector", "must be an exact-match", func(s *DataSource, _ *openapi3.T) { delete(s.Lookup.Selectors, "kind") }},
-		{"pagination absent", "explicit cursor pagination", func(s *DataSource, _ *openapi3.T) { s.Pagination = nil }},
+		{"pagination absent", "explicit collection pagination", func(s *DataSource, _ *openapi3.T) { s.Pagination = nil }},
 		{"pagination location", "request_in must be", func(s *DataSource, _ *openapi3.T) { s.Pagination.RequestIn = "header" }},
 		{"pagination conflict", "overlaps", func(s *DataSource, _ *openapi3.T) { s.Pagination.RequestToken = "externalIds" }},
 		{"pagination wrong token", "cursor must be a string", func(s *DataSource, _ *openapi3.T) { s.Pagination.RequestToken = "pageSize" }},

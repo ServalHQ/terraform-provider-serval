@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"strings"
 
 	"github.com/ServalHQ/terraform-provider-serval/internal/importpath"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -16,18 +17,25 @@ import (
 )
 
 type ResourceDefinition[M any] struct {
-	Name        string
-	Schema      func(context.Context) schema.Schema
-	Validators  func(context.Context) []resource.ConfigValidator
-	Identity    string
-	GetIdentity func(M) types.String
-	SetIdentity func(*M, types.String)
-	Version     int64
-	Upgrades    map[int64]StateUpgrade
-	Create      Operation[M]
-	Read        Operation[M]
-	Update      Operation[M]
-	Delete      Operation[M]
+	Name         string
+	Schema       func(context.Context) schema.Schema
+	Validators   func(context.Context) []resource.ConfigValidator
+	Identity     string
+	GetIdentity  func(M) types.String
+	SetIdentity  func(*M, types.String)
+	ImportFields []ImportField[M]
+	Version      int64
+	Upgrades     map[int64]StateUpgrade
+	Create       Operation[M]
+	Read         Operation[M]
+	Update       Operation[M]
+	Delete       Operation[M]
+}
+
+type ImportField[M any] struct {
+	Name string
+	Get  func(M) types.String
+	Set  func(*M, types.String)
 }
 
 type managedResource[M any] struct {
@@ -101,6 +109,10 @@ func (r *managedResource[M]) Create(ctx context.Context, request resource.Create
 		operationError(&response.Diagnostics, "decode created resource; its identity has been retained", err)
 		return
 	}
+	if err := r.checkIdentity(decoded, model); err != nil {
+		operationError(&response.Diagnostics, "decode created resource; its identity has been retained", err)
+		return
+	}
 	checkpoint(ctx, &response.State, decoded, &response.Diagnostics)
 	if response.Diagnostics.HasError() {
 		return
@@ -156,7 +168,7 @@ func (r *managedResource[M]) Update(ctx context.Context, request resource.Update
 		operationError(&response.Diagnostics, "decode updated resource; previous state has been retained", err)
 		return
 	}
-	if err := r.checkIdentity(decoded, r.definition.GetIdentity(previous).ValueString()); err != nil {
+	if err := r.checkIdentity(decoded, previous); err != nil {
 		operationError(&response.Diagnostics, "decode updated resource", err)
 		return
 	}
@@ -188,17 +200,30 @@ func (r *managedResource[M]) Delete(ctx context.Context, request resource.Delete
 }
 
 func (r *managedResource[M]) ImportState(ctx context.Context, request resource.ImportStateRequest, response *resource.ImportStateResponse) {
-	var id string
-	response.Diagnostics.Append(importpath.ParseImportID(request.ID, "<"+r.definition.Identity+">", &id)...)
+	fields := r.importFields()
+	values := make([]string, len(fields))
+	arguments := make([]any, len(fields))
+	format := make([]string, len(fields))
+	for i, field := range fields {
+		arguments[i] = &values[i]
+		format[i] = "<" + field.Name + ">"
+	}
+	response.Diagnostics.Append(importpath.ParseImportID(request.ID, strings.Join(format, "/"), arguments...)...)
 	if response.Diagnostics.HasError() {
 		return
 	}
-	if id == "" {
-		response.Diagnostics.AddError("Invalid import identity", "The import identity must not be empty.")
+	for i, value := range values {
+		if value == "" {
+			response.Diagnostics.AddError("Invalid import identity", fmt.Sprintf("The import identity field %q must not be empty.", fields[i].Name))
+		}
+	}
+	if response.Diagnostics.HasError() {
 		return
 	}
 	var model M
-	r.definition.SetIdentity(&model, types.StringValue(id))
+	for i, field := range fields {
+		field.Set(&model, types.StringValue(values[i]))
+	}
 	refreshed, _, err := r.read(ctx, model)
 	if err != nil {
 		operationError(&response.Diagnostics, "import resource", err)
@@ -209,9 +234,11 @@ func (r *managedResource[M]) ImportState(ctx context.Context, request resource.I
 
 func (r *managedResource[M]) read(ctx context.Context, model M) (M, int, error) {
 	var empty M
-	id := r.definition.GetIdentity(model)
-	if id.IsNull() || id.IsUnknown() || id.ValueString() == "" {
-		return empty, 0, fmt.Errorf("resource identity is missing")
+	for _, field := range r.importFields() {
+		value := field.Get(model)
+		if value.IsNull() || value.IsUnknown() || value.ValueString() == "" {
+			return empty, 0, fmt.Errorf("resource identity field %q is missing", field.Name)
+		}
 	}
 	data, status, err := execute(ctx, r.client, r.definition.Read, model, nil)
 	if err != nil {
@@ -221,16 +248,25 @@ func (r *managedResource[M]) read(ctx context.Context, model M) (M, int, error) 
 	if err != nil {
 		return empty, status, err
 	}
-	if err := r.checkIdentity(result, id.ValueString()); err != nil {
+	if err := r.checkIdentity(result, model); err != nil {
 		return empty, status, err
 	}
 	return result, status, nil
 }
 
-func (r *managedResource[M]) checkIdentity(model M, expected string) error {
-	actual := r.definition.GetIdentity(model)
-	if actual.IsNull() || actual.IsUnknown() || actual.ValueString() == "" || actual.ValueString() != expected {
-		return fmt.Errorf("API response did not preserve the requested resource identity")
+func (r *managedResource[M]) importFields() []ImportField[M] {
+	if len(r.definition.ImportFields) > 0 {
+		return r.definition.ImportFields
+	}
+	return []ImportField[M]{{Name: r.definition.Identity, Get: r.definition.GetIdentity, Set: r.definition.SetIdentity}}
+}
+
+func (r *managedResource[M]) checkIdentity(model, expected M) error {
+	for _, field := range r.importFields() {
+		actual := field.Get(model)
+		if actual.IsNull() || actual.IsUnknown() || actual.ValueString() == "" || !actual.Equal(field.Get(expected)) {
+			return fmt.Errorf("API response did not preserve the requested resource identity field %q", field.Name)
+		}
 	}
 	return nil
 }

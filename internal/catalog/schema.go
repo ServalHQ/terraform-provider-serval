@@ -45,6 +45,7 @@ type DataSource struct {
 }
 
 type Pagination struct {
+	Mode            string   `yaml:"mode,omitempty" json:"mode,omitempty"`
 	RequestIn       string   `yaml:"request_in,omitempty" json:"request_in,omitempty"`
 	RequestToken    string   `yaml:"request_token" json:"request_token"`
 	RequestPageSize string   `yaml:"request_page_size" json:"request_page_size"`

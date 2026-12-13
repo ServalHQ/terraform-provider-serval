@@ -136,8 +136,50 @@ func TestCompileListRejectsInvalidPaginationAndConstraints(t *testing.T) {
 		source.Pagination = nil
 		d.DataSources["examples"] = source
 	})
-	if err == nil || !strings.Contains(err.Error(), "require explicit cursor pagination") {
+	if err == nil || !strings.Contains(err.Error(), "require explicit collection pagination") {
 		t.Fatalf("missing pagination: %v", err)
+	}
+}
+
+func TestCompileSinglePageList(t *testing.T) {
+	input := strings.Replace(listCatalog, "    pagination:\n      request_token: pageToken\n      request_page_size: pageSize\n      page_size: 1000\n      response_token: [nextPageToken]", "    pagination:\n      mode: single_page", 1)
+	input = strings.Replace(input, "      nextPageToken: {exclude: true}\n", "", 1)
+	specText := strings.ReplaceAll(listSpec, "        - {in: query, name: pageToken, schema: {type: string}}\n", "")
+	specText = strings.ReplaceAll(specText, "        - {in: query, name: pageSize, schema: {type: integer, format: int32, maximum: 2000}}\n", "")
+	specText = strings.ReplaceAll(specText, "                  nextPageToken: {type: [string, 'null']}\n", "")
+	for _, test := range []struct{ name, setting, want string }{
+		{"complete collection", "", ""},
+		{"request cursor", "      request_token: pageToken\n", "cannot declare cursor"},
+		{"response cursor", "      response_token: [nextPageToken]\n", "cannot declare cursor"},
+		{"page size", "      page_size: 100\n", "cannot declare cursor"},
+		{"request location", "      request_in: body\n", "cannot declare cursor"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			definition, err := Parse("single.yaml", []byte(strings.Replace(input, "      mode: single_page\n", "      mode: single_page\n"+test.setting, 1)))
+			if err != nil {
+				t.Fatal(err)
+			}
+			source := definition.DataSources["examples"]
+			source.Read.Inputs = nil // Query filters must still be inferred.
+			definition.DataSources["examples"] = source
+			spec, err := openapi3.NewLoader().LoadFromData([]byte(specText))
+			if err != nil {
+				t.Fatal(err)
+			}
+			compiled, err := Compile(context.Background(), definition, spec)
+			if test.want != "" {
+				if err == nil || !strings.Contains(err.Error(), test.want) {
+					t.Fatalf("want %q, got %v", test.want, err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := compiled.DataSources[0]; got.Pagination.Mode != "single_page" || len(got.Read.Inputs) != 2 || len(got.Attributes) != 3 {
+				t.Fatalf("single-page list lost filters or invented cursor inputs: %+v", got)
+			}
+		})
 	}
 }
 

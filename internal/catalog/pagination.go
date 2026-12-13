@@ -17,10 +17,17 @@ func (c *compiler) validatePagination(path string, source DataSource, compiled C
 		c.error(path+".lookup.attribute", "list lookups do not have a single lookup identity")
 	}
 	if p == nil {
-		c.error(path+".pagination", "list lookups and selector resolvers require explicit cursor pagination")
+		c.error(path+".pagination", "list lookups and selector resolvers require explicit collection pagination")
 		return
 	}
-	if p.PageSize <= 0 || p.RequestToken == "" || p.RequestPageSize == "" || p.RequestToken == p.RequestPageSize {
+	if p.Mode != "" && p.Mode != "cursor" && p.Mode != "single_page" {
+		c.error(path+".pagination.mode", "mode must be cursor or single_page")
+	}
+	if p.Mode == "single_page" {
+		if p.RequestIn != "" || p.RequestToken != "" || p.RequestPageSize != "" || p.PageSize != 0 || len(p.ResponseToken) != 0 {
+			c.error(path+".pagination", "single_page collections cannot declare cursor or page-size settings")
+		}
+	} else if p.PageSize <= 0 || p.RequestToken == "" || p.RequestPageSize == "" || p.RequestToken == p.RequestPageSize {
 		c.error(path+".pagination", "pagination requires distinct request fields and a positive page size")
 	}
 	requestIn := p.RequestIn
@@ -57,7 +64,9 @@ func (c *compiler) validatePagination(path string, source DataSource, compiled C
 			c.error(path+".read.response", "list responses expose only the aggregated items; exclude page-level metadata")
 		}
 	}
-	if len(p.ResponseToken) == 0 {
+	if p.Mode == "single_page" {
+		// The endpoint returns the entire collection in one response.
+	} else if len(p.ResponseToken) == 0 {
 		c.error(path+".pagination.response_token", "a response cursor path is required")
 	} else if cursor, _, err := fieldSchema(response.Type.Schema, p.ResponseToken); err != nil {
 		c.error(path+".pagination.response_token", "%s", err)
@@ -116,7 +125,9 @@ func (c *compiler) validateResolverPagination(path string, source DataSource, co
 	if err != nil {
 		return
 	}
-	if len(p.ResponseToken) == 0 {
+	if p.Mode == "single_page" {
+		// The resolver returns the entire collection in one response.
+	} else if len(p.ResponseToken) == 0 {
 		c.error(path+".pagination.response_token", "a response cursor path is required")
 	} else {
 		cursor, _, err := fieldSchema(root, p.ResponseToken)

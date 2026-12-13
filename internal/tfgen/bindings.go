@@ -194,11 +194,19 @@ func renderResponse(output *strings.Builder, item entry, operation catalog.Compi
 		}
 		fmt.Fprintf(output, "raw%d, exists%d, err := apijson.GetPath(%s, %s)\n", index, index, source, stringSlice(field.Path))
 		fmt.Fprintf(output, "if err != nil { return Model{}, fmt.Errorf(%q, err) }\n", field.Attribute+": %w")
-		fmt.Fprintf(output, "if !exists%d { raw%d = json.RawMessage(\"null\") }\n", index, index)
+		preserveScope := field.Attribute != item.identity && slices.Contains(item.imports, field.Attribute)
+		if preserveScope {
+			fmt.Fprintf(output, "if exists%d {\n", index)
+		} else {
+			fmt.Fprintf(output, "if !exists%d { raw%d = json.RawMessage(\"null\") }\n", index, index)
+		}
 		if projection == "nil" {
 			fmt.Fprintf(output, "if err := apijson.DecodeValue(raw%d, &result.%s); err != nil { return Model{}, fmt.Errorf(%q, err) }\n", index, GoName(field.Attribute), field.Attribute+": %w")
 		} else {
 			fmt.Fprintf(output, "if err := apijson.DecodeResponseValue(raw%d, &result.%s, %s); err != nil { return Model{}, fmt.Errorf(%q, err) }\n", index, GoName(field.Attribute), projection, field.Attribute+": %w")
+		}
+		if preserveScope {
+			fmt.Fprintln(output, "}")
 		}
 	}
 	fmt.Fprintln(output, "return result, nil\n}")
