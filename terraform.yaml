@@ -53,10 +53,10 @@ resources:
       defaultAccessPolicyId: {mode: optional_computed, reference: {resource_types: [access_policy]}}
       integrationIds: {collection: set}
       owners:
-        mode: optional_computed
+        mode: computed
         fields:
-          userIds: {mode: optional_computed, collection: set, require_configuration: true, reference: {resource_types: [user]}}
-          groupIds: {mode: optional_computed, collection: set, require_configuration: true, reference: {resource_types: [group]}}
+          userIds: {collection: set, reference: {resource_types: [user]}}
+          groupIds: {collection: set, reference: {resource_types: [group]}}
     constraints:
       - {exactly_one_of: [service, custom_service_id]}
     operations:
@@ -89,11 +89,10 @@ resources:
       resourceType: {requires_replace: true}
       scopedId: {mode: optional_computed}
       owners:
-        mode: optional_computed
+        mode: computed
         collection: set
         fields:
-          targetId: {mode: optional_computed, require_configuration: true, reference: {resource_types: [user, group]}}
-          targetType: {mode: optional_computed, require_configuration: true}
+          targetId: {reference: {resource_types: [user, group]}}
     operations:
       create:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateAppResource
@@ -121,9 +120,6 @@ resources:
             path: [externalId]
             attribute: external_id
             presence: {omitted: omit, "null": clear, clear_value: "", empty: reject}
-          - in: body
-            path: [owners, owners]
-            attribute: owners
         response: {status: "200", path: [data]}
       delete:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteAppResource
@@ -158,11 +154,10 @@ resources:
       requestsEnabled: {mode: optional_computed}
       requireFormConfirmation: {mode: optional_computed}
       owners:
-        mode: optional_computed
+        mode: computed
         collection: set
         fields:
-          targetId: {mode: optional_computed, require_configuration: true, reference: {resource_types: [user, group]}}
-          targetType: {mode: optional_computed, require_configuration: true}
+          targetId: {reference: {resource_types: [user, group]}}
       provisioningMethod:
         fields:
           linkedRoles:
@@ -232,9 +227,6 @@ resources:
             path: [externalId]
             attribute: external_id
             presence: {omitted: omit, "null": clear, clear_value: "", empty: reject}
-          - in: body
-            path: [owners, owners]
-            attribute: owners
         response: {status: "200", path: [data]}
       delete:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.DeleteAppResourceRole

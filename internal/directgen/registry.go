@@ -7,6 +7,7 @@ import (
 )
 
 const (
+	ResourceTypeAccessRelationship = "serval_access_relationship"
 	ResourceTypeGroup              = "serval_group"
 	ResourceTypeWorkspace          = "serval_workspace"
 	ResourceTypeWorkflow           = "serval_workflow"

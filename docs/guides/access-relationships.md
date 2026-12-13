@@ -37,11 +37,11 @@ separately. It does not manage the synced object's name, membership, or lifecycl
 The provider uses the same owner APIs as the application; any integration that
 also writes these assignments remains a competing writer.
 
-Do not configure a subject's full `owners` field and individual relationship
-resources for that same subject. The full field replaces the entire owner set
-and can remove separately managed assignments. If Terraform also manages the
-subject, leave its `owners` field omitted. An explicit empty owner set is a
-request to remove owners, not an opt-out.
+Individual relationships are the writable owner configuration. The `owners`
+fields on app instances, resources and roles are read-only snapshots. Parent
+creation and updates never send owner assignments. Use separate relationship
+resources to add owners after creating a parent; other assignments remain
+unmanaged. Removing a relationship resource deletes only that assignment.
 
 | Subject | `subject_type` |
 | --- | --- |
@@ -81,5 +81,9 @@ Import uses the relationship's own UUID, not the subject or target ID. Import an
 existing assignment instead of creating the same subject/type/target tuple
 again; the API rejects duplicate assignments. Removing a required tuple field
 from configuration is not a clear operation: destroy the relationship to remove
-the owner. Provider support does not imply automatic discovery or export of
-relationships by the backend export service.
+the owner.
+
+Provider export supports individual relationships alongside their parents.
+Parent owners remain in exported state as read-only output and are omitted from
+generated HCL. Backend discovery of relationship objects is a separate
+capability; enabling provider export does not select them automatically.

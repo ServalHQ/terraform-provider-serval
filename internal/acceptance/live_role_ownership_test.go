@@ -18,7 +18,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
-// This uses an authored, disposable role. It does not establish behavior during
+// This uses authored, disposable parents. It does not establish behavior during
 // a real integration sync or modify a synced production role.
 func TestAccLiveRoleOwnershipCoexistence(t *testing.T) {
 	if os.Getenv("SERVAL_TEST_LIVE") != "1" || os.Getenv("TF_ACC") != "1" {
@@ -63,7 +63,8 @@ func TestAccLiveRoleOwnershipCoexistence(t *testing.T) {
 	cleanup(func(ctx context.Context) (*http.Response, error) {
 		return client.PAPI.SvrelayPublicv2PublicAPIServiceV2DeleteCustomService(ctx, service)
 	})
-	response, err = client.PAPI.SvrelayPublicv2PublicAPIServiceV2CreateAppInstanceWithBody(ctx, "application/json", relationshipBody(t, map[string]any{"teamId": workspace, "name": name, "customServiceId": service}))
+	const externalInstanceID = "terraform-owner-fixture"
+	response, err = client.PAPI.SvrelayPublicv2PublicAPIServiceV2CreateAppInstanceWithBody(ctx, "application/json", relationshipBody(t, map[string]any{"teamId": workspace, "name": name, "customServiceId": service, "externalServiceInstanceId": externalInstanceID}))
 	app := relationshipLiveData(t, response, err)["id"].(string)
 	cleanup(func(ctx context.Context) (*http.Response, error) {
 		preserve := true
@@ -88,19 +89,16 @@ func TestAccLiveRoleOwnershipCoexistence(t *testing.T) {
 			return client.PAPI.SvrelayPublicv2PublicAPIServiceV2DeleteGroup(ctx, id)
 		})
 	}
-	var unrelated map[string]any
-	var unrelatedID string
-	createUnrelated := func() {
-		response, err = client.PAPI.SvrelayPublicv2PublicAPIServiceV2CreateAccessRelationshipWithBody(ctx, "application/json", relationshipBody(t, map[string]any{"subjectType": "ACCESS_RELATIONSHIP_SUBJECT_TYPE_ENTITLEMENT", "subjectId": role, "relationshipType": "ACCESS_RELATIONSHIP_TYPE_OWNER", "targetType": "ACCESS_RELATIONSHIP_TARGET_TYPE_GROUP", "targetId": groups[0]}))
-		unrelated = relationshipLiveData(t, response, err)
-		unrelatedID = unrelated["id"].(string)
+	unrelated := map[string]map[string]any{}
+	for subjectType, subjectID := range map[string]string{"APP_INSTANCE": app, "RESOURCE": parent, "ENTITLEMENT": role} {
+		response, err = client.PAPI.SvrelayPublicv2PublicAPIServiceV2CreateAccessRelationshipWithBody(ctx, "application/json", relationshipBody(t, map[string]any{"subjectType": "ACCESS_RELATIONSHIP_SUBJECT_TYPE_" + subjectType, "subjectId": subjectID, "relationshipType": "ACCESS_RELATIONSHIP_TYPE_OWNER", "targetType": "ACCESS_RELATIONSHIP_TARGET_TYPE_GROUP", "targetId": groups[0]}))
+		row := relationshipLiveData(t, response, err)
+		id := row["id"].(string)
+		unrelated[id] = row
+		cleanup(func(ctx context.Context) (*http.Response, error) {
+			return client.PAPI.SvrelayPublicv2PublicAPIServiceV2DeleteAccessRelationship(ctx, id)
+		})
 	}
-	cleanup(func(ctx context.Context) (*http.Response, error) {
-		if unrelatedID == "" {
-			return &http.Response{StatusCode: 404, Body: http.NoBody}, nil
-		}
-		return client.PAPI.SvrelayPublicv2PublicAPIServiceV2DeleteAccessRelationship(ctx, unrelatedID)
-	})
 	var managed string
 	cleanup(func(ctx context.Context) (*http.Response, error) {
 		if managed == "" {
@@ -109,21 +107,35 @@ func TestAccLiveRoleOwnershipCoexistence(t *testing.T) {
 		return client.PAPI.SvrelayPublicv2PublicAPIServiceV2DeleteAccessRelationship(ctx, managed)
 	})
 	const subjectAddress = "serval_app_resource_role.subject"
-	configuration := func(roleName, targetType, target string, withOwner, importRole bool) string {
+	parentIDs := map[string]string{"serval_app_instance.subject": app, "serval_app_resource.subject": parent, subjectAddress: role}
+	configuration := func(parentName, targetType, target string, withOwner, importParents bool) string {
 		result := fmt.Sprintf(`terraform {
   required_providers {
     serval = { source = "ServalHQ/serval" }
   }
 }
 provider "serval" {}
+resource "serval_app_instance" "subject" {
+  workspace_id = %q
+  name = %q
+  custom_service_id = %q
+  external_service_instance_id = %q
+}
+resource "serval_app_resource" "subject" {
+  app_instance_id = serval_app_instance.subject.id
+  name = %q
+  resource_type = "project"
+}
 resource "serval_app_resource_role" "subject" {
-  resource_id = %q
+  resource_id = serval_app_resource.subject.id
   name = %q
   provisioning_method = { manual = { team_queue = {} } }
 }
-`, parent, roleName)
-		if importRole {
-			result += fmt.Sprintf("import {\n  to = %s\n  id = %q\n}\n", subjectAddress, role)
+`, workspace, parentName, service, externalInstanceID, parentName, parentName)
+		if importParents {
+			for address, id := range parentIDs {
+				result += fmt.Sprintf("import {\n  to = %s\n  id = %q\n}\n", address, id)
+			}
 		}
 		if withOwner {
 			result += fmt.Sprintf(`resource "serval_access_relationship" "test" {
@@ -144,14 +156,16 @@ data "serval_access_relationships" "test" {
 		return result
 	}
 	preserved := func(state *terraform.State) error {
-		if unrelatedID != "" {
-			response, err := client.PAPI.SvrelayPublicv2PublicAPIServiceV2GetAccessRelationship(ctx, unrelatedID)
-			if !reflect.DeepEqual(relationshipLiveData(t, response, err), unrelated) {
+		for id, row := range unrelated {
+			response, err := client.PAPI.SvrelayPublicv2PublicAPIServiceV2GetAccessRelationship(ctx, id)
+			if !reflect.DeepEqual(relationshipLiveData(t, response, err), row) {
 				return fmt.Errorf("parent/relationship update changed unrelated owner link")
 			}
 		}
-		if state.RootModule().Resources[subjectAddress].Primary.ID != role {
-			return fmt.Errorf("parent role identity changed")
+		for address, id := range parentIDs {
+			if state.RootModule().Resources[address].Primary.ID != id {
+				return fmt.Errorf("parent %s identity changed", address)
+			}
 		}
 		return nil
 	}
@@ -163,24 +177,45 @@ data "serval_access_relationships" "test" {
 		managed = id
 		return preserved(state)
 	}
+	parentProjections := resource.ComposeTestCheckFunc(
+		resource.TestCheckTypeSetElemAttr("serval_app_instance.subject", "owners.group_ids.*", groups[0]),
+		resource.TestCheckTypeSetElemNestedAttrs("serval_app_resource.subject", "owners.*", map[string]string{"target_id": groups[0]}),
+		resource.TestCheckTypeSetElemNestedAttrs(subjectAddress, "owners.*", map[string]string{"target_id": groups[0]}),
+	)
 	resource.Test(t, resource.TestCase{ProtoV6ProviderFactories: factories(), CheckDestroy: func(*terraform.State) error {
 		includeDeleted := false
-		response, err := client.PAPI.SvrelayPublicv2PublicAPIServiceV2GetAppResourceRole(ctx, role, &papi.SvrelayPublicv2PublicAPIServiceV2GetAppResourceRoleParams{IncludeDeleted: &includeDeleted})
-		if err != nil {
-			return err
-		}
-		response.Body.Close()
-		if response.StatusCode != 404 {
-			return fmt.Errorf("managed parent role survived destroy HTTP %d", response.StatusCode)
+		for label, get := range map[string]func() (*http.Response, error){
+			"app": func() (*http.Response, error) {
+				return client.PAPI.SvrelayPublicv2PublicAPIServiceV2GetAppInstance(ctx, app)
+			},
+			"resource": func() (*http.Response, error) {
+				return client.PAPI.SvrelayPublicv2PublicAPIServiceV2GetAppResource(ctx, parent)
+			},
+			"role": func() (*http.Response, error) {
+				return client.PAPI.SvrelayPublicv2PublicAPIServiceV2GetAppResourceRole(ctx, role, &papi.SvrelayPublicv2PublicAPIServiceV2GetAppResourceRoleParams{IncludeDeleted: &includeDeleted})
+			},
+		} {
+			response, err := get()
+			if err != nil {
+				return err
+			}
+			response.Body.Close()
+			if response.StatusCode != 404 {
+				return fmt.Errorf("managed parent %s survived destroy HTTP %d", label, response.StatusCode)
+			}
 		}
 		return nil
 	}, Steps: []resource.TestStep{
-		{Config: configuration(name, "", "", false, true), Check: preserved, ConfigPlanChecks: emptyPlans()},
-		{PreConfig: createUnrelated, Config: configuration(name, "USER", user, true, false), Check: resource.ComposeTestCheckFunc(capture, resource.TestCheckResourceAttr("data.serval_access_relationships.test", "items.#", "2")), ConfigPlanChecks: emptyPlans()},
+		{Config: configuration(name, "", "", false, true), Check: resource.ComposeTestCheckFunc(preserved, parentProjections), ConfigPlanChecks: emptyPlans()},
+		{Config: configuration(name, "", "", false, false), Check: resource.ComposeTestCheckFunc(preserved, parentProjections), ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()}}},
+		{Config: configuration(name, "USER", user, true, false), Check: resource.ComposeTestCheckFunc(capture, resource.TestCheckResourceAttr("data.serval_access_relationships.test", "items.#", "2")), ConfigPlanChecks: emptyPlans()},
 		{ResourceName: relationshipAddress, ImportState: true, ImportStateVerify: true},
 		{ResourceName: relationshipAddress, ImportState: true, ImportStateKind: resource.ImportBlockWithID},
-		{Config: configuration(name+" edited", "USER", user, true, false), Check: capture, ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(subjectAddress, plancheck.ResourceActionUpdate)}, PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()}}},
+		{Config: configuration(name+" edited", "USER", user, true, false), Check: resource.ComposeTestCheckFunc(capture, parentProjections), ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(subjectAddress, plancheck.ResourceActionUpdate), plancheck.ExpectResourceAction("serval_app_instance.subject", plancheck.ResourceActionUpdate), plancheck.ExpectResourceAction("serval_app_resource.subject", plancheck.ResourceActionUpdate)}, PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()}}},
 		{Config: configuration(name+" edited", "GROUP", groups[1], true, false), Check: resource.ComposeTestCheckFunc(capture, resource.TestCheckResourceAttr("data.serval_access_relationship.test", "target_id", groups[1])), ConfigPlanChecks: emptyPlans()},
+		{Config: configuration(name+" edited", "GROUP", groups[1], true, false), Check: resource.ComposeTestCheckFunc(preserved, parentProjections,
+			resource.TestCheckResourceAttr(subjectAddress, "owners.#", "2"),
+			resource.TestCheckTypeSetElemNestedAttrs(subjectAddress, "owners.*", map[string]string{"target_id": groups[1]})), ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()}}},
 		{Config: configuration(name+" edited", "", "", false, false), Check: func(state *terraform.State) error {
 			if err := preserved(state); err != nil {
 				return err
@@ -195,6 +230,10 @@ data "serval_access_relationships" "test" {
 			}
 			return nil
 		}, ConfigPlanChecks: emptyPlans()},
+		{Config: configuration(name+" edited", "", "", false, false), Check: resource.ComposeTestCheckFunc(preserved, parentProjections,
+			resource.TestCheckResourceAttr(subjectAddress, "owners.#", "1"),
+			resource.TestCheckResourceAttr("serval_app_resource.subject", "owners.#", "1"),
+			resource.TestCheckResourceAttr("serval_app_instance.subject", "owners.group_ids.#", "1")), ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()}}},
 	}})
 }
 

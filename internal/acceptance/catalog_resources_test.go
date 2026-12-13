@@ -44,25 +44,37 @@ func TestTerraformConnectedCatalogResources(t *testing.T) {
 			resource.TestCheckResourceAttr("serval_group.test", "externally_managed", "false"),
 			resource.TestCheckResourceAttr("serval_group.test", "manager_workspace_ids.#", "0"),
 			resource.TestCheckResourceAttr("serval_group.test", "user_ids.#", "2"),
-			resource.TestCheckResourceAttr("serval_app_instance.test", "owners.user_ids.#", "2"),
-			resource.TestCheckResourceAttr("serval_app_instance.test", "owners.group_ids.#", "1"),
+			resource.TestCheckResourceAttr("serval_app_instance.test", "owners.user_ids.#", "0"),
+			resource.TestCheckResourceAttr("serval_app_instance.test", "owners.group_ids.#", "0"),
 			resource.TestCheckResourceAttr("serval_app_instance.builtin", "service", "github"),
 			resource.TestCheckResourceAttr("serval_app_instance.builtin", "access_requests_enabled", "true"),
 			resource.TestCheckResourceAttr("serval_app_instance.builtin", "default_access_policy_id", "workspace-default-policy"),
-			resource.TestCheckResourceAttr("serval_app_resource.test", "owners.#", "2"),
+			resource.TestCheckResourceAttr("serval_app_resource.test", "owners.#", "0"),
 			resource.TestCheckResourceAttr("serval_app_resource.test", "external_id", "external-resource-1"),
 			resource.TestCheckResourceAttr("serval_access_policy.test", "max_access_minutes", "60"),
 		), ConfigPlanChecks: emptyPlans()},
-		{PreConfig: fixture.reverseCollections, Config: initial, ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()}}},
+		{PreConfig: func() {
+			fixture.mu.Lock()
+			fixture.objects["app-instances"][ids["serval_app_instance.test"]]["owners"] = map[string]any{
+				"userIds": []any{"owner-1", "owner-2"}, "groupIds": []any{ids["serval_group.test"]},
+			}
+			resourceID := ids["serval_app_resource.test"]
+			fixture.resourceOwners[resourceID] = catalogResourceOwners(resourceID, []any{
+				map[string]any{"targetType": "ACCESS_RELATIONSHIP_TARGET_TYPE_USER", "targetId": "owner-1"},
+				map[string]any{"targetType": "ACCESS_RELATIONSHIP_TARGET_TYPE_GROUP", "targetId": ids["serval_group.test"]},
+			})
+			fixture.mu.Unlock()
+			fixture.reverseCollections()
+		}, Config: initial, ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()}}},
 		{Config: updated, Check: resource.ComposeTestCheckFunc(sameIDs,
 			resource.TestCheckNoResourceAttr("serval_workspace.test", "description"),
 			resource.TestCheckResourceAttr("serval_group.test", "user_ids.#", "0"),
-			resource.TestCheckResourceAttr("serval_app_instance.test", "owners.user_ids.#", "0"),
-			resource.TestCheckResourceAttr("serval_app_instance.test", "owners.group_ids.#", "0"),
+			resource.TestCheckResourceAttr("serval_app_instance.test", "owners.user_ids.#", "2"),
+			resource.TestCheckResourceAttr("serval_app_instance.test", "owners.group_ids.#", "1"),
 			resource.TestCheckResourceAttr("serval_app_instance.test", "access_requests_enabled", "false"),
 			resource.TestCheckNoResourceAttr("serval_app_resource.test", "description"),
 			resource.TestCheckNoResourceAttr("serval_app_resource.test", "external_id"),
-			resource.TestCheckResourceAttr("serval_app_resource.test", "owners.#", "0"),
+			resource.TestCheckResourceAttr("serval_app_resource.test", "owners.#", "2"),
 			resource.TestCheckResourceAttr("serval_access_policy.test", "description", ""),
 			resource.TestCheckResourceAttr("serval_access_policy.test", "max_access_minutes", "0"),
 			resource.TestCheckResourceAttr("serval_access_policy.test", "require_business_justification", "false"),
@@ -161,23 +173,29 @@ resource "serval_app_instance" "test" {
 	}
 }
 
-func TestTerraformAppOwnerFieldsMustBeExplicit(t *testing.T) {
+func TestTerraformParentOwnersReadOnly(t *testing.T) {
 	terraformExecutable(t)
-	for _, owners := range []string{`{}`, `{ user_ids = [] }`, `{ group_ids = [] }`} {
-		t.Run(owners, func(t *testing.T) {
+	for _, tc := range []struct{ kind, fields, owners string }{
+		{"app_instance", `workspace_id = "workspace-1"
+  service = "github"
+  external_service_instance_id = "fixture-org"`, `{ user_ids = [], group_ids = [] }`},
+		{"app_resource", `app_instance_id = "app-1"
+  resource_type = "custom"`, `[]`},
+		{"app_resource_role", `resource_id = "resource-1"
+  provisioning_method = { manual = { team_queue = {} } }`, `[]`},
+	} {
+		t.Run(tc.kind, func(t *testing.T) {
 			fixture := newCatalogFixture(t)
 			config := providerConfig(fixture.server.URL, false) + fmt.Sprintf(`
-resource "serval_app_instance" "test" {
-  workspace_id = "00000000-0000-4000-8000-000000000110"
-  name = "Explicit owner settings"
-  service = "github"
-  external_service_instance_id = "fixture-org"
+resource "serval_%s" "test" {
+  name = "Read-only parent owners"
+  %s
   owners = %s
 }
-`, owners)
+`, tc.kind, tc.fields, tc.owners)
 			resource.Test(t, resource.TestCase{
 				IsUnitTest: true, ProtoV6ProviderFactories: factories(),
-				Steps: []resource.TestStep{{Config: config, ExpectError: regexp.MustCompile(`(user_ids|group_ids).*must be specified`)}},
+				Steps: []resource.TestStep{{Config: config, ExpectError: regexp.MustCompile(`(?s)(read-only|unconfigurable).*owners|owners.*(read-only|unconfigurable)`)}},
 			})
 			fixture.mu.Lock()
 			defer fixture.mu.Unlock()
@@ -191,7 +209,6 @@ resource "serval_app_instance" "test" {
 func catalogConfig(baseURL string, updated bool, externalInstanceID string) string {
 	workspaceDescription := `description = "Managed workspace"`
 	groupMembers := `["00000000-0000-4000-8000-000000000101", "00000000-0000-4000-8000-000000000102"]`
-	appOwners := `{ user_ids = ["00000000-0000-4000-8000-000000000101", "00000000-0000-4000-8000-000000000102"], group_ids = [serval_group.test.id] }`
 	appEnabled := "true"
 	policyFields := `description = "Managed policy"
   max_access_minutes = 60
@@ -199,14 +216,10 @@ func catalogConfig(baseURL string, updated bool, externalInstanceID string) stri
   require_form_confirmation = true
   approval_procedure_id = "00000000-0000-4000-8000-000000000105"`
 	resourceFields := `description = "Managed resource"
-  external_id = "external-resource-1"
-  owners = [
-    { target_type = "ACCESS_RELATIONSHIP_TARGET_TYPE_USER", target_id = "00000000-0000-4000-8000-000000000101" },
-    { target_type = "ACCESS_RELATIONSHIP_TARGET_TYPE_GROUP", target_id = serval_group.test.id }
-  ]`
+  external_id = "external-resource-1"`
 	name := "Initial"
 	if updated {
-		workspaceDescription, groupMembers, appOwners, appEnabled, policyFields, resourceFields, name = "", "[]", "{ user_ids = [], group_ids = [] }", "false", "", "owners = []", "Updated"
+		workspaceDescription, groupMembers, appEnabled, policyFields, resourceFields, name = "", "[]", "false", "", "", "Updated"
 	}
 	return providerConfig(baseURL, false) + fmt.Sprintf(`
 resource "serval_workspace" "test" {
@@ -234,7 +247,6 @@ resource "serval_app_instance" "test" {
   external_service_instance_id = %q
   default_access_policy_id = serval_access_policy.test.id
   access_requests_enabled = %s
-  owners = %s
 }
 resource "serval_app_instance" "builtin" {
   workspace_id = serval_workspace.test.id
@@ -248,7 +260,7 @@ resource "serval_app_resource" "test" {
   resource_type = "custom"
   %s
 }
-`, name+" workspace", workspaceDescription, name+" group", groupMembers, name+" policy", policyFields, name+" app", externalInstanceID, appEnabled, appOwners, name+" resource", resourceFields)
+`, name+" workspace", workspaceDescription, name+" group", groupMembers, name+" policy", policyFields, name+" app", externalInstanceID, appEnabled, name+" resource", resourceFields)
 }
 
 type catalogFixture struct {
@@ -302,6 +314,10 @@ func (f *catalogFixture) serveHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		if _, included := body["id"]; included {
 			f.reject(w, r, "path ID must not be sent in body")
+			return
+		}
+		if _, included := body["owners"]; included && (kind == "app-instances" || kind == "app-resources") {
+			f.reject(w, r, "computed owners must not be sent in parent create or update")
 			return
 		}
 	}

@@ -15,10 +15,10 @@ use Create/Get/Delete and replace when their parent or target changes.
 
 | Resource | Contract choices |
 | --- | --- |
-| `access_relationship` | One owner assignment on an app, resource, role, workspace or knowledge item. User/group target changes update in place; subject changes replace. Delete preserves unrelated owners. Do not combine with a configured full `owners` field on the subject. |
-| `app_instance` | Exactly one service or custom service. Workspace, service and external instance identity changes replace. Delete preserves an independently managed custom service. Omitted owners/default policy remain unmanaged; configured owners require explicit user and group sets. |
-| `app_resource` | Parent app and resource type changes replace. Owners use the API's replacement wrapper. Empty description/external ID can be cleared. Manage authored resources; synced-object adoption needs ownership review. |
-| `app_resource_role` | Typed provisioning variants, including linked roles. Parent/configured scoped-ID changes replace. Removing a policy override restores inheritance; explicit empty owners clear ownership. Reads exclude deleted previews. |
+| `access_relationship` | One owner assignment on an app, resource, role, workspace or knowledge item. User/group target changes update in place; subject changes replace. Delete preserves unrelated owners. This is the writable owner configuration. |
+| `app_instance` | Exactly one service or custom service. Workspace, service and external instance identity changes replace. Delete preserves an independently managed custom service. Owners are read-only; an omitted default policy remains unmanaged. |
+| `app_resource` | Parent app and resource type changes replace. Owners are read-only. Empty description/external ID can be cleared. Manage authored resources; synced-object adoption needs ownership review. |
+| `app_resource_role` | Typed provisioning variants, including linked roles. Parent/configured scoped-ID changes replace. Removing a policy override restores inheritance. Owners are read-only. Reads exclude deleted previews. |
 | `access_policy` | Named `approval_procedure_id`, canonical default gates/duration, empty description clearing. Omitted recommended duration remains unmanaged; the API has no clear-to-null operation for it. |
 | `approval_procedure` | Named procedures, ordered steps, unordered approvers and one fallback. Use `ANY` for a single participant and `ALL` for multiple participants; the API canonicalizes single-participant `ALL` to `ANY`. |
 | `workflow` | Writes always publish; reads use published configuration. Named approval references support detach. Package omission remains unmanaged. |
