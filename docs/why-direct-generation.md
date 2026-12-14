@@ -127,7 +127,7 @@ correctness check for the exported configuration.
 
 ## Verification
 
-Unit tests cover all 13 managed kinds, schema versions, full envelopes,
+Unit tests cover all 14 managed kinds, schema versions, full envelopes,
 configurable-field projection, interpolation escaping and rejected incomplete
 reads. An actual Terraform test loads exported HCL and state, refreshes every kind
 through fixture HTTP endpoints, and requires a no-op plan before applying. The

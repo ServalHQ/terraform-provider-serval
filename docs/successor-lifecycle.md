@@ -1,10 +1,12 @@
 # Successor lifecycle and migration
 
-The provider registers only the resources and data sources in `terraform.yaml`:
-13 managed resources, 16 known-ID data sources and 14 list data sources. The
+The current source catalog registers only the resources and data sources in `terraform.yaml`:
+14 managed resources, 17 known-ID data sources and 15 list data sources. The
 legacy SDK, registrations and prefetch settings are removed. This is a breaking
 major-version migration from v0.26.0; existing configuration needs review before
-upgrading.
+upgrading. Source coverage can include unreleased additions; use the
+[Registry documentation](https://registry.terraform.io/providers/ServalHQ/serval/latest/docs)
+for your installed version.
 
 ## Before upgrading
 

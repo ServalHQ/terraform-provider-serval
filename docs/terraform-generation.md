@@ -50,9 +50,9 @@ renders every selected entry before writing, removes stale generated output, and
 refuses to overwrite handwritten files. Check mode performs no writes and catches
 missing, modified and extra generated files.
 
-The script generates all 13 managed resources, 16 singular data sources (two also
-accept exact-match selectors), and 14 list data sources in the catalog. These changes target the unreleased successor
-major version. `--capabilities` reports structural
+The current source catalog generates 14 managed resources, 17 singular data
+sources (two also accept exact-match selectors), and 15 list data sources. Source
+coverage can include unreleased additions. `--capabilities` reports structural
 generation support for every entry; it does not establish backend behavior or
 release readiness. The CLI supports other explicit selections with `-resources`
 and `-data-sources`, using the same generator.
