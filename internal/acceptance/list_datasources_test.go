@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
-var listSourceKinds = []string{"access_policy", "app_instance", "app_resource", "app_resource_role", "custom_service", "group", "user", "workflow", "workspace"}
+var listSourceKinds = []string{"access_policy", "app_instance", "app_resource", "app_resource_role", "custom_service", "group", "user", "workflow", "workspace", "skill", "form", "access_profile", "access_profile_grant", "approval_procedure"}
 
 func TestTerraformListDataSources(t *testing.T) {
 	terraformExecutable(t)
@@ -40,6 +40,16 @@ func TestTerraformListDataSources(t *testing.T) {
 		resource.TestCheckResourceAttr(listAddress("user"), "include_deactivated", "false"),
 		resource.TestCheckResourceAttr(listAddress("user"), "items.1000.id", "user-1000"),
 		resource.TestCheckNoResourceAttr(listAddress("workflow"), "items.0.approval_procedure_id"),
+		resource.TestCheckResourceAttr(listAddress("skill"), "skill_type", "SKILL_TYPE_CATALYST"),
+		resource.TestCheckResourceAttr(listAddress("skill"), "items.0.skill_type", "SKILL_TYPE_CATALYST"),
+		resource.TestCheckNoResourceAttr(listAddress("skill"), "items.0.content"),
+		resource.TestCheckNoResourceAttr(listAddress("form"), "items.0.content"),
+		resource.TestCheckResourceAttr(listAddress("form"), "is_published", "false"),
+		resource.TestCheckResourceAttr(listAddress("access_profile"), "items.0.matching_criteria.current_workspace.workspace_roles.0", "TEAM_ROLE_VIEWER"),
+		resource.TestCheckResourceAttr(listAddress("access_profile"), "items.0.birthright.matching_criteria.current_workspace.workspace_roles.0", "TEAM_ROLE_BUILDER"),
+		resource.TestCheckNoResourceAttr(listAddress("access_profile"), "items.0.grants"),
+		resource.TestCheckResourceAttr(listAddress("access_profile_grant"), "items.0.tracks_workspace_default_access_profile", "false"),
+		resource.TestCheckResourceAttr(listAddress("approval_procedure"), "items.0.timeout_seconds", "3600"),
 	)
 	config := fixture.config(listSourceKinds...)
 	resource.Test(t, resource.TestCase{
@@ -97,7 +107,7 @@ func TestTerraformListFailuresAndRecovery(t *testing.T) {
 
 func TestTerraformListScopeValidation(t *testing.T) {
 	terraformExecutable(t)
-	for _, kind := range []string{"app_instance", "app_resource", "app_resource_role", "access_policy", "custom_service", "workflow"} {
+	for _, kind := range []string{"app_instance", "app_resource", "app_resource_role", "access_policy", "custom_service", "workflow", "skill", "form", "access_profile", "access_profile_grant", "approval_procedure"} {
 		t.Run(kind, func(t *testing.T) {
 			fixture := newListFixture(t)
 			config := providerConfig(fixture.server.URL, false) + fmt.Sprintf("\ndata %q \"test\" {}\n", "serval_"+listName(kind))
@@ -152,6 +162,9 @@ func newListFixture(t *testing.T) *listFixture {
 	for _, name := range []string{"approvalProcedureId", "package", "folderId"} {
 		delete(fixture.objects["workflow"], name)
 	}
+	fixture.objects["skill"]["skillType"] = "SKILL_TYPE_CATALYST"
+	fixture.objects["access_profile"]["matchingCriteria"].(map[string]any)["currentTeam"] = map[string]any{"teamRoles": []any{"TEAM_ROLE_VIEWER"}}
+	fixture.objects["access_profile"]["birthright"].(map[string]any)["matchingCriteria"] = map[string]any{"currentTeam": map[string]any{"teamRoles": []any{"TEAM_ROLE_BUILDER"}}}
 	fixture.server = httptest.NewServer(http.HandlerFunc(fixture.serveHTTP))
 	t.Cleanup(fixture.server.Close)
 	return fixture
@@ -172,6 +185,19 @@ func listFilters(kind string) (string, url.Values) {
 		return `app_instance_id = "app-filter"`, url.Values{"appInstanceId": {"app-filter"}}
 	case "app_resource_role":
 		return `resource_id = "resource-filter"`, url.Values{"resourceId": {"resource-filter"}}
+	case "skill":
+		return `workspace_id = "workspace-filter"
+  skill_type = "SKILL_TYPE_CATALYST"`, url.Values{"teamId": {"workspace-filter"}, "skillType": {"SKILL_TYPE_CATALYST"}}
+	case "form":
+		return `workspace_id = "workspace-filter"
+  is_published = false`, url.Values{"teamId": {"workspace-filter"}, "isPublished": {"false"}}
+	case "access_profile":
+		return `workspace_id = "workspace-filter"
+  workflow_id = "workflow-filter"`, url.Values{"teamId": {"workspace-filter"}, "workflowId": {"workflow-filter"}}
+	case "access_profile_grant":
+		return `workspace_id = "workspace-filter"
+  access_profile_id = "profile-filter"
+  skill_id = "skill-filter"`, url.Values{"teamId": {"workspace-filter"}, "accessProfileId": {"profile-filter"}, "skillId": {"skill-filter"}}
 	default:
 		return `workspace_id = "workspace-filter"`, url.Values{"teamId": {"workspace-filter"}}
 	}
@@ -205,7 +231,18 @@ func (f *listFixture) serveHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	token := r.URL.Query().Get("pageToken")
 	_, expected := listFilters(kind)
-	expected.Set("pageSize", "1000")
+	if kind != "approval_procedure" {
+		expected.Set("pageSize", "1000")
+	}
+	if kind == "skill" {
+		if f.mode == "default_skill_type" {
+			expected.Del("skillType")
+		} else if f.mode == "help_desk_skill_type" {
+			expected.Set("skillType", "SKILL_TYPE_HELP_DESK")
+		} else if f.mode == "unspecified_skill_type" {
+			expected.Set("skillType", "SKILL_TYPE_UNSPECIFIED")
+		}
+	}
 	if token != "" {
 		expected.Set("pageToken", token)
 	}
@@ -218,6 +255,10 @@ func (f *listFixture) serveHTTP(w http.ResponseWriter, r *http.Request) {
 		f.requests[kind] = map[string]int{}
 	}
 	f.requests[kind][token]++
+	if f.mode == "forbidden" {
+		http.Error(w, `{"message":"forbidden"}`, http.StatusForbidden)
+		return
+	}
 	if f.mode == "later_page_forbidden" && token != "" {
 		http.Error(w, `{"message":"later page forbidden"}`, http.StatusForbidden)
 		return
@@ -232,6 +273,9 @@ func (f *listFixture) serveHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	first, last := 1, 2
+	if kind == "approval_procedure" {
+		first = 0
+	}
 	if kind == "user" {
 		first, last = 1, 1001
 	}
@@ -249,17 +293,27 @@ func (f *listFixture) serveHTTP(w http.ResponseWriter, r *http.Request) {
 				object[key] = value
 			}
 			object["id"] = fmt.Sprintf("%s-%04d", kind, index)
+			if kind == "skill" && slices.Contains([]string{"default_skill_type", "help_desk_skill_type", "unspecified_skill_type"}, f.mode) {
+				object["skillType"] = "SKILL_TYPE_HELP_DESK"
+			}
 			items = append(items, object)
 		}
 	}
 	if f.reverse {
 		slices.Reverse(items)
 	}
+	if kind == "approval_procedure" && f.mode == "duplicate_identity" {
+		items = append(items, items[0])
+	}
 	next := ""
 	if token == "" || f.mode == "repeated_cursor" {
 		next = "next/+ ="
 	}
-	_ = json.NewEncoder(w).Encode(map[string]any{"data": items, "nextPageToken": next})
+	if kind == "approval_procedure" {
+		_ = json.NewEncoder(w).Encode(map[string]any{"data": items})
+	} else {
+		_ = json.NewEncoder(w).Encode(map[string]any{"data": items, "nextPageToken": next})
+	}
 }
 
 func (f *listFixture) setMode(mode string) {
@@ -285,7 +339,7 @@ func (f *listFixture) assertRequests(t *testing.T, kinds ...string) {
 		if f.requests[kind][""] == 0 {
 			t.Errorf("%s was never read", kind)
 		}
-		if !slices.Contains([]string{"empty", "null", "omitted", "malformed_items"}, f.mode) && f.requests[kind]["next/+ ="] == 0 {
+		if kind != "approval_procedure" && !slices.Contains([]string{"empty", "null", "omitted", "malformed_items", "forbidden"}, f.mode) && f.requests[kind]["next/+ ="] == 0 {
 			t.Errorf("%s never followed the cursor", kind)
 		}
 	}
