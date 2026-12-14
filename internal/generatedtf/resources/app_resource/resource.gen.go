@@ -18,7 +18,6 @@ func NewResource(client *tfruntime.ClientHolder) resource.Resource {
 			{Name: "external_id", Mode: "optional", Omitted: "omit", Null: "reject", HasDefault: false},
 			{Name: "app_instance_id", Mode: "required", Omitted: "error", Null: "reject", HasDefault: false},
 			{Name: "name", Mode: "required", Omitted: "error", Null: "reject", HasDefault: false},
-			{Name: "owners", Mode: "optional_computed", Omitted: "omit", Null: "reject", HasDefault: false},
 			{Name: "resource_type", Mode: "required", Omitted: "error", Null: "reject", HasDefault: false},
 			{Name: "scoped_id", Mode: "optional_computed", Omitted: "omit", Null: "reject", HasDefault: false},
 		}},
@@ -28,7 +27,6 @@ func NewResource(client *tfruntime.ClientHolder) resource.Resource {
 		Update: tfruntime.Operation[Model]{Call: Update, Decode: DecodeUpdate, IdentityPath: []string{"data", "id"}, Fields: []tfruntime.Field{
 			{Name: "description", Mode: "optional", Omitted: "omit", Null: "clear", HasDefault: false},
 			{Name: "external_id", Mode: "optional", Omitted: "omit", Null: "clear", HasDefault: false},
-			{Name: "owners", Mode: "optional_computed", Omitted: "omit", Null: "reject", HasDefault: false},
 			{Name: "id", Mode: "computed", Omitted: "error", Null: "reject", HasDefault: false},
 			{Name: "name", Mode: "required", Omitted: "error", Null: "reject", HasDefault: false},
 			{Name: "resource_type", Mode: "required", Omitted: "error", Null: "reject", HasDefault: false},

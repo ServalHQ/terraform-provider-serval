@@ -5,7 +5,6 @@ package app_instance
 import (
 	"context"
 	"github.com/ServalHQ/terraform-provider-serval/internal/customfield"
-	"github.com/hashicorp/terraform-plugin-framework-validators/objectvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/resourcevalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -14,7 +13,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -109,20 +107,16 @@ func Schema(ctx context.Context) schema.Schema {
 		"owners": schema.SingleNestedAttribute{Attributes: map[string]schema.Attribute{
 			"group_ids": schema.SetAttribute{ElementType: types.StringType,
 				CustomType:          customfield.NewSetType[types.String](ctx),
-				Optional:            true,
 				Computed:            true,
 				MarkdownDescription: "IDs of groups available to the app instance's workspace."},
 			"user_ids": schema.SetAttribute{ElementType: types.StringType,
 				CustomType:          customfield.NewSetType[types.String](ctx),
-				Optional:            true,
 				Computed:            true,
 				MarkdownDescription: "IDs of users in the app instance's organization."},
 		},
 			CustomType:          customfield.NewNestedObjectType[ModelOwners](ctx),
-			Optional:            true,
 			Computed:            true,
-			MarkdownDescription: "Owners are replaced as a set; an empty object clears all owners.",
-			Validators:          []validator.Object{objectvalidator.AlsoRequires(path.MatchRelative().AtName("group_ids"), path.MatchRelative().AtName("user_ids"))}},
+			MarkdownDescription: "Owners are replaced as a set; an empty object clears all owners."},
 		"route_direct_from_worker": schema.BoolAttribute{Computed: true,
 			MarkdownDescription: "When true, workflows that use this app run on the self-hosted (hybrid)\n worker of the workspace running the workflow, and the app's requests egress\n from that worker inside the customer's network instead of Serval's\n cloud proxy. Set for apps that are only reachable on a private network."},
 		"service": schema.StringAttribute{Optional: true,

@@ -39,7 +39,6 @@ resource "serval_app_instance" "example_app_instance" {
 - `access_requests_enabled` (Boolean) Whether access requests are enabled for the app instance.
 - `custom_service_id` (String) The ID of the custom service (for custom apps).
 - `default_access_policy_id` (String) The default access policy for the app instance.
-- `owners` (Attributes) Owners are replaced as a set; an empty object clears all owners. (see [below for nested schema](#nestedatt--owners))
 - `service` (String) The service identifier (for built-in services like "github", "okta", "aws").
 
 ### Read-Only
@@ -50,19 +49,11 @@ resource "serval_app_instance" "example_app_instance" {
 - `custom_service_name` (String) The display name of the custom service (only set when service_type is custom_service_id).
 - `id` (String) The ID of the app instance.
 - `integration_ids` (Set of String) IDs of the integrations configured for this app instance.
+- `owners` (Attributes) Owners are replaced as a set; an empty object clears all owners. (see [below for nested schema](#nestedatt--owners))
 - `route_direct_from_worker` (Boolean) When true, workflows that use this app run on the self-hosted (hybrid)
  worker of the workspace running the workflow, and the app's requests egress
  from that worker inside the customer's network instead of Serval's
  cloud proxy. Set for apps that are only reachable on a private network.
-
-<a id="nestedatt--owners"></a>
-### Nested Schema for `owners`
-
-Optional:
-
-- `group_ids` (Set of String) IDs of groups available to the app instance's workspace.
-- `user_ids` (Set of String) IDs of users in the app instance's organization.
-
 
 <a id="nestedatt--a2a_agent_card"></a>
 ### Nested Schema for `a2a_agent_card`
@@ -129,6 +120,16 @@ Read-Only:
 - `protocol_binding` (String)
 - `protocol_version` (String)
 - `url` (String)
+
+
+
+<a id="nestedatt--owners"></a>
+### Nested Schema for `owners`
+
+Read-Only:
+
+- `group_ids` (Set of String) IDs of groups available to the app instance's workspace.
+- `user_ids` (Set of String) IDs of users in the app instance's organization.
 
 ## Import
 

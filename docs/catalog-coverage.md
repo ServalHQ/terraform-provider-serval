@@ -1,9 +1,12 @@
-# First-release catalog coverage
+# Catalog coverage
 
-`terraform.yaml` generates 13 managed resources and 25 data sources: 16 known-ID
-reads and nine paginated lists. Only catalog entries are registered. Version 1.0.0
-is a breaking major release from the 0.x provider; review the
-[migration guide](successor-lifecycle.md) before upgrading.
+The current `terraform.yaml` generates 14 managed resources and 27 data sources:
+17 known-ID reads and ten paginated lists. Only catalog entries are registered.
+These counts describe the source catalog, which can include unreleased additions.
+Version 1.0.0 is a breaking major release from the 0.x provider; review the
+[migration guide](successor-lifecycle.md) before upgrading and use the
+[Registry documentation](https://registry.terraform.io/providers/ServalHQ/serval/latest/docs)
+for your installed version.
 
 ## Managed resources
 
@@ -12,9 +15,10 @@ use Create/Get/Delete and replace when their parent or target changes.
 
 | Resource | Contract choices |
 | --- | --- |
-| `app_instance` | Exactly one service or custom service. Workspace, service and external instance identity changes replace. Delete preserves an independently managed custom service. Omitted owners/default policy remain unmanaged; configured owners require explicit user and group sets. |
-| `app_resource` | Parent app and resource type changes replace. Owners use the API's replacement wrapper. Empty description/external ID can be cleared. Manage authored resources; synced-object adoption needs ownership review. |
-| `app_resource_role` | Typed provisioning variants, including linked roles. Parent/configured scoped-ID changes replace. Removing a policy override restores inheritance; explicit empty owners clear ownership. Reads exclude deleted previews. |
+| `access_relationship` | One owner assignment on an app, resource, role, workspace or knowledge item. User/group target changes update in place; subject changes replace. Delete preserves unrelated owners. This is the writable owner configuration. |
+| `app_instance` | Exactly one service or custom service. Workspace, service and external instance identity changes replace. Delete preserves an independently managed custom service. Owners are read-only; an omitted default policy remains unmanaged. |
+| `app_resource` | Parent app and resource type changes replace. Owners are read-only. Empty description/external ID can be cleared. Manage authored resources; synced-object adoption needs ownership review. |
+| `app_resource_role` | Typed provisioning variants, including linked roles. Parent/configured scoped-ID changes replace. Removing a policy override restores inheritance. Owners are read-only. Reads exclude deleted previews. |
 | `access_policy` | Named `approval_procedure_id`, canonical default gates/duration, empty description clearing. Omitted recommended duration remains unmanaged; the API has no clear-to-null operation for it. |
 | `approval_procedure` | Named procedures, ordered steps, unordered approvers and one fallback. Use `ANY` for a single participant and `ALL` for multiple participants; the API canonicalizes single-participant `ALL` to `ANY`. |
 | `workflow` | Writes always publish; reads use published configuration. Named approval references support detach. Package omission remains unmanaged. |
@@ -37,7 +41,7 @@ Each managed kind also has an independent known-ID data source, alongside `user`
 `access_request` and `workflow_run`. Every read calls its typed Get operation and
 returns computed attributes. Reads do not adopt, mutate, discover or export.
 Read-only outputs can include fields that the managed resource cannot configure.
-Nine list data sources expose `items`: `app_instances`, `app_resources`,
+Ten list data sources expose `items`: `access_relationships`, `app_instances`, `app_resources`,
 `app_resource_roles`, `users`, `groups`, `workspaces`, `access_policies`,
 `custom_services` and `workflows`. The shared runtime follows every cursor with
 1,000-item pages and sorts the complete result by object ID. There is no silent
@@ -51,6 +55,9 @@ App instances, access policies, custom services and workflows require
 Users support `emails` and `include_deactivated`; groups support `workspace_id`,
 `user_id` and `omit_members`. Group-ID batch selection is excluded because its API
 mode cannot be paginated. Workspace terminology maps to the existing Team API.
+Access relationships require `subject_type` and `subject_id`, with optional
+target ID/type and relationship-type filters. See the
+[ownership guide](guides/access-relationships.md) for import and writer ownership.
 Synced objects remain available for read-only discovery. These reads do not adopt
 objects or trigger sync.
 

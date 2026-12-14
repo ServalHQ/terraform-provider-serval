@@ -7,7 +7,7 @@ blocks, empty plans, replacement, drift, disappearance, legacy state upgrades,
 known-ID user reads, client-credentials authentication and failed refreshes.
 
 Role cases cover all provisioning variants, links to a read-only synced role,
-owner replacement, optional-field clearing, import, legacy-state migration,
+read-only owner projections, optional-field clearing, import, legacy-state migration,
 unordered relationship responses, drift, scoped-ID and parent replacement, and
 identity retention after failed read-back or malformed create responses. The
 fixture models explicit-empty `accessPolicyId` on creation as inheritance and
@@ -22,7 +22,7 @@ default restoration, empty-value clearing and unordered relationships. Approval
 cases cover mixed approvers, one fallback, workflow references and canonical
 input validation. File-backed cases verify publishing on writes, draft-independent
 refresh, publication drift, unpublish/republish without replacing the ID, and
-failed-read state retention. All 16 known-ID reads have HTTP fixtures, including
+failed-read state retention. All 17 known-ID reads have HTTP fixtures, including
 operational records, exact int64 values and both skill kinds. Managed skill cases
 cover explicit Catalyst creation, default help-desk creation, updates that omit
 the immutable kind, import without a configured kind, omitted-kind retention,
@@ -30,7 +30,7 @@ unpublish/republish with the same ID, kind-change replacement plans and propagat
 of API errors for restricted Catalyst channel filters. The corresponding typed
 skill API behavior must be deployed; these fixtures do not establish live support.
 
-List cases exercise all nine generated list data sources through real Terraform
+List cases exercise all ten generated list data sources through real Terraform
 reads. They cover filters, opaque cursors, more than 1,000 results, stable ordering,
 empty and intermediate pages, synced-object outputs and scope validation before
 HTTP calls. Later-page failures, repeated cursors, duplicate identities and
@@ -132,6 +132,30 @@ Live testing has no default API URL and rejects production/staging hosts. It
 uses only the explicitly supplied test credentials. A successful live run is
 separate evidence from the local HTTP fixtures; neither mode substitutes for
 the other.
+
+`TestTerraformAccessRelationshipLifecycle` covers one independent owner assignment,
+target changes with stable identity, both import modes, subject replacement,
+external drift and disappearance, filtered singular/list reads, and preservation
+of an unrelated owner. Enum validation rejects unspecified kinds before mutation.
+Parent app instance, app resource and role tests reject inline `owners`
+configuration and verify create/update requests omit owners. Imported parents
+retain existing owner links through no-op plans and unrelated edits.
+
+`TestAccLiveAccessRelationships` runs those lifecycle checks against real PAPI with
+machine client credentials. It creates and removes temporary target groups and an
+unrelated owner assignment, and verifies that Terraform deletes only its own
+assignment. It uses the two workspace and user variables above and requires
+`SERVAL_TEST_CLIENT_ID` and `SERVAL_TEST_CLIENT_SECRET` (not a user bearer token).
+
+`TestAccLiveRoleOwnershipCoexistence` imports disposable app instances, app
+resources and roles with existing owner links. It checks their read-only owner
+projections and no-op plans, renames each parent without changing its links, then
+updates and removes an independently managed role owner while preserving the
+unrelated owners. This does not exercise an upstream integration sync.
+
+```sh
+go test -mod=readonly ./internal/acceptance -run '^TestAccLive(AccessRelationships|RoleOwnershipCoexistence)$' -count=1 -v
+```
 
 `TestAccLiveExternalIDLookupLinkedRole` uses the same native Terraform harness
 against an explicitly supplied dev-cloud deployment. Prepare a source app

@@ -34,7 +34,6 @@ resource "serval_app_resource" "example_app_resource" {
 
 - `description` (String) A description of the resource.
 - `external_id` (String) The external ID of the resource.
-- `owners` (Attributes Set) The resource's owners (users/groups with relationship_type=OWNER). (see [below for nested schema](#nestedatt--owners))
 - `scoped_id` (String) The copy-invariant scoped ID of the resource (e.g. "ar_..."), stable
  across cross-workspace copies. Server-derived from the resource's external
  identity for ingested resources and the built-in access resource;
@@ -46,14 +45,10 @@ resource "serval_app_resource" "example_app_resource" {
 - `id` (String) The ID of the resource.
 - `is_ingested` (Boolean) Whether the resource is owned by external ingestion, including resources
  recreated by promotion before their first sync. Absent on older servers.
+- `owners` (Attributes Set) The resource's owners (users/groups with relationship_type=OWNER). (see [below for nested schema](#nestedatt--owners))
 
 <a id="nestedatt--owners"></a>
 ### Nested Schema for `owners`
-
-Optional:
-
-- `target_id` (String) The ID of the target (user or group).
-- `target_type` (String) The type of the target.
 
 Read-Only:
 
@@ -63,6 +58,8 @@ Read-Only:
 - `subject_id` (String) The ID of the subject (app_instance_id | resource_id | entitlement_id |
  team_id), disambiguated by subject_type.
 - `subject_type` (String) The kind of subject this relationship is on.
+- `target_id` (String) The ID of the target (user or group).
+- `target_type` (String) The type of the target.
 
 ## Import
 

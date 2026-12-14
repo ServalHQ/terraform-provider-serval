@@ -44,7 +44,7 @@ func TestProviderRegistrationBeforeConfiguration(t *testing.T) {
 	p := NewProvider("test")()
 	resources := p.Resources(ctx)
 	sources := p.DataSources(ctx)
-	if len(resources) != 13 || len(sources) != 25 {
+	if len(resources) != 14 || len(sources) != 27 {
 		t.Fatalf("registrations: %d resources, %d data sources", len(resources), len(sources))
 	}
 	seen := map[string]bool{}
@@ -68,7 +68,7 @@ func TestProviderRegistrationBeforeConfiguration(t *testing.T) {
 		}
 	}
 	for _, name := range []string{
-		"access_policy", "access_profile", "access_profile_grant", "app_instance", "app_resource",
+		"access_policy", "access_profile", "access_profile_grant", "access_relationship", "app_instance", "app_resource",
 		"app_resource_role", "approval_procedure", "custom_service", "form", "group", "skill", "workflow", "workspace",
 	} {
 		if !seen["serval_"+name] {
@@ -94,9 +94,9 @@ func TestProviderRegistrationBeforeConfiguration(t *testing.T) {
 		}
 	}
 	for _, name := range []string{
-		"access_policy", "access_profile", "access_profile_grant", "access_request", "app_instance", "app_resource",
+		"access_policy", "access_profile", "access_profile_grant", "access_relationship", "access_request", "app_instance", "app_resource",
 		"app_resource_role", "approval_procedure", "custom_service", "form", "group", "skill", "user", "workflow", "workflow_run", "workspace",
-		"access_policies", "app_instances", "app_resources", "app_resource_roles", "custom_services", "groups", "users", "workflows", "workspaces",
+		"access_policies", "access_relationships", "app_instances", "app_resources", "app_resource_roles", "custom_services", "groups", "users", "workflows", "workspaces",
 	} {
 		if !seen["serval_"+name] {
 			t.Errorf("missing data source %s", name)

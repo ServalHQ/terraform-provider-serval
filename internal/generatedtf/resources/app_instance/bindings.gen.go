@@ -88,44 +88,30 @@ func Create(ctx context.Context, client papi.ClientInterface, model Model, prese
 			return nil, fmt.Errorf("%s", "name: cannot encode API input")
 		}
 	}
-	present5 := !model.Owners.IsNull()
-	if override, exists := presence["owners"]; exists {
+	present5 := !model.Service.IsNull()
+	if override, exists := presence["service"]; exists {
 		present5 = override
 	}
-	raw5, included5, err := apijson.EncodeInput(ctx, model.Owners, present5, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Fields: map[string]apijson.ProjectionField{"group_ids": {Name: "groupIds", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}, "user_ids": {Name: "userIds", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}}})
-	if err != nil {
-		return nil, fmt.Errorf("owners: %w", err)
-	}
-	if included5 {
-		body, err = apijson.SetPath(body, []string{"owners"}, raw5)
-		if err != nil {
-			return nil, fmt.Errorf("%s", "owners: cannot encode API input")
-		}
-	}
-	present6 := !model.Service.IsNull()
-	if override, exists := presence["service"]; exists {
-		present6 = override
-	}
-	raw6, included6, err := apijson.EncodeInput(ctx, model.Service, present6, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{})
+	raw5, included5, err := apijson.EncodeInput(ctx, model.Service, present5, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{})
 	if err != nil {
 		return nil, fmt.Errorf("service: %w", err)
 	}
-	if included6 {
-		body, err = apijson.SetPath(body, []string{"service"}, raw6)
+	if included5 {
+		body, err = apijson.SetPath(body, []string{"service"}, raw5)
 		if err != nil {
 			return nil, fmt.Errorf("%s", "service: cannot encode API input")
 		}
 	}
-	present7 := !model.WorkspaceID.IsNull()
+	present6 := !model.WorkspaceID.IsNull()
 	if override, exists := presence["workspace_id"]; exists {
-		present7 = override
+		present6 = override
 	}
-	raw7, included7, err := apijson.EncodeInput(ctx, model.WorkspaceID, present7, apijson.Presence{Omitted: "error", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{})
+	raw6, included6, err := apijson.EncodeInput(ctx, model.WorkspaceID, present6, apijson.Presence{Omitted: "error", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{})
 	if err != nil {
 		return nil, fmt.Errorf("workspace_id: %w", err)
 	}
-	if included7 {
-		body, err = apijson.SetPath(body, []string{"teamId"}, raw7)
+	if included6 {
+		body, err = apijson.SetPath(body, []string{"teamId"}, raw6)
 		if err != nil {
 			return nil, fmt.Errorf("%s", "workspace_id: cannot encode API input")
 		}
@@ -509,20 +495,6 @@ func Update(ctx context.Context, client papi.ClientInterface, model Model, prese
 		body, err = apijson.SetPath(body, []string{"name"}, raw4)
 		if err != nil {
 			return nil, fmt.Errorf("%s", "name: cannot encode API input")
-		}
-	}
-	present5 := !model.Owners.IsNull()
-	if override, exists := presence["owners"]; exists {
-		present5 = override
-	}
-	raw5, included5, err := apijson.EncodeInput(ctx, model.Owners, present5, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Fields: map[string]apijson.ProjectionField{"group_ids": {Name: "groupIds", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}, "user_ids": {Name: "userIds", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}}})
-	if err != nil {
-		return nil, fmt.Errorf("owners: %w", err)
-	}
-	if included5 {
-		body, err = apijson.SetPath(body, []string{"owners"}, raw5)
-		if err != nil {
-			return nil, fmt.Errorf("%s", "owners: cannot encode API input")
 		}
 	}
 	return client.SvrelayPublicv2PublicAPIServiceV2UpdateAppInstanceWithBody(ctx, path0, "application/json", bytes.NewReader(body))

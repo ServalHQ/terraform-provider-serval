@@ -214,17 +214,22 @@ Use explicit configuration for children whose defaults could overwrite an
 omitted parent or change set-element identity. For example:
 
 ```yaml
-owners:
+accessBundles:
   mode: optional_computed
+  use_state_for_unknown: true
   fields:
-    userIds: {mode: optional_computed, collection: set, require_configuration: true}
-    groupIds: {mode: optional_computed, collection: set, require_configuration: true}
+    accessBundleIds: {mode: optional_computed, collection: set, require_configuration: true}
 ```
 
 The generator uses Framework's `objectvalidator.AlsoRequires` on the parent.
-Omitting `owners` accepts the API's ownership state; configuring it requires both
-sets, including explicit empty sets to clear them. Unknown references remain
-valid during planning. There is no custom default planner or ownership store.
+Omitting `access_bundles` accepts the API's current value; configuring it requires
+`access_bundle_ids`, including an explicit empty set to clear it. Unknown
+references remain valid during planning. There is no custom default planner.
+
+Top-level `mode: computed` fields remain read-only even when the API supports
+writes. Inference omits them from create and update inputs. Explicit write
+mappings must also be removed. Parent `owners` fields use this mode so only
+individual access relationships configure ownership.
 
 For a field whose API value is stable on unrelated updates,
 `use_state_for_unknown` maps to the Framework's typed plan modifier. It is an

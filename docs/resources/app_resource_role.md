@@ -47,7 +47,6 @@ resource "serval_app_resource_role" "example_app_resource_role" {
 - `access_policy_id` (String) The default access policy for the role.
 - `description` (String) A description of the role.
 - `external_id` (String) The external ID of the role in the external system (optional).
-- `owners` (Attributes Set) The role's owners (users/groups with relationship_type=OWNER). (see [below for nested schema](#nestedatt--owners))
 - `requests_enabled` (Boolean) Whether requests are enabled for the role.
 - `require_form_confirmation` (Boolean)
 - `scoped_id` (String) The immutable scoped ID of the role (e.g. "role_..."), retained across
@@ -63,6 +62,7 @@ resource "serval_app_resource_role" "example_app_resource_role" {
 - `is_ingested` (Boolean) Whether the role was ingested from an external system. Ingested roles'
  name, description, external_id, and external_data are owned by that
  system and cannot be edited here.
+- `owners` (Attributes Set) The role's owners (users/groups with relationship_type=OWNER). (see [below for nested schema](#nestedatt--owners))
 
 <a id="nestedatt--provisioning_method"></a>
 ### Nested Schema for `provisioning_method`
@@ -168,11 +168,6 @@ Optional:
 <a id="nestedatt--owners"></a>
 ### Nested Schema for `owners`
 
-Optional:
-
-- `target_id` (String) The ID of the target (user or group).
-- `target_type` (String) The type of the target.
-
 Read-Only:
 
 - `created_at` (String) The timestamp when the relationship was created.
@@ -181,6 +176,8 @@ Read-Only:
 - `subject_id` (String) The ID of the subject (app_instance_id | resource_id | entitlement_id |
  team_id), disambiguated by subject_type.
 - `subject_type` (String) The kind of subject this relationship is on.
+- `target_id` (String) The ID of the target (user or group).
+- `target_type` (String) The type of the target.
 
 ## Import
 

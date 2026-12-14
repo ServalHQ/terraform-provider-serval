@@ -22,7 +22,6 @@ func NewResource(client *tfruntime.ClientHolder) resource.Resource {
 			{Name: "default_access_policy_id", Mode: "optional_computed", Omitted: "omit", Null: "reject", HasDefault: false},
 			{Name: "external_service_instance_id", Mode: "required", Omitted: "error", Null: "reject", HasDefault: false},
 			{Name: "name", Mode: "required", Omitted: "error", Null: "reject", HasDefault: false},
-			{Name: "owners", Mode: "optional_computed", Omitted: "omit", Null: "reject", HasDefault: false},
 			{Name: "service", Mode: "optional", Omitted: "omit", Null: "reject", HasDefault: false},
 			{Name: "workspace_id", Mode: "required", Omitted: "error", Null: "reject", HasDefault: false},
 		}},
@@ -35,7 +34,6 @@ func NewResource(client *tfruntime.ClientHolder) resource.Resource {
 			{Name: "default_access_policy_id", Mode: "optional_computed", Omitted: "omit", Null: "reject", HasDefault: false},
 			{Name: "external_service_instance_id", Mode: "required", Omitted: "error", Null: "reject", HasDefault: false},
 			{Name: "name", Mode: "required", Omitted: "error", Null: "reject", HasDefault: false},
-			{Name: "owners", Mode: "optional_computed", Omitted: "omit", Null: "reject", HasDefault: false},
 		}},
 		Delete: tfruntime.Operation[Model]{Call: Delete, Fields: []tfruntime.Field{
 			{Name: "id", Mode: "computed", Omitted: "error", Null: "reject", HasDefault: false},

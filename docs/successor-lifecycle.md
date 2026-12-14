@@ -135,9 +135,10 @@ capabilities, references and ownership.
 
 Omit `access_policy_id` to inherit the parent policy; removing an override clears
 it. Remove `external_id` to clear it, use `description = ""` to clear the
-description, and `owners = []` to remove direct owners. Omitting owners leaves
-them unmanaged. Changing `resource_id` or a configured `scoped_id` replaces the
-role; leaving `scoped_id` unconfigured lets the API assign it.
+description. Parent `owners` fields are read-only; use
+[`serval_access_relationship`](guides/access-relationships.md) resources to add
+or remove individual owners. Changing `resource_id` or a configured `scoped_id`
+replaces the role; leaving `scoped_id` unconfigured lets the API assign it.
 
 Version-0 state upgrades convert `builtin_workflow` from a JSON string to an
 object and move manual `assignees` into `named_assignees.assignees`. Update HCL

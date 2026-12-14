@@ -27,6 +27,7 @@ var DefaultOptions = directgen.DefaultOptions
 var SupportedResourceTypes = directgen.SupportedResourceTypes
 
 const (
+	ResourceTypeAccessRelationship = directgen.ResourceTypeAccessRelationship
 	ResourceTypeGroup              = directgen.ResourceTypeGroup
 	ResourceTypeWorkspace          = directgen.ResourceTypeWorkspace
 	ResourceTypeWorkflow           = directgen.ResourceTypeWorkflow

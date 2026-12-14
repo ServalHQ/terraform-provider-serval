@@ -74,86 +74,72 @@ func Create(ctx context.Context, client papi.ClientInterface, model Model, prese
 			return nil, fmt.Errorf("%s", "name: cannot encode API input")
 		}
 	}
-	present4 := !model.Owners.IsNull()
-	if override, exists := presence["owners"]; exists {
+	present4 := !model.ProvisioningMethod.IsNull()
+	if override, exists := presence["provisioning_method"]; exists {
 		present4 = override
 	}
-	raw4, included4, err := apijson.EncodeInput(ctx, model.Owners, present4, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Element: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"target_id": {Name: "targetId", Required: false, Nullable: false, Projection: &apijson.Projection{}}, "target_type": {Name: "targetType", Required: false, Nullable: false, Projection: &apijson.Projection{}}}}})
-	if err != nil {
-		return nil, fmt.Errorf("owners: %w", err)
-	}
-	if included4 {
-		body, err = apijson.SetPath(body, []string{"owners"}, raw4)
-		if err != nil {
-			return nil, fmt.Errorf("%s", "owners: cannot encode API input")
-		}
-	}
-	present5 := !model.ProvisioningMethod.IsNull()
-	if override, exists := presence["provisioning_method"]; exists {
-		present5 = override
-	}
-	raw5, included5, err := apijson.EncodeInput(ctx, model.ProvisioningMethod, present5, apijson.Presence{Omitted: "error", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Fields: map[string]apijson.ProjectionField{"builtin_workflow": {Name: "builtinWorkflow", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{}}}, "custom_workflow": {Name: "customWorkflow", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"deprovision_workflow_id": {Name: "deprovisionWorkflowId", Required: false, Nullable: false, Projection: &apijson.Projection{}}, "provision_workflow_id": {Name: "provisionWorkflowId", Required: false, Nullable: false, Projection: &apijson.Projection{}}}}}, "linked_roles": {Name: "linkedRoles", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"external_roles": {Name: "externalRoles", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"roles": {Name: "roles", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"external_resource_id": {Name: "externalResourceId", Required: true, Nullable: false, Projection: &apijson.Projection{}}, "resource_type": {Name: "resourceType", Required: true, Nullable: false, Projection: &apijson.Projection{}}, "role_name": {Name: "roleName", Required: true, Nullable: false, Projection: &apijson.Projection{}}, "source_app_instance_id": {Name: "sourceAppInstanceId", Required: true, Nullable: false, Projection: &apijson.Projection{}}}}}}}}}, "linked_role_ids": {Name: "linkedRoleIds", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}, "linked_serval_groups": {Name: "linkedServalGroups", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"ids": {Name: "ids", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}}}}}}}, "manual": {Name: "manual", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"named_assignees": {Name: "namedAssignees", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"assignees": {Name: "assignees", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"assignee_id": {Name: "assigneeId", Required: false, Nullable: false, Projection: &apijson.Projection{}}, "assignee_type": {Name: "assigneeType", Required: false, Nullable: false, Projection: &apijson.Projection{}}}}}}}}}, "team_queue": {Name: "teamQueue", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{}}}}}}}})
+	raw4, included4, err := apijson.EncodeInput(ctx, model.ProvisioningMethod, present4, apijson.Presence{Omitted: "error", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Fields: map[string]apijson.ProjectionField{"builtin_workflow": {Name: "builtinWorkflow", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{}}}, "custom_workflow": {Name: "customWorkflow", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"deprovision_workflow_id": {Name: "deprovisionWorkflowId", Required: false, Nullable: false, Projection: &apijson.Projection{}}, "provision_workflow_id": {Name: "provisionWorkflowId", Required: false, Nullable: false, Projection: &apijson.Projection{}}}}}, "linked_roles": {Name: "linkedRoles", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"external_roles": {Name: "externalRoles", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"roles": {Name: "roles", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"external_resource_id": {Name: "externalResourceId", Required: true, Nullable: false, Projection: &apijson.Projection{}}, "resource_type": {Name: "resourceType", Required: true, Nullable: false, Projection: &apijson.Projection{}}, "role_name": {Name: "roleName", Required: true, Nullable: false, Projection: &apijson.Projection{}}, "source_app_instance_id": {Name: "sourceAppInstanceId", Required: true, Nullable: false, Projection: &apijson.Projection{}}}}}}}}}, "linked_role_ids": {Name: "linkedRoleIds", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}, "linked_serval_groups": {Name: "linkedServalGroups", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"ids": {Name: "ids", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}}}}}}}, "manual": {Name: "manual", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"named_assignees": {Name: "namedAssignees", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"assignees": {Name: "assignees", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"assignee_id": {Name: "assigneeId", Required: false, Nullable: false, Projection: &apijson.Projection{}}, "assignee_type": {Name: "assigneeType", Required: false, Nullable: false, Projection: &apijson.Projection{}}}}}}}}}, "team_queue": {Name: "teamQueue", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{}}}}}}}})
 	if err != nil {
 		return nil, fmt.Errorf("provisioning_method: %w", err)
 	}
-	if included5 {
-		body, err = apijson.SetPath(body, []string{"provisioningMethod"}, raw5)
+	if included4 {
+		body, err = apijson.SetPath(body, []string{"provisioningMethod"}, raw4)
 		if err != nil {
 			return nil, fmt.Errorf("%s", "provisioning_method: cannot encode API input")
 		}
 	}
-	present6 := !model.RequestsEnabled.IsNull()
+	present5 := !model.RequestsEnabled.IsNull()
 	if override, exists := presence["requests_enabled"]; exists {
-		present6 = override
+		present5 = override
 	}
-	raw6, included6, err := apijson.EncodeInput(ctx, model.RequestsEnabled, present6, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{})
+	raw5, included5, err := apijson.EncodeInput(ctx, model.RequestsEnabled, present5, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{})
 	if err != nil {
 		return nil, fmt.Errorf("requests_enabled: %w", err)
 	}
-	if included6 {
-		body, err = apijson.SetPath(body, []string{"requestsEnabled"}, raw6)
+	if included5 {
+		body, err = apijson.SetPath(body, []string{"requestsEnabled"}, raw5)
 		if err != nil {
 			return nil, fmt.Errorf("%s", "requests_enabled: cannot encode API input")
 		}
 	}
-	present7 := !model.RequireFormConfirmation.IsNull()
+	present6 := !model.RequireFormConfirmation.IsNull()
 	if override, exists := presence["require_form_confirmation"]; exists {
-		present7 = override
+		present6 = override
 	}
-	raw7, included7, err := apijson.EncodeInput(ctx, model.RequireFormConfirmation, present7, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Nullable: true})
+	raw6, included6, err := apijson.EncodeInput(ctx, model.RequireFormConfirmation, present6, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Nullable: true})
 	if err != nil {
 		return nil, fmt.Errorf("require_form_confirmation: %w", err)
 	}
-	if included7 {
-		body, err = apijson.SetPath(body, []string{"requireFormConfirmation"}, raw7)
+	if included6 {
+		body, err = apijson.SetPath(body, []string{"requireFormConfirmation"}, raw6)
 		if err != nil {
 			return nil, fmt.Errorf("%s", "require_form_confirmation: cannot encode API input")
 		}
 	}
-	present8 := !model.ResourceID.IsNull()
+	present7 := !model.ResourceID.IsNull()
 	if override, exists := presence["resource_id"]; exists {
-		present8 = override
+		present7 = override
 	}
-	raw8, included8, err := apijson.EncodeInput(ctx, model.ResourceID, present8, apijson.Presence{Omitted: "error", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{})
+	raw7, included7, err := apijson.EncodeInput(ctx, model.ResourceID, present7, apijson.Presence{Omitted: "error", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{})
 	if err != nil {
 		return nil, fmt.Errorf("resource_id: %w", err)
 	}
-	if included8 {
-		body, err = apijson.SetPath(body, []string{"resourceId"}, raw8)
+	if included7 {
+		body, err = apijson.SetPath(body, []string{"resourceId"}, raw7)
 		if err != nil {
 			return nil, fmt.Errorf("%s", "resource_id: cannot encode API input")
 		}
 	}
-	present9 := !model.ScopedID.IsNull()
+	present8 := !model.ScopedID.IsNull()
 	if override, exists := presence["scoped_id"]; exists {
-		present9 = override
+		present8 = override
 	}
-	raw9, included9, err := apijson.EncodeInput(ctx, model.ScopedID, present9, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Nullable: true})
+	raw8, included8, err := apijson.EncodeInput(ctx, model.ScopedID, present8, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Nullable: true})
 	if err != nil {
 		return nil, fmt.Errorf("scoped_id: %w", err)
 	}
-	if included9 {
-		body, err = apijson.SetPath(body, []string{"scopedId"}, raw9)
+	if included8 {
+		body, err = apijson.SetPath(body, []string{"scopedId"}, raw8)
 		if err != nil {
 			return nil, fmt.Errorf("%s", "scoped_id: cannot encode API input")
 		}
@@ -496,114 +482,100 @@ func Update(ctx context.Context, client papi.ClientInterface, model Model, prese
 			return nil, fmt.Errorf("%s", "external_id: cannot encode API input")
 		}
 	}
-	present2 := !model.Owners.IsNull()
-	if override, exists := presence["owners"]; exists {
+	present2 := !model.ID.IsNull()
+	if override, exists := presence["id"]; exists {
 		present2 = override
 	}
-	raw2, included2, err := apijson.EncodeInput(ctx, model.Owners, present2, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Element: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"target_id": {Name: "targetId", Required: false, Nullable: false, Projection: &apijson.Projection{}}, "target_type": {Name: "targetType", Required: false, Nullable: false, Projection: &apijson.Projection{}}}}})
-	if err != nil {
-		return nil, fmt.Errorf("owners: %w", err)
-	}
-	if included2 {
-		body, err = apijson.SetPath(body, []string{"owners", "owners"}, raw2)
-		if err != nil {
-			return nil, fmt.Errorf("%s", "owners: cannot encode API input")
-		}
-	}
-	present3 := !model.ID.IsNull()
-	if override, exists := presence["id"]; exists {
-		present3 = override
-	}
-	raw3, included3, err := apijson.EncodeInput(ctx, model.ID, present3, apijson.Presence{Omitted: "error", Null: "reject", Empty: "reject", ClearValue: json.RawMessage("")}, &apijson.Projection{})
+	raw2, included2, err := apijson.EncodeInput(ctx, model.ID, present2, apijson.Presence{Omitted: "error", Null: "reject", Empty: "reject", ClearValue: json.RawMessage("")}, &apijson.Projection{})
 	if err != nil {
 		return nil, fmt.Errorf("id: %w", err)
 	}
-	if included3 {
-		err = json.Unmarshal(raw3, &path0)
+	if included2 {
+		err = json.Unmarshal(raw2, &path0)
 		if err != nil {
 			return nil, fmt.Errorf("%s", "id: cannot encode API input")
 		}
 	}
-	present4 := !model.Description.IsNull()
+	present3 := !model.Description.IsNull()
 	if override, exists := presence["description"]; exists {
-		present4 = override
+		present3 = override
 	}
-	raw4, included4, err := apijson.EncodeInput(ctx, model.Description, present4, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Nullable: true})
+	raw3, included3, err := apijson.EncodeInput(ctx, model.Description, present3, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Nullable: true})
 	if err != nil {
 		return nil, fmt.Errorf("description: %w", err)
 	}
-	if included4 {
-		body, err = apijson.SetPath(body, []string{"description"}, raw4)
+	if included3 {
+		body, err = apijson.SetPath(body, []string{"description"}, raw3)
 		if err != nil {
 			return nil, fmt.Errorf("%s", "description: cannot encode API input")
 		}
 	}
-	present5 := !model.Name.IsNull()
+	present4 := !model.Name.IsNull()
 	if override, exists := presence["name"]; exists {
-		present5 = override
+		present4 = override
 	}
-	raw5, included5, err := apijson.EncodeInput(ctx, model.Name, present5, apijson.Presence{Omitted: "error", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Nullable: true})
+	raw4, included4, err := apijson.EncodeInput(ctx, model.Name, present4, apijson.Presence{Omitted: "error", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Nullable: true})
 	if err != nil {
 		return nil, fmt.Errorf("name: %w", err)
 	}
-	if included5 {
-		body, err = apijson.SetPath(body, []string{"name"}, raw5)
+	if included4 {
+		body, err = apijson.SetPath(body, []string{"name"}, raw4)
 		if err != nil {
 			return nil, fmt.Errorf("%s", "name: cannot encode API input")
 		}
 	}
-	present6 := !model.ProvisioningMethod.IsNull()
+	present5 := !model.ProvisioningMethod.IsNull()
 	if override, exists := presence["provisioning_method"]; exists {
-		present6 = override
+		present5 = override
 	}
-	raw6, included6, err := apijson.EncodeInput(ctx, model.ProvisioningMethod, present6, apijson.Presence{Omitted: "error", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Fields: map[string]apijson.ProjectionField{"builtin_workflow": {Name: "builtinWorkflow", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{}}}, "custom_workflow": {Name: "customWorkflow", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"deprovision_workflow_id": {Name: "deprovisionWorkflowId", Required: false, Nullable: false, Projection: &apijson.Projection{}}, "provision_workflow_id": {Name: "provisionWorkflowId", Required: false, Nullable: false, Projection: &apijson.Projection{}}}}}, "linked_roles": {Name: "linkedRoles", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"external_roles": {Name: "externalRoles", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"roles": {Name: "roles", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"external_resource_id": {Name: "externalResourceId", Required: true, Nullable: false, Projection: &apijson.Projection{}}, "resource_type": {Name: "resourceType", Required: true, Nullable: false, Projection: &apijson.Projection{}}, "role_name": {Name: "roleName", Required: true, Nullable: false, Projection: &apijson.Projection{}}, "source_app_instance_id": {Name: "sourceAppInstanceId", Required: true, Nullable: false, Projection: &apijson.Projection{}}}}}}}}}, "linked_role_ids": {Name: "linkedRoleIds", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}, "linked_serval_groups": {Name: "linkedServalGroups", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"ids": {Name: "ids", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}}}}}}}, "manual": {Name: "manual", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"named_assignees": {Name: "namedAssignees", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"assignees": {Name: "assignees", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"assignee_id": {Name: "assigneeId", Required: false, Nullable: false, Projection: &apijson.Projection{}}, "assignee_type": {Name: "assigneeType", Required: false, Nullable: false, Projection: &apijson.Projection{}}}}}}}}}, "team_queue": {Name: "teamQueue", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{}}}}}}}})
+	raw5, included5, err := apijson.EncodeInput(ctx, model.ProvisioningMethod, present5, apijson.Presence{Omitted: "error", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Fields: map[string]apijson.ProjectionField{"builtin_workflow": {Name: "builtinWorkflow", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{}}}, "custom_workflow": {Name: "customWorkflow", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"deprovision_workflow_id": {Name: "deprovisionWorkflowId", Required: false, Nullable: false, Projection: &apijson.Projection{}}, "provision_workflow_id": {Name: "provisionWorkflowId", Required: false, Nullable: false, Projection: &apijson.Projection{}}}}}, "linked_roles": {Name: "linkedRoles", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"external_roles": {Name: "externalRoles", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"roles": {Name: "roles", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"external_resource_id": {Name: "externalResourceId", Required: true, Nullable: false, Projection: &apijson.Projection{}}, "resource_type": {Name: "resourceType", Required: true, Nullable: false, Projection: &apijson.Projection{}}, "role_name": {Name: "roleName", Required: true, Nullable: false, Projection: &apijson.Projection{}}, "source_app_instance_id": {Name: "sourceAppInstanceId", Required: true, Nullable: false, Projection: &apijson.Projection{}}}}}}}}}, "linked_role_ids": {Name: "linkedRoleIds", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}, "linked_serval_groups": {Name: "linkedServalGroups", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"ids": {Name: "ids", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}}}}}}}, "manual": {Name: "manual", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"named_assignees": {Name: "namedAssignees", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"assignees": {Name: "assignees", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"assignee_id": {Name: "assigneeId", Required: false, Nullable: false, Projection: &apijson.Projection{}}, "assignee_type": {Name: "assigneeType", Required: false, Nullable: false, Projection: &apijson.Projection{}}}}}}}}}, "team_queue": {Name: "teamQueue", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{}}}}}}}})
 	if err != nil {
 		return nil, fmt.Errorf("provisioning_method: %w", err)
 	}
-	if included6 {
-		body, err = apijson.SetPath(body, []string{"provisioningMethod"}, raw6)
+	if included5 {
+		body, err = apijson.SetPath(body, []string{"provisioningMethod"}, raw5)
 		if err != nil {
 			return nil, fmt.Errorf("%s", "provisioning_method: cannot encode API input")
 		}
 	}
-	present7 := !model.RequestsEnabled.IsNull()
+	present6 := !model.RequestsEnabled.IsNull()
 	if override, exists := presence["requests_enabled"]; exists {
-		present7 = override
+		present6 = override
 	}
-	raw7, included7, err := apijson.EncodeInput(ctx, model.RequestsEnabled, present7, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Nullable: true})
+	raw6, included6, err := apijson.EncodeInput(ctx, model.RequestsEnabled, present6, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Nullable: true})
 	if err != nil {
 		return nil, fmt.Errorf("requests_enabled: %w", err)
 	}
-	if included7 {
-		body, err = apijson.SetPath(body, []string{"requestsEnabled"}, raw7)
+	if included6 {
+		body, err = apijson.SetPath(body, []string{"requestsEnabled"}, raw6)
 		if err != nil {
 			return nil, fmt.Errorf("%s", "requests_enabled: cannot encode API input")
 		}
 	}
-	present8 := !model.RequireFormConfirmation.IsNull()
+	present7 := !model.RequireFormConfirmation.IsNull()
 	if override, exists := presence["require_form_confirmation"]; exists {
-		present8 = override
+		present7 = override
 	}
-	raw8, included8, err := apijson.EncodeInput(ctx, model.RequireFormConfirmation, present8, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Nullable: true})
+	raw7, included7, err := apijson.EncodeInput(ctx, model.RequireFormConfirmation, present7, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Nullable: true})
 	if err != nil {
 		return nil, fmt.Errorf("require_form_confirmation: %w", err)
 	}
-	if included8 {
-		body, err = apijson.SetPath(body, []string{"requireFormConfirmation"}, raw8)
+	if included7 {
+		body, err = apijson.SetPath(body, []string{"requireFormConfirmation"}, raw7)
 		if err != nil {
 			return nil, fmt.Errorf("%s", "require_form_confirmation: cannot encode API input")
 		}
 	}
-	present9 := !model.ScopedID.IsNull()
+	present8 := !model.ScopedID.IsNull()
 	if override, exists := presence["scoped_id"]; exists {
-		present9 = override
+		present8 = override
 	}
-	raw9, included9, err := apijson.EncodeInput(ctx, model.ScopedID, present9, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Nullable: true})
+	raw8, included8, err := apijson.EncodeInput(ctx, model.ScopedID, present8, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Nullable: true})
 	if err != nil {
 		return nil, fmt.Errorf("scoped_id: %w", err)
 	}
-	if included9 {
-		body, err = apijson.SetPath(body, []string{"scopedId"}, raw9)
+	if included8 {
+		body, err = apijson.SetPath(body, []string{"scopedId"}, raw8)
 		if err != nil {
 			return nil, fmt.Errorf("%s", "scoped_id: cannot encode API input")
 		}

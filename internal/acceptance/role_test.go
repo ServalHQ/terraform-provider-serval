@@ -7,7 +7,6 @@ import (
 	"maps"
 	"net/http"
 	"net/http/httptest"
-	"reflect"
 	"regexp"
 	"slices"
 	"strings"
@@ -31,12 +30,10 @@ func TestTerraformRoleLifecycle(t *testing.T) {
   external_id = "external-role"
   access_policy_id = "role-policy"
   requests_enabled = true
-  owners = [{ target_id = "owner-1", target_type = "ACCESS_RELATIONSHIP_TARGET_TYPE_USER" }]
 `)
 	manual := roleConfig(fixture.server.URL, "resource-1", "Manual role", `manual = { team_queue = {} }`, `
   description = ""
   requests_enabled = false
-  owners = []
 `)
 	named := roleConfig(fixture.server.URL, "resource-1", "Assigned role", `manual = { named_assignees = { assignees = [{ assignee_id = "owner-1", assignee_type = "MANUAL_PROVISIONING_ASSIGNEE_TYPE_USER" }] } }`, "")
 	custom := roleConfig(fixture.server.URL, "resource-1", "Workflow role", `custom_workflow = { provision_workflow_id = "workflow-1", deprovision_workflow_id = "workflow-2" }`, "")
@@ -49,8 +46,13 @@ func TestTerraformRoleLifecycle(t *testing.T) {
 			{Config: linked, ConfigPlanChecks: emptyPlans(), Check: resource.ComposeTestCheckFunc(
 				captureRoleID(&originalID),
 				resource.TestCheckResourceAttr(roleAddress, "provisioning_method.linked_roles.linked_role_ids.#", "2"),
-				resource.TestCheckTypeSetElemNestedAttrs(roleAddress, "owners.*", map[string]string{"target_id": "owner-1"}),
+				resource.TestCheckResourceAttr(roleAddress, "owners.#", "0"),
 			)},
+			{PreConfig: func() {
+				fixture.mu.Lock()
+				defer fixture.mu.Unlock()
+				fixture.setOwners(originalID, []any{map[string]any{"targetId": "owner-1", "targetType": "ACCESS_RELATIONSHIP_TARGET_TYPE_USER"}})
+			}, Config: linked, ConfigPlanChecks: emptyPlans()},
 			{ResourceName: roleAddress, ImportState: true, ImportStateVerify: true},
 			{ResourceName: roleAddress, ImportState: true, ImportStateKind: resource.ImportBlockWithID},
 			{Config: linked, PlanOnly: true},
@@ -59,7 +61,7 @@ func TestTerraformRoleLifecycle(t *testing.T) {
 				resource.TestCheckResourceAttr(roleAddress, "description", ""),
 				resource.TestCheckNoResourceAttr(roleAddress, "external_id"),
 				resource.TestCheckResourceAttr(roleAddress, "requests_enabled", "false"),
-				resource.TestCheckResourceAttr(roleAddress, "owners.#", "0"),
+				resource.TestCheckTypeSetElemNestedAttrs(roleAddress, "owners.*", map[string]string{"target_id": "owner-1"}),
 			)},
 			{Config: named, ConfigPlanChecks: emptyPlans(), Check: resource.ComposeTestCheckFunc(
 				checkRoleID(&originalID),
@@ -100,26 +102,12 @@ func TestTerraformRoleLifecycle(t *testing.T) {
 	if value, exists := clear["requestsEnabled"]; !exists || value != false {
 		t.Errorf("explicit false was not sent: %#v", clear)
 	}
-	if !reflect.DeepEqual(clear["owners"], map[string]any{"owners": []any{}}) {
-		t.Errorf("owner clear did not send the replacement wrapper: %#v", clear["owners"])
-	}
 	for _, body := range append(fixture.createBodies, fixture.updateBodies...) {
 		if _, exists := body["isIngested"]; exists {
 			t.Error("computed isIngested leaked into a mutation")
 		}
-		owners, exists := body["owners"]
-		if !exists {
-			continue
-		}
-		if wrapper, ok := owners.(map[string]any); ok {
-			owners = wrapper["owners"]
-		}
-		for _, owner := range owners.([]any) {
-			for key := range owner.(map[string]any) {
-				if key != "targetId" && key != "targetType" {
-					t.Errorf("read-only owner metadata %q leaked into a mutation", key)
-				}
-			}
+		if _, exists := body["owners"]; exists {
+			t.Error("read-only owners leaked into a parent mutation")
 		}
 	}
 }
@@ -148,16 +136,20 @@ func TestTerraformRoleUnorderedRelationships(t *testing.T) {
 	terraformExecutable(t)
 	fixture := newRoleFixture(t)
 	fixture.reverseRelationships = true
-	config := roleConfig(fixture.server.URL, "resource-1", "Unordered relationships", `linked_roles = { linked_role_ids = ["synced-member-z", "synced-member-a"] }`, `
-  owners = [
-    { target_id = "owner-z", target_type = "ACCESS_RELATIONSHIP_TARGET_TYPE_USER" },
-    { target_id = "owner-a", target_type = "ACCESS_RELATIONSHIP_TARGET_TYPE_USER" },
-  ]
-`)
+	config := roleConfig(fixture.server.URL, "resource-1", "Unordered relationships", `linked_roles = { linked_role_ids = ["synced-member-z", "synced-member-a"] }`, "")
+	var id string
 	resource.Test(t, resource.TestCase{
 		IsUnitTest: true, ProtoV6ProviderFactories: factories(), CheckDestroy: fixture.checkDestroyed,
 		Steps: []resource.TestStep{
-			{Config: config, ConfigPlanChecks: emptyPlans(), Check: resource.ComposeTestCheckFunc(
+			{Config: config, ConfigPlanChecks: emptyPlans(), Check: captureRoleID(&id)},
+			{PreConfig: func() {
+				fixture.mu.Lock()
+				defer fixture.mu.Unlock()
+				fixture.setOwners(id, []any{
+					map[string]any{"targetId": "owner-z", "targetType": "ACCESS_RELATIONSHIP_TARGET_TYPE_USER"},
+					map[string]any{"targetId": "owner-a", "targetType": "ACCESS_RELATIONSHIP_TARGET_TYPE_USER"},
+				})
+			}, Config: config, ConfigPlanChecks: emptyPlans(), Check: resource.ComposeTestCheckFunc(
 				resource.TestCheckTypeSetElemAttr(roleAddress, "provisioning_method.linked_roles.linked_role_ids.*", "synced-member-z"),
 				resource.TestCheckTypeSetElemAttr(roleAddress, "provisioning_method.linked_roles.linked_role_ids.*", "synced-member-a"),
 				resource.TestCheckTypeSetElemNestedAttrs(roleAddress, "owners.*", map[string]string{"target_id": "owner-z"}),

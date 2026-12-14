@@ -148,7 +148,7 @@ Run `./scripts/generate-terraform` after changing `terraform.yaml`, its pinned
 OpenAPI input, or the Terraform generator. Commit the generated output alongside
 the inputs. `./scripts/generate-terraform --check` detects drift without writing;
 `--capabilities` reports structural support across the full catalog. Generated
-artifacts cover all 13 managed resources, 16 singular data sources, and nine list
+artifacts cover all 14 managed resources, 17 singular data sources, and ten list
 data sources. Two singular data sources also accept exact-match selectors. The generated registry defines the entire provider inventory.
 See [Terraform code generation](docs/terraform-generation.md) for the input/output
 contract, shared-library reuse and tests.
