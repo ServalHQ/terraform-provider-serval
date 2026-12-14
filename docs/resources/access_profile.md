@@ -144,7 +144,6 @@ Optional:
 - `matching_criteria` (Attributes) Rules that determine which users an access profile applies to.
  Groups, current-workspace membership, and attribute condition groups combine with
  OR. Excluded groups are hard-deny and short-circuit regardless. (see [below for nested schema](#nestedatt--birthright--matching_criteria))
-- `removal_failsafe` (Attributes) Absent on a write keeps the profile's stored thresholds. (see [below for nested schema](#nestedatt--birthright--removal_failsafe))
 - `unmatch_action` (String) What a birthright profile does with a grant it no longer justifies.
 
 <a id="nestedatt--birthright--app_resource_roles"></a>
@@ -218,15 +217,6 @@ Optional:
 - `excluded_group_ids` (Set of String) IDs of groups whose members are excluded from this profile.
 - `included_group_ids` (Set of String) IDs of groups whose members are included in this profile.
 - `match_type` (String) The matching strategy (any = user in ANY group, all = user in ALL groups).
-
-
-
-<a id="nestedatt--birthright--removal_failsafe"></a>
-### Nested Schema for `birthright.removal_failsafe`
-
-Optional:
-
-- `max_loss_percent` (Number) 0 to 100. Default 20. Required when the message is set.
 
 ## Import
 

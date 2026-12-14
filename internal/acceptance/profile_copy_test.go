@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"reflect"
+	"strings"
 	"sync"
 	"testing"
 
@@ -42,6 +43,7 @@ func TestTerraformAccessProfileDataSourceCopy(t *testing.T) {
 		}
 	}
 	expected := writeProfile()
+	targetName := "Copied profile"
 	readProfile := func(id string) map[string]any {
 		// Add the response-only fields to exercise Terraform's intentional
 		// removal of derived fields alongside its list-to-set conversion.
@@ -50,6 +52,12 @@ func TestTerraformAccessProfileDataSourceCopy(t *testing.T) {
 		result["createdAt"], result["isTeamDefault"] = "2026-12-05T12:00:00Z", false
 		result["accessBundles"] = map[string]any{"accessBundleIds": []any{}}
 		birthright := result["birthright"].(map[string]any)
+		lossPercent := 65
+		if id == profileID {
+			result["name"] = targetName
+			lossPercent = 20
+		}
+		birthright["removalFailsafe"] = map[string]any{"maxLossPercent": lossPercent}
 		birthright["appResourceRoles"].([]any)[0].(map[string]any)["useTeamDefaultAccessProfile"] = false
 		for _, matching := range []any{result["matchingCriteria"], birthright["matchingCriteria"]} {
 			matching.(map[string]any)["attributes"].(map[string]any)["criteria"].([]any)[0].(map[string]any)["isExcluded"] = true
@@ -58,7 +66,7 @@ func TestTerraformAccessProfileDataSourceCopy(t *testing.T) {
 	}
 	var mu sync.Mutex
 	var exists bool
-	var creates, deletes, sourceReads int
+	var creates, updates, deletes, sourceReads int
 	var unexpected []string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		mu.Lock()
@@ -89,6 +97,21 @@ func TestTerraformAccessProfileDataSourceCopy(t *testing.T) {
 			}
 			creates++
 			exists = true
+		case r.Method == http.MethodPut && r.URL.Path == "/v2/access-profiles/"+profileID && exists:
+			var body map[string]any
+			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+				reject(err.Error())
+				return
+			}
+			want := writeProfile()
+			delete(want, "teamId")
+			want["name"], want["replaceMatchingCriteria"] = "Updated copied profile", true
+			if !reflect.DeepEqual(profileComparable(body), profileComparable(want)) {
+				reject(fmt.Sprintf("copied update fields changed: got %v; want %v", body, want))
+				return
+			}
+			targetName = "Updated copied profile"
+			updates++
 		case r.Method == http.MethodGet && r.URL.Path == "/v2/access-profiles/"+profileID:
 			if !exists {
 				http.Error(w, `{"message":"not found"}`, http.StatusNotFound)
@@ -155,13 +178,24 @@ resource "serval_access_profile" "test" {
 		CheckDestroy: func(*terraform.State) error {
 			mu.Lock()
 			defer mu.Unlock()
-			if exists || creates != 1 || deletes != 1 || sourceReads == 0 || len(unexpected) != 0 {
-				return fmt.Errorf("copy fixture: exists=%t creates=%d deletes=%d source reads=%d unexpected=%v", exists, creates, deletes, sourceReads, unexpected)
+			if exists || creates != 1 || updates != 1 || deletes != 1 || sourceReads == 0 || len(unexpected) != 0 {
+				return fmt.Errorf("copy fixture: exists=%t creates=%d updates=%d deletes=%d source reads=%d unexpected=%v", exists, creates, updates, deletes, sourceReads, unexpected)
 			}
 			return nil
 		},
 		Steps: []resource.TestStep{{
 			Config: config,
+			Check: resource.ComposeTestCheckFunc(
+				resource.TestCheckResourceAttr("data.serval_access_profile.source", "birthright.removal_failsafe.max_loss_percent", "65"),
+				resource.TestCheckNoResourceAttr(profileAddress, "birthright.removal_failsafe.max_loss_percent"),
+			),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply:             planChecks,
+				PostApplyPreRefresh:  append([]plancheck.PlanCheck{plancheck.ExpectEmptyPlan()}, planChecks...),
+				PostApplyPostRefresh: append([]plancheck.PlanCheck{plancheck.ExpectEmptyPlan()}, planChecks...),
+			},
+		}, {
+			Config: strings.ReplaceAll(config, "Copied profile", "Updated copied profile"),
 			ConfigPlanChecks: resource.ConfigPlanChecks{
 				PreApply:             planChecks,
 				PostApplyPreRefresh:  append([]plancheck.PlanCheck{plancheck.ExpectEmptyPlan()}, planChecks...),

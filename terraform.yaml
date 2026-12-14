@@ -49,7 +49,7 @@ resources:
       customServiceId: {requires_replace: true, reference: {resource_types: [custom_service]}}
       service: {requires_replace: true}
       externalServiceInstanceId: {requires_replace: true}
-      connectionSlug: {mode: computed}
+      connectionSlug: {mode: computed, use_state_for_unknown: true}
       accessRequestsEnabled: {mode: optional_computed, default: true}
       defaultAccessPolicyId: {mode: optional_computed, reference: {resource_types: [access_policy]}}
       integrationIds: {collection: set}
@@ -764,7 +764,7 @@ resources:
       scopedId: {mode: optional_computed, use_state_for_unknown: true}
       createdAt: {use_state_for_unknown: true}
       builtinProfileType: {use_state_for_unknown: true}
-      isGroupAccess: {mode: computed}
+      isGroupAccess: {mode: computed, use_state_for_unknown: true}
       matchingCriteria:
         mode: required
         fields:
@@ -807,6 +807,7 @@ resources:
         mode: optional_computed
         use_state_for_unknown: true
         fields:
+          removalFailsafe: {exclude: true}
           enabled: {mode: optional_computed, require_configuration: true}
           unmatchAction: {mode: optional_computed, require_configuration: true, allowed_values: [ACCESS_PROFILE_UNMATCH_ACTION_REVOKE, ACCESS_PROFILE_UNMATCH_ACTION_KEEP]}
           accessBundleIds: {mode: optional_computed, collection: set, require_configuration: true}

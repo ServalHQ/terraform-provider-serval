@@ -28,7 +28,7 @@ use Create/Get/Delete and replace when their parent or target changes.
 | `custom_service` | Nonempty domain required by the API; workspace changes replace. |
 | `workspace` | Workspace terminology over the existing Team API. Omitted prefix uses server generation. |
 | `group` | Native organization and workspace-owned groups. Set `manager_workspace_id` to create in a workspace; changing it replaces the group. Omitted membership remains unmanaged; explicit empty membership clears it. ID-only reads/imports with workspace keys require ACL-aware group reads in PAPI. |
-| `access_profile` | Desired matching criteria replace existing criteria. Criteria explicitly supply condition groups and match values. Configured birthright/bundle settings require explicit nested values; omitted settings remain unmanaged. Inline grants are excluded. |
+| `access_profile` | Desired matching criteria replace existing criteria. Criteria explicitly supply condition groups and match values. Configured birthright/bundle settings require explicit nested values; omitted settings remain unmanaged. Birthright removal-failsafe thresholds remain unmanaged. Inline grants are excluded. |
 | `access_profile_grant` | Independent relationship with exactly one workflow, role, form or skill target. Knowledge-item grants remain read-only. |
 
 Folders/placements, tags, approval delegations, workspace memberships, managed
