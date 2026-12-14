@@ -23,7 +23,7 @@ func Schema(ctx context.Context) schema.Schema {
 			MarkdownDescription: "A description of the workflow."},
 		"disabled": schema.BoolAttribute{Optional: true,
 			Computed:            true,
-			MarkdownDescription: "Whether new runs are disabled. This live setting is independent of publication."},
+			MarkdownDescription: "Disable new workflow runs without removing published content. Omit to preserve live activation on update; new workflows are enabled by default. Requires API activation support. Older backends may ignore this field on updates."},
 		"id": schema.StringAttribute{Computed: true,
 			MarkdownDescription: "The ID of the workflow."},
 		"is_enabled": schema.BoolAttribute{Computed: true,

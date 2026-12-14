@@ -385,7 +385,12 @@ resources:
         removals: [execution_scope, tag_ids, is_published, has_unpublished_changes]
     identity: {attribute: id, import: [id], import_optional: [publish]}
     fields:
-      disabled: {mode: optional_computed}
+      disabled:
+        mode: optional_computed
+        description: >-
+          Disable new workflow runs without removing published content. Omit to
+          preserve live activation on update; new workflows are enabled by default.
+          Requires API activation support. Older backends may ignore this field on updates.
       isEnabled: {mode: computed}
       content: {artifact: {path_pattern: "workflow_content/{slug}/src/index.ts"}}
       approvalProcedureId: {reference: {resource_types: [approval_procedure]}}
@@ -574,7 +579,12 @@ resources:
           restarting the VPN client. Escalate persistent errors to the help desk.
     identity: {attribute: id, import: [id], import_optional: [publish]}
     fields:
-      disabled: {mode: optional_computed}
+      disabled:
+        mode: optional_computed
+        description: >-
+          Disable subsequent skill selection without removing published content.
+          Omit to preserve live activation on update; new skills are enabled by default.
+          Requires API activation support. Older backends may ignore this field on updates.
       content: {artifact: {path_pattern: "skill_content/{slug}.md"}}
       shouldAlwaysUse: {mode: optional_computed, default: false}
       channelFilter:

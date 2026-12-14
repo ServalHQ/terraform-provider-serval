@@ -40,7 +40,7 @@ func Schema(ctx context.Context) schema.Schema {
 			MarkdownDescription: "When the help desk agent should use the skill."},
 		"disabled": schema.BoolAttribute{Optional: true,
 			Computed:            true,
-			MarkdownDescription: "Whether agent selection is disabled. This live setting is independent of publication."},
+			MarkdownDescription: "Disable subsequent skill selection without removing published content. Omit to preserve live activation on update; new skills are enabled by default. Requires API activation support. Older backends may ignore this field on updates."},
 		"id": schema.StringAttribute{Computed: true,
 			MarkdownDescription: "The ID of the skill."},
 		"name": schema.StringAttribute{Required: true,

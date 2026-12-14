@@ -43,7 +43,7 @@ EOT
 
 - `channel_filter` (Attributes) The channels where the help desk agent can use the skill. Empty means
  every channel, including channels added later. (see [below for nested schema](#nestedatt--channel_filter))
-- `disabled` (Boolean) Whether agent selection is disabled. This live setting is independent of publication.
+- `disabled` (Boolean) Disable subsequent skill selection without removing published content. Omit to preserve live activation on update; new skills are enabled by default. Requires API activation support. Older backends may ignore this field on updates.
 - `publish` (Boolean) Publish content after each create or update. Defaults to true. Set false to manage editable content without publishing; an existing publication remains live. This setting does not stage other live resource settings. Removing an explicit false restores true and publishes on the next apply.
 - `should_always_use` (Boolean) Whether the help desk agent always uses this skill instead of selecting
  it by its description.

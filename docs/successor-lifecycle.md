@@ -205,8 +205,9 @@ it explicitly when Git must control activation. Reads and imports return the liv
 disabled setting in either content mode. Workflow `is_enabled` remains a read-only
 output. Forms do not support configurable activation in this provider.
 
-The target API must support `disabled` on workflow and skill writes before using
-this setting. Activation requires the corresponding server permission in addition
+Use `disabled` only after activation support is fully deployed on the target API.
+Older backends can ignore the field on updates and publish content without
+applying the requested disable. Activation requires the corresponding server permission in addition
 to content-write access. Terraform uses the same typed create/update operation;
 it does not publish and then make a separate disable request.
 
