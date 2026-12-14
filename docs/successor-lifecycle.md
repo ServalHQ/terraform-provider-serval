@@ -207,8 +207,10 @@ output. Forms do not support configurable activation in this provider.
 
 Use `disabled` only after activation support is fully deployed on the target API.
 Older backends can ignore the field on updates and publish content without
-applying the requested disable. Activation requires the corresponding server permission in addition
-to content-write access. Terraform uses the same typed create/update operation;
+applying the requested disable. Scoped keys need `workflows:activate` for workflows
+or `skills:activate` for Help Desk skills, in addition to their read/write and
+publication permissions. Catalyst activation uses the existing
+`catalyst-skills:write` permission. Terraform uses the same typed create/update operation;
 it does not publish and then make a separate disable request.
 
 Import an editable object with its canonical ID followed by `/false`:

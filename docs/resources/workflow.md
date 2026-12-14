@@ -48,7 +48,7 @@ EOT
  procedure from ListWorkflowApprovalProcedures. Populated on the
  single-workflow responses (Get/Create/Update); omitted from ListWorkflows
  responses.
-- `disabled` (Boolean) Disable new workflow runs without removing published content. Omit to preserve live activation on update; new workflows are enabled by default. Requires API activation support. Older backends may ignore this field on updates.
+- `disabled` (Boolean) Disable new workflow runs without removing published content. Omit to preserve live activation on update; new workflows are enabled by default. Scoped keys need workflows:activate to manage activation. Requires API activation support. Older backends may ignore this field on updates.
 - `package` (String) The access package, by name, whose connections the workflow's runs use:
  the published version's package, or the only version's when never
  published. Empty for the workspace's default package. A move made with

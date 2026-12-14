@@ -197,7 +197,9 @@ published content, while backend database tests verify version identities. Run
 `./scripts/test-acceptance live-activation`; `live-all` includes this suite. The
 target must support the public `disabled` field. The credential needs workflow
 read/write, deployment and run permissions, plus read/write permissions for both
-skill kinds. Offline `TestTerraformActivation*` cases cover response
+skill kinds. Add `workflows:activate` and `skills:activate` for workflow and
+Help Desk activation; `catalyst-skills:write` covers Catalyst activation.
+Offline `TestTerraformActivation*` cases cover response
 failures and upgrade from state without an activation field.
 
 `TestAccLiveExternalIDLookupLinkedRole` uses the same native Terraform harness

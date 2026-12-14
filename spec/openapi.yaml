@@ -25998,11 +25998,13 @@ paths:
             organizationKey:
               supported: true
               permissionSets:
-                - - skills:write
+                - - skills:activate
+                  - skills:write
             teamKey:
               supported: true
               permissionSets:
-                - - skills:write
+                - - skills:activate
+                  - skills:write
             oauth: true
             anonymous: false
             condition: Applies when creating a help desk skill with disabled=true. Publishing in the same request still requires publish permission.
@@ -26029,8 +26031,8 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | **Save a help desk draft, Publish a help desk skill, Set help desk activation:** `skills:write`<br/>**Save a Catalyst draft, Publish a Catalyst skill, Set Catalyst activation:** `catalyst-skills:write` |
-          | Workspace-scoped API key | **Save a help desk draft, Publish a help desk skill, Set help desk activation:** `skills:write`<br/>**Save a Catalyst draft, Publish a Catalyst skill, Set Catalyst activation:** `catalyst-skills:write` |
+          | Organization-scoped API key | **Save a help desk draft, Publish a help desk skill:** `skills:write`<br/>**Save a Catalyst draft, Publish a Catalyst skill, Set Catalyst activation:** `catalyst-skills:write`<br/>**Set help desk activation:** `skills:activate` + `skills:write` |
+          | Workspace-scoped API key | **Save a help desk draft, Publish a help desk skill:** `skills:write`<br/>**Save a Catalyst draft, Publish a Catalyst skill, Set Catalyst activation:** `catalyst-skills:write`<br/>**Set help desk activation:** `skills:activate` + `skills:write` |
           | User-based token (OAuth) | Supported, subject to permissions |
 
           Permissions joined by **+** are all required; **or** separates alternatives. Full-access keys still cannot call endpoints marked unsupported. Workspace keys must allow every workspace checked by the request. OAuth access depends on the user’s roles and resource access.
@@ -26285,11 +26287,13 @@ paths:
             organizationKey:
               supported: true
               permissionSets:
-                - - skills:write
+                - - skills:activate
+                  - skills:write
             teamKey:
               supported: true
               permissionSets:
-                - - skills:write
+                - - skills:activate
+                  - skills:write
             oauth: true
             anonymous: false
             condition: Applies to a help desk skill when disabled is provided, including false. Publishing in the same request still requires publish permission.
@@ -26316,8 +26320,8 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | **Save a help desk draft, Publish a help desk skill, Set help desk activation:** `skills:write`<br/>**Save a Catalyst draft, Publish a Catalyst skill, Set Catalyst activation:** `catalyst-skills:write` |
-          | Workspace-scoped API key | **Save a help desk draft, Publish a help desk skill, Set help desk activation:** `skills:write`<br/>**Save a Catalyst draft, Publish a Catalyst skill, Set Catalyst activation:** `catalyst-skills:write` |
+          | Organization-scoped API key | **Save a help desk draft, Publish a help desk skill:** `skills:write`<br/>**Save a Catalyst draft, Publish a Catalyst skill, Set Catalyst activation:** `catalyst-skills:write`<br/>**Set help desk activation:** `skills:activate` + `skills:write` |
+          | Workspace-scoped API key | **Save a help desk draft, Publish a help desk skill:** `skills:write`<br/>**Save a Catalyst draft, Publish a Catalyst skill, Set Catalyst activation:** `catalyst-skills:write`<br/>**Set help desk activation:** `skills:activate` + `skills:write` |
           | User-based token (OAuth) | Supported, subject to permissions |
 
           Permissions joined by **+** are all required; **or** separates alternatives. Full-access keys still cannot call endpoints marked unsupported. Workspace keys must allow every workspace checked by the request. OAuth access depends on the user’s roles and resource access.
@@ -35646,12 +35650,12 @@ paths:
             organizationKey:
               supported: true
               permissionSets:
-                - - workflows:deploy
+                - - workflows:activate
                   - workflows:write
             teamKey:
               supported: true
               permissionSets:
-                - - workflows:deploy
+                - - workflows:activate
                   - workflows:write
             oauth: true
             anonymous: false
@@ -35667,8 +35671,8 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | **Save a draft:** `workflows:write`<br/>**Publish, Set activation:** `workflows:deploy` + `workflows:write`<br/>**Attach an approval procedure:** `settings:write` + `workflows:write` |
-          | Workspace-scoped API key | **Save a draft:** `workflows:write`<br/>**Publish, Set activation:** `workflows:deploy` + `workflows:write`<br/>**Attach an approval procedure:** `settings:write` + `workflows:write` |
+          | Organization-scoped API key | **Save a draft:** `workflows:write`<br/>**Publish:** `workflows:deploy` + `workflows:write`<br/>**Attach an approval procedure:** `settings:write` + `workflows:write`<br/>**Set activation:** `workflows:activate` + `workflows:write` |
+          | Workspace-scoped API key | **Save a draft:** `workflows:write`<br/>**Publish:** `workflows:deploy` + `workflows:write`<br/>**Attach an approval procedure:** `settings:write` + `workflows:write`<br/>**Set activation:** `workflows:activate` + `workflows:write` |
           | User-based token (OAuth) | Supported, subject to permissions |
 
           Permissions joined by **+** are all required; **or** separates alternatives. Full-access keys still cannot call endpoints marked unsupported. Workspace keys must allow every workspace checked by the request. OAuth access depends on the user’s roles and resource access.
@@ -35920,12 +35924,12 @@ paths:
             organizationKey:
               supported: true
               permissionSets:
-                - - workflows:deploy
+                - - workflows:activate
                   - workflows:write
             teamKey:
               supported: true
               permissionSets:
-                - - workflows:deploy
+                - - workflows:activate
                   - workflows:write
             oauth: true
             anonymous: false
@@ -35941,8 +35945,8 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | **Save a draft or move to a folder:** `workflows:write`<br/>**Publish, Set activation:** `workflows:deploy` + `workflows:write`<br/>**Attach an approval procedure, Remove the approval procedure:** `settings:write` + `workflows:write` |
-          | Workspace-scoped API key | **Save a draft or move to a folder:** `workflows:write`<br/>**Publish, Set activation:** `workflows:deploy` + `workflows:write`<br/>**Attach an approval procedure, Remove the approval procedure:** `settings:write` + `workflows:write` |
+          | Organization-scoped API key | **Save a draft or move to a folder:** `workflows:write`<br/>**Publish:** `workflows:deploy` + `workflows:write`<br/>**Attach an approval procedure, Remove the approval procedure:** `settings:write` + `workflows:write`<br/>**Set activation:** `workflows:activate` + `workflows:write` |
+          | Workspace-scoped API key | **Save a draft or move to a folder:** `workflows:write`<br/>**Publish:** `workflows:deploy` + `workflows:write`<br/>**Attach an approval procedure, Remove the approval procedure:** `settings:write` + `workflows:write`<br/>**Set activation:** `workflows:activate` + `workflows:write` |
           | User-based token (OAuth) | Supported, subject to permissions |
 
           Permissions joined by **+** are all required; **or** separates alternatives. Full-access keys still cannot call endpoints marked unsupported. Workspace keys must allow every workspace checked by the request. OAuth access depends on the user’s roles and resource access.

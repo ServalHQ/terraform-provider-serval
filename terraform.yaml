@@ -390,6 +390,7 @@ resources:
         description: >-
           Disable new workflow runs without removing published content. Omit to
           preserve live activation on update; new workflows are enabled by default.
+          Scoped keys need workflows:activate to manage activation.
           Requires API activation support. Older backends may ignore this field on updates.
       isEnabled: {mode: computed}
       content: {artifact: {path_pattern: "workflow_content/{slug}/src/index.ts"}}
@@ -584,6 +585,8 @@ resources:
         description: >-
           Disable subsequent skill selection without removing published content.
           Omit to preserve live activation on update; new skills are enabled by default.
+          Scoped keys need skills:activate for Help Desk skills or
+          catalyst-skills:write for Catalyst skills.
           Requires API activation support. Older backends may ignore this field on updates.
       content: {artifact: {path_pattern: "skill_content/{slug}.md"}}
       shouldAlwaysUse: {mode: optional_computed, default: false}

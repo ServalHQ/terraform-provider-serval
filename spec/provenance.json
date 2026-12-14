@@ -1,11 +1,11 @@
 {
   "repository": "ServalHQ/mono",
-  "commit": "ac7d6d5261e60acd94dc2959a353cb4fc1d2394d",
+  "commit": "dcf4ec15e49b83b2453bf737d41fa6eaa51080d5",
   "files": [
     {
       "path": "spec/openapi.yaml",
       "source_path": "docs/sections/api-reference/openapi-spec-v2.yaml",
-      "sha256": "c190f7ea7d7d7c9c03ec7208486882fe297627989e1fe2f47713340238c4acd4"
+      "sha256": "3d8dfc2ab6dcd770f4cd4cc8f5a39f320d0fa28dc50d253824a6dbbc85cd64d6"
     },
     {
       "path": "spec/auth-openapi.yaml",
