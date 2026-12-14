@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.1.0 (2026-12-14)
+
+This release adds on-demand external role resolution, independent owner assignments, and more collection data sources. The provider now exposes 14 managed resources and 32 data sources.
+
+### Features
+
+- Link a managed app resource role to a newly created native Okta group through `provisioning_method.linked_roles.external_roles`. Create and update synchronously resolve the group's builtin Member role without waiting for scheduled ingestion. External selectors and computed resolved IDs persist in Terraform state; plan, refresh and import remain read-only.
+- Manage individual owner assignments with `serval_access_relationship`, and discover assignments with the corresponding singular and plural data sources. Updating or removing one relationship preserves unrelated owners.
+- Discover skills, forms, access profiles, access-profile grants and named approval procedures with `serval_skills`, `serval_forms`, `serval_access_profiles`, `serval_access_profile_grants` and `serval_approval_procedures`.
+- Add shared support for scoped import identities and APIs that return a complete collection in one response.
+
+### Configuration changes
+
+- The `owners` attributes on `serval_app_instance`, `serval_app_resource` and `serval_app_resource_role` are now read-only snapshots. Remove inline owner configuration and manage each owner assignment with `serval_access_relationship`. Import existing relationships before applying when adopting them into Terraform. This is a configuration-breaking change from 1.0.0.
+
+### External role requirements and limits
+
+- External role resolution requires a compatible backend deployment, an existing authorized Okta connection in the same Serval workspace, and native `OKTA_GROUP` objects with builtin Member provisioning. Manual or custom-workflow Member provisioning is not supported by this operation.
+- Scoped API credentials need `apps:sync` and `apps:write`, plus `apps:read` for normal reads. The complete approval/policy/requester example also needs `settings:read` and `settings:write`.
+- Upstream objects must exist when the role write runs. Reference the Okta group's Terraform ID to establish that dependency. Configure the Okta application and group assignment separately when they are needed for application access.
+- Resolution accepts at most ten external references and has a 50-second backend deadline, including worker startup. Mutation requests are not automatically retried; a timeout may require another apply.
+- Targeted import does not enable background synchronization. Keep normal resource sync enabled for ongoing upstream changes and deletions. Deleting the managed Serval role preserves source inventory and upstream Okta objects.
+
 ## 1.0.0 (2026-12-11)
 
 The first stable release of the successor Serval Terraform provider uses typed public APIs and a generated resource catalog. This is a breaking major release from v0.26.0.
