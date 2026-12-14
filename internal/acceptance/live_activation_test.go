@@ -19,6 +19,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
+// The public skill-version endpoint currently supports Help Desk skills only.
+var publicVersionKinds = []draftKind{draftKinds[0], draftKinds[2]}
+
 func TestAccLiveActivationLifecycle(t *testing.T) {
 	client, workspace := liveFileResourceClient(t)
 	for _, initiallyPublished := range []bool{false, true} {
@@ -76,7 +79,7 @@ func TestAccLiveActivationLifecycle(t *testing.T) {
 					if err != nil {
 						return err
 					}
-					for _, kind := range activationKinds {
+					for _, kind := range publicVersionKinds {
 						previous, current := beforeDraft[kind.name], after[kind.name]
 						if len(current) <= len(previous) || len(current) == 0 || current[0].IsPublished || !strings.Contains(current[0].Content, prefix+" later draft") {
 							return fmt.Errorf("%s draft save did not add a newer unpublished version", kind.name)
@@ -102,7 +105,7 @@ func TestAccLiveActivationLifecycle(t *testing.T) {
 					if err != nil {
 						return err
 					}
-					for _, kind := range activationKinds {
+					for _, kind := range publicVersionKinds {
 						previous, current := beforeDraftEdit[kind.name], after[kind.name]
 						if len(previous) == 0 || len(current) == 0 || current[0].IsPublished || !strings.Contains(current[0].Content, prefix+" unmanaged edit") || !reflect.DeepEqual(publishedFileVersions(previous), publishedFileVersions(current)) {
 							return fmt.Errorf("%s later draft edit changed the publication or lost the saved draft", kind.name)
@@ -271,7 +274,7 @@ type liveFileVersion struct {
 func readLiveFileVersions(client *apiclient.Client, ids map[string]string) (map[string][]liveFileVersion, error) {
 	versions := make(map[string][]liveFileVersion)
 	includeDrafts := true
-	for _, kind := range activationKinds {
+	for _, kind := range publicVersionKinds {
 		ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 		var response *http.Response
 		var err error
@@ -285,9 +288,10 @@ func readLiveFileVersions(client *apiclient.Client, ids map[string]string) (map[
 			return nil, err
 		}
 		if err = apiclient.CheckResponse(response); err != nil {
+			body, _ := io.ReadAll(io.LimitReader(response.Body, 2048))
 			response.Body.Close()
 			cancel()
-			return nil, err
+			return nil, fmt.Errorf("list %s versions (%s): %w; response=%s", kind.name, response.Request.URL.Path, err, strings.TrimSpace(string(body)))
 		}
 		var envelope struct {
 			Data          []liveFileVersion `json:"data"`

@@ -189,12 +189,15 @@ failures, read recovery and upgrade from state without a publication input.
 `TestAccLiveActivationLifecycle` uses the same setup for workflows and both skill
 kinds. It creates disabled objects, edits and publishes them while disabled,
 toggles activation, checks drift and imports, and verifies that omitting
-`disabled` preserves the live setting. It also checks version history to prove
-that saving changes to published content with `publish = false` creates an
-unpublished draft without changing existing published versions. Run
+`disabled` preserves the live setting. Workflow and Help Desk version-history
+checks prove that saving published content with `publish = false` creates a new
+unpublished draft while preserving published version IDs. The public history
+endpoint does not support Catalyst skills: their live checks compare current and
+published content, while backend database tests verify version identities. Run
 `./scripts/test-acceptance live-activation`; `live-all` includes this suite. The
-target must support the public `disabled` field, and the credential needs workflow deployment and skill
-write permissions. Offline `TestTerraformActivation*` cases cover response
+target must support the public `disabled` field. The credential needs workflow
+read/write, deployment and run permissions, plus read/write permissions for both
+skill kinds. Offline `TestTerraformActivation*` cases cover response
 failures and upgrade from state without an activation field.
 
 `TestAccLiveExternalIDLookupLinkedRole` uses the same native Terraform harness
