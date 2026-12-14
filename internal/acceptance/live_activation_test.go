@@ -84,7 +84,7 @@ func TestAccLiveActivationLifecycle(t *testing.T) {
 						if !reflect.DeepEqual(publishedFileVersions(previous), publishedFileVersions(current)) {
 							return fmt.Errorf("%s draft save changed published version identities", kind.name)
 						}
-						t.Logf("%s publish-to-draft versions: %d -> %d", kind.name, len(previous), len(current))
+						t.Logf("%s publish-to-draft versions: %d -> %d, newest ID changed: %t, published IDs retained", kind.name, len(previous), len(current), len(previous) > 0 && previous[0].ID != current[0].ID)
 					}
 					return nil
 				}), ConfigPlanChecks: activationUpdatePlans()},

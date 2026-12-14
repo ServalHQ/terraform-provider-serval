@@ -26005,7 +26005,7 @@ paths:
                 - - skills:write
             oauth: true
             anonymous: false
-            condition: Applies to a help desk skill when disabled is provided, including false. Publishing in the same request still requires publish permission.
+            condition: Applies when creating a help desk skill with disabled=true. Publishing in the same request still requires publish permission.
           - label: Set Catalyst activation
             resource: team
             organizationKey:
@@ -26018,7 +26018,7 @@ paths:
                 - - catalyst-skills:write
             oauth: true
             anonymous: false
-            condition: Applies to a Catalyst skill when disabled is provided, including false. Publishing in the same request still requires publish permission. API keys cannot access personal workspaces.
+            condition: Applies when creating a Catalyst skill with disabled=true. Publishing in the same request still requires publish permission. API keys cannot access personal workspaces.
       x-mint:
         content: |
           ## Authentication and permissions
@@ -26043,9 +26043,9 @@ paths:
 
           - **Publish a Catalyst skill:** Applies when skill_type is SKILL_TYPE_CATALYST. Also requires is_published=true. API keys cannot access personal workspaces.
 
-          - **Set help desk activation:** Applies to a help desk skill when disabled is provided, including false. Publishing in the same request still requires publish permission.
+          - **Set help desk activation:** Applies when creating a help desk skill with disabled=true. Publishing in the same request still requires publish permission.
 
-          - **Set Catalyst activation:** Applies to a Catalyst skill when disabled is provided, including false. Publishing in the same request still requires publish permission. API keys cannot access personal workspaces.
+          - **Set Catalyst activation:** Applies when creating a Catalyst skill with disabled=true. Publishing in the same request still requires publish permission. API keys cannot access personal workspaces.
   /v2/skills/{id}:
     get:
       tags:
@@ -35655,7 +35655,7 @@ paths:
                   - workflows:write
             oauth: true
             anonymous: false
-            condition: Applies when disabled is provided, including false. Publishing in the same request also requires publish permission.
+            condition: Applies when creating a workflow with disabled=true. Publishing in the same request also requires publish permission.
         condition: A request combining publishing, activation, or approval changes requires all applicable permissions.
       x-mint:
         content: |
@@ -35677,7 +35677,7 @@ paths:
 
           - **Attach an approval procedure:** With a non-empty approval_procedure_id, the procedure must be a named approval procedure in the new workflow's workspace. Omitted or empty creates without an approval procedure.
 
-          - **Set activation:** Applies when disabled is provided, including false. Publishing in the same request also requires publish permission.
+          - **Set activation:** Applies when creating a workflow with disabled=true. Publishing in the same request also requires publish permission.
   /v2/workflows/{id}:
     get:
       tags:
