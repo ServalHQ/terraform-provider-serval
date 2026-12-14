@@ -38,8 +38,9 @@ data "serval_user" "example_user" {
 - `first_name` (String)
 - `job_title` (String)
 - `last_name` (String)
-- `live_agent_availability` (String)
+- `live_agent_availability` (String) Deprecated alias of status.
 - `locale` (String) BCP 47 language tag
 - `name` (String)
 - `role` (String)
+- `status` (String)
 - `timezone` (String) IANA timezone, e.g., "America/New_York"

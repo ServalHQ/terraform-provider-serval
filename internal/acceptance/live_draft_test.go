@@ -20,25 +20,7 @@ import (
 )
 
 func TestAccLiveDraftLifecycle(t *testing.T) {
-	if os.Getenv("SERVAL_TEST_LIVE") != "1" || os.Getenv("TF_ACC") != "1" {
-		t.Skip("live draft lifecycle tests require SERVAL_TEST_LIVE=1 and TF_ACC=1")
-	}
-	terraformExecutable(t)
-	baseURL := requiredLiveEnv(t, "SERVAL_TEST_BASE_URL")
-	parsed, err := url.Parse(baseURL)
-	if err != nil || parsed.Scheme != "https" || !strings.HasSuffix(parsed.Hostname(), ".devcloud.servaldev.com") {
-		t.Fatal("SERVAL_TEST_BASE_URL must explicitly target an HTTPS dev-cloud deployment")
-	}
-	workspace := requiredLiveEnv(t, "SERVAL_TEST_WORKSPACE_ID")
-	clientConfig := apiclient.Config{BaseURL: baseURL, BearerToken: os.Getenv("SERVAL_TEST_BEARER_TOKEN"), ClientID: os.Getenv("SERVAL_TEST_CLIENT_ID"), ClientSecret: os.Getenv("SERVAL_TEST_CLIENT_SECRET")}
-	client, err := apiclient.New(clientConfig)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Setenv("SERVAL_BASE_URL", baseURL)
-	t.Setenv("SERVAL_BEARER_TOKEN", clientConfig.BearerToken)
-	t.Setenv("SERVAL_CLIENT_ID", clientConfig.ClientID)
-	t.Setenv("SERVAL_CLIENT_SECRET", clientConfig.ClientSecret)
+	client, workspace := liveFileResourceClient(t)
 	prefix := fmt.Sprintf("Terraform draft acceptance %d", time.Now().UnixNano())
 	initialRevision, updatedRevision, finalRevision := prefix+" initial", prefix+" updated", prefix+" unpublished update"
 	unpublished, published := false, true
@@ -133,6 +115,30 @@ func TestAccLiveDraftLifecycle(t *testing.T) {
 			return nil
 		},
 	})
+}
+
+func liveFileResourceClient(t *testing.T) (*apiclient.Client, string) {
+	t.Helper()
+	if os.Getenv("SERVAL_TEST_LIVE") != "1" || os.Getenv("TF_ACC") != "1" {
+		t.Skip("live draft lifecycle tests require SERVAL_TEST_LIVE=1 and TF_ACC=1")
+	}
+	terraformExecutable(t)
+	baseURL := requiredLiveEnv(t, "SERVAL_TEST_BASE_URL")
+	parsed, err := url.Parse(baseURL)
+	if err != nil || parsed.Scheme != "https" || !strings.HasSuffix(parsed.Hostname(), ".devcloud.servaldev.com") {
+		t.Fatal("SERVAL_TEST_BASE_URL must explicitly target an HTTPS dev-cloud deployment")
+	}
+	workspace := requiredLiveEnv(t, "SERVAL_TEST_WORKSPACE_ID")
+	clientConfig := apiclient.Config{BaseURL: baseURL, BearerToken: os.Getenv("SERVAL_TEST_BEARER_TOKEN"), ClientID: os.Getenv("SERVAL_TEST_CLIENT_ID"), ClientSecret: os.Getenv("SERVAL_TEST_CLIENT_SECRET")}
+	client, err := apiclient.New(clientConfig)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("SERVAL_BASE_URL", baseURL)
+	t.Setenv("SERVAL_BEARER_TOKEN", clientConfig.BearerToken)
+	t.Setenv("SERVAL_CLIENT_ID", clientConfig.ClientID)
+	t.Setenv("SERVAL_CLIENT_SECRET", clientConfig.ClientSecret)
+	return client, workspace
 }
 
 type liveDraftObject struct {

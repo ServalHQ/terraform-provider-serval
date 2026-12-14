@@ -25,6 +25,7 @@ type ModelItemsItem struct {
 	Name                     types.String                                   `tfsdk:"name" json:"name"`
 	OrganizationID           types.String                                   `tfsdk:"organization_id" json:"organizationId"`
 	ScopedID                 types.String                                   `tfsdk:"scoped_id" json:"scopedId"`
+	SyncSource               types.String                                   `tfsdk:"sync_source" json:"syncSource"`
 	UserIDs                  customfield.List[types.String]                 `tfsdk:"user_ids" json:"userIds"`
 }
 type ModelItemsItemAccess struct {

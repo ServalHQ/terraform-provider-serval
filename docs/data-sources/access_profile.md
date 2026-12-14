@@ -36,6 +36,8 @@ data "serval_access_profile" "example_access_profile" {
  svflow.common.AccessProfileBuiltinProfileType (e.g. "team_members").
 - `created_at` (String) The timestamp when the access profile was created.
 - `description` (String) A description of the access profile.
+- `is_group_access` (Boolean) Set when this profile stands for one group picked directly as an
+ audience; its only criterion is that group.
 - `is_workspace_default` (Boolean) Whether this is the workspace's default access profile (server-managed).
 - `matching_criteria` (Attributes) The rules that determine which users this profile applies to. (see [below for nested schema](#nestedatt--matching_criteria))
 - `name` (String) The name of the access profile.
@@ -65,6 +67,7 @@ Read-Only:
 - `matching_criteria` (Attributes) Rules that determine which users an access profile applies to.
  Groups, current-workspace membership, and attribute condition groups combine with
  OR. Excluded groups are hard-deny and short-circuit regardless. (see [below for nested schema](#nestedatt--birthright--matching_criteria))
+- `removal_failsafe` (Attributes) Absent on a write keeps the profile's stored thresholds. (see [below for nested schema](#nestedatt--birthright--removal_failsafe))
 - `unmatch_action` (String) What a birthright profile does with a grant it no longer justifies.
 
 <a id="nestedatt--birthright--app_resource_roles"></a>
@@ -143,6 +146,14 @@ Read-Only:
 - `included_group_ids` (List of String) IDs of groups whose members are included in this profile.
 - `match_type` (String) The matching strategy (any = user in ANY group, all = user in ALL groups).
 
+
+
+<a id="nestedatt--birthright--removal_failsafe"></a>
+### Nested Schema for `birthright.removal_failsafe`
+
+Read-Only:
+
+- `max_loss_percent` (Number) 0 to 100. Default 20. Required when the message is set.
 
 
 

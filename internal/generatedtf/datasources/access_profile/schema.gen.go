@@ -96,6 +96,14 @@ func Schema(ctx context.Context) schema.Schema {
 				CustomType:          customfield.NewNestedObjectType[ModelBirthrightMatchingCriteria](ctx),
 				Computed:            true,
 				MarkdownDescription: "Rules that determine which users an access profile applies to.\n Groups, current-workspace membership, and attribute condition groups combine with\n OR. Excluded groups are hard-deny and short-circuit regardless."},
+			"removal_failsafe": schema.SingleNestedAttribute{Attributes: map[string]schema.Attribute{
+				"max_loss_percent": schema.Int64Attribute{Computed: true,
+					MarkdownDescription: "0 to 100. Default 20. Required when the message is set.",
+					Validators:          []validator.Int64{int64validator.Between(-2147483648, 2147483647)}},
+			},
+				CustomType:          customfield.NewNestedObjectType[ModelBirthrightRemovalFailsafe](ctx),
+				Computed:            true,
+				MarkdownDescription: "Absent on a write keeps the profile's stored thresholds."},
 			"unmatch_action": schema.StringAttribute{Computed: true,
 				MarkdownDescription: "What a birthright profile does with a grant it no longer justifies."},
 		},
@@ -110,6 +118,8 @@ func Schema(ctx context.Context) schema.Schema {
 			MarkdownDescription: "A description of the access profile."},
 		"id": schema.StringAttribute{Required: true,
 			MarkdownDescription: "The ID of the access profile."},
+		"is_group_access": schema.BoolAttribute{Computed: true,
+			MarkdownDescription: "Set when this profile stands for one group picked directly as an\n audience; its only criterion is that group."},
 		"is_workspace_default": schema.BoolAttribute{Computed: true,
 			MarkdownDescription: "Whether this is the workspace's default access profile (server-managed)."},
 		"matching_criteria": schema.SingleNestedAttribute{Attributes: map[string]schema.Attribute{

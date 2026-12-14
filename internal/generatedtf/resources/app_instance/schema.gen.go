@@ -85,6 +85,8 @@ func Schema(ctx context.Context) schema.Schema {
 			Computed:            true,
 			MarkdownDescription: "Whether access requests are enabled for the app instance.",
 			Default:             booldefault.StaticBool(true)},
+		"connection_slug": schema.StringAttribute{Computed: true,
+			MarkdownDescription: "Distinguishes connections to the same service account across workspaces."},
 		"custom_service_id": schema.StringAttribute{Optional: true,
 			MarkdownDescription: "The ID of the custom service (for custom apps).",
 			PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()}},

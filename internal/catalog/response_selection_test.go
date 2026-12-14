@@ -266,6 +266,25 @@ func TestOptionalBooleanImportValidation(t *testing.T) {
 	}
 }
 
+func TestOptionalBooleanImportRejectsCompoundIdentity(t *testing.T) {
+	definition, spec := publicationFixture(t)
+	resource := definition.Resources["example"]
+	resource.Attributes["name"] = Attribute{Mode: "required", RequiresReplace: true}
+	resource.Identity.Import = []string{"name", "id"}
+	resource.Identity.ImportOptional = nil
+	resource.Operations.Read.Inputs = append(resource.Operations.Read.Inputs, Input{In: "query", Name: "scope", Attribute: "name", Presence: &Presence{Omitted: "error", Null: "reject", Empty: "reject"}})
+	spec.Paths.Value("/examples/{id}").Get.Parameters = openapi3.Parameters{{Value: &openapi3.Parameter{Name: "scope", In: "query", Required: true, Schema: openapi3.NewSchemaRef("", openapi3.NewStringSchema())}}}
+	definition.Resources["example"] = resource
+	if _, err := Compile(context.Background(), definition, spec); err != nil {
+		t.Fatalf("compound import without an optional segment must remain valid: %v", err)
+	}
+	resource.Identity.ImportOptional = []string{"publish"}
+	definition.Resources["example"] = resource
+	if _, err := Compile(context.Background(), definition, spec); err == nil || !strings.Contains(err.Error(), "optional import segments require a single canonical identity import") {
+		t.Fatalf("compound import with an optional segment must be rejected: %v", err)
+	}
+}
+
 func TestPreservedInputsAndDescriptionsRemainRootFieldSettings(t *testing.T) {
 	for _, setting := range []Attribute{{PreserveInput: true}, {Description: "Root field only"}, {Exclude: true, PreserveInput: true}, {Exclude: true, Description: "Excluded"}} {
 		definition, spec := nestedFieldFixture(t)

@@ -49,6 +49,7 @@ resources:
       customServiceId: {requires_replace: true, reference: {resource_types: [custom_service]}}
       service: {requires_replace: true}
       externalServiceInstanceId: {requires_replace: true}
+      connectionSlug: {mode: computed}
       accessRequestsEnabled: {mode: optional_computed, default: true}
       defaultAccessPolicyId: {mode: optional_computed, reference: {resource_types: [access_policy]}}
       integrationIds: {collection: set}
@@ -367,6 +368,7 @@ resources:
     example:
       values:
         publish: false
+        disabled: true
         name: Hello world
         description: Return a greeting.
         workspace_id: "00000000-0000-4000-8000-000000000001"
@@ -383,6 +385,8 @@ resources:
         removals: [execution_scope, tag_ids, is_published, has_unpublished_changes]
     identity: {attribute: id, import: [id], import_optional: [publish]}
     fields:
+      disabled: {mode: optional_computed}
+      isEnabled: {mode: computed}
       content: {artifact: {path_pattern: "workflow_content/{slug}/src/index.ts"}}
       approvalProcedureId: {reference: {resource_types: [approval_procedure]}}
       description: {mode: required}
@@ -437,7 +441,7 @@ resources:
           path: [publishedConfiguration, data]
           null_view: empty
           path_when: {attribute: publish, value: false, path: [data]}
-          root_fields: {id: [data, id], workspace_id: [data, teamId], scoped_id: [data, scopedId]}
+          root_fields: {id: [data, id], workspace_id: [data, teamId], scoped_id: [data, scopedId], disabled: [data, disabled], is_enabled: [data, isEnabled]}
       update:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateWorkflow
         inputs:
@@ -559,6 +563,7 @@ resources:
     example:
       values:
         publish: false
+        disabled: true
         name: Troubleshoot a VPN connection
         skill_type: SKILL_TYPE_HELP_DESK
         description: Use when someone cannot connect to the company VPN.
@@ -569,6 +574,7 @@ resources:
           restarting the VPN client. Escalate persistent errors to the help desk.
     identity: {attribute: id, import: [id], import_optional: [publish]}
     fields:
+      disabled: {mode: optional_computed}
       content: {artifact: {path_pattern: "skill_content/{slug}.md"}}
       shouldAlwaysUse: {mode: optional_computed, default: false}
       channelFilter:
@@ -614,7 +620,7 @@ resources:
           path: [publishedConfiguration, data]
           null_view: empty
           path_when: {attribute: publish, value: false, path: [data]}
-          root_fields: {id: [data, id], workspace_id: [data, teamId], scoped_id: [data, scopedId], skill_type: [data, skillType]}
+          root_fields: {id: [data, id], workspace_id: [data, teamId], scoped_id: [data, scopedId], skill_type: [data, skillType], disabled: [data, disabled]}
       update:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateSkill
         inputs:
@@ -758,6 +764,7 @@ resources:
       scopedId: {mode: optional_computed, use_state_for_unknown: true}
       createdAt: {use_state_for_unknown: true}
       builtinProfileType: {use_state_for_unknown: true}
+      isGroupAccess: {mode: computed}
       matchingCriteria:
         mode: required
         fields:
@@ -1055,7 +1062,7 @@ data_sources:
         status: "200"
         path: [publishedConfiguration, data]
         null_view: empty
-        root_fields: {id: [data, id], workspace_id: [data, teamId], scoped_id: [data, scopedId]}
+        root_fields: {id: [data, id], workspace_id: [data, teamId], scoped_id: [data, scopedId], disabled: [data, disabled], is_enabled: [data, isEnabled]}
 
   form:
     lookup: {mode: id, attribute: id}
@@ -1093,7 +1100,7 @@ data_sources:
         status: "200"
         path: [publishedConfiguration, data]
         null_view: empty
-        root_fields: {id: [data, id], workspace_id: [data, teamId], scoped_id: [data, scopedId]}
+        root_fields: {id: [data, id], workspace_id: [data, teamId], scoped_id: [data, scopedId], disabled: [data, disabled]}
 
   custom_service:
     lookup: {mode: id, attribute: id}

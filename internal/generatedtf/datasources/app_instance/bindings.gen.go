@@ -60,114 +60,124 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw1, &result.AccessRequestsEnabled); err != nil {
 		return Model{}, fmt.Errorf("access_requests_enabled: %w", err)
 	}
-	raw2, exists2, err := apijson.GetPath(view, []string{"customServiceId"})
+	raw2, exists2, err := apijson.GetPath(view, []string{"connectionSlug"})
 	if err != nil {
-		return Model{}, fmt.Errorf("custom_service_id: %w", err)
+		return Model{}, fmt.Errorf("connection_slug: %w", err)
 	}
 	if !exists2 {
 		raw2 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw2, &result.CustomServiceID); err != nil {
-		return Model{}, fmt.Errorf("custom_service_id: %w", err)
+	if err := apijson.DecodeValue(raw2, &result.ConnectionSlug); err != nil {
+		return Model{}, fmt.Errorf("connection_slug: %w", err)
 	}
-	raw3, exists3, err := apijson.GetPath(view, []string{"customServiceName"})
+	raw3, exists3, err := apijson.GetPath(view, []string{"customServiceId"})
 	if err != nil {
-		return Model{}, fmt.Errorf("custom_service_name: %w", err)
+		return Model{}, fmt.Errorf("custom_service_id: %w", err)
 	}
 	if !exists3 {
 		raw3 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw3, &result.CustomServiceName); err != nil {
-		return Model{}, fmt.Errorf("custom_service_name: %w", err)
+	if err := apijson.DecodeValue(raw3, &result.CustomServiceID); err != nil {
+		return Model{}, fmt.Errorf("custom_service_id: %w", err)
 	}
-	raw4, exists4, err := apijson.GetPath(view, []string{"defaultAccessPolicyId"})
+	raw4, exists4, err := apijson.GetPath(view, []string{"customServiceName"})
 	if err != nil {
-		return Model{}, fmt.Errorf("default_access_policy_id: %w", err)
+		return Model{}, fmt.Errorf("custom_service_name: %w", err)
 	}
 	if !exists4 {
 		raw4 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw4, &result.DefaultAccessPolicyID); err != nil {
-		return Model{}, fmt.Errorf("default_access_policy_id: %w", err)
+	if err := apijson.DecodeValue(raw4, &result.CustomServiceName); err != nil {
+		return Model{}, fmt.Errorf("custom_service_name: %w", err)
 	}
-	raw5, exists5, err := apijson.GetPath(view, []string{"externalServiceInstanceId"})
+	raw5, exists5, err := apijson.GetPath(view, []string{"defaultAccessPolicyId"})
 	if err != nil {
-		return Model{}, fmt.Errorf("external_service_instance_id: %w", err)
+		return Model{}, fmt.Errorf("default_access_policy_id: %w", err)
 	}
 	if !exists5 {
 		raw5 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw5, &result.ExternalServiceInstanceID); err != nil {
-		return Model{}, fmt.Errorf("external_service_instance_id: %w", err)
+	if err := apijson.DecodeValue(raw5, &result.DefaultAccessPolicyID); err != nil {
+		return Model{}, fmt.Errorf("default_access_policy_id: %w", err)
 	}
-	raw6, exists6, err := apijson.GetPath(view, []string{"id"})
+	raw6, exists6, err := apijson.GetPath(view, []string{"externalServiceInstanceId"})
 	if err != nil {
-		return Model{}, fmt.Errorf("id: %w", err)
+		return Model{}, fmt.Errorf("external_service_instance_id: %w", err)
 	}
 	if !exists6 {
 		raw6 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw6, &result.ID); err != nil {
-		return Model{}, fmt.Errorf("id: %w", err)
+	if err := apijson.DecodeValue(raw6, &result.ExternalServiceInstanceID); err != nil {
+		return Model{}, fmt.Errorf("external_service_instance_id: %w", err)
 	}
-	raw7, exists7, err := apijson.GetPath(view, []string{"integrationIds"})
+	raw7, exists7, err := apijson.GetPath(view, []string{"id"})
 	if err != nil {
-		return Model{}, fmt.Errorf("integration_ids: %w", err)
+		return Model{}, fmt.Errorf("id: %w", err)
 	}
 	if !exists7 {
 		raw7 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw7, &result.IntegrationIDs); err != nil {
-		return Model{}, fmt.Errorf("integration_ids: %w", err)
+	if err := apijson.DecodeValue(raw7, &result.ID); err != nil {
+		return Model{}, fmt.Errorf("id: %w", err)
 	}
-	raw8, exists8, err := apijson.GetPath(view, []string{"name"})
+	raw8, exists8, err := apijson.GetPath(view, []string{"integrationIds"})
 	if err != nil {
-		return Model{}, fmt.Errorf("name: %w", err)
+		return Model{}, fmt.Errorf("integration_ids: %w", err)
 	}
 	if !exists8 {
 		raw8 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw8, &result.Name); err != nil {
-		return Model{}, fmt.Errorf("name: %w", err)
+	if err := apijson.DecodeValue(raw8, &result.IntegrationIDs); err != nil {
+		return Model{}, fmt.Errorf("integration_ids: %w", err)
 	}
-	raw9, exists9, err := apijson.GetPath(view, []string{"owners"})
+	raw9, exists9, err := apijson.GetPath(view, []string{"name"})
 	if err != nil {
-		return Model{}, fmt.Errorf("owners: %w", err)
+		return Model{}, fmt.Errorf("name: %w", err)
 	}
 	if !exists9 {
 		raw9 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw9, &result.Owners); err != nil {
-		return Model{}, fmt.Errorf("owners: %w", err)
+	if err := apijson.DecodeValue(raw9, &result.Name); err != nil {
+		return Model{}, fmt.Errorf("name: %w", err)
 	}
-	raw10, exists10, err := apijson.GetPath(view, []string{"routeDirectFromWorker"})
+	raw10, exists10, err := apijson.GetPath(view, []string{"owners"})
 	if err != nil {
-		return Model{}, fmt.Errorf("route_direct_from_worker: %w", err)
+		return Model{}, fmt.Errorf("owners: %w", err)
 	}
 	if !exists10 {
 		raw10 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw10, &result.RouteDirectFromWorker); err != nil {
-		return Model{}, fmt.Errorf("route_direct_from_worker: %w", err)
+	if err := apijson.DecodeValue(raw10, &result.Owners); err != nil {
+		return Model{}, fmt.Errorf("owners: %w", err)
 	}
-	raw11, exists11, err := apijson.GetPath(view, []string{"service"})
+	raw11, exists11, err := apijson.GetPath(view, []string{"routeDirectFromWorker"})
 	if err != nil {
-		return Model{}, fmt.Errorf("service: %w", err)
+		return Model{}, fmt.Errorf("route_direct_from_worker: %w", err)
 	}
 	if !exists11 {
 		raw11 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw11, &result.Service); err != nil {
-		return Model{}, fmt.Errorf("service: %w", err)
+	if err := apijson.DecodeValue(raw11, &result.RouteDirectFromWorker); err != nil {
+		return Model{}, fmt.Errorf("route_direct_from_worker: %w", err)
 	}
-	raw12, exists12, err := apijson.GetPath(view, []string{"teamId"})
+	raw12, exists12, err := apijson.GetPath(view, []string{"service"})
 	if err != nil {
-		return Model{}, fmt.Errorf("workspace_id: %w", err)
+		return Model{}, fmt.Errorf("service: %w", err)
 	}
 	if !exists12 {
 		raw12 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw12, &result.WorkspaceID); err != nil {
+	if err := apijson.DecodeValue(raw12, &result.Service); err != nil {
+		return Model{}, fmt.Errorf("service: %w", err)
+	}
+	raw13, exists13, err := apijson.GetPath(view, []string{"teamId"})
+	if err != nil {
+		return Model{}, fmt.Errorf("workspace_id: %w", err)
+	}
+	if !exists13 {
+		raw13 = json.RawMessage("null")
+	}
+	if err := apijson.DecodeValue(raw13, &result.WorkspaceID); err != nil {
 		return Model{}, fmt.Errorf("workspace_id: %w", err)
 	}
 	return result, nil

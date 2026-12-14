@@ -40,6 +40,7 @@ data "serval_group" "example_group" {
 - `name` (String)
 - `organization_id` (String)
 - `scoped_id` (String)
+- `sync_source` (String) How Serval obtains the group's membership.
 - `user_ids` (List of String)
 
 <a id="nestedatt--access"></a>

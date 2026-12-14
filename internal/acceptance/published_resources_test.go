@@ -275,7 +275,7 @@ func (f *publishedFixture) serveHTTP(w http.ResponseWriter, r *http.Request) {
 			}
 			f.nextID++
 			id = fmt.Sprintf("00000000-0000-4000-8000-%012d", f.nextID)
-			object = &publishedObject{ordinary: map[string]any{"id": id, "teamId": body["teamId"], "name": "", "description": "", "content": "", "isPublished": true, "hasUnpublishedChanges": false}}
+			object = &publishedObject{ordinary: map[string]any{"id": id, "teamId": body["teamId"], "name": "", "description": "", "content": "", "isPublished": true, "isEnabled": true, "disabled": false, "hasUnpublishedChanges": false}}
 			switch kind {
 			case "workflows":
 				object.ordinary["scopedId"], object.ordinary["requireFormConfirmation"], object.ordinary["showInServiceCatalog"], object.ordinary["serviceCatalogDescription"] = "wf_abcdefghijklmnopqrstuv", false, false, ""
@@ -296,6 +296,9 @@ func (f *publishedFixture) serveHTTP(w http.ResponseWriter, r *http.Request) {
 			f.updates[kind]++
 		}
 		copyCatalogFields(object.ordinary, body, "name", "description", "content")
+		if disabled, present := body["disabled"].(bool); present {
+			object.ordinary["disabled"], object.ordinary["isEnabled"] = disabled, !disabled
+		}
 		switch kind {
 		case "workflows":
 			copyCatalogFields(object.ordinary, body, "requireFormConfirmation", "showInServiceCatalog", "serviceCatalogDescription", "package")

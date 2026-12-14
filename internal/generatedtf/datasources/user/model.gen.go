@@ -21,5 +21,6 @@ type Model struct {
 	Locale                types.String `tfsdk:"locale" json:"locale"`
 	Name                  types.String `tfsdk:"name" json:"name"`
 	Role                  types.String `tfsdk:"role" json:"role"`
+	Status                types.String `tfsdk:"status" json:"status"`
 	Timezone              types.String `tfsdk:"timezone" json:"timezone"`
 }

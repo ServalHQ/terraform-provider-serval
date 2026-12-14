@@ -44,6 +44,7 @@ resource "serval_group" "example_group" {
 - `members_omitted` (Boolean) True when the request set omit_members: user_ids was not loaded and says
  nothing about membership.
 - `organization_id` (String)
+- `sync_source` (String) How Serval obtains the group's membership.
 
 ## Import
 

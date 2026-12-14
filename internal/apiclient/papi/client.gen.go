@@ -962,6 +962,33 @@ func (e SvauthModelsTeamRole) Valid() bool {
 	}
 }
 
+// Defines values for SvauthPublicGroupSyncSource.
+const (
+	GROUPSYNCSOURCEINTEGRATION SvauthPublicGroupSyncSource = "GROUP_SYNC_SOURCE_INTEGRATION"
+	GROUPSYNCSOURCEOTHER       SvauthPublicGroupSyncSource = "GROUP_SYNC_SOURCE_OTHER"
+	GROUPSYNCSOURCESCIM        SvauthPublicGroupSyncSource = "GROUP_SYNC_SOURCE_SCIM"
+	GROUPSYNCSOURCESERVAL      SvauthPublicGroupSyncSource = "GROUP_SYNC_SOURCE_SERVAL"
+	GROUPSYNCSOURCEUNSPECIFIED SvauthPublicGroupSyncSource = "GROUP_SYNC_SOURCE_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the SvauthPublicGroupSyncSource enum.
+func (e SvauthPublicGroupSyncSource) Valid() bool {
+	switch e {
+	case GROUPSYNCSOURCEINTEGRATION:
+		return true
+	case GROUPSYNCSOURCEOTHER:
+		return true
+	case GROUPSYNCSOURCESCIM:
+		return true
+	case GROUPSYNCSOURCESERVAL:
+		return true
+	case GROUPSYNCSOURCEUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for SvauthPublicTeamUserRole.
 const (
 	TEAMUSERROLEAGENT             SvauthPublicTeamUserRole = "TEAM_USER_ROLE_AGENT"
@@ -1060,6 +1087,7 @@ const (
 	USERPROFILEFIELDLOCALE                SvauthPublicUserProfileField = "USER_PROFILE_FIELD_LOCALE"
 	USERPROFILEFIELDMANAGER               SvauthPublicUserProfileField = "USER_PROFILE_FIELD_MANAGER"
 	USERPROFILEFIELDPRIMARYPHONE          SvauthPublicUserProfileField = "USER_PROFILE_FIELD_PRIMARY_PHONE"
+	USERPROFILEFIELDSTATUS                SvauthPublicUserProfileField = "USER_PROFILE_FIELD_STATUS"
 	USERPROFILEFIELDTIMEZONE              SvauthPublicUserProfileField = "USER_PROFILE_FIELD_TIMEZONE"
 	USERPROFILEFIELDUNSPECIFIED           SvauthPublicUserProfileField = "USER_PROFILE_FIELD_UNSPECIFIED"
 )
@@ -1084,6 +1112,8 @@ func (e SvauthPublicUserProfileField) Valid() bool {
 	case USERPROFILEFIELDMANAGER:
 		return true
 	case USERPROFILEFIELDPRIMARYPHONE:
+		return true
+	case USERPROFILEFIELDSTATUS:
 		return true
 	case USERPROFILEFIELDTIMEZONE:
 		return true
@@ -3323,6 +3353,30 @@ func (e SvhelpModelsSortDirection) Valid() bool {
 	}
 }
 
+// Defines values for SvhelpModelsStatusUpdateRag.
+const (
+	STATUSUPDATERAGAMBER       SvhelpModelsStatusUpdateRag = "STATUS_UPDATE_RAG_AMBER"
+	STATUSUPDATERAGGREEN       SvhelpModelsStatusUpdateRag = "STATUS_UPDATE_RAG_GREEN"
+	STATUSUPDATERAGRED         SvhelpModelsStatusUpdateRag = "STATUS_UPDATE_RAG_RED"
+	STATUSUPDATERAGUNSPECIFIED SvhelpModelsStatusUpdateRag = "STATUS_UPDATE_RAG_UNSPECIFIED"
+)
+
+// Valid indicates whether the value is a known member of the SvhelpModelsStatusUpdateRag enum.
+func (e SvhelpModelsStatusUpdateRag) Valid() bool {
+	switch e {
+	case STATUSUPDATERAGAMBER:
+		return true
+	case STATUSUPDATERAGGREEN:
+		return true
+	case STATUSUPDATERAGRED:
+		return true
+	case STATUSUPDATERAGUNSPECIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for SvhelpModelsTicketEscalationLevel.
 const (
 	AI    SvhelpModelsTicketEscalationLevel = "AI"
@@ -5156,6 +5210,30 @@ func (e SvlogEventsSeverity) Valid() bool {
 	}
 }
 
+// Defines values for SvlogEventsTeamCannedResponseChangedEventOperation.
+const (
+	SvlogEventsTeamCannedResponseChangedEventOperationOPERATIONCREATED     SvlogEventsTeamCannedResponseChangedEventOperation = "OPERATION_CREATED"
+	SvlogEventsTeamCannedResponseChangedEventOperationOPERATIONDELETED     SvlogEventsTeamCannedResponseChangedEventOperation = "OPERATION_DELETED"
+	SvlogEventsTeamCannedResponseChangedEventOperationOPERATIONUNSPECIFIED SvlogEventsTeamCannedResponseChangedEventOperation = "OPERATION_UNSPECIFIED"
+	SvlogEventsTeamCannedResponseChangedEventOperationOPERATIONUPDATED     SvlogEventsTeamCannedResponseChangedEventOperation = "OPERATION_UPDATED"
+)
+
+// Valid indicates whether the value is a known member of the SvlogEventsTeamCannedResponseChangedEventOperation enum.
+func (e SvlogEventsTeamCannedResponseChangedEventOperation) Valid() bool {
+	switch e {
+	case SvlogEventsTeamCannedResponseChangedEventOperationOPERATIONCREATED:
+		return true
+	case SvlogEventsTeamCannedResponseChangedEventOperationOPERATIONDELETED:
+		return true
+	case SvlogEventsTeamCannedResponseChangedEventOperationOPERATIONUNSPECIFIED:
+		return true
+	case SvlogEventsTeamCannedResponseChangedEventOperationOPERATIONUPDATED:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for SvlogEventsTicketViewedEventViewType.
 const (
 	VIEWTYPEJOURNEY     SvlogEventsTicketViewedEventViewType = "VIEW_TYPE_JOURNEY"
@@ -5185,22 +5263,22 @@ func (e SvlogEventsTicketViewedEventViewType) Valid() bool {
 
 // Defines values for SvlogEventsUserEmailAliasChangedEventOperation.
 const (
-	OPERATIONADDED       SvlogEventsUserEmailAliasChangedEventOperation = "OPERATION_ADDED"
-	OPERATIONPROMOTED    SvlogEventsUserEmailAliasChangedEventOperation = "OPERATION_PROMOTED"
-	OPERATIONREMOVED     SvlogEventsUserEmailAliasChangedEventOperation = "OPERATION_REMOVED"
-	OPERATIONUNSPECIFIED SvlogEventsUserEmailAliasChangedEventOperation = "OPERATION_UNSPECIFIED"
+	SvlogEventsUserEmailAliasChangedEventOperationOPERATIONADDED       SvlogEventsUserEmailAliasChangedEventOperation = "OPERATION_ADDED"
+	SvlogEventsUserEmailAliasChangedEventOperationOPERATIONPROMOTED    SvlogEventsUserEmailAliasChangedEventOperation = "OPERATION_PROMOTED"
+	SvlogEventsUserEmailAliasChangedEventOperationOPERATIONREMOVED     SvlogEventsUserEmailAliasChangedEventOperation = "OPERATION_REMOVED"
+	SvlogEventsUserEmailAliasChangedEventOperationOPERATIONUNSPECIFIED SvlogEventsUserEmailAliasChangedEventOperation = "OPERATION_UNSPECIFIED"
 )
 
 // Valid indicates whether the value is a known member of the SvlogEventsUserEmailAliasChangedEventOperation enum.
 func (e SvlogEventsUserEmailAliasChangedEventOperation) Valid() bool {
 	switch e {
-	case OPERATIONADDED:
+	case SvlogEventsUserEmailAliasChangedEventOperationOPERATIONADDED:
 		return true
-	case OPERATIONPROMOTED:
+	case SvlogEventsUserEmailAliasChangedEventOperationOPERATIONPROMOTED:
 		return true
-	case OPERATIONREMOVED:
+	case SvlogEventsUserEmailAliasChangedEventOperationOPERATIONREMOVED:
 		return true
-	case OPERATIONUNSPECIFIED:
+	case SvlogEventsUserEmailAliasChangedEventOperationOPERATIONUNSPECIFIED:
 		return true
 	default:
 		return false
@@ -8601,12 +8679,18 @@ type SvauthPublicGroup struct {
 
 	// MembersOmitted True when the request set omit_members: user_ids was not loaded and says
 	//  nothing about membership.
-	MembersOmitted *bool     `json:"membersOmitted,omitempty"`
-	Name           *string   `json:"name,omitempty"`
-	OrganizationId *string   `json:"organizationId,omitempty"`
-	ScopedId       *string   `json:"scopedId,omitempty"`
-	UserIds        *[]string `json:"userIds,omitempty"`
+	MembersOmitted *bool   `json:"membersOmitted,omitempty"`
+	Name           *string `json:"name,omitempty"`
+	OrganizationId *string `json:"organizationId,omitempty"`
+	ScopedId       *string `json:"scopedId,omitempty"`
+
+	// SyncSource How Serval obtains the group's membership.
+	SyncSource *SvauthPublicGroupSyncSource `json:"syncSource,omitempty"`
+	UserIds    *[]string                    `json:"userIds,omitempty"`
 }
+
+// SvauthPublicGroupSyncSource defines model for svauth.public.Group.SyncSource.
+type SvauthPublicGroupSyncSource string
 
 // SvauthPublicGroupAccess defines model for svauth.public.GroupAccess.
 type SvauthPublicGroupAccess struct {
@@ -9083,7 +9167,8 @@ type SvauthPublicUpdateUserRequest struct {
 	JobTitle nullable.Nullable[string] `json:"jobTitle,omitempty"`
 	LastName nullable.Nullable[string] `json:"lastName,omitempty"`
 
-	// LiveAgentAvailability available or busy; empty string clears. Omission leaves the value unchanged.
+	// LiveAgentAvailability Deprecated alias of status.
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	LiveAgentAvailability nullable.Nullable[string] `json:"liveAgentAvailability,omitempty"`
 
 	// Locale BCP 47 language tag
@@ -9108,6 +9193,9 @@ type SvauthPublicUpdateUserRequest struct {
 	//  released in the same request.
 	ReleaseFields *[]SvauthPublicUserProfileField                     `json:"releaseFields,omitempty"`
 	Role          nullable.Nullable[SvauthPublicUserOrganizationRole] `json:"role,omitempty"`
+
+	// Status available or busy; empty string clears. Omission leaves the value unchanged.
+	Status nullable.Nullable[string] `json:"status,omitempty"`
 
 	// Timezone IANA timezone, e.g., "America/New_York"
 	Timezone nullable.Nullable[string] `json:"timezone,omitempty"`
@@ -9149,20 +9237,24 @@ type SvauthPublicUser struct {
 	// CreatedAt A timestamp in RFC 3339 format (e.g., "2025-01-15T01:30:15Z").
 	//
 	// Examples: 2025-01-15T01:30:15Z, 2025-06-01T00:00:00Z
-	CreatedAt             *GoogleProtobufTimestamp                   `json:"createdAt,omitempty"`
-	DeactivatedAt         nullable.Nullable[GoogleProtobufTimestamp] `json:"deactivatedAt,omitempty"`
-	Department            nullable.Nullable[string]                  `json:"department,omitempty"`
-	Email                 *string                                    `json:"email,omitempty"`
-	FirstName             *string                                    `json:"firstName,omitempty"`
-	Id                    *string                                    `json:"id,omitempty"`
-	JobTitle              nullable.Nullable[string]                  `json:"jobTitle,omitempty"`
-	LastName              *string                                    `json:"lastName,omitempty"`
-	LiveAgentAvailability nullable.Nullable[string]                  `json:"liveAgentAvailability,omitempty"`
+	CreatedAt     *GoogleProtobufTimestamp                   `json:"createdAt,omitempty"`
+	DeactivatedAt nullable.Nullable[GoogleProtobufTimestamp] `json:"deactivatedAt,omitempty"`
+	Department    nullable.Nullable[string]                  `json:"department,omitempty"`
+	Email         *string                                    `json:"email,omitempty"`
+	FirstName     *string                                    `json:"firstName,omitempty"`
+	Id            *string                                    `json:"id,omitempty"`
+	JobTitle      nullable.Nullable[string]                  `json:"jobTitle,omitempty"`
+	LastName      *string                                    `json:"lastName,omitempty"`
+
+	// LiveAgentAvailability Deprecated alias of status.
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	LiveAgentAvailability nullable.Nullable[string] `json:"liveAgentAvailability,omitempty"`
 
 	// Locale BCP 47 language tag
 	Locale nullable.Nullable[string]         `json:"locale,omitempty"`
 	Name   *string                           `json:"name,omitempty"`
 	Role   *SvauthPublicUserOrganizationRole `json:"role,omitempty"`
+	Status nullable.Nullable[string]         `json:"status,omitempty"`
 
 	// Timezone IANA timezone, e.g., "America/New_York"
 	Timezone nullable.Nullable[string] `json:"timezone,omitempty"`
@@ -10855,6 +10947,10 @@ type SvflowPubapimodelsAccessProfile struct {
 	// Id The ID of the access profile.
 	Id *string `json:"id,omitempty"`
 
+	// IsGroupAccess Set when this profile stands for one group picked directly as an
+	//  audience; its only criterion is that group.
+	IsGroupAccess *bool `json:"isGroupAccess,omitempty"`
+
 	// IsTeamDefault Whether this is the workspace's default access profile (server-managed).
 	IsTeamDefault *bool `json:"isTeamDefault,omitempty"`
 
@@ -10925,6 +11021,9 @@ type SvflowPubapimodelsAccessProfileBirthrightPolicy struct {
 	//  Groups, current-workspace membership, and attribute condition groups combine with
 	//  OR. Excluded groups are hard-deny and short-circuit regardless.
 	MatchingCriteria *SvflowPubapimodelsAccessProfileMatchingCriteria `json:"matchingCriteria,omitempty"`
+
+	// RemovalFailsafe Absent on a write keeps the profile's stored thresholds.
+	RemovalFailsafe nullable.Nullable[SvflowPubapimodelsAccessProfileRemovalFailsafe] `json:"removalFailsafe,omitempty"`
 
 	// UnmatchAction What a birthright profile does with a grant it no longer justifies.
 	UnmatchAction *SvflowPubapimodelsAccessProfileUnmatchAction `json:"unmatchAction,omitempty"`
@@ -11063,6 +11162,15 @@ type SvflowPubapimodelsAccessProfileMatchingCriteria struct {
 
 	// Groups Group-based matching criteria.
 	Groups *SvflowPubapimodelsAccessProfileGroupCriteria `json:"groups,omitempty"`
+}
+
+// SvflowPubapimodelsAccessProfileRemovalFailsafe When a birthright profile pauses its removals for an admin to review. A lap
+//
+//	that would remove every grant always pauses; so does a profile with at least
+//	100 grants losing more than max_loss_percent of them.
+type SvflowPubapimodelsAccessProfileRemovalFailsafe struct {
+	// MaxLossPercent 0 to 100. Default 20. Required when the message is set.
+	MaxLossPercent nullable.Nullable[int32] `json:"maxLossPercent,omitempty"`
 }
 
 // SvflowPubapimodelsAccessProfileSkillGrant A skill whose audience this access profile is part of. Linking a profile
@@ -11221,6 +11329,9 @@ type SvflowPubapimodelsAppInstance struct {
 
 	// AccessRequestsEnabled Whether access requests are enabled for the app instance.
 	AccessRequestsEnabled *bool `json:"accessRequestsEnabled,omitempty"`
+
+	// ConnectionSlug Distinguishes connections to the same service account across workspaces.
+	ConnectionSlug *string `json:"connectionSlug,omitempty"`
 
 	// CustomServiceName The display name of the custom service (only set when service_type is custom_service_id).
 	CustomServiceName *string `json:"customServiceName,omitempty"`
@@ -12658,6 +12769,9 @@ type SvflowPubapimodelsRoleSyncRunState string
 //	desk skills guide the help desk agent on tickets; Catalyst skills guide
 //	Catalyst.
 type SvflowPubapimodelsSkill struct {
+	// AllowAgentAutoEdit Whether the user's Personal Agent may automatically edit this Catalyst skill without asking for confirmation.
+	AllowAgentAutoEdit nullable.Nullable[bool] `json:"allowAgentAutoEdit,omitempty"`
+
 	// ChannelFilter The channels where the help desk agent can use the skill. Empty means
 	//  every channel, including channels added later.
 	ChannelFilter *ServalResourcesV1AgentchannelsAgentChannelFilter `json:"channelFilter,omitempty"`
@@ -12667,6 +12781,9 @@ type SvflowPubapimodelsSkill struct {
 
 	// Description When the help desk agent should use the skill.
 	Description *string `json:"description,omitempty"`
+
+	// Disabled Whether agent selection is disabled. This live setting is independent of publication.
+	Disabled nullable.Nullable[bool] `json:"disabled,omitempty"`
 
 	// FolderId The ID of the folder the skill lives in, if any. Populated on the
 	//  single-skill responses (Get/Create/Update); omitted from ListSkills
@@ -12809,6 +12926,9 @@ type SvflowPubapimodelsWorkflow struct {
 	// Description A description of the workflow.
 	Description *string `json:"description,omitempty"`
 
+	// Disabled Whether new runs are disabled. This live setting is independent of publication.
+	Disabled nullable.Nullable[bool] `json:"disabled,omitempty"`
+
 	// FolderId The ID of the folder the workflow lives in, if any. Populated on the
 	//  single-workflow responses (Get/Create/Update and the folder-move
 	//  endpoint); omitted from ListWorkflows responses — fetch the workflow to
@@ -12822,7 +12942,7 @@ type SvflowPubapimodelsWorkflow struct {
 	Id *string `json:"id,omitempty"`
 
 	// IsEnabled Whether the workflow is enabled. A disabled workflow keeps its published
-	//  version but cannot be started. Publishing a workflow enables it.
+	//  version but cannot be started. Publishing preserves this setting.
 	IsEnabled nullable.Nullable[bool] `json:"isEnabled,omitempty"`
 
 	// IsPublished Whether the workflow is published. Set to true to publish the workflow.
@@ -13463,6 +13583,11 @@ type SvflowPublicapiCreateAccessProfileRequest struct {
 	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	Grants *SvflowPubapimodelsAccessProfileGrants `json:"grants,omitempty"`
 
+	// IsGroupAccess Makes this the profile that stands for one group picked directly as an
+	//  audience. matching_criteria must include exactly one group and
+	//  nothing else. Cannot be changed after create.
+	IsGroupAccess *bool `json:"isGroupAccess,omitempty"`
+
 	// MatchingCriteria The rules that determine which users this profile applies to.
 	MatchingCriteria *SvflowPubapimodelsAccessProfileMatchingCriteria `json:"matchingCriteria,omitempty"`
 
@@ -13567,6 +13692,9 @@ type SvflowPublicapiCreateAppInstanceRequest struct {
 	// AccessRequestsEnabled Whether access requests are enabled for the app instance. Unset keeps
 	//  the server default (enabled on creation).
 	AccessRequestsEnabled nullable.Nullable[bool] `json:"accessRequestsEnabled,omitempty"`
+
+	// ConnectionSlug Stable cross-workspace identifier for an additional connection to the same account.
+	ConnectionSlug *string `json:"connectionSlug,omitempty"`
 
 	// DefaultAccessPolicyId The default access policy for the app instance. Omit or send an empty
 	//  string to use the workspace default.
@@ -14106,6 +14234,10 @@ type SvflowPublicapiCreateSkillRequest struct {
 	//  cannot access their Okta account."
 	Description string `json:"description"`
 
+	// Disabled Whether the skill is disabled. Defaults to false. Independent of
+	//  publication: a disabled skill keeps its published version.
+	Disabled nullable.Nullable[bool] `json:"disabled,omitempty"`
+
 	// IsPublished Whether to publish the skill after creating it. Defaults to false,
 	//  which saves an unpublished draft.
 	IsPublished nullable.Nullable[bool] `json:"isPublished,omitempty"`
@@ -14187,6 +14319,10 @@ type SvflowPublicapiCreateWorkflowRequest struct {
 
 	// Description A description of the workflow.
 	Description *string `json:"description,omitempty"`
+
+	// Disabled Whether the workflow is disabled. Defaults to false. Independent of
+	//  publication: a disabled workflow keeps its published version.
+	Disabled nullable.Nullable[bool] `json:"disabled,omitempty"`
 
 	// FolderId Destination folder ID. Omit to preserve placement; empty selects root.
 	FolderId nullable.Nullable[string] `json:"folderId,omitempty"`
@@ -17325,6 +17461,10 @@ type SvflowPublicapiUpdateSkillRequest struct {
 	//  skill? Leave empty to keep the current description.
 	Description nullable.Nullable[string] `json:"description,omitempty"`
 
+	// Disabled Whether the skill is disabled. Omit to preserve its current state.
+	//  Disabling stops selection without removing the published version.
+	Disabled nullable.Nullable[bool] `json:"disabled,omitempty"`
+
 	// Id The ID of the skill.
 	Id string `json:"id"`
 
@@ -17407,6 +17547,10 @@ type SvflowPublicapiUpdateWorkflowRequest struct {
 
 	// Description A description of the workflow. Omit to leave unchanged; send an empty string to clear it.
 	Description nullable.Nullable[string] `json:"description,omitempty"`
+
+	// Disabled Whether the workflow is disabled. Omit to preserve its current state.
+	//  Disabling prevents new runs without removing the published version.
+	Disabled nullable.Nullable[bool] `json:"disabled,omitempty"`
 
 	// FolderId Destination folder ID. Omit to preserve placement; empty selects root.
 	FolderId nullable.Nullable[string] `json:"folderId,omitempty"`
@@ -17930,6 +18074,11 @@ type SvhelpModelsSlaActionDefinitionInputs struct {
 	Actions *[]SvhelpModelsSlaActionDefinitionInput `json:"actions,omitempty"`
 }
 
+// SvhelpModelsSlaAttachmentCriteriaUpdate Presence on an update replaces attachment criteria, including an empty collection.
+type SvhelpModelsSlaAttachmentCriteriaUpdate struct {
+	Rules *[]SvhelpModelsSlaConditionRule `json:"rules,omitempty"`
+}
+
 // SvhelpModelsSlaCondition SlaCondition represents a pause or stop condition for an SLA.
 type SvhelpModelsSlaCondition struct {
 	// ConditionRule SlaConditionRule represents an SLA attachment, pause or stop condition.
@@ -18024,6 +18173,10 @@ type SvhelpModelsSlaDefinition struct {
 	Metric *SvhelpModelsSlaMetric `json:"metric,omitempty"`
 	Name   *string                `json:"name,omitempty"`
 
+	// PauseConditions Collections retain policy write order; the combined conditions field
+	//  retains evaluation order by priority.
+	PauseConditions *[]SvhelpModelsSlaCondition `json:"pauseConditions,omitempty"`
+
 	// PolicyGroup Named exclusivity group. Definitions sharing a group hold one SLA slot
 	//  per ticket between them; definitions in different groups run
 	//  concurrently on the same ticket. Unset = the metric's default group
@@ -18039,6 +18192,7 @@ type SvhelpModelsSlaDefinition struct {
 
 	// StartingPoint Controls when the SLA clock starts for auto-attached SLAs.
 	StartingPoint         *SvhelpModelsSlaStartingPoint `json:"startingPoint,omitempty"`
+	StopConditions        *[]SvhelpModelsSlaCondition   `json:"stopConditions,omitempty"`
 	TargetDurationSeconds *int32                        `json:"targetDurationSeconds,omitempty"`
 	TeamId                *string                       `json:"teamId,omitempty"`
 
@@ -18062,6 +18216,11 @@ type SvhelpModelsSlaDefinition struct {
 //	New metrics are added by extending this enum and registering a metric
 //	handler in backend/services/svhelp/src/internal/state/ticket/rule/sla/metric.
 type SvhelpModelsSlaMetric string
+
+// SvhelpModelsSlaScheduleUpdate Presence on an update replaces the static fallback schedule. An empty ID clears it.
+type SvhelpModelsSlaScheduleUpdate struct {
+	Id *string `json:"id,omitempty"`
+}
 
 // SvhelpModelsSlaStartingPoint SlaStartingPoint controls when the SLA clock starts counting for
 //
@@ -18117,6 +18276,9 @@ type SvhelpModelsStatusOption struct {
 	// TicketType The ticket type this status option belongs to.
 	TicketType *SvhelpModelsBaseTicketType `json:"ticketType,omitempty"`
 }
+
+// SvhelpModelsStatusUpdateRag A status update's rating of its project.
+type SvhelpModelsStatusUpdateRag string
 
 // SvhelpModelsTicketEscalationLevel defines model for svhelp.models.TicketEscalationLevel.
 type SvhelpModelsTicketEscalationLevel string
@@ -18767,6 +18929,11 @@ type SvhelpPubapimodelsChannelSyncTargetEmail struct {
 	Email SvhelpPubapimodelsEmailTarget `json:"email"`
 }
 
+// SvhelpPubapimodelsChannelSyncTargetGoogleChatDm defines model for svhelp.pubapimodels.ChannelSyncTarget.GoogleChatDm.
+type SvhelpPubapimodelsChannelSyncTargetGoogleChatDm struct {
+	GoogleChatDm SvhelpPubapimodelsGoogleChatDMTarget `json:"googleChatDm"`
+}
+
 // SvhelpPubapimodelsChannelSyncTargetMicrosoftTeamsDm defines model for svhelp.pubapimodels.ChannelSyncTarget.MicrosoftTeamsDm.
 type SvhelpPubapimodelsChannelSyncTargetMicrosoftTeamsDm struct {
 	MicrosoftTeamsDm SvhelpPubapimodelsMicrosoftTeamsDMTarget `json:"microsoftTeamsDm"`
@@ -19039,6 +19206,11 @@ type SvhelpPubapimodelsFormRelationship struct {
 	//  would replay answers the filler can no longer see), so offering the
 	//  opt-in would advertise a knob the server rejects.
 	FormRef *string `json:"formRef,omitempty"`
+}
+
+// SvhelpPubapimodelsGoogleChatDMTarget defines model for svhelp.pubapimodels.GoogleChatDMTarget.
+type SvhelpPubapimodelsGoogleChatDMTarget struct {
+	TargetUserType *SvhelpPubapimodelsChannelSyncTargetUserType `json:"targetUserType,omitempty"`
 }
 
 // SvhelpPubapimodelsInitialInputDataValue Represents a single initial input data value for a workflow form field.
@@ -20660,7 +20832,11 @@ type SvhelpPublicapiComment struct {
 
 	// ParentCommentId The top-level comment this one replies to. Unset for a top-level comment.
 	ParentCommentId nullable.Nullable[string] `json:"parentCommentId,omitempty"`
-	union           json.RawMessage
+
+	// Rag Set only on a status update: a top-level project comment that rates the
+	//  project.
+	Rag   nullable.Nullable[SvhelpModelsStatusUpdateRag] `json:"rag,omitempty"`
+	union json.RawMessage
 }
 
 // SvhelpPublicapiComment0 defines model for SvhelpPublicapiComment.0.
@@ -21263,6 +21439,25 @@ type SvhelpPublicapiCreateProjectStatusOptionResponse struct {
 	// Data One of the workspace's project statuses. A project's status_option_id names
 	//  one.
 	Data *SvhelpPublicapiProjectStatusOption `json:"data,omitempty"`
+}
+
+// SvhelpPublicapiCreateProjectStatusUpdateRequest defines model for svhelp.publicapi.CreateProjectStatusUpdateRequest.
+type SvhelpPublicapiCreateProjectStatusUpdateRequest struct {
+	// Body Markdown. At most 64 KiB.
+	Body *string `json:"body,omitempty"`
+
+	// ProjectId The project to post the status update on.
+	ProjectId *string `json:"projectId,omitempty"`
+
+	// Rag How the project is going.
+	Rag *SvhelpModelsStatusUpdateRag `json:"rag,omitempty"`
+}
+
+// SvhelpPublicapiCreateProjectStatusUpdateResponse defines model for svhelp.publicapi.CreateProjectStatusUpdateResponse.
+type SvhelpPublicapiCreateProjectStatusUpdateResponse struct {
+	// Data A comment on a project or on a work item, or a reply to one. Replies don't
+	//  nest. A project's comments leave out its work items' comments.
+	Data *SvhelpPublicapiComment `json:"data,omitempty"`
 }
 
 // SvhelpPublicapiCreateProjectWorkItemCommentRequest defines model for svhelp.publicapi.CreateProjectWorkItemCommentRequest.
@@ -28691,6 +28886,9 @@ type SvhelpPublicapiUpdateProjectCommentRequest struct {
 
 	// Id The comment's id.
 	Id *string `json:"id,omitempty"`
+
+	// Rag Re-rates a status update. Fails on any other comment.
+	Rag nullable.Nullable[SvhelpModelsStatusUpdateRag] `json:"rag,omitempty"`
 }
 
 // SvhelpPublicapiUpdateProjectCommentResponse defines model for svhelp.publicapi.UpdateProjectCommentResponse.
@@ -28980,9 +29178,19 @@ type SvhelpPublicapiUpdateSlaDefinitionRequest struct {
 	ActionDefinitions *SvhelpModelsSlaActionDefinitionInputs `json:"actionDefinitions,omitempty"`
 
 	// Archived Archived policies do not attach to new tickets; existing instances continue.
-	Archived                nullable.Nullable[bool]         `json:"archived,omitempty"`
-	AttachmentCriteria      *[]SvhelpModelsSlaConditionRule `json:"attachmentCriteria,omitempty"`
-	ClearAttachmentCriteria nullable.Nullable[bool]         `json:"clearAttachmentCriteria,omitempty"`
+	Archived nullable.Nullable[bool] `json:"archived,omitempty"`
+
+	// AttachmentCriteria Legacy criteria input: omitted or empty preserves the collection.
+	//  Prefer attachment_criteria_update for explicit replacement or clearing.
+	AttachmentCriteria *[]SvhelpModelsSlaConditionRule `json:"attachmentCriteria,omitempty"`
+
+	// AttachmentCriteriaUpdate Omitted or null preserves; present with empty rules clears the collection.
+	//  Rejects nonempty attachment_criteria and any clear_attachment_criteria.
+	//  Empty legacy lists are omitted. Deploy readers before sending this field.
+	AttachmentCriteriaUpdate *SvhelpModelsSlaAttachmentCriteriaUpdate `json:"attachmentCriteriaUpdate,omitempty"`
+
+	// ClearAttachmentCriteria Legacy clear flag. True takes precedence over legacy attachment_criteria.
+	ClearAttachmentCriteria nullable.Nullable[bool] `json:"clearAttachmentCriteria,omitempty"`
 
 	// ClearSchedule Clear the static fallback schedule. Omitted preserves it.
 	ClearSchedule nullable.Nullable[bool]   `json:"clearSchedule,omitempty"`
@@ -29007,7 +29215,14 @@ type SvhelpPublicapiUpdateSlaDefinitionRequest struct {
 	//  leave unset to keep the existing group. Rejected while the definition
 	//  has active ticket SLAs.
 	PolicyGroup nullable.Nullable[string] `json:"policyGroup,omitempty"`
-	ScheduleId  nullable.Nullable[string] `json:"scheduleId,omitempty"`
+
+	// Schedule Omitted or null preserves; present with an empty ID clears the schedule.
+	//  Rejects any supplied schedule_id or clear_schedule, including empty/false.
+	//  Deploy reader support on every backend before clients send this field.
+	Schedule *SvhelpModelsSlaScheduleUpdate `json:"schedule,omitempty"`
+
+	// ScheduleId Legacy schedule input: omitted or empty preserves the schedule. Prefer schedule.
+	ScheduleId nullable.Nullable[string] `json:"scheduleId,omitempty"`
 
 	// ScopedId Portable policy identity. Omit to retain the current identity. A supplied
 	//  value must be sla_ followed by 22 alphanumeric characters and unique
@@ -29581,6 +29796,7 @@ type SvlogEventsAccessDeprovisionedEvent struct {
 	// AccessReviewRemediationAction Set when this deprovisioning was driven by a UAR remediation action.
 	//  Discriminates UAR-driven vs user-driven deprov in the audit feed. metadata, not a SIEM target
 	AccessReviewRemediationAction *SvlogEventsAccessReviewRemediationAction `json:"accessReviewRemediationAction,omitempty"`
+	AppInstance                   *SvlogEventsAppInstance                   `json:"appInstance,omitempty"`
 	Entitlement                   *SvlogEventsEntitlement                   `json:"entitlement,omitempty"`
 
 	// Reason Optional free-form reason (e.g., "expired", "revoked")
@@ -29818,6 +30034,7 @@ type SvlogEventsAccessProfileUpdatedEvent struct {
 type SvlogEventsAccessProvisionedEvent struct {
 	// AccessRequest metadata, not a SIEM target
 	AccessRequest *SvlogEventsAccessRequest `json:"accessRequest,omitempty"`
+	AppInstance   *SvlogEventsAppInstance   `json:"appInstance,omitempty"`
 	Entitlement   *SvlogEventsEntitlement   `json:"entitlement,omitempty"`
 	Resource      *SvlogEventsResource      `json:"resource,omitempty"`
 
@@ -30565,6 +30782,12 @@ type SvlogEventsAppInstanceSharedEvent struct {
 	// SharedWithTeam The team the app instance was shared WITH (the grant recipient). The
 	//  owning team is the app_instance's own team and is the envelope scope.
 	SharedWithTeam *SvlogEventsTeam `json:"sharedWithTeam,omitempty"`
+}
+
+// SvlogEventsAppInstanceTestModeChangedEvent defines model for svlog.events.AppInstanceTestModeChangedEvent.
+type SvlogEventsAppInstanceTestModeChangedEvent struct {
+	AppInstance *SvlogEventsAppInstance `json:"appInstance,omitempty"`
+	Enabled     *bool                   `json:"enabled,omitempty"`
 }
 
 // SvlogEventsAppInstanceTrustedCaChangedEvent defines model for svlog.events.AppInstanceTrustedCaChangedEvent.
@@ -31411,6 +31634,12 @@ type SvlogEventsCatalystSessionSharingChangedEvent struct {
 type SvlogEventsCatalystSkill struct {
 	DisplayName *string `json:"displayName,omitempty"`
 	Id          *string `json:"id,omitempty"`
+}
+
+// SvlogEventsCatalystSkillAllowAgentAutoEditChangedEvent defines model for svlog.events.CatalystSkillAllowAgentAutoEditChangedEvent.
+type SvlogEventsCatalystSkillAllowAgentAutoEditChangedEvent struct {
+	AllowAgentAutoEdit *bool                     `json:"allowAgentAutoEdit,omitempty"`
+	Skill              *SvlogEventsCatalystSkill `json:"skill,omitempty"`
 }
 
 // SvlogEventsCatalystSkillAlwaysUseChangedEvent defines model for svlog.events.CatalystSkillAlwaysUseChangedEvent.
@@ -34020,6 +34249,21 @@ type SvlogEventsEventTypeAppInstanceShared struct {
 	AppInstanceShared SvlogEventsAppInstanceSharedEvent `json:"appInstanceShared"`
 }
 
+// SvlogEventsEventTypeAppInstanceTestModeChanged svflow test integration created (appmgmt CreateTestIntegration).
+//
+//	Its egress is served by a Serval-hosted mock and never reaches the
+//	vendor, so any automation running against it acts on fabricated
+//	data — the trail records who created it and when, or a run's results
+//	cannot be interpreted after the fact.
+type SvlogEventsEventTypeAppInstanceTestModeChanged struct {
+	// AppInstanceTestModeChanged svflow test integration created (appmgmt CreateTestIntegration).
+	//  Its egress is served by a Serval-hosted mock and never reaches the
+	//  vendor, so any automation running against it acts on fabricated
+	//  data — the trail records who created it and when, or a run's results
+	//  cannot be interpreted after the fact.
+	AppInstanceTestModeChanged SvlogEventsAppInstanceTestModeChangedEvent `json:"appInstanceTestModeChanged"`
+}
+
 // SvlogEventsEventTypeAppInstanceTrustedCaChanged A custom connection's trusted CA bundle set, replaced, or cleared
 //
 //	(appmgmt SetCustomIntegrationConfig with ca_certificate_pem).
@@ -34427,6 +34671,11 @@ type SvlogEventsEventTypeCatalystSessionPermissionModeChanged struct {
 // SvlogEventsEventTypeCatalystSessionSharingChanged defines model for svlog.events.EventType.CatalystSessionSharingChanged.
 type SvlogEventsEventTypeCatalystSessionSharingChanged struct {
 	CatalystSessionSharingChanged SvlogEventsCatalystSessionSharingChangedEvent `json:"catalystSessionSharingChanged"`
+}
+
+// SvlogEventsEventTypeCatalystSkillAllowAgentAutoEditChanged defines model for svlog.events.EventType.CatalystSkillAllowAgentAutoEditChanged.
+type SvlogEventsEventTypeCatalystSkillAllowAgentAutoEditChanged struct {
+	CatalystSkillAllowAgentAutoEditChanged SvlogEventsCatalystSkillAllowAgentAutoEditChangedEvent `json:"catalystSkillAllowAgentAutoEditChanged"`
 }
 
 // SvlogEventsEventTypeCatalystSkillAlwaysUseChanged defines model for svlog.events.EventType.CatalystSkillAlwaysUseChanged.
@@ -36016,7 +36265,7 @@ type SvlogEventsEventTypeKnowledgeItemMetadataChanged struct {
 //	#15643's knowledge_sync_canceled (the custom/native-source
 //	counterpart) still needs a number when it rebases: its branch was cut
 //	when 296 was free and 296-301 have all been taken since. The next free
-//	number after this block is 305.
+//	number after this block is 306.
 type SvlogEventsEventTypeKnowledgeSourceSyncCanceled struct {
 	// KnowledgeSourceSyncCanceled svflow connector knowledge sync killed by a user (appmgmt
 	//  CancelKnowledgeSourceSyncForAppInstance). The counterpart to
@@ -36028,7 +36277,7 @@ type SvlogEventsEventTypeKnowledgeSourceSyncCanceled struct {
 	//  #15643's knowledge_sync_canceled (the custom/native-source
 	//  counterpart) still needs a number when it rebases: its branch was cut
 	//  when 296 was free and 296-301 have all been taken since. The next free
-	//  number after this block is 305.
+	//  number after this block is 306.
 	KnowledgeSourceSyncCanceled SvlogEventsKnowledgeSourceSyncCanceledEvent `json:"knowledgeSourceSyncCanceled"`
 }
 
@@ -37090,6 +37339,15 @@ type SvlogEventsEventTypeTeamAssignmentGroupStrategyOverrideChanged struct {
 	//  assignment strategy (round_robin / no_assignment). Empty means the group
 	//  inherits the team setting.
 	TeamAssignmentGroupStrategyOverrideChanged SvlogEventsTeamAssignmentGroupStrategyOverrideChangedEvent `json:"teamAssignmentGroupStrategyOverrideChanged"`
+}
+
+// SvlogEventsEventTypeTeamCannedResponseChanged svhelp: a canned response the team shares as a ticket quick action
+//
+//	was created, edited or deleted. Never carries the message.
+type SvlogEventsEventTypeTeamCannedResponseChanged struct {
+	// TeamCannedResponseChanged svhelp: a canned response the team shares as a ticket quick action
+	//  was created, edited or deleted. Never carries the message.
+	TeamCannedResponseChanged SvlogEventsTeamCannedResponseChangedEvent `json:"teamCannedResponseChanged"`
 }
 
 // SvlogEventsEventTypeTeamCatalystSettingsChanged svmeta team-level Catalyst settings (default worker mode, publish
@@ -39635,7 +39893,9 @@ type SvlogEventsOrgDomainAllowlistChangedEvent struct {
 
 // SvlogEventsOrgEmailDomain An org-level white-label sender domain (backs an SES domain identity).
 type SvlogEventsOrgEmailDomain struct {
+	DisplayName    *string `json:"displayName,omitempty"`
 	Domain         *string `json:"domain,omitempty"`
+	Id             *string `json:"id,omitempty"`
 	OrganizationId *string `json:"organizationId,omitempty"`
 }
 
@@ -40758,6 +41018,19 @@ type SvlogEventsTeamAssignmentGroupStrategyOverrideChangedEvent struct {
 	NewStrategy     *string                     `json:"newStrategy,omitempty"`
 	OldStrategy     *string                     `json:"oldStrategy,omitempty"`
 }
+
+// SvlogEventsTeamCannedResponseChangedEvent defines model for svlog.events.TeamCannedResponseChangedEvent.
+type SvlogEventsTeamCannedResponseChangedEvent struct {
+	CannedResponseId *string `json:"cannedResponseId,omitempty"`
+
+	// CannedResponseName The name after the change, or the deleted response's name.
+	CannedResponseName *string                                             `json:"cannedResponseName,omitempty"`
+	Operation          *SvlogEventsTeamCannedResponseChangedEventOperation `json:"operation,omitempty"`
+	Team               *SvlogEventsTeam                                    `json:"team,omitempty"`
+}
+
+// SvlogEventsTeamCannedResponseChangedEventOperation defines model for svlog.events.TeamCannedResponseChangedEvent.Operation.
+type SvlogEventsTeamCannedResponseChangedEventOperation string
 
 // SvlogEventsTeamCatalystSettingsChangedEvent defines model for svlog.events.TeamCatalystSettingsChangedEvent.
 type SvlogEventsTeamCatalystSettingsChangedEvent struct {
@@ -46714,7 +46987,12 @@ type SvstorePublicapiCreateDatabaseRuleRequest struct {
 	Enabled      nullable.Nullable[bool] `json:"enabled,omitempty"`
 	EntityTypeId *string                 `json:"entityTypeId,omitempty"`
 	Name         *string                 `json:"name,omitempty"`
-	union        json.RawMessage
+
+	// ScopedId The rule's identity across workspaces (rule_ followed by 22 letters or
+	//  digits). Leave unset and the server mints one. Promotions between
+	//  workspaces set it to keep the identity; other callers must leave it unset.
+	ScopedId nullable.Nullable[string] `json:"scopedId,omitempty"`
+	union    json.RawMessage
 }
 
 // SvstorePublicapiCreateDatabaseRuleRequest0 defines model for SvstorePublicapiCreateDatabaseRuleRequest.0.
@@ -47221,6 +47499,9 @@ type SvstorePublicapiDatabaseRule struct {
 	Id           *string                  `json:"id,omitempty"`
 	Name         *string                  `json:"name,omitempty"`
 
+	// ScopedId The rule's identity across workspaces (rule_...).
+	ScopedId *string `json:"scopedId,omitempty"`
+
 	// UpdatedAt A timestamp in RFC 3339 format (e.g., "2025-01-15T01:30:15Z").
 	//
 	// Examples: 2025-01-15T01:30:15Z, 2025-06-01T00:00:00Z
@@ -47257,6 +47538,10 @@ type SvstorePublicapiDatabaseRuleIssue struct {
 
 // SvstorePublicapiDatabaseRuleValidation defines model for svstore.publicapi.DatabaseRuleValidation.
 type SvstorePublicapiDatabaseRuleValidation struct {
+	// ApplyToDescendants The rule also checks the records of every table that inherits from this
+	//  one. Defaults to false on create; omitted on update keeps the value.
+	ApplyToDescendants nullable.Nullable[bool] `json:"applyToDescendants,omitempty"`
+
 	// Message Shown to the person whose write the rule rejects.
 	Message *string                      `json:"message,omitempty"`
 	Rule    *SvstoreEntityValidationRule `json:"rule,omitempty"`
@@ -50100,7 +50385,12 @@ type SvrelayPublicv2PublicAPIServiceV2CreateDatabaseRuleJSONBody struct {
 	//  workflow (or pinned version) to be deployed.
 	Enabled nullable.Nullable[bool] `json:"enabled,omitempty"`
 	Name    *string                 `json:"name,omitempty"`
-	union   json.RawMessage
+
+	// ScopedId The rule's identity across workspaces (rule_ followed by 22 letters or
+	//  digits). Leave unset and the server mints one. Promotions between
+	//  workspaces set it to keep the identity; other callers must leave it unset.
+	ScopedId nullable.Nullable[string] `json:"scopedId,omitempty"`
+	union    json.RawMessage
 }
 
 // SvrelayPublicv2PublicAPIServiceV2CreateDatabaseRuleJSONBody0 defines model for SvrelayPublicv2PublicAPIServiceV2CreateDatabaseRuleJSONBody.0.
@@ -50637,6 +50927,9 @@ type SvrelayPublicv2PublicAPIServiceV2UpdatePriorityJSONBody struct {
 type SvrelayPublicv2PublicAPIServiceV2UpdateProjectCommentJSONBody struct {
 	// Body Markdown. At most 64 KiB.
 	Body *string `json:"body,omitempty"`
+
+	// Rag Re-rates a status update. Fails on any other comment.
+	Rag nullable.Nullable[SvhelpModelsStatusUpdateRag] `json:"rag,omitempty"`
 }
 
 // SvrelayPublicv2PublicAPIServiceV2ListProjectMilestonesParams defines parameters for SvrelayPublicv2PublicAPIServiceV2ListProjectMilestones.
@@ -50947,6 +51240,15 @@ type SvrelayPublicv2PublicAPIServiceV2UpdateProjectFieldValueJSONBody struct {
 	Value nullable.Nullable[GoogleProtobufValue] `json:"value,omitempty"`
 }
 
+// SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateJSONBody defines body for SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdate for application/json ContentType.
+type SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateJSONBody struct {
+	// Body Markdown. At most 64 KiB.
+	Body *string `json:"body,omitempty"`
+
+	// Rag How the project is going.
+	Rag *SvhelpModelsStatusUpdateRag `json:"rag,omitempty"`
+}
+
 // SvrelayPublicv2PublicAPIServiceV2CreateProjectWorkItemFieldJSONBody defines body for SvrelayPublicv2PublicAPIServiceV2CreateProjectWorkItemField for application/json ContentType.
 type SvrelayPublicv2PublicAPIServiceV2CreateProjectWorkItemFieldJSONBody struct {
 	DataType    *SvstoreEntityTypeFieldDataType `json:"dataType,omitempty"`
@@ -51126,6 +51428,10 @@ type SvrelayPublicv2PublicAPIServiceV2UpdateSkillJSONBody struct {
 	//  skill? Leave empty to keep the current description.
 	Description nullable.Nullable[string] `json:"description,omitempty"`
 
+	// Disabled Whether the skill is disabled. Omit to preserve its current state.
+	//  Disabling stops selection without removing the published version.
+	Disabled nullable.Nullable[bool] `json:"disabled,omitempty"`
+
 	// IsPublished Set to true to publish the skill after saving this update.
 	IsPublished nullable.Nullable[bool] `json:"isPublished,omitempty"`
 
@@ -51151,9 +51457,19 @@ type SvrelayPublicv2PublicAPIServiceV2UpdateSlaDefinitionJSONBody struct {
 	ActionDefinitions *SvhelpModelsSlaActionDefinitionInputs `json:"actionDefinitions,omitempty"`
 
 	// Archived Archived policies do not attach to new tickets; existing instances continue.
-	Archived                nullable.Nullable[bool]         `json:"archived,omitempty"`
-	AttachmentCriteria      *[]SvhelpModelsSlaConditionRule `json:"attachmentCriteria,omitempty"`
-	ClearAttachmentCriteria nullable.Nullable[bool]         `json:"clearAttachmentCriteria,omitempty"`
+	Archived nullable.Nullable[bool] `json:"archived,omitempty"`
+
+	// AttachmentCriteria Legacy criteria input: omitted or empty preserves the collection.
+	//  Prefer attachment_criteria_update for explicit replacement or clearing.
+	AttachmentCriteria *[]SvhelpModelsSlaConditionRule `json:"attachmentCriteria,omitempty"`
+
+	// AttachmentCriteriaUpdate Omitted or null preserves; present with empty rules clears the collection.
+	//  Rejects nonempty attachment_criteria and any clear_attachment_criteria.
+	//  Empty legacy lists are omitted. Deploy readers before sending this field.
+	AttachmentCriteriaUpdate *SvhelpModelsSlaAttachmentCriteriaUpdate `json:"attachmentCriteriaUpdate,omitempty"`
+
+	// ClearAttachmentCriteria Legacy clear flag. True takes precedence over legacy attachment_criteria.
+	ClearAttachmentCriteria nullable.Nullable[bool] `json:"clearAttachmentCriteria,omitempty"`
 
 	// ClearSchedule Clear the static fallback schedule. Omitted preserves it.
 	ClearSchedule nullable.Nullable[bool]   `json:"clearSchedule,omitempty"`
@@ -51177,7 +51493,14 @@ type SvrelayPublicv2PublicAPIServiceV2UpdateSlaDefinitionJSONBody struct {
 	//  leave unset to keep the existing group. Rejected while the definition
 	//  has active ticket SLAs.
 	PolicyGroup nullable.Nullable[string] `json:"policyGroup,omitempty"`
-	ScheduleId  nullable.Nullable[string] `json:"scheduleId,omitempty"`
+
+	// Schedule Omitted or null preserves; present with an empty ID clears the schedule.
+	//  Rejects any supplied schedule_id or clear_schedule, including empty/false.
+	//  Deploy reader support on every backend before clients send this field.
+	Schedule *SvhelpModelsSlaScheduleUpdate `json:"schedule,omitempty"`
+
+	// ScheduleId Legacy schedule input: omitted or empty preserves the schedule. Prefer schedule.
+	ScheduleId nullable.Nullable[string] `json:"scheduleId,omitempty"`
 
 	// ScopedId Portable policy identity. Omit to retain the current identity. A supplied
 	//  value must be sla_ followed by 22 alphanumeric characters and unique
@@ -52949,7 +53272,8 @@ type SvrelayPublicv2PublicAPIServiceV2UpdateUserJSONBody struct {
 	JobTitle nullable.Nullable[string] `json:"jobTitle,omitempty"`
 	LastName nullable.Nullable[string] `json:"lastName,omitempty"`
 
-	// LiveAgentAvailability available or busy; empty string clears. Omission leaves the value unchanged.
+	// LiveAgentAvailability Deprecated alias of status.
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	LiveAgentAvailability nullable.Nullable[string] `json:"liveAgentAvailability,omitempty"`
 
 	// Locale BCP 47 language tag
@@ -52974,6 +53298,9 @@ type SvrelayPublicv2PublicAPIServiceV2UpdateUserJSONBody struct {
 	//  released in the same request.
 	ReleaseFields *[]SvauthPublicUserProfileField                     `json:"releaseFields,omitempty"`
 	Role          nullable.Nullable[SvauthPublicUserOrganizationRole] `json:"role,omitempty"`
+
+	// Status available or busy; empty string clears. Omission leaves the value unchanged.
+	Status nullable.Nullable[string] `json:"status,omitempty"`
 
 	// Timezone IANA timezone, e.g., "America/New_York"
 	Timezone nullable.Nullable[string] `json:"timezone,omitempty"`
@@ -53092,6 +53419,10 @@ type SvrelayPublicv2PublicAPIServiceV2UpdateWorkflowJSONBody struct {
 
 	// Description A description of the workflow. Omit to leave unchanged; send an empty string to clear it.
 	Description nullable.Nullable[string] `json:"description,omitempty"`
+
+	// Disabled Whether the workflow is disabled. Omit to preserve its current state.
+	//  Disabling prevents new runs without removing the published version.
+	Disabled nullable.Nullable[bool] `json:"disabled,omitempty"`
 
 	// FolderId Destination folder ID. Omit to preserve placement; empty selects root.
 	FolderId nullable.Nullable[string] `json:"folderId,omitempty"`
@@ -53699,6 +54030,9 @@ type SvrelayPublicv2PublicAPIServiceV2CreateProjectCommentJSONRequestBody Svrela
 
 // SvrelayPublicv2PublicAPIServiceV2UpdateProjectFieldValueJSONRequestBody defines body for SvrelayPublicv2PublicAPIServiceV2UpdateProjectFieldValue for application/json ContentType.
 type SvrelayPublicv2PublicAPIServiceV2UpdateProjectFieldValueJSONRequestBody SvrelayPublicv2PublicAPIServiceV2UpdateProjectFieldValueJSONBody
+
+// SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateJSONRequestBody defines body for SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdate for application/json ContentType.
+type SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateJSONRequestBody SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateJSONBody
 
 // SvrelayPublicv2PublicAPIServiceV2CreateProjectWorkItemFieldJSONRequestBody defines body for SvrelayPublicv2PublicAPIServiceV2CreateProjectWorkItemField for application/json ContentType.
 type SvrelayPublicv2PublicAPIServiceV2CreateProjectWorkItemFieldJSONRequestBody SvrelayPublicv2PublicAPIServiceV2CreateProjectWorkItemFieldJSONBody
@@ -55583,6 +55917,13 @@ func (t SvflowPubapimodelsAppInstance) MarshalJSON() ([]byte, error) {
 		}
 	}
 
+	if t.ConnectionSlug != nil {
+		object["connectionSlug"], err = runtime.JSONMarshal(t.ConnectionSlug)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'connectionSlug': %w", err)
+		}
+	}
+
 	if t.CustomServiceName != nil {
 		object["customServiceName"], err = runtime.JSONMarshal(t.CustomServiceName)
 		if err != nil {
@@ -55678,6 +56019,13 @@ func (t *SvflowPubapimodelsAppInstance) UnmarshalJSON(b []byte) error {
 		err = runtime.JSONUnmarshal(raw, &t.AccessRequestsEnabled)
 		if err != nil {
 			return fmt.Errorf("error reading 'accessRequestsEnabled': %w", err)
+		}
+	}
+
+	if raw, found := object["connectionSlug"]; found {
+		err = runtime.JSONUnmarshal(raw, &t.ConnectionSlug)
+		if err != nil {
+			return fmt.Errorf("error reading 'connectionSlug': %w", err)
 		}
 	}
 
@@ -56685,6 +57033,13 @@ func (t SvflowPublicapiCreateAppInstanceRequest) MarshalJSON() ([]byte, error) {
 		}
 	}
 
+	if t.ConnectionSlug != nil {
+		object["connectionSlug"], err = runtime.JSONMarshal(t.ConnectionSlug)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'connectionSlug': %w", err)
+		}
+	}
+
 	if t.DefaultAccessPolicyId != nil {
 		object["defaultAccessPolicyId"], err = runtime.JSONMarshal(t.DefaultAccessPolicyId)
 		if err != nil {
@@ -56733,6 +57088,13 @@ func (t *SvflowPublicapiCreateAppInstanceRequest) UnmarshalJSON(b []byte) error 
 		err = runtime.JSONUnmarshal(raw, &t.AccessRequestsEnabled)
 		if err != nil {
 			return fmt.Errorf("error reading 'accessRequestsEnabled': %w", err)
+		}
+	}
+
+	if raw, found := object["connectionSlug"]; found {
+		err = runtime.JSONUnmarshal(raw, &t.ConnectionSlug)
+		if err != nil {
+			return fmt.Errorf("error reading 'connectionSlug': %w", err)
 		}
 	}
 
@@ -57330,6 +57692,32 @@ func (t *SvhelpPubapimodelsChannelSyncTarget) FromSvhelpPubapimodelsChannelSyncT
 
 // MergeSvhelpPubapimodelsChannelSyncTargetEmail performs a merge with any union data inside the SvhelpPubapimodelsChannelSyncTarget, using the provided SvhelpPubapimodelsChannelSyncTargetEmail
 func (t *SvhelpPubapimodelsChannelSyncTarget) MergeSvhelpPubapimodelsChannelSyncTargetEmail(v SvhelpPubapimodelsChannelSyncTargetEmail) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSvhelpPubapimodelsChannelSyncTargetGoogleChatDm returns the union data inside the SvhelpPubapimodelsChannelSyncTarget as a SvhelpPubapimodelsChannelSyncTargetGoogleChatDm
+func (t SvhelpPubapimodelsChannelSyncTarget) AsSvhelpPubapimodelsChannelSyncTargetGoogleChatDm() (SvhelpPubapimodelsChannelSyncTargetGoogleChatDm, error) {
+	var body SvhelpPubapimodelsChannelSyncTargetGoogleChatDm
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSvhelpPubapimodelsChannelSyncTargetGoogleChatDm overwrites any union data inside the SvhelpPubapimodelsChannelSyncTarget as the provided SvhelpPubapimodelsChannelSyncTargetGoogleChatDm
+func (t *SvhelpPubapimodelsChannelSyncTarget) FromSvhelpPubapimodelsChannelSyncTargetGoogleChatDm(v SvhelpPubapimodelsChannelSyncTargetGoogleChatDm) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSvhelpPubapimodelsChannelSyncTargetGoogleChatDm performs a merge with any union data inside the SvhelpPubapimodelsChannelSyncTarget, using the provided SvhelpPubapimodelsChannelSyncTargetGoogleChatDm
+func (t *SvhelpPubapimodelsChannelSyncTarget) MergeSvhelpPubapimodelsChannelSyncTargetGoogleChatDm(v SvhelpPubapimodelsChannelSyncTargetGoogleChatDm) error {
 	b, err := runtime.JSONMarshal(v)
 	if err != nil {
 		return err
@@ -57969,6 +58357,13 @@ func (t SvhelpPublicapiComment) MarshalJSON() ([]byte, error) {
 			return nil, fmt.Errorf("error marshaling 'parentCommentId': %w", err)
 		}
 	}
+
+	if t.Rag != nil {
+		object["rag"], err = runtime.JSONMarshal(t.Rag)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'rag': %w", err)
+		}
+	}
 	b, err = runtime.JSONMarshal(object)
 	return b, err
 }
@@ -58030,6 +58425,13 @@ func (t *SvhelpPublicapiComment) UnmarshalJSON(b []byte) error {
 		err = runtime.JSONUnmarshal(raw, &t.ParentCommentId)
 		if err != nil {
 			return fmt.Errorf("error reading 'parentCommentId': %w", err)
+		}
+	}
+
+	if raw, found := object["rag"]; found {
+		err = runtime.JSONUnmarshal(raw, &t.Rag)
+		if err != nil {
+			return fmt.Errorf("error reading 'rag': %w", err)
 		}
 	}
 
@@ -62666,6 +63068,32 @@ func (t *SvlogEventsEventType) MergeSvlogEventsEventTypeAppInstanceShared(v Svlo
 	return err
 }
 
+// AsSvlogEventsEventTypeAppInstanceTestModeChanged returns the union data inside the SvlogEventsEventType as a SvlogEventsEventTypeAppInstanceTestModeChanged
+func (t SvlogEventsEventType) AsSvlogEventsEventTypeAppInstanceTestModeChanged() (SvlogEventsEventTypeAppInstanceTestModeChanged, error) {
+	var body SvlogEventsEventTypeAppInstanceTestModeChanged
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSvlogEventsEventTypeAppInstanceTestModeChanged overwrites any union data inside the SvlogEventsEventType as the provided SvlogEventsEventTypeAppInstanceTestModeChanged
+func (t *SvlogEventsEventType) FromSvlogEventsEventTypeAppInstanceTestModeChanged(v SvlogEventsEventTypeAppInstanceTestModeChanged) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSvlogEventsEventTypeAppInstanceTestModeChanged performs a merge with any union data inside the SvlogEventsEventType, using the provided SvlogEventsEventTypeAppInstanceTestModeChanged
+func (t *SvlogEventsEventType) MergeSvlogEventsEventTypeAppInstanceTestModeChanged(v SvlogEventsEventTypeAppInstanceTestModeChanged) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 // AsSvlogEventsEventTypeAppInstanceTrustedCaChanged returns the union data inside the SvlogEventsEventType as a SvlogEventsEventTypeAppInstanceTrustedCaChanged
 func (t SvlogEventsEventType) AsSvlogEventsEventTypeAppInstanceTrustedCaChanged() (SvlogEventsEventTypeAppInstanceTrustedCaChanged, error) {
 	var body SvlogEventsEventTypeAppInstanceTrustedCaChanged
@@ -64060,6 +64488,32 @@ func (t *SvlogEventsEventType) FromSvlogEventsEventTypeCatalystSessionSharingCha
 
 // MergeSvlogEventsEventTypeCatalystSessionSharingChanged performs a merge with any union data inside the SvlogEventsEventType, using the provided SvlogEventsEventTypeCatalystSessionSharingChanged
 func (t *SvlogEventsEventType) MergeSvlogEventsEventTypeCatalystSessionSharingChanged(v SvlogEventsEventTypeCatalystSessionSharingChanged) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSvlogEventsEventTypeCatalystSkillAllowAgentAutoEditChanged returns the union data inside the SvlogEventsEventType as a SvlogEventsEventTypeCatalystSkillAllowAgentAutoEditChanged
+func (t SvlogEventsEventType) AsSvlogEventsEventTypeCatalystSkillAllowAgentAutoEditChanged() (SvlogEventsEventTypeCatalystSkillAllowAgentAutoEditChanged, error) {
+	var body SvlogEventsEventTypeCatalystSkillAllowAgentAutoEditChanged
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSvlogEventsEventTypeCatalystSkillAllowAgentAutoEditChanged overwrites any union data inside the SvlogEventsEventType as the provided SvlogEventsEventTypeCatalystSkillAllowAgentAutoEditChanged
+func (t *SvlogEventsEventType) FromSvlogEventsEventTypeCatalystSkillAllowAgentAutoEditChanged(v SvlogEventsEventTypeCatalystSkillAllowAgentAutoEditChanged) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSvlogEventsEventTypeCatalystSkillAllowAgentAutoEditChanged performs a merge with any union data inside the SvlogEventsEventType, using the provided SvlogEventsEventTypeCatalystSkillAllowAgentAutoEditChanged
+func (t *SvlogEventsEventType) MergeSvlogEventsEventTypeCatalystSkillAllowAgentAutoEditChanged(v SvlogEventsEventTypeCatalystSkillAllowAgentAutoEditChanged) error {
 	b, err := runtime.JSONMarshal(v)
 	if err != nil {
 		return err
@@ -72754,6 +73208,32 @@ func (t *SvlogEventsEventType) MergeSvlogEventsEventTypeTeamAssignmentGroupStrat
 	return err
 }
 
+// AsSvlogEventsEventTypeTeamCannedResponseChanged returns the union data inside the SvlogEventsEventType as a SvlogEventsEventTypeTeamCannedResponseChanged
+func (t SvlogEventsEventType) AsSvlogEventsEventTypeTeamCannedResponseChanged() (SvlogEventsEventTypeTeamCannedResponseChanged, error) {
+	var body SvlogEventsEventTypeTeamCannedResponseChanged
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSvlogEventsEventTypeTeamCannedResponseChanged overwrites any union data inside the SvlogEventsEventType as the provided SvlogEventsEventTypeTeamCannedResponseChanged
+func (t *SvlogEventsEventType) FromSvlogEventsEventTypeTeamCannedResponseChanged(v SvlogEventsEventTypeTeamCannedResponseChanged) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSvlogEventsEventTypeTeamCannedResponseChanged performs a merge with any union data inside the SvlogEventsEventType, using the provided SvlogEventsEventTypeTeamCannedResponseChanged
+func (t *SvlogEventsEventType) MergeSvlogEventsEventTypeTeamCannedResponseChanged(v SvlogEventsEventTypeTeamCannedResponseChanged) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 // AsSvlogEventsEventTypeTeamCatalystSettingsChanged returns the union data inside the SvlogEventsEventType as a SvlogEventsEventTypeTeamCatalystSettingsChanged
 func (t SvlogEventsEventType) AsSvlogEventsEventTypeTeamCatalystSettingsChanged() (SvlogEventsEventTypeTeamCatalystSettingsChanged, error) {
 	var body SvlogEventsEventTypeTeamCatalystSettingsChanged
@@ -79933,6 +80413,13 @@ func (t SvstorePublicapiCreateDatabaseRuleRequest) MarshalJSON() ([]byte, error)
 			return nil, fmt.Errorf("error marshaling 'name': %w", err)
 		}
 	}
+
+	if t.ScopedId != nil {
+		object["scopedId"], err = runtime.JSONMarshal(t.ScopedId)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'scopedId': %w", err)
+		}
+	}
 	b, err = runtime.JSONMarshal(object)
 	return b, err
 }
@@ -79966,6 +80453,13 @@ func (t *SvstorePublicapiCreateDatabaseRuleRequest) UnmarshalJSON(b []byte) erro
 		err = runtime.JSONUnmarshal(raw, &t.Name)
 		if err != nil {
 			return fmt.Errorf("error reading 'name': %w", err)
+		}
+	}
+
+	if raw, found := object["scopedId"]; found {
+		err = runtime.JSONUnmarshal(raw, &t.ScopedId)
+		if err != nil {
+			return fmt.Errorf("error reading 'scopedId': %w", err)
 		}
 	}
 
@@ -80724,6 +81218,13 @@ func (t SvstorePublicapiDatabaseRule) MarshalJSON() ([]byte, error) {
 		}
 	}
 
+	if t.ScopedId != nil {
+		object["scopedId"], err = runtime.JSONMarshal(t.ScopedId)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'scopedId': %w", err)
+		}
+	}
+
 	if t.UpdatedAt != nil {
 		object["updatedAt"], err = runtime.JSONMarshal(t.UpdatedAt)
 		if err != nil {
@@ -80777,6 +81278,13 @@ func (t *SvstorePublicapiDatabaseRule) UnmarshalJSON(b []byte) error {
 		err = runtime.JSONUnmarshal(raw, &t.Name)
 		if err != nil {
 			return fmt.Errorf("error reading 'name': %w", err)
+		}
+	}
+
+	if raw, found := object["scopedId"]; found {
+		err = runtime.JSONUnmarshal(raw, &t.ScopedId)
+		if err != nil {
+			return fmt.Errorf("error reading 'scopedId': %w", err)
 		}
 	}
 
@@ -81594,6 +82102,13 @@ func (t SvrelayPublicv2PublicAPIServiceV2CreateDatabaseRuleJSONBody) MarshalJSON
 			return nil, fmt.Errorf("error marshaling 'name': %w", err)
 		}
 	}
+
+	if t.ScopedId != nil {
+		object["scopedId"], err = runtime.JSONMarshal(t.ScopedId)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'scopedId': %w", err)
+		}
+	}
 	b, err = runtime.JSONMarshal(object)
 	return b, err
 }
@@ -81620,6 +82135,13 @@ func (t *SvrelayPublicv2PublicAPIServiceV2CreateDatabaseRuleJSONBody) UnmarshalJ
 		err = runtime.JSONUnmarshal(raw, &t.Name)
 		if err != nil {
 			return fmt.Errorf("error reading 'name': %w", err)
+		}
+	}
+
+	if raw, found := object["scopedId"]; found {
+		err = runtime.JSONUnmarshal(raw, &t.ScopedId)
+		if err != nil {
+			return fmt.Errorf("error reading 'scopedId': %w", err)
 		}
 	}
 
@@ -85750,7 +86272,7 @@ type ClientInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2UpdateProjectCommentWithBody Update Project Comment
 	//
-	// Replace a project comment's body and mark it edited. Only the comment's author can edit it.
+	// Replace a project comment's body and mark it edited. Only the comment's author can edit it. Set rag to re-rate a status update; that also needs permission to edit the project.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -85759,7 +86281,7 @@ type ClientInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2UpdateProjectComment Update Project Comment
 	//
-	// Replace a project comment's body and mark it edited. Only the comment's author can edit it.
+	// Replace a project comment's body and mark it edited. Only the comment's author can edit it. Set rag to re-rate a status update; that also needs permission to edit the project.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -86408,6 +86930,24 @@ type ClientInterface interface {
 	//
 	// Corresponds with PUT /v2/projects/{project_id}/field-values/{field_id} (the `SvrelayPublicv2PublicAPIServiceV2UpdateProjectFieldValue` operationId).
 	SvrelayPublicv2PublicAPIServiceV2UpdateProjectFieldValue(ctx context.Context, projectId string, fieldId string, body SvrelayPublicv2PublicAPIServiceV2UpdateProjectFieldValueJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateWithBody Create Project Status Update
+	//
+	// Post a status update on a project, as the caller: a top-level comment that rates the project green, amber or red. The newest one is the project's health. Needs permission to edit the project and to comment on it. Reply, edit and delete it with the project comment endpoints. The body is Markdown.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/projects/{project_id}/status-updates (the `SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdate` operationId).
+	SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdate Create Project Status Update
+	//
+	// Post a status update on a project, as the caller: a top-level comment that rates the project green, amber or red. The newest one is the project's health. Needs permission to edit the project and to comment on it. Reply, edit and delete it with the project comment endpoints. The body is Markdown.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/projects/{project_id}/status-updates (the `SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdate` operationId).
+	SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdate(ctx context.Context, projectId string, body SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SvrelayPublicv2PublicAPIServiceV2CreateProjectWorkItemFieldWithBody Create Project Work Item Field
 	//
@@ -98693,7 +99233,7 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2GetProjectComment(ctx context.
 
 // SvrelayPublicv2PublicAPIServiceV2UpdateProjectCommentWithBody Update Project Comment
 //
-// Replace a project comment's body and mark it edited. Only the comment's author can edit it.
+// Replace a project comment's body and mark it edited. Only the comment's author can edit it. Set rag to re-rate a status update; that also needs permission to edit the project.
 //
 // Takes any type of body and a specified content type.
 //
@@ -98712,7 +99252,7 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2UpdateProjectCommentWithBody(c
 
 // SvrelayPublicv2PublicAPIServiceV2UpdateProjectComment Update Project Comment
 //
-// Replace a project comment's body and mark it edited. Only the comment's author can edit it.
+// Replace a project comment's body and mark it edited. Only the comment's author can edit it. Set rag to re-rate a status update; that also needs permission to edit the project.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -100132,6 +100672,44 @@ func (c *Client) SvrelayPublicv2PublicAPIServiceV2UpdateProjectFieldValueWithBod
 // Corresponds with PUT /v2/projects/{project_id}/field-values/{field_id} (the `SvrelayPublicv2PublicAPIServiceV2UpdateProjectFieldValue` operationId).
 func (c *Client) SvrelayPublicv2PublicAPIServiceV2UpdateProjectFieldValue(ctx context.Context, projectId string, fieldId string, body SvrelayPublicv2PublicAPIServiceV2UpdateProjectFieldValueJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSvrelayPublicv2PublicAPIServiceV2UpdateProjectFieldValueRequest(c.Server, projectId, fieldId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateWithBody Create Project Status Update
+//
+// Post a status update on a project, as the caller: a top-level comment that rates the project green, amber or red. The newest one is the project's health. Needs permission to edit the project and to comment on it. Reply, edit and delete it with the project comment endpoints. The body is Markdown.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v2/projects/{project_id}/status-updates (the `SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdate` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateRequestWithBody(c.Server, projectId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdate Create Project Status Update
+//
+// Post a status update on a project, as the caller: a top-level comment that rates the project green, amber or red. The newest one is the project's health. Needs permission to edit the project and to comment on it. Reply, edit and delete it with the project comment endpoints. The body is Markdown.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v2/projects/{project_id}/status-updates (the `SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdate` operationId).
+func (c *Client) SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdate(ctx context.Context, projectId string, body SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateRequest(c.Server, projectId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -127929,6 +128507,53 @@ func NewSvrelayPublicv2PublicAPIServiceV2UpdateProjectFieldValueRequestWithBody(
 	return req, nil
 }
 
+// NewSvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateRequest calls the generic SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdate builder with application/json body
+func NewSvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateRequest(server string, projectId string, body SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateRequestWithBody(server, projectId, "application/json", bodyReader)
+}
+
+// NewSvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateRequestWithBody constructs an http.Request for the SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdate method, with any body, and a specified content type
+func NewSvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateRequestWithBody(server string, projectId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "project_id", projectId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v2/projects/" + pathParam0 + "/status-updates"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewSvrelayPublicv2PublicAPIServiceV2CreateProjectWorkItemFieldRequest calls the generic SvrelayPublicv2PublicAPIServiceV2CreateProjectWorkItemField builder with application/json body
 func NewSvrelayPublicv2PublicAPIServiceV2CreateProjectWorkItemFieldRequest(server string, projectId string, body SvrelayPublicv2PublicAPIServiceV2CreateProjectWorkItemFieldJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -149262,7 +149887,7 @@ type ClientWithResponsesInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2UpdateProjectCommentWithBodyWithResponse Update Project Comment
 	//
-	// Replace a project comment's body and mark it edited. Only the comment's author can edit it.
+	// Replace a project comment's body and mark it edited. Only the comment's author can edit it. Set rag to re-rate a status update; that also needs permission to edit the project.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -149271,7 +149896,7 @@ type ClientWithResponsesInterface interface {
 
 	// SvrelayPublicv2PublicAPIServiceV2UpdateProjectCommentWithResponse Update Project Comment
 	//
-	// Replace a project comment's body and mark it edited. Only the comment's author can edit it.
+	// Replace a project comment's body and mark it edited. Only the comment's author can edit it. Set rag to re-rate a status update; that also needs permission to edit the project.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -149970,6 +150595,24 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with PUT /v2/projects/{project_id}/field-values/{field_id} (the `SvrelayPublicv2PublicAPIServiceV2UpdateProjectFieldValue` operationId).
 	SvrelayPublicv2PublicAPIServiceV2UpdateProjectFieldValueWithResponse(ctx context.Context, projectId string, fieldId string, body SvrelayPublicv2PublicAPIServiceV2UpdateProjectFieldValueJSONRequestBody, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2UpdateProjectFieldValueResponse, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateWithBodyWithResponse Create Project Status Update
+	//
+	// Post a status update on a project, as the caller: a top-level comment that rates the project green, amber or red. The newest one is the project's health. Needs permission to edit the project and to comment on it. Reply, edit and delete it with the project comment endpoints. The body is Markdown.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v2/projects/{project_id}/status-updates (the `SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdate` operationId).
+	SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateResponse, error)
+
+	// SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateWithResponse Create Project Status Update
+	//
+	// Post a status update on a project, as the caller: a top-level comment that rates the project green, amber or red. The newest one is the project's health. Needs permission to edit the project and to comment on it. Reply, edit and delete it with the project comment endpoints. The body is Markdown.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v2/projects/{project_id}/status-updates (the `SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdate` operationId).
+	SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateWithResponse(ctx context.Context, projectId string, body SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateResponse, error)
 
 	// SvrelayPublicv2PublicAPIServiceV2CreateProjectWorkItemFieldWithBodyWithResponse Create Project Work Item Field
 	//
@@ -170047,6 +170690,47 @@ func (r SvrelayPublicv2PublicAPIServiceV2UpdateProjectFieldValueResponse) Conten
 	return ""
 }
 
+type SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SvhelpPublicapiCreateProjectStatusUpdateResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateResponse) GetJSON200() *SvhelpPublicapiCreateProjectStatusUpdateResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type SvrelayPublicv2PublicAPIServiceV2CreateProjectWorkItemFieldResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -189822,7 +190506,7 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2GetProjectComment
 
 // SvrelayPublicv2PublicAPIServiceV2UpdateProjectCommentWithBodyWithResponse Update Project Comment
 //
-// Replace a project comment's body and mark it edited. Only the comment's author can edit it.
+// Replace a project comment's body and mark it edited. Only the comment's author can edit it. Set rag to re-rate a status update; that also needs permission to edit the project.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -189837,7 +190521,7 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2UpdateProjectComm
 
 // SvrelayPublicv2PublicAPIServiceV2UpdateProjectCommentWithResponse Update Project Comment
 //
-// Replace a project comment's body and mark it edited. Only the comment's author can edit it.
+// Replace a project comment's body and mark it edited. Only the comment's author can edit it. Set rag to re-rate a status update; that also needs permission to edit the project.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -191003,6 +191687,36 @@ func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2UpdateProjectFiel
 		return nil, err
 	}
 	return ParseSvrelayPublicv2PublicAPIServiceV2UpdateProjectFieldValueResponse(rsp)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateWithBodyWithResponse Create Project Status Update
+//
+// Post a status update on a project, as the caller: a top-level comment that rates the project green, amber or red. The newest one is the project's health. Needs permission to edit the project and to comment on it. Reply, edit and delete it with the project comment endpoints. The body is Markdown.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v2/projects/{project_id}/status-updates (the `SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdate` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateWithBody(ctx, projectId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateResponse(rsp)
+}
+
+// SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateWithResponse Create Project Status Update
+//
+// Post a status update on a project, as the caller: a top-level comment that rates the project green, amber or red. The newest one is the project's health. Needs permission to edit the project and to comment on it. Reply, edit and delete it with the project comment endpoints. The body is Markdown.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v2/projects/{project_id}/status-updates (the `SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdate` operationId).
+func (c *ClientWithResponses) SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateWithResponse(ctx context.Context, projectId string, body SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateResponse, error) {
+	rsp, err := c.SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdate(ctx, projectId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateResponse(rsp)
 }
 
 // SvrelayPublicv2PublicAPIServiceV2CreateProjectWorkItemFieldWithBodyWithResponse Create Project Work Item Field
@@ -207903,6 +208617,32 @@ func ParseSvrelayPublicv2PublicAPIServiceV2UpdateProjectFieldValueResponse(rsp *
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest SvhelpPublicapiUpdateProjectFieldValueResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateResponse parses an HTTP response from a SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateWithResponse call
+func ParseSvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateResponse(rsp *http.Response) (*SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SvrelayPublicv2PublicAPIServiceV2CreateProjectStatusUpdateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SvhelpPublicapiCreateProjectStatusUpdateResponse
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

@@ -86,58 +86,72 @@ func Create(ctx context.Context, client papi.ClientInterface, model Model, prese
 			return nil, fmt.Errorf("%s", "description: cannot encode API input")
 		}
 	}
-	present4 := !model.Name.IsNull()
-	if override, exists := presence["name"]; exists {
+	present4 := !model.Disabled.IsNull()
+	if override, exists := presence["disabled"]; exists {
 		present4 = override
 	}
-	raw4, included4, err := apijson.EncodeInput(ctx, model.Name, present4, apijson.Presence{Omitted: "error", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{})
+	raw4, included4, err := apijson.EncodeInput(ctx, model.Disabled, present4, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Nullable: true})
+	if err != nil {
+		return nil, fmt.Errorf("disabled: %w", err)
+	}
+	if included4 {
+		body, err = apijson.SetPath(body, []string{"disabled"}, raw4)
+		if err != nil {
+			return nil, fmt.Errorf("%s", "disabled: cannot encode API input")
+		}
+	}
+	present5 := !model.Name.IsNull()
+	if override, exists := presence["name"]; exists {
+		present5 = override
+	}
+	raw5, included5, err := apijson.EncodeInput(ctx, model.Name, present5, apijson.Presence{Omitted: "error", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{})
 	if err != nil {
 		return nil, fmt.Errorf("name: %w", err)
 	}
-	if included4 {
-		body, err = apijson.SetPath(body, []string{"name"}, raw4)
+	if included5 {
+		body, err = apijson.SetPath(body, []string{"name"}, raw5)
 		if err != nil {
 			return nil, fmt.Errorf("%s", "name: cannot encode API input")
 		}
 	}
-	present5 := !model.ShouldAlwaysUse.IsNull()
+	present6 := !model.ShouldAlwaysUse.IsNull()
 	if override, exists := presence["should_always_use"]; exists {
-		present5 = override
+		present6 = override
 	}
-	raw5, included5, err := apijson.EncodeInput(ctx, model.ShouldAlwaysUse, present5, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Nullable: true})
+	raw6, included6, err := apijson.EncodeInput(ctx, model.ShouldAlwaysUse, present6, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Nullable: true})
 	if err != nil {
 		return nil, fmt.Errorf("should_always_use: %w", err)
 	}
-	if included5 {
-		body, err = apijson.SetPath(body, []string{"shouldAlwaysUse"}, raw5)
+	if included6 {
+		body, err = apijson.SetPath(body, []string{"shouldAlwaysUse"}, raw6)
 		if err != nil {
 			return nil, fmt.Errorf("%s", "should_always_use: cannot encode API input")
 		}
 	}
-	present6 := !model.SkillType.IsNull()
+	present7 := !model.SkillType.IsNull()
 	if override, exists := presence["skill_type"]; exists {
-		present6 = override
+		present7 = override
 	}
-	raw6, included6, err := apijson.EncodeInput(ctx, model.SkillType, present6, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{})
+	raw7, included7, err := apijson.EncodeInput(ctx, model.SkillType, present7, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{})
 	if err != nil {
 		return nil, fmt.Errorf("skill_type: %w", err)
 	}
-	if included6 {
-		body, err = apijson.SetPath(body, []string{"skillType"}, raw6)
+	if included7 {
+		body, err = apijson.SetPath(body, []string{"skillType"}, raw7)
 		if err != nil {
 			return nil, fmt.Errorf("%s", "skill_type: cannot encode API input")
 		}
 	}
-	present7 := !model.WorkspaceID.IsNull()
+	present8 := !model.WorkspaceID.IsNull()
 	if override, exists := presence["workspace_id"]; exists {
-		present7 = override
+		present8 = override
 	}
-	raw7, included7, err := apijson.EncodeInput(ctx, model.WorkspaceID, present7, apijson.Presence{Omitted: "error", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{})
+	raw8, included8, err := apijson.EncodeInput(ctx, model.WorkspaceID, present8, apijson.Presence{Omitted: "error", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{})
 	if err != nil {
 		return nil, fmt.Errorf("workspace_id: %w", err)
 	}
-	if included7 {
-		body, err = apijson.SetPath(body, []string{"teamId"}, raw7)
+	if included8 {
+		body, err = apijson.SetPath(body, []string{"teamId"}, raw8)
 		if err != nil {
 			return nil, fmt.Errorf("%s", "workspace_id: cannot encode API input")
 		}
@@ -156,94 +170,114 @@ func DecodeCreate(data json.RawMessage, inputs Model) (Model, error) {
 	if err != nil {
 		return Model{}, err
 	}
-	raw0, exists0, err := apijson.GetPath(view, []string{"channelFilter"})
+	raw0, exists0, err := apijson.GetPath(view, []string{"allowAgentAutoEdit"})
 	if err != nil {
-		return Model{}, fmt.Errorf("channel_filter: %w", err)
+		return Model{}, fmt.Errorf("allow_agent_auto_edit: %w", err)
 	}
 	if !exists0 {
 		raw0 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw0, &result.ChannelFilter); err != nil {
-		return Model{}, fmt.Errorf("channel_filter: %w", err)
+	if err := apijson.DecodeValue(raw0, &result.AllowAgentAutoEdit); err != nil {
+		return Model{}, fmt.Errorf("allow_agent_auto_edit: %w", err)
 	}
-	raw1, exists1, err := apijson.GetPath(view, []string{"content"})
+	raw1, exists1, err := apijson.GetPath(view, []string{"channelFilter"})
 	if err != nil {
-		return Model{}, fmt.Errorf("content: %w", err)
+		return Model{}, fmt.Errorf("channel_filter: %w", err)
 	}
 	if !exists1 {
 		raw1 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw1, &result.Content); err != nil {
-		return Model{}, fmt.Errorf("content: %w", err)
+	if err := apijson.DecodeValue(raw1, &result.ChannelFilter); err != nil {
+		return Model{}, fmt.Errorf("channel_filter: %w", err)
 	}
-	raw2, exists2, err := apijson.GetPath(view, []string{"description"})
+	raw2, exists2, err := apijson.GetPath(view, []string{"content"})
 	if err != nil {
-		return Model{}, fmt.Errorf("description: %w", err)
+		return Model{}, fmt.Errorf("content: %w", err)
 	}
 	if !exists2 {
 		raw2 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw2, &result.Description); err != nil {
-		return Model{}, fmt.Errorf("description: %w", err)
+	if err := apijson.DecodeValue(raw2, &result.Content); err != nil {
+		return Model{}, fmt.Errorf("content: %w", err)
 	}
-	raw3, exists3, err := apijson.GetPath(view, []string{"id"})
+	raw3, exists3, err := apijson.GetPath(view, []string{"description"})
 	if err != nil {
-		return Model{}, fmt.Errorf("id: %w", err)
+		return Model{}, fmt.Errorf("description: %w", err)
 	}
 	if !exists3 {
 		raw3 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw3, &result.ID); err != nil {
-		return Model{}, fmt.Errorf("id: %w", err)
+	if err := apijson.DecodeValue(raw3, &result.Description); err != nil {
+		return Model{}, fmt.Errorf("description: %w", err)
 	}
-	raw4, exists4, err := apijson.GetPath(view, []string{"name"})
+	raw4, exists4, err := apijson.GetPath(view, []string{"disabled"})
 	if err != nil {
-		return Model{}, fmt.Errorf("name: %w", err)
+		return Model{}, fmt.Errorf("disabled: %w", err)
 	}
 	if !exists4 {
 		raw4 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw4, &result.Name); err != nil {
-		return Model{}, fmt.Errorf("name: %w", err)
+	if err := apijson.DecodeValue(raw4, &result.Disabled); err != nil {
+		return Model{}, fmt.Errorf("disabled: %w", err)
 	}
-	raw5, exists5, err := apijson.GetPath(view, []string{"scopedId"})
+	raw5, exists5, err := apijson.GetPath(view, []string{"id"})
 	if err != nil {
-		return Model{}, fmt.Errorf("scoped_id: %w", err)
+		return Model{}, fmt.Errorf("id: %w", err)
 	}
 	if !exists5 {
 		raw5 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw5, &result.ScopedID); err != nil {
-		return Model{}, fmt.Errorf("scoped_id: %w", err)
+	if err := apijson.DecodeValue(raw5, &result.ID); err != nil {
+		return Model{}, fmt.Errorf("id: %w", err)
 	}
-	raw6, exists6, err := apijson.GetPath(view, []string{"shouldAlwaysUse"})
+	raw6, exists6, err := apijson.GetPath(view, []string{"name"})
 	if err != nil {
-		return Model{}, fmt.Errorf("should_always_use: %w", err)
+		return Model{}, fmt.Errorf("name: %w", err)
 	}
 	if !exists6 {
 		raw6 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw6, &result.ShouldAlwaysUse); err != nil {
-		return Model{}, fmt.Errorf("should_always_use: %w", err)
+	if err := apijson.DecodeValue(raw6, &result.Name); err != nil {
+		return Model{}, fmt.Errorf("name: %w", err)
 	}
-	raw7, exists7, err := apijson.GetPath(view, []string{"skillType"})
+	raw7, exists7, err := apijson.GetPath(view, []string{"scopedId"})
 	if err != nil {
-		return Model{}, fmt.Errorf("skill_type: %w", err)
+		return Model{}, fmt.Errorf("scoped_id: %w", err)
 	}
 	if !exists7 {
 		raw7 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw7, &result.SkillType); err != nil {
-		return Model{}, fmt.Errorf("skill_type: %w", err)
+	if err := apijson.DecodeValue(raw7, &result.ScopedID); err != nil {
+		return Model{}, fmt.Errorf("scoped_id: %w", err)
 	}
-	raw8, exists8, err := apijson.GetPath(view, []string{"teamId"})
+	raw8, exists8, err := apijson.GetPath(view, []string{"shouldAlwaysUse"})
 	if err != nil {
-		return Model{}, fmt.Errorf("workspace_id: %w", err)
+		return Model{}, fmt.Errorf("should_always_use: %w", err)
 	}
 	if !exists8 {
 		raw8 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw8, &result.WorkspaceID); err != nil {
+	if err := apijson.DecodeValue(raw8, &result.ShouldAlwaysUse); err != nil {
+		return Model{}, fmt.Errorf("should_always_use: %w", err)
+	}
+	raw9, exists9, err := apijson.GetPath(view, []string{"skillType"})
+	if err != nil {
+		return Model{}, fmt.Errorf("skill_type: %w", err)
+	}
+	if !exists9 {
+		raw9 = json.RawMessage("null")
+	}
+	if err := apijson.DecodeValue(raw9, &result.SkillType); err != nil {
+		return Model{}, fmt.Errorf("skill_type: %w", err)
+	}
+	raw10, exists10, err := apijson.GetPath(view, []string{"teamId"})
+	if err != nil {
+		return Model{}, fmt.Errorf("workspace_id: %w", err)
+	}
+	if !exists10 {
+		raw10 = json.RawMessage("null")
+	}
+	if err := apijson.DecodeValue(raw10, &result.WorkspaceID); err != nil {
 		return Model{}, fmt.Errorf("workspace_id: %w", err)
 	}
 	return result, nil
@@ -298,94 +332,114 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err != nil {
 		return Model{}, err
 	}
-	raw0, exists0, err := apijson.GetPath(view, []string{"channelFilter"})
+	raw0, exists0, err := apijson.GetPath(view, []string{"allowAgentAutoEdit"})
 	if err != nil {
-		return Model{}, fmt.Errorf("channel_filter: %w", err)
+		return Model{}, fmt.Errorf("allow_agent_auto_edit: %w", err)
 	}
 	if !exists0 {
 		raw0 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw0, &result.ChannelFilter); err != nil {
-		return Model{}, fmt.Errorf("channel_filter: %w", err)
+	if err := apijson.DecodeValue(raw0, &result.AllowAgentAutoEdit); err != nil {
+		return Model{}, fmt.Errorf("allow_agent_auto_edit: %w", err)
 	}
-	raw1, exists1, err := apijson.GetPath(view, []string{"content"})
+	raw1, exists1, err := apijson.GetPath(view, []string{"channelFilter"})
 	if err != nil {
-		return Model{}, fmt.Errorf("content: %w", err)
+		return Model{}, fmt.Errorf("channel_filter: %w", err)
 	}
 	if !exists1 {
 		raw1 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw1, &result.Content); err != nil {
-		return Model{}, fmt.Errorf("content: %w", err)
+	if err := apijson.DecodeValue(raw1, &result.ChannelFilter); err != nil {
+		return Model{}, fmt.Errorf("channel_filter: %w", err)
 	}
-	raw2, exists2, err := apijson.GetPath(view, []string{"description"})
+	raw2, exists2, err := apijson.GetPath(view, []string{"content"})
 	if err != nil {
-		return Model{}, fmt.Errorf("description: %w", err)
+		return Model{}, fmt.Errorf("content: %w", err)
 	}
 	if !exists2 {
 		raw2 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw2, &result.Description); err != nil {
-		return Model{}, fmt.Errorf("description: %w", err)
+	if err := apijson.DecodeValue(raw2, &result.Content); err != nil {
+		return Model{}, fmt.Errorf("content: %w", err)
 	}
-	raw3, exists3, err := apijson.GetPath(view, []string{"name"})
+	raw3, exists3, err := apijson.GetPath(view, []string{"description"})
 	if err != nil {
-		return Model{}, fmt.Errorf("name: %w", err)
+		return Model{}, fmt.Errorf("description: %w", err)
 	}
 	if !exists3 {
 		raw3 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw3, &result.Name); err != nil {
-		return Model{}, fmt.Errorf("name: %w", err)
+	if err := apijson.DecodeValue(raw3, &result.Description); err != nil {
+		return Model{}, fmt.Errorf("description: %w", err)
 	}
-	raw4, exists4, err := apijson.GetPath(view, []string{"shouldAlwaysUse"})
+	raw4, exists4, err := apijson.GetPath(view, []string{"name"})
 	if err != nil {
-		return Model{}, fmt.Errorf("should_always_use: %w", err)
+		return Model{}, fmt.Errorf("name: %w", err)
 	}
 	if !exists4 {
 		raw4 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw4, &result.ShouldAlwaysUse); err != nil {
-		return Model{}, fmt.Errorf("should_always_use: %w", err)
+	if err := apijson.DecodeValue(raw4, &result.Name); err != nil {
+		return Model{}, fmt.Errorf("name: %w", err)
 	}
-	raw5, exists5, err := apijson.GetPath(data, []string{"data", "id"})
+	raw5, exists5, err := apijson.GetPath(view, []string{"shouldAlwaysUse"})
 	if err != nil {
-		return Model{}, fmt.Errorf("id: %w", err)
+		return Model{}, fmt.Errorf("should_always_use: %w", err)
 	}
 	if !exists5 {
 		raw5 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw5, &result.ID); err != nil {
-		return Model{}, fmt.Errorf("id: %w", err)
+	if err := apijson.DecodeValue(raw5, &result.ShouldAlwaysUse); err != nil {
+		return Model{}, fmt.Errorf("should_always_use: %w", err)
 	}
-	raw6, exists6, err := apijson.GetPath(data, []string{"data", "scopedId"})
+	raw6, exists6, err := apijson.GetPath(data, []string{"data", "disabled"})
 	if err != nil {
-		return Model{}, fmt.Errorf("scoped_id: %w", err)
+		return Model{}, fmt.Errorf("disabled: %w", err)
 	}
 	if !exists6 {
 		raw6 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw6, &result.ScopedID); err != nil {
-		return Model{}, fmt.Errorf("scoped_id: %w", err)
+	if err := apijson.DecodeValue(raw6, &result.Disabled); err != nil {
+		return Model{}, fmt.Errorf("disabled: %w", err)
 	}
-	raw7, exists7, err := apijson.GetPath(data, []string{"data", "skillType"})
+	raw7, exists7, err := apijson.GetPath(data, []string{"data", "id"})
 	if err != nil {
-		return Model{}, fmt.Errorf("skill_type: %w", err)
+		return Model{}, fmt.Errorf("id: %w", err)
 	}
 	if !exists7 {
 		raw7 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw7, &result.SkillType); err != nil {
-		return Model{}, fmt.Errorf("skill_type: %w", err)
+	if err := apijson.DecodeValue(raw7, &result.ID); err != nil {
+		return Model{}, fmt.Errorf("id: %w", err)
 	}
-	raw8, exists8, err := apijson.GetPath(data, []string{"data", "teamId"})
+	raw8, exists8, err := apijson.GetPath(data, []string{"data", "scopedId"})
 	if err != nil {
-		return Model{}, fmt.Errorf("workspace_id: %w", err)
+		return Model{}, fmt.Errorf("scoped_id: %w", err)
 	}
 	if !exists8 {
 		raw8 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw8, &result.WorkspaceID); err != nil {
+	if err := apijson.DecodeValue(raw8, &result.ScopedID); err != nil {
+		return Model{}, fmt.Errorf("scoped_id: %w", err)
+	}
+	raw9, exists9, err := apijson.GetPath(data, []string{"data", "skillType"})
+	if err != nil {
+		return Model{}, fmt.Errorf("skill_type: %w", err)
+	}
+	if !exists9 {
+		raw9 = json.RawMessage("null")
+	}
+	if err := apijson.DecodeValue(raw9, &result.SkillType); err != nil {
+		return Model{}, fmt.Errorf("skill_type: %w", err)
+	}
+	raw10, exists10, err := apijson.GetPath(data, []string{"data", "teamId"})
+	if err != nil {
+		return Model{}, fmt.Errorf("workspace_id: %w", err)
+	}
+	if !exists10 {
+		raw10 = json.RawMessage("null")
+	}
+	if err := apijson.DecodeValue(raw10, &result.WorkspaceID); err != nil {
 		return Model{}, fmt.Errorf("workspace_id: %w", err)
 	}
 	return result, nil
@@ -468,30 +522,44 @@ func Update(ctx context.Context, client papi.ClientInterface, model Model, prese
 			return nil, fmt.Errorf("%s", "description: cannot encode API input")
 		}
 	}
-	present5 := !model.Name.IsNull()
-	if override, exists := presence["name"]; exists {
+	present5 := !model.Disabled.IsNull()
+	if override, exists := presence["disabled"]; exists {
 		present5 = override
 	}
-	raw5, included5, err := apijson.EncodeInput(ctx, model.Name, present5, apijson.Presence{Omitted: "error", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Nullable: true})
+	raw5, included5, err := apijson.EncodeInput(ctx, model.Disabled, present5, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Nullable: true})
+	if err != nil {
+		return nil, fmt.Errorf("disabled: %w", err)
+	}
+	if included5 {
+		body, err = apijson.SetPath(body, []string{"disabled"}, raw5)
+		if err != nil {
+			return nil, fmt.Errorf("%s", "disabled: cannot encode API input")
+		}
+	}
+	present6 := !model.Name.IsNull()
+	if override, exists := presence["name"]; exists {
+		present6 = override
+	}
+	raw6, included6, err := apijson.EncodeInput(ctx, model.Name, present6, apijson.Presence{Omitted: "error", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Nullable: true})
 	if err != nil {
 		return nil, fmt.Errorf("name: %w", err)
 	}
-	if included5 {
-		body, err = apijson.SetPath(body, []string{"name"}, raw5)
+	if included6 {
+		body, err = apijson.SetPath(body, []string{"name"}, raw6)
 		if err != nil {
 			return nil, fmt.Errorf("%s", "name: cannot encode API input")
 		}
 	}
-	present6 := !model.ShouldAlwaysUse.IsNull()
+	present7 := !model.ShouldAlwaysUse.IsNull()
 	if override, exists := presence["should_always_use"]; exists {
-		present6 = override
+		present7 = override
 	}
-	raw6, included6, err := apijson.EncodeInput(ctx, model.ShouldAlwaysUse, present6, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Nullable: true})
+	raw7, included7, err := apijson.EncodeInput(ctx, model.ShouldAlwaysUse, present7, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Nullable: true})
 	if err != nil {
 		return nil, fmt.Errorf("should_always_use: %w", err)
 	}
-	if included6 {
-		body, err = apijson.SetPath(body, []string{"shouldAlwaysUse"}, raw6)
+	if included7 {
+		body, err = apijson.SetPath(body, []string{"shouldAlwaysUse"}, raw7)
 		if err != nil {
 			return nil, fmt.Errorf("%s", "should_always_use: cannot encode API input")
 		}
@@ -510,94 +578,114 @@ func DecodeUpdate(data json.RawMessage, inputs Model) (Model, error) {
 	if err != nil {
 		return Model{}, err
 	}
-	raw0, exists0, err := apijson.GetPath(view, []string{"channelFilter"})
+	raw0, exists0, err := apijson.GetPath(view, []string{"allowAgentAutoEdit"})
 	if err != nil {
-		return Model{}, fmt.Errorf("channel_filter: %w", err)
+		return Model{}, fmt.Errorf("allow_agent_auto_edit: %w", err)
 	}
 	if !exists0 {
 		raw0 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw0, &result.ChannelFilter); err != nil {
-		return Model{}, fmt.Errorf("channel_filter: %w", err)
+	if err := apijson.DecodeValue(raw0, &result.AllowAgentAutoEdit); err != nil {
+		return Model{}, fmt.Errorf("allow_agent_auto_edit: %w", err)
 	}
-	raw1, exists1, err := apijson.GetPath(view, []string{"content"})
+	raw1, exists1, err := apijson.GetPath(view, []string{"channelFilter"})
 	if err != nil {
-		return Model{}, fmt.Errorf("content: %w", err)
+		return Model{}, fmt.Errorf("channel_filter: %w", err)
 	}
 	if !exists1 {
 		raw1 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw1, &result.Content); err != nil {
-		return Model{}, fmt.Errorf("content: %w", err)
+	if err := apijson.DecodeValue(raw1, &result.ChannelFilter); err != nil {
+		return Model{}, fmt.Errorf("channel_filter: %w", err)
 	}
-	raw2, exists2, err := apijson.GetPath(view, []string{"description"})
+	raw2, exists2, err := apijson.GetPath(view, []string{"content"})
 	if err != nil {
-		return Model{}, fmt.Errorf("description: %w", err)
+		return Model{}, fmt.Errorf("content: %w", err)
 	}
 	if !exists2 {
 		raw2 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw2, &result.Description); err != nil {
-		return Model{}, fmt.Errorf("description: %w", err)
+	if err := apijson.DecodeValue(raw2, &result.Content); err != nil {
+		return Model{}, fmt.Errorf("content: %w", err)
 	}
-	raw3, exists3, err := apijson.GetPath(view, []string{"id"})
+	raw3, exists3, err := apijson.GetPath(view, []string{"description"})
 	if err != nil {
-		return Model{}, fmt.Errorf("id: %w", err)
+		return Model{}, fmt.Errorf("description: %w", err)
 	}
 	if !exists3 {
 		raw3 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw3, &result.ID); err != nil {
-		return Model{}, fmt.Errorf("id: %w", err)
+	if err := apijson.DecodeValue(raw3, &result.Description); err != nil {
+		return Model{}, fmt.Errorf("description: %w", err)
 	}
-	raw4, exists4, err := apijson.GetPath(view, []string{"name"})
+	raw4, exists4, err := apijson.GetPath(view, []string{"disabled"})
 	if err != nil {
-		return Model{}, fmt.Errorf("name: %w", err)
+		return Model{}, fmt.Errorf("disabled: %w", err)
 	}
 	if !exists4 {
 		raw4 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw4, &result.Name); err != nil {
-		return Model{}, fmt.Errorf("name: %w", err)
+	if err := apijson.DecodeValue(raw4, &result.Disabled); err != nil {
+		return Model{}, fmt.Errorf("disabled: %w", err)
 	}
-	raw5, exists5, err := apijson.GetPath(view, []string{"scopedId"})
+	raw5, exists5, err := apijson.GetPath(view, []string{"id"})
 	if err != nil {
-		return Model{}, fmt.Errorf("scoped_id: %w", err)
+		return Model{}, fmt.Errorf("id: %w", err)
 	}
 	if !exists5 {
 		raw5 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw5, &result.ScopedID); err != nil {
-		return Model{}, fmt.Errorf("scoped_id: %w", err)
+	if err := apijson.DecodeValue(raw5, &result.ID); err != nil {
+		return Model{}, fmt.Errorf("id: %w", err)
 	}
-	raw6, exists6, err := apijson.GetPath(view, []string{"shouldAlwaysUse"})
+	raw6, exists6, err := apijson.GetPath(view, []string{"name"})
 	if err != nil {
-		return Model{}, fmt.Errorf("should_always_use: %w", err)
+		return Model{}, fmt.Errorf("name: %w", err)
 	}
 	if !exists6 {
 		raw6 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw6, &result.ShouldAlwaysUse); err != nil {
-		return Model{}, fmt.Errorf("should_always_use: %w", err)
+	if err := apijson.DecodeValue(raw6, &result.Name); err != nil {
+		return Model{}, fmt.Errorf("name: %w", err)
 	}
-	raw7, exists7, err := apijson.GetPath(view, []string{"skillType"})
+	raw7, exists7, err := apijson.GetPath(view, []string{"scopedId"})
 	if err != nil {
-		return Model{}, fmt.Errorf("skill_type: %w", err)
+		return Model{}, fmt.Errorf("scoped_id: %w", err)
 	}
 	if !exists7 {
 		raw7 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw7, &result.SkillType); err != nil {
-		return Model{}, fmt.Errorf("skill_type: %w", err)
+	if err := apijson.DecodeValue(raw7, &result.ScopedID); err != nil {
+		return Model{}, fmt.Errorf("scoped_id: %w", err)
 	}
-	raw8, exists8, err := apijson.GetPath(view, []string{"teamId"})
+	raw8, exists8, err := apijson.GetPath(view, []string{"shouldAlwaysUse"})
 	if err != nil {
-		return Model{}, fmt.Errorf("workspace_id: %w", err)
+		return Model{}, fmt.Errorf("should_always_use: %w", err)
 	}
 	if !exists8 {
 		raw8 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw8, &result.WorkspaceID); err != nil {
+	if err := apijson.DecodeValue(raw8, &result.ShouldAlwaysUse); err != nil {
+		return Model{}, fmt.Errorf("should_always_use: %w", err)
+	}
+	raw9, exists9, err := apijson.GetPath(view, []string{"skillType"})
+	if err != nil {
+		return Model{}, fmt.Errorf("skill_type: %w", err)
+	}
+	if !exists9 {
+		raw9 = json.RawMessage("null")
+	}
+	if err := apijson.DecodeValue(raw9, &result.SkillType); err != nil {
+		return Model{}, fmt.Errorf("skill_type: %w", err)
+	}
+	raw10, exists10, err := apijson.GetPath(view, []string{"teamId"})
+	if err != nil {
+		return Model{}, fmt.Errorf("workspace_id: %w", err)
+	}
+	if !exists10 {
+		raw10 = json.RawMessage("null")
+	}
+	if err := apijson.DecodeValue(raw10, &result.WorkspaceID); err != nil {
 		return Model{}, fmt.Errorf("workspace_id: %w", err)
 	}
 	return result, nil

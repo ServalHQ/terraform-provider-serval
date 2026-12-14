@@ -14,6 +14,7 @@ type Model struct {
 type ModelItemsItem struct {
 	A2aAgentCard              customfield.NestedObject[ModelItemsItemA2aAgentCard] `tfsdk:"a2a_agent_card" json:"a2aAgentCard"`
 	AccessRequestsEnabled     types.Bool                                           `tfsdk:"access_requests_enabled" json:"accessRequestsEnabled"`
+	ConnectionSlug            types.String                                         `tfsdk:"connection_slug" json:"connectionSlug"`
 	CustomServiceID           types.String                                         `tfsdk:"custom_service_id" json:"customServiceId"`
 	CustomServiceName         types.String                                         `tfsdk:"custom_service_name" json:"customServiceName"`
 	DefaultAccessPolicyID     types.String                                         `tfsdk:"default_access_policy_id" json:"defaultAccessPolicyId"`

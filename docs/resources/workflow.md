@@ -23,6 +23,7 @@ export const main = workflow({
 });
 EOT
   description  = "Return a greeting."
+  disabled     = true
   name         = "Hello world"
   publish      = false
   workspace_id = "00000000-0000-4000-8000-000000000001"
@@ -47,6 +48,7 @@ EOT
  procedure from ListWorkflowApprovalProcedures. Populated on the
  single-workflow responses (Get/Create/Update); omitted from ListWorkflows
  responses.
+- `disabled` (Boolean) Whether new runs are disabled. This live setting is independent of publication.
 - `package` (String) The access package, by name, whose connections the workflow's runs use:
  the published version's package, or the only version's when never
  published. Empty for the workspace's default package. A move made with
@@ -62,7 +64,7 @@ EOT
 
 - `id` (String) The ID of the workflow.
 - `is_enabled` (Boolean) Whether the workflow is enabled. A disabled workflow keeps its published
- version but cannot be started. Publishing a workflow enables it.
+ version but cannot be started. Publishing preserves this setting.
 - `scoped_id` (String) The copy-invariant scoped ID of the workflow (e.g. "wf_..."), stable across cross-workspace copies.
 
 ## Import

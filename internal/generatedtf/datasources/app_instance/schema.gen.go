@@ -78,6 +78,8 @@ func Schema(ctx context.Context) schema.Schema {
 			MarkdownDescription: "The A2A agent card captured by the last discovery sync. Set only for\n custom apps connected as A2A agents whose card has been discovered —\n it describes the external agent's identity and advertised skills."},
 		"access_requests_enabled": schema.BoolAttribute{Computed: true,
 			MarkdownDescription: "Whether access requests are enabled for the app instance."},
+		"connection_slug": schema.StringAttribute{Computed: true,
+			MarkdownDescription: "Distinguishes connections to the same service account across workspaces."},
 		"custom_service_id": schema.StringAttribute{Computed: true,
 			MarkdownDescription: "The ID of the custom service (for custom apps)."},
 		"custom_service_name": schema.StringAttribute{Computed: true,

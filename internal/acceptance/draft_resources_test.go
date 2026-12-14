@@ -77,6 +77,9 @@ func TestTerraformDraftResourceLifecycles(t *testing.T) {
 	}
 	trueWrites, falseWrites := 0, 0
 	for _, write := range fixture.writes {
+		if _, exists := write.body["disabled"]; exists {
+			t.Error("omitted disabled field leaked into the API body")
+		}
 		if _, exists := write.body["publish"]; exists {
 			t.Error("provider-only publish control leaked into the API body")
 		}
@@ -104,6 +107,10 @@ func TestTerraformDraftCreateFailureRetainsCleanupIdentity(t *testing.T) {
 				fixture.failReadAfterCreate[kind.endpoint] = failure == "read after create"
 				publish := false
 				configuration := providerConfig(fixture.server.URL, false) + draftResourceConfig(kind, draftWorkspace, "Partial create", &publish)
+				if kind.resource != "form" {
+					disabled := true
+					configuration = providerConfig(fixture.server.URL, false) + activationResourceConfig(kind, draftWorkspace, "Partial create", publish, &disabled)
+				}
 				resource.Test(t, resource.TestCase{
 					IsUnitTest: true, ProtoV6ProviderFactories: factories(), CheckDestroy: fixture.checkDestroyed,
 					Steps: []resource.TestStep{{Config: configuration, ExpectError: regexp.MustCompile(`identity has been retained`)}},
@@ -115,6 +122,9 @@ func TestTerraformDraftCreateFailureRetainsCleanupIdentity(t *testing.T) {
 				}
 				if len(fixture.writes) != 1 || fixture.writes[0].body["isPublished"] != false {
 					t.Fatal("partial create did not retain draft intent")
+				}
+				if kind.resource != "form" && fixture.writes[0].body["disabled"] != true {
+					t.Fatal("partial create did not retain disabled intent")
 				}
 			})
 		}
@@ -307,7 +317,7 @@ func (f *publishedFixture) setDraftReadFailure(missing, malformed bool) {
 }
 
 func draftPriorState(kind draftKind, id, revision string) (map[string]any, map[string]any) {
-	ordinary := map[string]any{"id": id, "teamId": draftWorkspace, "name": draftName(kind, revision), "description": draftName(kind, revision) + " description", "content": draftContent(kind, revision), "isPublished": true, "hasUnpublishedChanges": false}
+	ordinary := map[string]any{"id": id, "teamId": draftWorkspace, "name": draftName(kind, revision), "description": draftName(kind, revision) + " description", "content": draftContent(kind, revision), "isPublished": true, "isEnabled": true, "disabled": false, "hasUnpublishedChanges": false}
 	state := map[string]any{"id": id, "workspace_id": draftWorkspace, "name": ordinary["name"], "description": ordinary["description"], "content": ordinary["content"]}
 	ordinary["scopedId"], state["scoped_id"] = kind.resource+"_abcdefghijklmnopqrstuv", kind.resource+"_abcdefghijklmnopqrstuv"
 	switch kind.resource {

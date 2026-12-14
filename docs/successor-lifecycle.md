@@ -174,9 +174,10 @@ publishes the configured content and refresh reads the published configuration.
 UI draft edits do not cause drift in this mode. Publishing different content
 causes drift; an unpublished object retains its ID and the next apply publishes it.
 
-Set `publish = false` to save editable content without publishing. Refresh reads
-the existing editable Get response. Changing true to false leaves any previous
-publication live; it does not unpublish. Changing false to true publishes the
+Set `publish = false` to save changes to an unpublished draft. Editing published
+content creates a separate draft; further edits can update that draft in place.
+Refresh reads the existing editable Get response. Changing true to false leaves
+any previous publication live; it does not unpublish. Changing false to true publishes the
 configured content. Removing an explicit false restores the default true and
 publishes on the next apply. The setting is retained in Terraform state even if
 the object already has a publication.
@@ -188,8 +189,26 @@ resource "serval_workflow" "draft" {
   description  = "Prepare employee accounts."
   content      = file("${path.module}/workflows/onboarding.ts")
   publish      = false
+  disabled     = true
 }
 ```
+
+Workflows and both skill kinds accept `disabled` independently of `publish`.
+Set `disabled = true` to prevent new workflow runs or subsequent skill selection
+while retaining the saved content and any publication. Existing runs or agent
+turns are not cancelled. Set false to enable the object; enablement does not
+itself publish a draft. A published object stays disabled when its content is republished.
+
+`disabled` has no provider default. Omitting it on create uses the API's enabled
+default; omitting or removing it on update preserves the live setting. Configure
+it explicitly when Git must control activation. Reads and imports return the live
+disabled setting in either content mode. Workflow `is_enabled` remains a read-only
+output. Forms do not support configurable activation in this provider.
+
+The target API must support `disabled` on workflow and skill writes before using
+this setting. Activation requires the corresponding server permission in addition
+to content-write access. Terraform uses the same typed create/update operation;
+it does not publish and then make a separate disable request.
 
 Import an editable object with its canonical ID followed by `/false`:
 

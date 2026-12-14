@@ -14,6 +14,7 @@ type Model struct {
 type ModelItemsItem struct {
 	Content                   types.String `tfsdk:"content" json:"content"`
 	Description               types.String `tfsdk:"description" json:"description"`
+	Disabled                  types.Bool   `tfsdk:"disabled" json:"disabled"`
 	HasUnpublishedChanges     types.Bool   `tfsdk:"has_unpublished_changes" json:"hasUnpublishedChanges"`
 	ID                        types.String `tfsdk:"id" json:"id"`
 	IsEnabled                 types.Bool   `tfsdk:"is_enabled" json:"isEnabled"`

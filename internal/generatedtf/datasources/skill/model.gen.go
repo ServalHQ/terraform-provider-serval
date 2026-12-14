@@ -8,15 +8,17 @@ import (
 )
 
 type Model struct {
-	ChannelFilter   customfield.NestedObject[ModelChannelFilter] `tfsdk:"channel_filter" json:"channel_filter"`
-	Content         types.String                                 `tfsdk:"content" json:"content"`
-	Description     types.String                                 `tfsdk:"description" json:"description"`
-	ID              types.String                                 `tfsdk:"id" json:"id"`
-	Name            types.String                                 `tfsdk:"name" json:"name"`
-	ScopedID        types.String                                 `tfsdk:"scoped_id" json:"scoped_id"`
-	ShouldAlwaysUse types.Bool                                   `tfsdk:"should_always_use" json:"should_always_use"`
-	SkillType       types.String                                 `tfsdk:"skill_type" json:"skill_type"`
-	WorkspaceID     types.String                                 `tfsdk:"workspace_id" json:"workspace_id"`
+	AllowAgentAutoEdit types.Bool                                   `tfsdk:"allow_agent_auto_edit" json:"allow_agent_auto_edit"`
+	ChannelFilter      customfield.NestedObject[ModelChannelFilter] `tfsdk:"channel_filter" json:"channel_filter"`
+	Content            types.String                                 `tfsdk:"content" json:"content"`
+	Description        types.String                                 `tfsdk:"description" json:"description"`
+	Disabled           types.Bool                                   `tfsdk:"disabled" json:"disabled"`
+	ID                 types.String                                 `tfsdk:"id" json:"id"`
+	Name               types.String                                 `tfsdk:"name" json:"name"`
+	ScopedID           types.String                                 `tfsdk:"scoped_id" json:"scoped_id"`
+	ShouldAlwaysUse    types.Bool                                   `tfsdk:"should_always_use" json:"should_always_use"`
+	SkillType          types.String                                 `tfsdk:"skill_type" json:"skill_type"`
+	WorkspaceID        types.String                                 `tfsdk:"workspace_id" json:"workspace_id"`
 }
 type ModelChannelFilter struct {
 	Channels customfield.List[types.String] `tfsdk:"channels" json:"channels"`

@@ -20,6 +20,8 @@ import (
 
 func Schema(ctx context.Context) schema.Schema {
 	return schema.Schema{MarkdownDescription: "Manages Serval skill configuration.", Attributes: map[string]schema.Attribute{
+		"allow_agent_auto_edit": schema.BoolAttribute{Computed: true,
+			MarkdownDescription: "Whether the user's Personal Agent may automatically edit this Catalyst skill without asking for confirmation."},
 		"channel_filter": schema.SingleNestedAttribute{Attributes: map[string]schema.Attribute{
 			"channels": schema.SetAttribute{ElementType: types.StringType,
 				CustomType: customfield.NewSetType[types.String](ctx),
@@ -36,6 +38,9 @@ func Schema(ctx context.Context) schema.Schema {
 			MarkdownDescription: "How the help desk agent should handle a ticket when it uses the skill."},
 		"description": schema.StringAttribute{Required: true,
 			MarkdownDescription: "When the help desk agent should use the skill."},
+		"disabled": schema.BoolAttribute{Optional: true,
+			Computed:            true,
+			MarkdownDescription: "Whether agent selection is disabled. This live setting is independent of publication."},
 		"id": schema.StringAttribute{Computed: true,
 			MarkdownDescription: "The ID of the skill."},
 		"name": schema.StringAttribute{Required: true,

@@ -2728,6 +2728,7 @@ paths:
               supported: true
               permissionSets:
                 - - teams:manage
+                - - teams:read
             teamKey:
               supported: false
               permissionSets: []
@@ -2743,7 +2744,7 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | **Integration, Resource, Role:** `apps:read`<br/>**Knowledge item:** `knowledge:read`<br/>**Workspace:** `teams:manage` |
+          | Organization-scoped API key | **Integration, Resource, Role:** `apps:read`<br/>**Knowledge item:** `knowledge:read`<br/>**Workspace:** `teams:manage` or `teams:read` |
           | Workspace-scoped API key | **Integration, Resource, Role:** `apps:read`<br/>**Knowledge item:** `knowledge:read`<br/>**Workspace:** Unsupported |
           | User-based token (OAuth) | Supported, subject to permissions |
 
@@ -2927,6 +2928,7 @@ paths:
               supported: true
               permissionSets:
                 - - teams:manage
+                - - teams:read
             teamKey:
               supported: false
               permissionSets: []
@@ -2942,7 +2944,7 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | **Integration, Resource, Role:** `apps:read`<br/>**Knowledge item:** `knowledge:read`<br/>**Workspace:** `teams:manage` |
+          | Organization-scoped API key | **Integration, Resource, Role:** `apps:read`<br/>**Knowledge item:** `knowledge:read`<br/>**Workspace:** `teams:manage` or `teams:read` |
           | Workspace-scoped API key | **Integration, Resource, Role:** `apps:read`<br/>**Knowledge item:** `knowledge:read`<br/>**Workspace:** Unsupported |
           | User-based token (OAuth) | Supported, subject to permissions |
 
@@ -9712,6 +9714,7 @@ paths:
               supported: true
               permissionSets:
                 - - teams:manage
+                - - teams:read
             teamKey:
               supported: false
               permissionSets: []
@@ -9727,7 +9730,7 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | `teams:manage` |
+          | Organization-scoped API key | `teams:manage` or `teams:read` |
           | Workspace-scoped API key | Unsupported |
           | User-based token (OAuth) | Supported, subject to permissions |
 
@@ -10116,6 +10119,7 @@ paths:
               supported: true
               permissionSets:
                 - - teams:manage
+                - - teams:read
             teamKey:
               supported: false
               permissionSets: []
@@ -10131,7 +10135,7 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | `teams:manage` |
+          | Organization-scoped API key | `teams:manage` or `teams:read` |
           | Workspace-scoped API key | Unsupported |
           | User-based token (OAuth) | Supported, subject to permissions |
 
@@ -10318,6 +10322,7 @@ paths:
               supported: true
               permissionSets:
                 - - teams:manage
+                - - teams:read
             teamKey:
               supported: false
               permissionSets: []
@@ -10333,7 +10338,7 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | `teams:manage` |
+          | Organization-scoped API key | `teams:manage` or `teams:read` |
           | Workspace-scoped API key | Unsupported |
           | User-based token (OAuth) | Supported, subject to permissions |
 
@@ -12607,6 +12612,15 @@ paths:
                       description: |-
                         Omitted creates the rule enabled. Enabling a workflow rule requires the
                          workflow (or pinned version) to be deployed.
+                    scopedId:
+                      type:
+                        - string
+                        - "null"
+                      title: scoped_id
+                      description: |-
+                        The rule's identity across workspaces (rule_ followed by 22 letters or
+                         digits). Leave unset and the server mints one. Promotions between
+                         workspaces set it to keep the identity; other callers must leave it unset.
                 - oneOf:
                     - type: object
                       properties:
@@ -16478,6 +16492,7 @@ paths:
               supported: true
               permissionSets:
                 - - groups:manage
+                - - groups:read
             teamKey:
               supported: false
               permissionSets: []
@@ -16493,9 +16508,10 @@ paths:
               supported: true
               permissionSets:
                 - - groups:manage
+                - - groups:read
             oauth: false
             anonymous: false
-            condition: Supply team_id for a workspace the key allows. List returns groups configured for that workspace. A lookup by group UUID returns any group the key's workspaces can see. Group reference inputs accept UUIDs only. The key must hold groups:manage; a full-access workspace key cannot.
+            condition: Supply team_id for a workspace the key allows. List returns groups configured for that workspace. A lookup by group UUID returns any group the key's workspaces can see. Group reference inputs accept UUIDs only. The key must hold groups:read or groups:manage; a full-access workspace key cannot.
       x-mint:
         content: |
           ## Authentication and permissions
@@ -16506,15 +16522,15 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | **Read groups:** `groups:manage`<br/>**Read groups through a workspace:** Unsupported |
-          | Workspace-scoped API key | **Read groups:** Unsupported<br/>**Read groups through a workspace:** `groups:manage` |
+          | Organization-scoped API key | **Read groups:** `groups:manage` or `groups:read`<br/>**Read groups through a workspace:** Unsupported |
+          | Workspace-scoped API key | **Read groups:** Unsupported<br/>**Read groups through a workspace:** `groups:manage` or `groups:read` |
           | User-based token (OAuth) | **Read groups:** Supported, subject to permissions<br/>**Read groups through a workspace:** Unsupported |
 
           Permissions joined by **+** are all required; **or** separates alternatives. Full-access keys still cannot call endpoints marked unsupported. Workspace keys must allow every workspace checked by the request. OAuth access depends on the user’s roles and resource access.
 
           - **Read groups:** Group visibility rules still apply.
 
-          - **Read groups through a workspace:** Supply team_id for a workspace the key allows. List returns groups configured for that workspace. A lookup by group UUID returns any group the key's workspaces can see. Group reference inputs accept UUIDs only. The key must hold groups:manage; a full-access workspace key cannot.
+          - **Read groups through a workspace:** Supply team_id for a workspace the key allows. List returns groups configured for that workspace. A lookup by group UUID returns any group the key's workspaces can see. Group reference inputs accept UUIDs only. The key must hold groups:read or groups:manage; a full-access workspace key cannot.
     post:
       tags:
         - Group API
@@ -16656,6 +16672,7 @@ paths:
               supported: true
               permissionSets:
                 - - groups:manage
+                - - groups:read
             teamKey:
               supported: false
               permissionSets: []
@@ -16671,9 +16688,10 @@ paths:
               supported: true
               permissionSets:
                 - - groups:manage
+                - - groups:read
             oauth: false
             anonymous: false
-            condition: Supply team_id for a workspace the key allows, or omit it when the key allows a workspace that manages the group. The group must remain visible to the key's workspaces. Group reference inputs accept UUIDs only. The key must hold groups:manage; a full-access workspace key cannot.
+            condition: Supply team_id for a workspace the key allows, or omit it when the key allows a workspace that manages the group. The group must remain visible to the key's workspaces. Group reference inputs accept UUIDs only. The key must hold groups:read or groups:manage; a full-access workspace key cannot.
       x-mint:
         content: |
           ## Authentication and permissions
@@ -16684,15 +16702,15 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | **Read groups:** `groups:manage`<br/>**Read groups through a workspace:** Unsupported |
-          | Workspace-scoped API key | **Read groups:** Unsupported<br/>**Read groups through a workspace:** `groups:manage` |
+          | Organization-scoped API key | **Read groups:** `groups:manage` or `groups:read`<br/>**Read groups through a workspace:** Unsupported |
+          | Workspace-scoped API key | **Read groups:** Unsupported<br/>**Read groups through a workspace:** `groups:manage` or `groups:read` |
           | User-based token (OAuth) | **Read groups:** Supported, subject to permissions<br/>**Read groups through a workspace:** Unsupported |
 
           Permissions joined by **+** are all required; **or** separates alternatives. Full-access keys still cannot call endpoints marked unsupported. Workspace keys must allow every workspace checked by the request. OAuth access depends on the user’s roles and resource access.
 
           - **Read groups:** Group visibility rules still apply.
 
-          - **Read groups through a workspace:** Supply team_id for a workspace the key allows, or omit it when the key allows a workspace that manages the group. The group must remain visible to the key's workspaces. Group reference inputs accept UUIDs only. The key must hold groups:manage; a full-access workspace key cannot.
+          - **Read groups through a workspace:** Supply team_id for a workspace the key allows, or omit it when the key allows a workspace that manages the group. The group must remain visible to the key's workspaces. Group reference inputs accept UUIDs only. The key must hold groups:read or groups:manage; a full-access workspace key cannot.
     put:
       tags:
         - Group API
@@ -20292,7 +20310,7 @@ paths:
       tags:
         - Project API
       summary: Update Project Comment
-      description: Replace a project comment's body and mark it edited. Only the comment's author can edit it.
+      description: Replace a project comment's body and mark it edited. Only the comment's author can edit it. Set rag to re-rate a status update; that also needs permission to edit the project.
       operationId: svrelay.publicv2.PublicAPIServiceV2.UpdateProjectComment
       parameters:
         - name: id
@@ -20312,6 +20330,12 @@ paths:
                   type: string
                   title: body
                   description: Markdown. At most 64 KiB.
+                rag:
+                  oneOf:
+                    - $ref: '#/components/schemas/svhelp.models.StatusUpdateRag'
+                    - type: "null"
+                  title: rag
+                  description: Re-rates a status update. Fails on any other comment.
               title: UpdateProjectCommentRequest
               additionalProperties: false
               description: Only the comment's author can edit it.
@@ -22190,6 +22214,48 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/svhelp.publicapi.UpdateProjectFieldValueResponse'
+      security:
+        - BearerAuth: []
+      x-hidden: true
+  /v2/projects/{project_id}/status-updates:
+    post:
+      tags:
+        - Project API
+      summary: Create Project Status Update
+      description: 'Post a status update on a project, as the caller: a top-level comment that rates the project green, amber or red. The newest one is the project''s health. Needs permission to edit the project and to comment on it. Reply, edit and delete it with the project comment endpoints. The body is Markdown.'
+      operationId: svrelay.publicv2.PublicAPIServiceV2.CreateProjectStatusUpdate
+      parameters:
+        - name: project_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: project_id
+            description: The project to post the status update on.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                body:
+                  type: string
+                  title: body
+                  description: Markdown. At most 64 KiB.
+                rag:
+                  title: rag
+                  description: How the project is going.
+                  $ref: '#/components/schemas/svhelp.models.StatusUpdateRag'
+              title: CreateProjectStatusUpdateRequest
+              additionalProperties: false
+        required: true
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/svhelp.publicapi.CreateProjectStatusUpdateResponse'
       security:
         - BearerAuth: []
       x-hidden: true
@@ -24619,16 +24685,21 @@ paths:
                     - string
                     - "null"
                   title: schedule_id
+                  description: 'Legacy schedule input: omitted or empty preserves the schedule. Prefer schedule.'
                 attachmentCriteria:
                   type: array
                   items:
                     $ref: '#/components/schemas/svhelp.models.SlaConditionRule'
                   title: attachment_criteria
+                  description: |-
+                    Legacy criteria input: omitted or empty preserves the collection.
+                     Prefer attachment_criteria_update for explicit replacement or clearing.
                 clearAttachmentCriteria:
                   type:
                     - boolean
                     - "null"
                   title: clear_attachment_criteria
+                  description: Legacy clear flag. True takes precedence over legacy attachment_criteria.
                 startingPoint:
                   oneOf:
                     - $ref: '#/components/schemas/svhelp.models.SlaStartingPoint'
@@ -24698,6 +24769,20 @@ paths:
                      a policy creation request; team_id may be omitted and never changes ownership.
                      Deploy support on every backend instance before clients rely on this guard.
                   $ref: '#/components/schemas/svhelp.publicapi.CreateSlaDefinitionRequest'
+                schedule:
+                  title: schedule
+                  description: |-
+                    Omitted or null preserves; present with an empty ID clears the schedule.
+                     Rejects any supplied schedule_id or clear_schedule, including empty/false.
+                     Deploy reader support on every backend before clients send this field.
+                  $ref: '#/components/schemas/svhelp.models.SlaScheduleUpdate'
+                attachmentCriteriaUpdate:
+                  title: attachment_criteria_update
+                  description: |-
+                    Omitted or null preserves; present with empty rules clears the collection.
+                     Rejects nonempty attachment_criteria and any clear_attachment_criteria.
+                     Empty legacy lists are omitted. Deploy readers before sending this field.
+                  $ref: '#/components/schemas/svhelp.models.SlaAttachmentCriteriaUpdate'
               title: UpdateSlaDefinitionRequest
               additionalProperties: false
         required: true
@@ -25908,6 +25993,32 @@ paths:
             oauth: true
             anonymous: false
             condition: Applies when skill_type is SKILL_TYPE_CATALYST. Also requires is_published=true. API keys cannot access personal workspaces.
+          - label: Set help desk activation
+            resource: team
+            organizationKey:
+              supported: true
+              permissionSets:
+                - - skills:write
+            teamKey:
+              supported: true
+              permissionSets:
+                - - skills:write
+            oauth: true
+            anonymous: false
+            condition: Applies to a help desk skill when disabled is provided, including false. Publishing in the same request still requires publish permission.
+          - label: Set Catalyst activation
+            resource: team
+            organizationKey:
+              supported: true
+              permissionSets:
+                - - catalyst-skills:write
+            teamKey:
+              supported: true
+              permissionSets:
+                - - catalyst-skills:write
+            oauth: true
+            anonymous: false
+            condition: Applies to a Catalyst skill when disabled is provided, including false. Publishing in the same request still requires publish permission. API keys cannot access personal workspaces.
       x-mint:
         content: |
           ## Authentication and permissions
@@ -25918,8 +26029,8 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | **Save a help desk draft, Publish a help desk skill:** `skills:write`<br/>**Save a Catalyst draft, Publish a Catalyst skill:** `catalyst-skills:write` |
-          | Workspace-scoped API key | **Save a help desk draft, Publish a help desk skill:** `skills:write`<br/>**Save a Catalyst draft, Publish a Catalyst skill:** `catalyst-skills:write` |
+          | Organization-scoped API key | **Save a help desk draft, Publish a help desk skill, Set help desk activation:** `skills:write`<br/>**Save a Catalyst draft, Publish a Catalyst skill, Set Catalyst activation:** `catalyst-skills:write` |
+          | Workspace-scoped API key | **Save a help desk draft, Publish a help desk skill, Set help desk activation:** `skills:write`<br/>**Save a Catalyst draft, Publish a Catalyst skill, Set Catalyst activation:** `catalyst-skills:write` |
           | User-based token (OAuth) | Supported, subject to permissions |
 
           Permissions joined by **+** are all required; **or** separates alternatives. Full-access keys still cannot call endpoints marked unsupported. Workspace keys must allow every workspace checked by the request. OAuth access depends on the user’s roles and resource access.
@@ -25931,6 +26042,10 @@ paths:
           - **Save a Catalyst draft:** Applies when skill_type is SKILL_TYPE_CATALYST. API keys cannot access personal workspaces.
 
           - **Publish a Catalyst skill:** Applies when skill_type is SKILL_TYPE_CATALYST. Also requires is_published=true. API keys cannot access personal workspaces.
+
+          - **Set help desk activation:** Applies to a help desk skill when disabled is provided, including false. Publishing in the same request still requires publish permission.
+
+          - **Set Catalyst activation:** Applies to a Catalyst skill when disabled is provided, including false. Publishing in the same request still requires publish permission. API keys cannot access personal workspaces.
   /v2/skills/{id}:
     get:
       tags:
@@ -26090,6 +26205,14 @@ paths:
                      the current selection; an empty filter resets to every channel without
                      creating a content version.
                   $ref: '#/components/schemas/serval.resources.v1.agentchannels.AgentChannelFilter'
+                disabled:
+                  type:
+                    - boolean
+                    - "null"
+                  title: disabled
+                  description: |-
+                    Whether the skill is disabled. Omit to preserve its current state.
+                     Disabling stops selection without removing the published version.
               title: UpdateSkillRequest
               additionalProperties: false
         required: true
@@ -26157,6 +26280,32 @@ paths:
             oauth: true
             anonymous: false
             condition: Applies when the skill is a Catalyst skill. Also requires is_published=true. API keys cannot access personal workspaces.
+          - label: Set help desk activation
+            resource: team
+            organizationKey:
+              supported: true
+              permissionSets:
+                - - skills:write
+            teamKey:
+              supported: true
+              permissionSets:
+                - - skills:write
+            oauth: true
+            anonymous: false
+            condition: Applies to a help desk skill when disabled is provided, including false. Publishing in the same request still requires publish permission.
+          - label: Set Catalyst activation
+            resource: team
+            organizationKey:
+              supported: true
+              permissionSets:
+                - - catalyst-skills:write
+            teamKey:
+              supported: true
+              permissionSets:
+                - - catalyst-skills:write
+            oauth: true
+            anonymous: false
+            condition: Applies to a Catalyst skill when disabled is provided, including false. Publishing in the same request still requires publish permission. API keys cannot access personal workspaces.
       x-mint:
         content: |
           ## Authentication and permissions
@@ -26167,8 +26316,8 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | **Save a help desk draft, Publish a help desk skill:** `skills:write`<br/>**Save a Catalyst draft, Publish a Catalyst skill:** `catalyst-skills:write` |
-          | Workspace-scoped API key | **Save a help desk draft, Publish a help desk skill:** `skills:write`<br/>**Save a Catalyst draft, Publish a Catalyst skill:** `catalyst-skills:write` |
+          | Organization-scoped API key | **Save a help desk draft, Publish a help desk skill, Set help desk activation:** `skills:write`<br/>**Save a Catalyst draft, Publish a Catalyst skill, Set Catalyst activation:** `catalyst-skills:write` |
+          | Workspace-scoped API key | **Save a help desk draft, Publish a help desk skill, Set help desk activation:** `skills:write`<br/>**Save a Catalyst draft, Publish a Catalyst skill, Set Catalyst activation:** `catalyst-skills:write` |
           | User-based token (OAuth) | Supported, subject to permissions |
 
           Permissions joined by **+** are all required; **or** separates alternatives. Full-access keys still cannot call endpoints marked unsupported. Workspace keys must allow every workspace checked by the request. OAuth access depends on the user’s roles and resource access.
@@ -26180,6 +26329,10 @@ paths:
           - **Save a Catalyst draft:** Applies when the skill is a Catalyst skill. API keys cannot access personal workspaces.
 
           - **Publish a Catalyst skill:** Applies when the skill is a Catalyst skill. Also requires is_published=true. API keys cannot access personal workspaces.
+
+          - **Set help desk activation:** Applies to a help desk skill when disabled is provided, including false. Publishing in the same request still requires publish permission.
+
+          - **Set Catalyst activation:** Applies to a Catalyst skill when disabled is provided, including false. Publishing in the same request still requires publish permission. API keys cannot access personal workspaces.
     delete:
       tags:
         - Skills API
@@ -33997,6 +34150,13 @@ paths:
                     - string
                     - "null"
                   title: live_agent_availability
+                  description: Deprecated alias of status.
+                  deprecated: true
+                status:
+                  type:
+                    - string
+                    - "null"
+                  title: status
                   description: available or busy; empty string clears. Omission leaves the value unchanged.
               title: UpdateUserRequest
               additionalProperties: false
@@ -35481,7 +35641,22 @@ paths:
             oauth: true
             anonymous: false
             condition: With a non-empty approval_procedure_id, the procedure must be a named approval procedure in the new workflow's workspace. Omitted or empty creates without an approval procedure.
-        condition: Publishing and attaching an approval procedure in one request requires the permissions of both cases.
+          - label: Set activation
+            resource: team
+            organizationKey:
+              supported: true
+              permissionSets:
+                - - workflows:deploy
+                  - workflows:write
+            teamKey:
+              supported: true
+              permissionSets:
+                - - workflows:deploy
+                  - workflows:write
+            oauth: true
+            anonymous: false
+            condition: Applies when disabled is provided, including false. Publishing in the same request also requires publish permission.
+        condition: A request combining publishing, activation, or approval changes requires all applicable permissions.
       x-mint:
         content: |
           ## Authentication and permissions
@@ -35492,15 +35667,17 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | **Save a draft:** `workflows:write`<br/>**Publish:** `workflows:deploy` + `workflows:write`<br/>**Attach an approval procedure:** `settings:write` + `workflows:write` |
-          | Workspace-scoped API key | **Save a draft:** `workflows:write`<br/>**Publish:** `workflows:deploy` + `workflows:write`<br/>**Attach an approval procedure:** `settings:write` + `workflows:write` |
+          | Organization-scoped API key | **Save a draft:** `workflows:write`<br/>**Publish, Set activation:** `workflows:deploy` + `workflows:write`<br/>**Attach an approval procedure:** `settings:write` + `workflows:write` |
+          | Workspace-scoped API key | **Save a draft:** `workflows:write`<br/>**Publish, Set activation:** `workflows:deploy` + `workflows:write`<br/>**Attach an approval procedure:** `settings:write` + `workflows:write` |
           | User-based token (OAuth) | Supported, subject to permissions |
 
           Permissions joined by **+** are all required; **or** separates alternatives. Full-access keys still cannot call endpoints marked unsupported. Workspace keys must allow every workspace checked by the request. OAuth access depends on the user’s roles and resource access.
 
-          Publishing and attaching an approval procedure in one request requires the permissions of both cases.
+          A request combining publishing, activation, or approval changes requires all applicable permissions.
 
           - **Attach an approval procedure:** With a non-empty approval_procedure_id, the procedure must be a named approval procedure in the new workflow's workspace. Omitted or empty creates without an approval procedure.
+
+          - **Set activation:** Applies when disabled is provided, including false. Publishing in the same request also requires publish permission.
   /v2/workflows/{id}:
     get:
       tags:
@@ -35659,6 +35836,14 @@ paths:
                     - "null"
                   title: folder_id
                   description: Destination folder ID. Omit to preserve placement; empty selects root.
+                disabled:
+                  type:
+                    - boolean
+                    - "null"
+                  title: disabled
+                  description: |-
+                    Whether the workflow is disabled. Omit to preserve its current state.
+                     Disabling prevents new runs without removing the published version.
               title: UpdateWorkflowRequest
               additionalProperties: false
         required: true
@@ -35730,7 +35915,22 @@ paths:
             oauth: true
             anonymous: false
             condition: An empty approval_procedure_id removes the workflow's approval procedure.
-        condition: Publishing and changing the approval procedure in one request requires the permissions of both cases.
+          - label: Set activation
+            resource: team
+            organizationKey:
+              supported: true
+              permissionSets:
+                - - workflows:deploy
+                  - workflows:write
+            teamKey:
+              supported: true
+              permissionSets:
+                - - workflows:deploy
+                  - workflows:write
+            oauth: true
+            anonymous: false
+            condition: Applies when disabled is provided, including false. Publishing in the same request also requires publish permission.
+        condition: A request combining publishing, activation, or approval changes requires all applicable permissions.
       x-mint:
         content: |
           ## Authentication and permissions
@@ -35741,17 +35941,19 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | **Save a draft or move to a folder:** `workflows:write`<br/>**Publish:** `workflows:deploy` + `workflows:write`<br/>**Attach an approval procedure, Remove the approval procedure:** `settings:write` + `workflows:write` |
-          | Workspace-scoped API key | **Save a draft or move to a folder:** `workflows:write`<br/>**Publish:** `workflows:deploy` + `workflows:write`<br/>**Attach an approval procedure, Remove the approval procedure:** `settings:write` + `workflows:write` |
+          | Organization-scoped API key | **Save a draft or move to a folder:** `workflows:write`<br/>**Publish, Set activation:** `workflows:deploy` + `workflows:write`<br/>**Attach an approval procedure, Remove the approval procedure:** `settings:write` + `workflows:write` |
+          | Workspace-scoped API key | **Save a draft or move to a folder:** `workflows:write`<br/>**Publish, Set activation:** `workflows:deploy` + `workflows:write`<br/>**Attach an approval procedure, Remove the approval procedure:** `settings:write` + `workflows:write` |
           | User-based token (OAuth) | Supported, subject to permissions |
 
           Permissions joined by **+** are all required; **or** separates alternatives. Full-access keys still cannot call endpoints marked unsupported. Workspace keys must allow every workspace checked by the request. OAuth access depends on the user’s roles and resource access.
 
-          Publishing and changing the approval procedure in one request requires the permissions of both cases.
+          A request combining publishing, activation, or approval changes requires all applicable permissions.
 
           - **Attach an approval procedure:** With a non-empty approval_procedure_id, the procedure must be a named approval procedure in the workflow's workspace.
 
           - **Remove the approval procedure:** An empty approval_procedure_id removes the workflow's approval procedure.
+
+          - **Set activation:** Applies when disabled is provided, including false. Publishing in the same request also requires publish permission.
     delete:
       tags:
         - Workflow API
@@ -36773,6 +36975,7 @@ paths:
               supported: true
               permissionSets:
                 - - teams:manage
+                - - teams:read
             teamKey:
               supported: false
               permissionSets: []
@@ -36788,7 +36991,7 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | `teams:manage` |
+          | Organization-scoped API key | `teams:manage` or `teams:read` |
           | Workspace-scoped API key | Unsupported |
           | User-based token (OAuth) | Supported, subject to permissions |
 
@@ -36875,6 +37078,7 @@ paths:
               supported: true
               permissionSets:
                 - - teams:manage
+                - - teams:read
             teamKey:
               supported: false
               permissionSets: []
@@ -36890,7 +37094,7 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | `teams:manage` |
+          | Organization-scoped API key | `teams:manage` or `teams:read` |
           | Workspace-scoped API key | Unsupported |
           | User-based token (OAuth) | Supported, subject to permissions |
 
@@ -37285,6 +37489,7 @@ paths:
               supported: true
               permissionSets:
                 - - teams:manage
+                - - teams:read
             teamKey:
               supported: false
               permissionSets: []
@@ -37300,7 +37505,7 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | `teams:manage` |
+          | Organization-scoped API key | `teams:manage` or `teams:read` |
           | Workspace-scoped API key | Unsupported |
           | User-based token (OAuth) | Supported, subject to permissions |
 
@@ -37435,6 +37640,7 @@ paths:
               supported: true
               permissionSets:
                 - - teams:manage
+                - - teams:read
             teamKey:
               supported: false
               permissionSets: []
@@ -37450,7 +37656,7 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | `teams:manage` |
+          | Organization-scoped API key | `teams:manage` or `teams:read` |
           | Workspace-scoped API key | Unsupported |
           | User-based token (OAuth) | Supported, subject to permissions |
 
@@ -37966,6 +38172,7 @@ paths:
               supported: true
               permissionSets:
                 - - teams:manage
+                - - teams:read
             teamKey:
               supported: false
               permissionSets: []
@@ -37981,7 +38188,7 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | `teams:manage` |
+          | Organization-scoped API key | `teams:manage` or `teams:read` |
           | Workspace-scoped API key | Unsupported |
           | User-based token (OAuth) | Supported, subject to permissions |
 
@@ -38102,6 +38309,7 @@ paths:
               supported: true
               permissionSets:
                 - - teams:manage
+                - - teams:read
             teamKey:
               supported: false
               permissionSets: []
@@ -38117,7 +38325,7 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | `teams:manage` |
+          | Organization-scoped API key | `teams:manage` or `teams:read` |
           | Workspace-scoped API key | Unsupported |
           | User-based token (OAuth) | Supported, subject to permissions |
 
@@ -41676,8 +41884,23 @@ components:
              nothing about membership.
           readOnly: true
           x-stainless-terraform-configurability: computed
+        syncSource:
+          title: sync_source
+          description: How Serval obtains the group's membership.
+          readOnly: true
+          x-stainless-terraform-configurability: computed
+          $ref: '#/components/schemas/svauth.public.Group.SyncSource'
       title: Group
       additionalProperties: false
+    svauth.public.Group.SyncSource:
+      type: string
+      title: SyncSource
+      enum:
+        - GROUP_SYNC_SOURCE_UNSPECIFIED
+        - GROUP_SYNC_SOURCE_SERVAL
+        - GROUP_SYNC_SOURCE_SCIM
+        - GROUP_SYNC_SOURCE_INTEGRATION
+        - GROUP_SYNC_SOURCE_OTHER
     svauth.public.GroupAccess:
       type: object
       properties:
@@ -42792,6 +43015,14 @@ components:
             - string
             - "null"
           title: live_agent_availability
+          description: Deprecated alias of status.
+          deprecated: true
+          x-stainless-terraform-configurability: optional
+        status:
+          type:
+            - string
+            - "null"
+          title: status
           description: available or busy; empty string clears. Omission leaves the value unchanged.
           x-stainless-terraform-configurability: optional
       title: UpdateUserRequest
@@ -42940,6 +43171,14 @@ components:
             - string
             - "null"
           title: live_agent_availability
+          description: Deprecated alias of status.
+          deprecated: true
+          x-stainless-terraform-configurability: optional
+        status:
+          type:
+            - string
+            - "null"
+          title: status
           x-stainless-terraform-configurability: optional
       title: User
       additionalProperties: false
@@ -43044,6 +43283,7 @@ components:
         - USER_PROFILE_FIELD_JOB_TITLE
         - USER_PROFILE_FIELD_PRIMARY_PHONE
         - USER_PROFILE_FIELD_LIVE_AGENT_AVAILABILITY
+        - USER_PROFILE_FIELD_STATUS
       description: |-
         The governed user profile fields, which carry per-field provenance and
          edit protection.
@@ -46787,6 +47027,13 @@ components:
           description: Access bundles this profile makes requestable (ALLOW links only).
           $ref: '#/components/schemas/svflow.pubapimodels.AccessProfileBundleGrants'
           x-stainless-terraform-configurability: optional
+        isGroupAccess:
+          type: boolean
+          title: is_group_access
+          description: |-
+            Set when this profile stands for one group picked directly as an
+             audience; its only criterion is that group.
+          x-stainless-terraform-configurability: computed_optional
       title: AccessProfile
       additionalProperties: false
       description: |-
@@ -46891,6 +47138,13 @@ components:
           items:
             type: string
           title: access_bundle_ids
+          x-stainless-terraform-configurability: optional
+        removalFailsafe:
+          oneOf:
+            - $ref: '#/components/schemas/svflow.pubapimodels.AccessProfileRemovalFailsafe'
+            - type: "null"
+          title: removal_failsafe
+          description: Absent on a write keeps the profile's stored thresholds.
           x-stainless-terraform-configurability: optional
       title: AccessProfileBirthrightPolicy
       additionalProperties: false
@@ -47146,6 +47400,23 @@ components:
         Rules that determine which users an access profile applies to.
          Groups, current-workspace membership, and attribute condition groups combine with
          OR. Excluded groups are hard-deny and short-circuit regardless.
+    svflow.pubapimodels.AccessProfileRemovalFailsafe:
+      type: object
+      properties:
+        maxLossPercent:
+          type:
+            - integer
+            - "null"
+          title: max_loss_percent
+          format: int32
+          description: 0 to 100. Default 20. Required when the message is set.
+          x-stainless-terraform-configurability: optional
+      title: AccessProfileRemovalFailsafe
+      additionalProperties: false
+      description: |-
+        When a birthright profile pauses its removals for an admin to review. A lap
+         that would remove every grant always pauses; so does a profile with at least
+         100 grants losing more than max_loss_percent of them.
     svflow.pubapimodels.AccessProfileSkillGrant:
       type: object
       properties:
@@ -47505,6 +47776,12 @@ components:
               title: owners
               $ref: '#/components/schemas/svflow.pubapimodels.AppInstanceOwners'
               x-stainless-terraform-configurability: optional
+            connectionSlug:
+              type: string
+              title: connection_slug
+              description: Distinguishes connections to the same service account across workspaces.
+              readOnly: true
+              x-stainless-terraform-configurability: computed
         - oneOf:
             - type: object
               properties:
@@ -50133,6 +50410,22 @@ components:
           readOnly: true
           x-stainless-terraform-configurability: computed
           $ref: '#/components/schemas/svflow.pubapimodels.Skill.SkillType'
+        allowAgentAutoEdit:
+          type:
+            - boolean
+            - "null"
+          title: allow_agent_auto_edit
+          description: Whether the user's Personal Agent may automatically edit this Catalyst skill without asking for confirmation.
+          readOnly: true
+          x-stainless-terraform-configurability: computed
+        disabled:
+          type:
+            - boolean
+            - "null"
+          title: disabled
+          description: Whether agent selection is disabled. This live setting is independent of publication.
+          readOnly: true
+          x-stainless-terraform-configurability: computed
       title: Skill
       additionalProperties: false
       description: |-
@@ -50424,7 +50717,15 @@ components:
           title: is_enabled
           description: |-
             Whether the workflow is enabled. A disabled workflow keeps its published
-             version but cannot be started. Publishing a workflow enables it.
+             version but cannot be started. Publishing preserves this setting.
+          readOnly: true
+          x-stainless-terraform-configurability: computed
+        disabled:
+          type:
+            - boolean
+            - "null"
+          title: disabled
+          description: Whether new runs are disabled. This live setting is independent of publication.
           readOnly: true
           x-stainless-terraform-configurability: computed
       title: Workflow
@@ -51633,6 +51934,14 @@ components:
           description: Access bundles this profile makes requestable.
           $ref: '#/components/schemas/svflow.pubapimodels.AccessProfileBundleGrants'
           x-stainless-terraform-configurability: optional
+        isGroupAccess:
+          type: boolean
+          title: is_group_access
+          description: |-
+            Makes this the profile that stands for one group picked directly as an
+             audience. matching_criteria must include exactly one group and
+             nothing else. Cannot be changed after create.
+          x-stainless-terraform-configurability: computed_optional
       title: CreateAccessProfileRequest
       required:
         - teamId
@@ -51839,6 +52148,11 @@ components:
               title: owners
               description: Initial owners. Omit to create without owners.
               $ref: '#/components/schemas/svflow.pubapimodels.AppInstanceOwners'
+              x-stainless-terraform-configurability: optional
+            connectionSlug:
+              type: string
+              title: connection_slug
+              description: Stable cross-workspace identifier for an additional connection to the same account.
               x-stainless-terraform-configurability: optional
         - oneOf:
             - type: object
@@ -52845,6 +53159,15 @@ components:
              Catalyst skills do not support channel_filter.
           $ref: '#/components/schemas/serval.resources.v1.SkillType'
           x-stainless-terraform-configurability: optional
+        disabled:
+          type:
+            - boolean
+            - "null"
+          title: disabled
+          description: |-
+            Whether the skill is disabled. Defaults to false. Independent of
+             publication: a disabled skill keeps its published version.
+          x-stainless-terraform-configurability: computed_optional
       title: CreateSkillRequest
       required:
         - teamId
@@ -53034,6 +53357,15 @@ components:
             The ID of a named approval procedure in this workspace that gates runs.
              Omit or send an empty string to create without an approval procedure.
           x-stainless-terraform-configurability: optional
+        disabled:
+          type:
+            - boolean
+            - "null"
+          title: disabled
+          description: |-
+            Whether the workflow is disabled. Defaults to false. Independent of
+             publication: a disabled workflow keeps its published version.
+          x-stainless-terraform-configurability: computed_optional
       title: CreateWorkflowRequest
       required:
         - teamId
@@ -59059,6 +59391,15 @@ components:
              creating a content version.
           $ref: '#/components/schemas/serval.resources.v1.agentchannels.AgentChannelFilter'
           x-stainless-terraform-configurability: optional
+        disabled:
+          type:
+            - boolean
+            - "null"
+          title: disabled
+          description: |-
+            Whether the skill is disabled. Omit to preserve its current state.
+             Disabling stops selection without removing the published version.
+          x-stainless-terraform-configurability: optional
       title: UpdateSkillRequest
       required:
         - id
@@ -59255,6 +59596,15 @@ components:
             - "null"
           title: folder_id
           description: Destination folder ID. Omit to preserve placement; empty selects root.
+          x-stainless-terraform-configurability: optional
+        disabled:
+          type:
+            - boolean
+            - "null"
+          title: disabled
+          description: |-
+            Whether the workflow is disabled. Omit to preserve its current state.
+             Disabling prevents new runs without removing the published version.
           x-stainless-terraform-configurability: optional
       title: UpdateWorkflowRequest
       additionalProperties: false
@@ -60090,6 +60440,18 @@ components:
       title: SlaActionDefinitionInputs
       additionalProperties: false
       description: Presence on an update replaces the collection, including an empty collection.
+    svhelp.models.SlaAttachmentCriteriaUpdate:
+      type: object
+      properties:
+        rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/svhelp.models.SlaConditionRule'
+          title: rules
+          x-stainless-terraform-configurability: optional
+      title: SlaAttachmentCriteriaUpdate
+      additionalProperties: false
+      description: Presence on an update replaces attachment criteria, including an empty collection.
     svhelp.models.SlaCondition:
       type: object
       properties:
@@ -60335,6 +60697,23 @@ components:
              When absent on older responses, derive it from archived_at.
           readOnly: true
           x-stainless-terraform-configurability: computed
+        pauseConditions:
+          type: array
+          items:
+            $ref: '#/components/schemas/svhelp.models.SlaCondition'
+          title: pause_conditions
+          description: |-
+            Collections retain policy write order; the combined conditions field
+             retains evaluation order by priority.
+          readOnly: true
+          x-stainless-terraform-configurability: computed
+        stopConditions:
+          type: array
+          items:
+            $ref: '#/components/schemas/svhelp.models.SlaCondition'
+          title: stop_conditions
+          readOnly: true
+          x-stainless-terraform-configurability: computed
       title: SlaDefinition
       additionalProperties: false
       description: SlaDefinition represents a reusable SLA policy.
@@ -60349,6 +60728,16 @@ components:
         SlaMetric identifies what an SLA measures (i.e., what stops the clock).
          New metrics are added by extending this enum and registering a metric
          handler in backend/services/svhelp/src/internal/state/ticket/rule/sla/metric.
+    svhelp.models.SlaScheduleUpdate:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          x-stainless-terraform-configurability: optional
+      title: SlaScheduleUpdate
+      additionalProperties: false
+      description: Presence on an update replaces the static fallback schedule. An empty ID clears it.
     svhelp.models.SlaStartingPoint:
       type: string
       title: SlaStartingPoint
@@ -60446,6 +60835,15 @@ components:
           x-stainless-terraform-configurability: optional
       title: StatusOption
       additionalProperties: false
+    svhelp.models.StatusUpdateRag:
+      type: string
+      title: StatusUpdateRag
+      enum:
+        - STATUS_UPDATE_RAG_UNSPECIFIED
+        - STATUS_UPDATE_RAG_GREEN
+        - STATUS_UPDATE_RAG_AMBER
+        - STATUS_UPDATE_RAG_RED
+      description: A status update's rating of its project.
     svhelp.models.TicketEscalationLevel:
       type: string
       title: TicketEscalationLevel
@@ -61636,6 +62034,7 @@ components:
       type: object
       oneOf:
         - $ref: '#/components/schemas/svhelp.pubapimodels.ChannelSyncTarget.Email'
+        - $ref: '#/components/schemas/svhelp.pubapimodels.ChannelSyncTarget.GoogleChatDm'
         - $ref: '#/components/schemas/svhelp.pubapimodels.ChannelSyncTarget.MicrosoftTeamsDm'
         - $ref: '#/components/schemas/svhelp.pubapimodels.ChannelSyncTarget.SlackDm'
       title: ChannelSyncTarget
@@ -62175,6 +62574,15 @@ components:
          workflow-argument form. Retry is NOT supported for form relationships. Creation fails unless the form is deployed,
          code-first, and its deployed version declares exactly one submit workflow.
          Mutually exclusive with WorkflowRelationship on the same ticket.
+    svhelp.pubapimodels.GoogleChatDMTarget:
+      type: object
+      properties:
+        targetUserType:
+          title: target_user_type
+          $ref: '#/components/schemas/svhelp.pubapimodels.ChannelSyncTargetUserType'
+          x-stainless-terraform-configurability: optional
+      title: GoogleChatDMTarget
+      additionalProperties: false
     svhelp.pubapimodels.InitialInputDataValue:
       type: object
       oneOf:
@@ -65090,6 +65498,16 @@ components:
               description: A deleted comment is only listed while it has replies.
               readOnly: true
               x-stainless-terraform-configurability: computed
+            rag:
+              oneOf:
+                - $ref: '#/components/schemas/svhelp.models.StatusUpdateRag'
+                - type: "null"
+              title: rag
+              description: |-
+                Set only on a status update: a top-level project comment that rates the
+                 project.
+              readOnly: true
+              x-stainless-terraform-configurability: computed
         - oneOf:
             - type: object
               properties:
@@ -66199,6 +66617,35 @@ components:
           $ref: '#/components/schemas/svhelp.publicapi.ProjectStatusOption'
           x-stainless-terraform-configurability: optional
       title: CreateProjectStatusOptionResponse
+      additionalProperties: false
+    svhelp.publicapi.CreateProjectStatusUpdateRequest:
+      type: object
+      properties:
+        projectId:
+          type: string
+          title: project_id
+          description: The project to post the status update on.
+          x-stainless-terraform-configurability: optional
+        body:
+          type: string
+          title: body
+          description: Markdown. At most 64 KiB.
+          x-stainless-terraform-configurability: optional
+        rag:
+          title: rag
+          description: How the project is going.
+          $ref: '#/components/schemas/svhelp.models.StatusUpdateRag'
+          x-stainless-terraform-configurability: optional
+      title: CreateProjectStatusUpdateRequest
+      additionalProperties: false
+    svhelp.publicapi.CreateProjectStatusUpdateResponse:
+      type: object
+      properties:
+        data:
+          title: data
+          $ref: '#/components/schemas/svhelp.publicapi.Comment'
+          x-stainless-terraform-configurability: optional
+      title: CreateProjectStatusUpdateResponse
       additionalProperties: false
     svhelp.publicapi.CreateProjectWorkItemCommentRequest:
       type: object
@@ -81747,6 +82194,13 @@ components:
           title: body
           description: Markdown. At most 64 KiB.
           x-stainless-terraform-configurability: optional
+        rag:
+          oneOf:
+            - $ref: '#/components/schemas/svhelp.models.StatusUpdateRag'
+            - type: "null"
+          title: rag
+          description: Re-rates a status update. Fails on any other comment.
+          x-stainless-terraform-configurability: optional
       title: UpdateProjectCommentRequest
       additionalProperties: false
       description: Only the comment's author can edit it.
@@ -82321,18 +82775,23 @@ components:
             - string
             - "null"
           title: schedule_id
+          description: 'Legacy schedule input: omitted or empty preserves the schedule. Prefer schedule.'
           x-stainless-terraform-configurability: optional
         attachmentCriteria:
           type: array
           items:
             $ref: '#/components/schemas/svhelp.models.SlaConditionRule'
           title: attachment_criteria
+          description: |-
+            Legacy criteria input: omitted or empty preserves the collection.
+             Prefer attachment_criteria_update for explicit replacement or clearing.
           x-stainless-terraform-configurability: optional
         clearAttachmentCriteria:
           type:
             - boolean
             - "null"
           title: clear_attachment_criteria
+          description: Legacy clear flag. True takes precedence over legacy attachment_criteria.
           x-stainless-terraform-configurability: optional
         startingPoint:
           oneOf:
@@ -82413,6 +82872,22 @@ components:
              a policy creation request; team_id may be omitted and never changes ownership.
              Deploy support on every backend instance before clients rely on this guard.
           $ref: '#/components/schemas/svhelp.publicapi.CreateSlaDefinitionRequest'
+          x-stainless-terraform-configurability: optional
+        schedule:
+          title: schedule
+          description: |-
+            Omitted or null preserves; present with an empty ID clears the schedule.
+             Rejects any supplied schedule_id or clear_schedule, including empty/false.
+             Deploy reader support on every backend before clients send this field.
+          $ref: '#/components/schemas/svhelp.models.SlaScheduleUpdate'
+          x-stainless-terraform-configurability: optional
+        attachmentCriteriaUpdate:
+          title: attachment_criteria_update
+          description: |-
+            Omitted or null preserves; present with empty rules clears the collection.
+             Rejects nonempty attachment_criteria and any clear_attachment_criteria.
+             Empty legacy lists are omitted. Deploy readers before sending this field.
+          $ref: '#/components/schemas/svhelp.models.SlaAttachmentCriteriaUpdate'
           x-stainless-terraform-configurability: optional
       title: UpdateSlaDefinitionRequest
       additionalProperties: false
@@ -83793,6 +84268,10 @@ components:
              Discriminates UAR-driven vs user-driven deprov in the audit feed. metadata, not a SIEM target
           $ref: '#/components/schemas/svlog.events.AccessReviewRemediationAction'
           x-stainless-terraform-configurability: optional
+        appInstance:
+          title: app_instance
+          $ref: '#/components/schemas/svlog.events.AppInstance'
+          x-stainless-terraform-configurability: optional
       title: AccessDeprovisionedEvent
       additionalProperties: false
       description: Emitted when a user's access has been deprovisioned for an entitlement
@@ -84262,6 +84741,10 @@ components:
           title: ticket
           description: metadata, not a SIEM target
           $ref: '#/components/schemas/svlog.events.Ticket'
+          x-stainless-terraform-configurability: optional
+        appInstance:
+          title: app_instance
+          $ref: '#/components/schemas/svlog.events.AppInstance'
           x-stainless-terraform-configurability: optional
       title: AccessProvisionedEvent
       additionalProperties: false
@@ -85679,6 +86162,19 @@ components:
           $ref: '#/components/schemas/svlog.events.Team'
           x-stainless-terraform-configurability: optional
       title: AppInstanceSharedEvent
+      additionalProperties: false
+    svlog.events.AppInstanceTestModeChangedEvent:
+      type: object
+      properties:
+        appInstance:
+          title: app_instance
+          $ref: '#/components/schemas/svlog.events.AppInstance'
+          x-stainless-terraform-configurability: optional
+        enabled:
+          type: boolean
+          title: enabled
+          x-stainless-terraform-configurability: computed_optional
+      title: AppInstanceTestModeChangedEvent
       additionalProperties: false
     svlog.events.AppInstanceTrustedCaChangedEvent:
       type: object
@@ -87332,6 +87828,19 @@ components:
           title: display_name
           x-stainless-terraform-configurability: optional
       title: CatalystSkill
+      additionalProperties: false
+    svlog.events.CatalystSkillAllowAgentAutoEditChangedEvent:
+      type: object
+      properties:
+        skill:
+          title: skill
+          $ref: '#/components/schemas/svlog.events.CatalystSkill'
+          x-stainless-terraform-configurability: optional
+        allowAgentAutoEdit:
+          type: boolean
+          title: allow_agent_auto_edit
+          x-stainless-terraform-configurability: computed_optional
+      title: CatalystSkillAllowAgentAutoEditChangedEvent
       additionalProperties: false
     svlog.events.CatalystSkillAlwaysUseChangedEvent:
       type: object
@@ -91232,6 +91741,7 @@ components:
         - $ref: '#/components/schemas/svlog.events.EventType.AppInstanceRestrictionChanged'
         - $ref: '#/components/schemas/svlog.events.EventType.AppInstanceSettingsChanged'
         - $ref: '#/components/schemas/svlog.events.EventType.AppInstanceShared'
+        - $ref: '#/components/schemas/svlog.events.EventType.AppInstanceTestModeChanged'
         - $ref: '#/components/schemas/svlog.events.EventType.AppInstanceTrustedCaChanged'
         - $ref: '#/components/schemas/svlog.events.EventType.AppInstanceUnshared'
         - $ref: '#/components/schemas/svlog.events.EventType.AppInstanceUseGrantsChanged'
@@ -91286,6 +91796,7 @@ components:
         - $ref: '#/components/schemas/svlog.events.EventType.CatalystScheduledSessionTriggered'
         - $ref: '#/components/schemas/svlog.events.EventType.CatalystSessionPermissionModeChanged'
         - $ref: '#/components/schemas/svlog.events.EventType.CatalystSessionSharingChanged'
+        - $ref: '#/components/schemas/svlog.events.EventType.CatalystSkillAllowAgentAutoEditChanged'
         - $ref: '#/components/schemas/svlog.events.EventType.CatalystSkillAlwaysUseChanged'
         - $ref: '#/components/schemas/svlog.events.EventType.CatalystSkillDeployed'
         - $ref: '#/components/schemas/svlog.events.EventType.CatalystWorkflowRunApprovalResponded'
@@ -91620,6 +92131,7 @@ components:
         - $ref: '#/components/schemas/svlog.events.EventType.TeamAssignmentGroupRemoved'
         - $ref: '#/components/schemas/svlog.events.EventType.TeamAssignmentGroupScheduleChanged'
         - $ref: '#/components/schemas/svlog.events.EventType.TeamAssignmentGroupStrategyOverrideChanged'
+        - $ref: '#/components/schemas/svlog.events.EventType.TeamCannedResponseChanged'
         - $ref: '#/components/schemas/svlog.events.EventType.TeamCatalystSettingsChanged'
         - $ref: '#/components/schemas/svlog.events.EventType.TeamConfigApplied'
         - $ref: '#/components/schemas/svlog.events.EventType.TeamConfigPushBlocked'
@@ -94238,6 +94750,14 @@ components:
           type: string
           title: organization_id
           x-stainless-terraform-configurability: optional
+        id:
+          type: string
+          title: id
+          x-stainless-terraform-configurability: optional
+        displayName:
+          type: string
+          title: display_name
+          x-stainless-terraform-configurability: optional
       title: OrgEmailDomain
       additionalProperties: false
       description: An org-level white-label sender domain (backs an SES domain identity).
@@ -96678,6 +97198,36 @@ components:
          assignment group started or stopped overriding the team's group member
          assignment strategy (round_robin / no_assignment). Empty means the group
          inherits the team setting.
+    svlog.events.TeamCannedResponseChangedEvent:
+      type: object
+      properties:
+        team:
+          title: team
+          $ref: '#/components/schemas/svlog.events.Team'
+          x-stainless-terraform-configurability: optional
+        cannedResponseId:
+          type: string
+          title: canned_response_id
+          x-stainless-terraform-configurability: optional
+        cannedResponseName:
+          type: string
+          title: canned_response_name
+          description: The name after the change, or the deleted response's name.
+          x-stainless-terraform-configurability: optional
+        operation:
+          title: operation
+          $ref: '#/components/schemas/svlog.events.TeamCannedResponseChangedEvent.Operation'
+          x-stainless-terraform-configurability: optional
+      title: TeamCannedResponseChangedEvent
+      additionalProperties: false
+    svlog.events.TeamCannedResponseChangedEvent.Operation:
+      type: string
+      title: Operation
+      enum:
+        - OPERATION_UNSPECIFIED
+        - OPERATION_CREATED
+        - OPERATION_UPDATED
+        - OPERATION_DELETED
     svlog.events.TeamCatalystSettingsChangedEvent:
       type: object
       properties:
@@ -107597,6 +108147,16 @@ components:
                 Omitted creates the rule enabled. Enabling a workflow rule requires the
                  workflow (or pinned version) to be deployed.
               x-stainless-terraform-configurability: optional
+            scopedId:
+              type:
+                - string
+                - "null"
+              title: scoped_id
+              description: |-
+                The rule's identity across workspaces (rule_ followed by 22 letters or
+                 digits). Leave unset and the server mints one. Promotions between
+                 workspaces set it to keep the identity; other callers must leave it unset.
+              x-stainless-terraform-configurability: optional
         - oneOf:
             - type: object
               properties:
@@ -108618,6 +109178,11 @@ components:
               title: updated_at
               $ref: '#/components/schemas/google.protobuf.Timestamp'
               x-stainless-terraform-configurability: optional
+            scopedId:
+              type: string
+              title: scoped_id
+              description: The rule's identity across workspaces (rule_...).
+              x-stainless-terraform-configurability: optional
         - oneOf:
             - type: object
               properties:
@@ -108690,6 +109255,15 @@ components:
           title: message
           description: Shown to the person whose write the rule rejects.
           x-stainless-terraform-configurability: optional
+        applyToDescendants:
+          type:
+            - boolean
+            - "null"
+          title: apply_to_descendants
+          description: |-
+            The rule also checks the records of every table that inherits from this
+             one. Defaults to false on create; omitted on update keeps the value.
+          x-stainless-terraform-configurability: computed_optional
       title: DatabaseRuleValidation
       additionalProperties: false
     svstore.publicapi.DatabaseRuleWorkflow:
@@ -112643,6 +113217,17 @@ components:
       required:
         - email
       additionalProperties: false
+    svhelp.pubapimodels.ChannelSyncTarget.GoogleChatDm:
+      type: object
+      title: Google Chat Dm
+      properties:
+        googleChatDm:
+          title: google_chat_dm
+          $ref: '#/components/schemas/svhelp.pubapimodels.GoogleChatDMTarget'
+          x-stainless-terraform-configurability: optional
+      required:
+        - googleChatDm
+      additionalProperties: false
     svhelp.pubapimodels.ChannelSyncTarget.MicrosoftTeamsDm:
       type: object
       title: Microsoft Teams Dm
@@ -113928,6 +114513,29 @@ components:
       description: |-
         App-instance cross-team sharing (grant/revoke of credential-backed
          access to another team in the same org).
+    svlog.events.EventType.AppInstanceTestModeChanged:
+      type: object
+      title: App Instance Test Mode Changed
+      properties:
+        appInstanceTestModeChanged:
+          title: app_instance_test_mode_changed
+          description: |-
+            svflow test integration created (appmgmt CreateTestIntegration).
+             Its egress is served by a Serval-hosted mock and never reaches the
+             vendor, so any automation running against it acts on fabricated
+             data — the trail records who created it and when, or a run's results
+             cannot be interpreted after the fact.
+          $ref: '#/components/schemas/svlog.events.AppInstanceTestModeChangedEvent'
+          x-stainless-terraform-configurability: optional
+      required:
+        - appInstanceTestModeChanged
+      additionalProperties: false
+      description: |-
+        svflow test integration created (appmgmt CreateTestIntegration).
+         Its egress is served by a Serval-hosted mock and never reaches the
+         vendor, so any automation running against it acts on fabricated
+         data — the trail records who created it and when, or a run's results
+         cannot be interpreted after the fact.
     svlog.events.EventType.AppInstanceTrustedCaChanged:
       type: object
       title: App Instance Trusted Ca Changed
@@ -114617,6 +115225,17 @@ components:
           x-stainless-terraform-configurability: optional
       required:
         - catalystSessionSharingChanged
+      additionalProperties: false
+    svlog.events.EventType.CatalystSkillAllowAgentAutoEditChanged:
+      type: object
+      title: Catalyst Skill Allow Agent Auto Edit Changed
+      properties:
+        catalystSkillAllowAgentAutoEditChanged:
+          title: catalyst_skill_allow_agent_auto_edit_changed
+          $ref: '#/components/schemas/svlog.events.CatalystSkillAllowAgentAutoEditChangedEvent'
+          x-stainless-terraform-configurability: optional
+      required:
+        - catalystSkillAllowAgentAutoEditChanged
       additionalProperties: false
     svlog.events.EventType.CatalystSkillAlwaysUseChanged:
       type: object
@@ -117383,7 +118002,7 @@ components:
              #15643's knowledge_sync_canceled (the custom/native-source
              counterpart) still needs a number when it rebases: its branch was cut
              when 296 was free and 296-301 have all been taken since. The next free
-             number after this block is 305.
+             number after this block is 306.
           $ref: '#/components/schemas/svlog.events.KnowledgeSourceSyncCanceledEvent'
           x-stainless-terraform-configurability: optional
       required:
@@ -117400,7 +118019,7 @@ components:
          #15643's knowledge_sync_canceled (the custom/native-source
          counterpart) still needs a number when it rebases: its branch was cut
          when 296 was free and 296-301 have all been taken since. The next free
-         number after this block is 305.
+         number after this block is 306.
     svlog.events.EventType.KnowledgeSourceSyncingPaused:
       type: object
       title: Knowledge Source Syncing Paused
@@ -119196,6 +119815,23 @@ components:
       required:
         - teamAssignmentGroupStrategyOverrideChanged
       additionalProperties: false
+    svlog.events.EventType.TeamCannedResponseChanged:
+      type: object
+      title: Team Canned Response Changed
+      properties:
+        teamCannedResponseChanged:
+          title: team_canned_response_changed
+          description: |-
+            svhelp: a canned response the team shares as a ticket quick action
+             was created, edited or deleted. Never carries the message.
+          $ref: '#/components/schemas/svlog.events.TeamCannedResponseChangedEvent'
+          x-stainless-terraform-configurability: optional
+      required:
+        - teamCannedResponseChanged
+      additionalProperties: false
+      description: |-
+        svhelp: a canned response the team shares as a ticket quick action
+         was created, edited or deleted. Never carries the message.
     svlog.events.EventType.TeamCatalystSettingsChanged:
       type: object
       title: Team Catalyst Settings Changed

@@ -19,6 +19,7 @@ type ModelItemsItem struct {
 	CreatedAt          types.String                                             `tfsdk:"created_at" json:"createdAt"`
 	Description        types.String                                             `tfsdk:"description" json:"description"`
 	ID                 types.String                                             `tfsdk:"id" json:"id"`
+	IsGroupAccess      types.Bool                                               `tfsdk:"is_group_access" json:"isGroupAccess"`
 	IsWorkspaceDefault types.Bool                                               `tfsdk:"is_workspace_default" json:"isTeamDefault"`
 	MatchingCriteria   customfield.NestedObject[ModelItemsItemMatchingCriteria] `tfsdk:"matching_criteria" json:"matchingCriteria"`
 	Name               types.String                                             `tfsdk:"name" json:"name"`
@@ -33,6 +34,7 @@ type ModelItemsItemBirthright struct {
 	AppResourceRoles customfield.List[customfield.NestedObject[ModelItemsItemBirthrightAppResourceRolesItem]] `tfsdk:"app_resource_roles" json:"appResourceRoles"`
 	Enabled          types.Bool                                                                               `tfsdk:"enabled" json:"enabled"`
 	MatchingCriteria customfield.NestedObject[ModelItemsItemBirthrightMatchingCriteria]                       `tfsdk:"matching_criteria" json:"matchingCriteria"`
+	RemovalFailsafe  customfield.NestedObject[ModelItemsItemBirthrightRemovalFailsafe]                        `tfsdk:"removal_failsafe" json:"removalFailsafe"`
 	UnmatchAction    types.String                                                                             `tfsdk:"unmatch_action" json:"unmatchAction"`
 }
 type ModelItemsItemBirthrightAppResourceRolesItem struct {
@@ -65,6 +67,9 @@ type ModelItemsItemBirthrightMatchingCriteriaGroups struct {
 	ExcludedGroupIDs customfield.List[types.String] `tfsdk:"excluded_group_ids" json:"excludedGroupIds"`
 	IncludedGroupIDs customfield.List[types.String] `tfsdk:"included_group_ids" json:"includedGroupIds"`
 	MatchType        types.String                   `tfsdk:"match_type" json:"matchType"`
+}
+type ModelItemsItemBirthrightRemovalFailsafe struct {
+	MaxLossPercent types.Int64 `tfsdk:"max_loss_percent" json:"maxLossPercent"`
 }
 type ModelItemsItemMatchingCriteria struct {
 	Attributes       customfield.NestedObject[ModelItemsItemMatchingCriteriaAttributes]       `tfsdk:"attributes" json:"attributes"`

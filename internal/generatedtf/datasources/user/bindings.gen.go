@@ -180,14 +180,24 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw13, &result.Role); err != nil {
 		return Model{}, fmt.Errorf("role: %w", err)
 	}
-	raw14, exists14, err := apijson.GetPath(view, []string{"timezone"})
+	raw14, exists14, err := apijson.GetPath(view, []string{"status"})
 	if err != nil {
-		return Model{}, fmt.Errorf("timezone: %w", err)
+		return Model{}, fmt.Errorf("status: %w", err)
 	}
 	if !exists14 {
 		raw14 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw14, &result.Timezone); err != nil {
+	if err := apijson.DecodeValue(raw14, &result.Status); err != nil {
+		return Model{}, fmt.Errorf("status: %w", err)
+	}
+	raw15, exists15, err := apijson.GetPath(view, []string{"timezone"})
+	if err != nil {
+		return Model{}, fmt.Errorf("timezone: %w", err)
+	}
+	if !exists15 {
+		raw15 = json.RawMessage("null")
+	}
+	if err := apijson.DecodeValue(raw15, &result.Timezone); err != nil {
 		return Model{}, fmt.Errorf("timezone: %w", err)
 	}
 	return result, nil

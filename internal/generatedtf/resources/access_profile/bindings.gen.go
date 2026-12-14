@@ -50,7 +50,7 @@ func Create(ctx context.Context, client papi.ClientInterface, model Model, prese
 	if override, exists := presence["birthright"]; exists {
 		present2 = override
 	}
-	raw2, included2, err := apijson.EncodeInput(ctx, model.Birthright, present2, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Fields: map[string]apijson.ProjectionField{"access_bundle_ids": {Name: "accessBundleIds", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}, "app_resource_roles": {Name: "appResourceRoles", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"app_resource_role_id": {Name: "appResourceRoleId", Required: false, Nullable: false, Projection: &apijson.Projection{}}}}}}, "enabled": {Name: "enabled", Required: false, Nullable: false, Projection: &apijson.Projection{}}, "matching_criteria": {Name: "matchingCriteria", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"attributes": {Name: "attributes", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"criteria": {Name: "criteria", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"attribute_key": {Name: "attributeKey", Required: false, Nullable: false, Projection: &apijson.Projection{}}, "condition_group": {Name: "conditionGroup", Required: false, Nullable: false, Projection: &apijson.Projection{}}, "match_values": {Name: "matchValues", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}, "operator": {Name: "operator", Required: false, Nullable: false, Projection: &apijson.Projection{}}}}}}}}}, "current_workspace": {Name: "currentTeam", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"custom_roles": {Name: "customRoles", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"custom_role_ids": {Name: "customRoleIds", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}}}}, "workspace_roles": {Name: "teamRoles", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}}}}, "groups": {Name: "groups", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"excluded_group_ids": {Name: "excludedGroupIds", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}, "included_group_ids": {Name: "includedGroupIds", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}, "match_type": {Name: "matchType", Required: false, Nullable: false, Projection: &apijson.Projection{}}}}}}}}, "unmatch_action": {Name: "unmatchAction", Required: false, Nullable: false, Projection: &apijson.Projection{}}}})
+	raw2, included2, err := apijson.EncodeInput(ctx, model.Birthright, present2, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Fields: map[string]apijson.ProjectionField{"access_bundle_ids": {Name: "accessBundleIds", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}, "app_resource_roles": {Name: "appResourceRoles", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"app_resource_role_id": {Name: "appResourceRoleId", Required: false, Nullable: false, Projection: &apijson.Projection{}}}}}}, "enabled": {Name: "enabled", Required: false, Nullable: false, Projection: &apijson.Projection{}}, "matching_criteria": {Name: "matchingCriteria", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"attributes": {Name: "attributes", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"criteria": {Name: "criteria", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"attribute_key": {Name: "attributeKey", Required: false, Nullable: false, Projection: &apijson.Projection{}}, "condition_group": {Name: "conditionGroup", Required: false, Nullable: false, Projection: &apijson.Projection{}}, "match_values": {Name: "matchValues", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}, "operator": {Name: "operator", Required: false, Nullable: false, Projection: &apijson.Projection{}}}}}}}}}, "current_workspace": {Name: "currentTeam", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"custom_roles": {Name: "customRoles", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"custom_role_ids": {Name: "customRoleIds", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}}}}, "workspace_roles": {Name: "teamRoles", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}}}}, "groups": {Name: "groups", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"excluded_group_ids": {Name: "excludedGroupIds", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}, "included_group_ids": {Name: "includedGroupIds", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}, "match_type": {Name: "matchType", Required: false, Nullable: false, Projection: &apijson.Projection{}}}}}}}}, "removal_failsafe": {Name: "removalFailsafe", Required: false, Nullable: true, Projection: &apijson.Projection{Nullable: true, Fields: map[string]apijson.ProjectionField{"max_loss_percent": {Name: "maxLossPercent", Required: false, Nullable: true, Projection: &apijson.Projection{Nullable: true}}}}}, "unmatch_action": {Name: "unmatchAction", Required: false, Nullable: false, Projection: &apijson.Projection{}}}})
 	if err != nil {
 		return nil, fmt.Errorf("birthright: %w", err)
 	}
@@ -185,54 +185,64 @@ func DecodeCreate(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw5, &result.ID); err != nil {
 		return Model{}, fmt.Errorf("id: %w", err)
 	}
-	raw6, exists6, err := apijson.GetPath(view, []string{"isTeamDefault"})
+	raw6, exists6, err := apijson.GetPath(view, []string{"isGroupAccess"})
 	if err != nil {
-		return Model{}, fmt.Errorf("is_workspace_default: %w", err)
+		return Model{}, fmt.Errorf("is_group_access: %w", err)
 	}
 	if !exists6 {
 		raw6 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw6, &result.IsWorkspaceDefault); err != nil {
-		return Model{}, fmt.Errorf("is_workspace_default: %w", err)
+	if err := apijson.DecodeValue(raw6, &result.IsGroupAccess); err != nil {
+		return Model{}, fmt.Errorf("is_group_access: %w", err)
 	}
-	raw7, exists7, err := apijson.GetPath(view, []string{"matchingCriteria"})
+	raw7, exists7, err := apijson.GetPath(view, []string{"isTeamDefault"})
 	if err != nil {
-		return Model{}, fmt.Errorf("matching_criteria: %w", err)
+		return Model{}, fmt.Errorf("is_workspace_default: %w", err)
 	}
 	if !exists7 {
 		raw7 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw7, &result.MatchingCriteria); err != nil {
-		return Model{}, fmt.Errorf("matching_criteria: %w", err)
+	if err := apijson.DecodeValue(raw7, &result.IsWorkspaceDefault); err != nil {
+		return Model{}, fmt.Errorf("is_workspace_default: %w", err)
 	}
-	raw8, exists8, err := apijson.GetPath(view, []string{"name"})
+	raw8, exists8, err := apijson.GetPath(view, []string{"matchingCriteria"})
 	if err != nil {
-		return Model{}, fmt.Errorf("name: %w", err)
+		return Model{}, fmt.Errorf("matching_criteria: %w", err)
 	}
 	if !exists8 {
 		raw8 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw8, &result.Name); err != nil {
-		return Model{}, fmt.Errorf("name: %w", err)
+	if err := apijson.DecodeValue(raw8, &result.MatchingCriteria); err != nil {
+		return Model{}, fmt.Errorf("matching_criteria: %w", err)
 	}
-	raw9, exists9, err := apijson.GetPath(view, []string{"scopedId"})
+	raw9, exists9, err := apijson.GetPath(view, []string{"name"})
 	if err != nil {
-		return Model{}, fmt.Errorf("scoped_id: %w", err)
+		return Model{}, fmt.Errorf("name: %w", err)
 	}
 	if !exists9 {
 		raw9 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw9, &result.ScopedID); err != nil {
-		return Model{}, fmt.Errorf("scoped_id: %w", err)
+	if err := apijson.DecodeValue(raw9, &result.Name); err != nil {
+		return Model{}, fmt.Errorf("name: %w", err)
 	}
-	raw10, exists10, err := apijson.GetPath(view, []string{"teamId"})
+	raw10, exists10, err := apijson.GetPath(view, []string{"scopedId"})
 	if err != nil {
-		return Model{}, fmt.Errorf("workspace_id: %w", err)
+		return Model{}, fmt.Errorf("scoped_id: %w", err)
 	}
 	if !exists10 {
 		raw10 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw10, &result.WorkspaceID); err != nil {
+	if err := apijson.DecodeValue(raw10, &result.ScopedID); err != nil {
+		return Model{}, fmt.Errorf("scoped_id: %w", err)
+	}
+	raw11, exists11, err := apijson.GetPath(view, []string{"teamId"})
+	if err != nil {
+		return Model{}, fmt.Errorf("workspace_id: %w", err)
+	}
+	if !exists11 {
+		raw11 = json.RawMessage("null")
+	}
+	if err := apijson.DecodeValue(raw11, &result.WorkspaceID); err != nil {
 		return Model{}, fmt.Errorf("workspace_id: %w", err)
 	}
 	return result, nil
@@ -327,54 +337,64 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw5, &result.ID); err != nil {
 		return Model{}, fmt.Errorf("id: %w", err)
 	}
-	raw6, exists6, err := apijson.GetPath(view, []string{"isTeamDefault"})
+	raw6, exists6, err := apijson.GetPath(view, []string{"isGroupAccess"})
 	if err != nil {
-		return Model{}, fmt.Errorf("is_workspace_default: %w", err)
+		return Model{}, fmt.Errorf("is_group_access: %w", err)
 	}
 	if !exists6 {
 		raw6 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw6, &result.IsWorkspaceDefault); err != nil {
-		return Model{}, fmt.Errorf("is_workspace_default: %w", err)
+	if err := apijson.DecodeValue(raw6, &result.IsGroupAccess); err != nil {
+		return Model{}, fmt.Errorf("is_group_access: %w", err)
 	}
-	raw7, exists7, err := apijson.GetPath(view, []string{"matchingCriteria"})
+	raw7, exists7, err := apijson.GetPath(view, []string{"isTeamDefault"})
 	if err != nil {
-		return Model{}, fmt.Errorf("matching_criteria: %w", err)
+		return Model{}, fmt.Errorf("is_workspace_default: %w", err)
 	}
 	if !exists7 {
 		raw7 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw7, &result.MatchingCriteria); err != nil {
-		return Model{}, fmt.Errorf("matching_criteria: %w", err)
+	if err := apijson.DecodeValue(raw7, &result.IsWorkspaceDefault); err != nil {
+		return Model{}, fmt.Errorf("is_workspace_default: %w", err)
 	}
-	raw8, exists8, err := apijson.GetPath(view, []string{"name"})
+	raw8, exists8, err := apijson.GetPath(view, []string{"matchingCriteria"})
 	if err != nil {
-		return Model{}, fmt.Errorf("name: %w", err)
+		return Model{}, fmt.Errorf("matching_criteria: %w", err)
 	}
 	if !exists8 {
 		raw8 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw8, &result.Name); err != nil {
-		return Model{}, fmt.Errorf("name: %w", err)
+	if err := apijson.DecodeValue(raw8, &result.MatchingCriteria); err != nil {
+		return Model{}, fmt.Errorf("matching_criteria: %w", err)
 	}
-	raw9, exists9, err := apijson.GetPath(view, []string{"scopedId"})
+	raw9, exists9, err := apijson.GetPath(view, []string{"name"})
 	if err != nil {
-		return Model{}, fmt.Errorf("scoped_id: %w", err)
+		return Model{}, fmt.Errorf("name: %w", err)
 	}
 	if !exists9 {
 		raw9 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw9, &result.ScopedID); err != nil {
-		return Model{}, fmt.Errorf("scoped_id: %w", err)
+	if err := apijson.DecodeValue(raw9, &result.Name); err != nil {
+		return Model{}, fmt.Errorf("name: %w", err)
 	}
-	raw10, exists10, err := apijson.GetPath(view, []string{"teamId"})
+	raw10, exists10, err := apijson.GetPath(view, []string{"scopedId"})
 	if err != nil {
-		return Model{}, fmt.Errorf("workspace_id: %w", err)
+		return Model{}, fmt.Errorf("scoped_id: %w", err)
 	}
 	if !exists10 {
 		raw10 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw10, &result.WorkspaceID); err != nil {
+	if err := apijson.DecodeValue(raw10, &result.ScopedID); err != nil {
+		return Model{}, fmt.Errorf("scoped_id: %w", err)
+	}
+	raw11, exists11, err := apijson.GetPath(view, []string{"teamId"})
+	if err != nil {
+		return Model{}, fmt.Errorf("workspace_id: %w", err)
+	}
+	if !exists11 {
+		raw11 = json.RawMessage("null")
+	}
+	if err := apijson.DecodeValue(raw11, &result.WorkspaceID); err != nil {
 		return Model{}, fmt.Errorf("workspace_id: %w", err)
 	}
 	return result, nil
@@ -441,7 +461,7 @@ func Update(ctx context.Context, client papi.ClientInterface, model Model, prese
 	if override, exists := presence["birthright"]; exists {
 		present4 = override
 	}
-	raw4, included4, err := apijson.EncodeInput(ctx, model.Birthright, present4, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Fields: map[string]apijson.ProjectionField{"access_bundle_ids": {Name: "accessBundleIds", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}, "app_resource_roles": {Name: "appResourceRoles", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"app_resource_role_id": {Name: "appResourceRoleId", Required: false, Nullable: false, Projection: &apijson.Projection{}}}}}}, "enabled": {Name: "enabled", Required: false, Nullable: false, Projection: &apijson.Projection{}}, "matching_criteria": {Name: "matchingCriteria", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"attributes": {Name: "attributes", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"criteria": {Name: "criteria", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"attribute_key": {Name: "attributeKey", Required: false, Nullable: false, Projection: &apijson.Projection{}}, "condition_group": {Name: "conditionGroup", Required: false, Nullable: false, Projection: &apijson.Projection{}}, "match_values": {Name: "matchValues", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}, "operator": {Name: "operator", Required: false, Nullable: false, Projection: &apijson.Projection{}}}}}}}}}, "current_workspace": {Name: "currentTeam", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"custom_roles": {Name: "customRoles", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"custom_role_ids": {Name: "customRoleIds", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}}}}, "workspace_roles": {Name: "teamRoles", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}}}}, "groups": {Name: "groups", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"excluded_group_ids": {Name: "excludedGroupIds", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}, "included_group_ids": {Name: "includedGroupIds", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}, "match_type": {Name: "matchType", Required: false, Nullable: false, Projection: &apijson.Projection{}}}}}}}}, "unmatch_action": {Name: "unmatchAction", Required: false, Nullable: false, Projection: &apijson.Projection{}}}})
+	raw4, included4, err := apijson.EncodeInput(ctx, model.Birthright, present4, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Fields: map[string]apijson.ProjectionField{"access_bundle_ids": {Name: "accessBundleIds", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}, "app_resource_roles": {Name: "appResourceRoles", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"app_resource_role_id": {Name: "appResourceRoleId", Required: false, Nullable: false, Projection: &apijson.Projection{}}}}}}, "enabled": {Name: "enabled", Required: false, Nullable: false, Projection: &apijson.Projection{}}, "matching_criteria": {Name: "matchingCriteria", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"attributes": {Name: "attributes", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"criteria": {Name: "criteria", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"attribute_key": {Name: "attributeKey", Required: false, Nullable: false, Projection: &apijson.Projection{}}, "condition_group": {Name: "conditionGroup", Required: false, Nullable: false, Projection: &apijson.Projection{}}, "match_values": {Name: "matchValues", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}, "operator": {Name: "operator", Required: false, Nullable: false, Projection: &apijson.Projection{}}}}}}}}}, "current_workspace": {Name: "currentTeam", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"custom_roles": {Name: "customRoles", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"custom_role_ids": {Name: "customRoleIds", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}}}}, "workspace_roles": {Name: "teamRoles", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}}}}, "groups": {Name: "groups", Required: false, Nullable: false, Projection: &apijson.Projection{Fields: map[string]apijson.ProjectionField{"excluded_group_ids": {Name: "excludedGroupIds", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}, "included_group_ids": {Name: "includedGroupIds", Required: false, Nullable: false, Projection: &apijson.Projection{Element: &apijson.Projection{}}}, "match_type": {Name: "matchType", Required: false, Nullable: false, Projection: &apijson.Projection{}}}}}}}}, "removal_failsafe": {Name: "removalFailsafe", Required: false, Nullable: true, Projection: &apijson.Projection{Nullable: true, Fields: map[string]apijson.ProjectionField{"max_loss_percent": {Name: "maxLossPercent", Required: false, Nullable: true, Projection: &apijson.Projection{Nullable: true}}}}}, "unmatch_action": {Name: "unmatchAction", Required: false, Nullable: false, Projection: &apijson.Projection{}}}})
 	if err != nil {
 		return nil, fmt.Errorf("birthright: %w", err)
 	}
@@ -562,54 +582,64 @@ func DecodeUpdate(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw5, &result.ID); err != nil {
 		return Model{}, fmt.Errorf("id: %w", err)
 	}
-	raw6, exists6, err := apijson.GetPath(view, []string{"isTeamDefault"})
+	raw6, exists6, err := apijson.GetPath(view, []string{"isGroupAccess"})
 	if err != nil {
-		return Model{}, fmt.Errorf("is_workspace_default: %w", err)
+		return Model{}, fmt.Errorf("is_group_access: %w", err)
 	}
 	if !exists6 {
 		raw6 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw6, &result.IsWorkspaceDefault); err != nil {
-		return Model{}, fmt.Errorf("is_workspace_default: %w", err)
+	if err := apijson.DecodeValue(raw6, &result.IsGroupAccess); err != nil {
+		return Model{}, fmt.Errorf("is_group_access: %w", err)
 	}
-	raw7, exists7, err := apijson.GetPath(view, []string{"matchingCriteria"})
+	raw7, exists7, err := apijson.GetPath(view, []string{"isTeamDefault"})
 	if err != nil {
-		return Model{}, fmt.Errorf("matching_criteria: %w", err)
+		return Model{}, fmt.Errorf("is_workspace_default: %w", err)
 	}
 	if !exists7 {
 		raw7 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw7, &result.MatchingCriteria); err != nil {
-		return Model{}, fmt.Errorf("matching_criteria: %w", err)
+	if err := apijson.DecodeValue(raw7, &result.IsWorkspaceDefault); err != nil {
+		return Model{}, fmt.Errorf("is_workspace_default: %w", err)
 	}
-	raw8, exists8, err := apijson.GetPath(view, []string{"name"})
+	raw8, exists8, err := apijson.GetPath(view, []string{"matchingCriteria"})
 	if err != nil {
-		return Model{}, fmt.Errorf("name: %w", err)
+		return Model{}, fmt.Errorf("matching_criteria: %w", err)
 	}
 	if !exists8 {
 		raw8 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw8, &result.Name); err != nil {
-		return Model{}, fmt.Errorf("name: %w", err)
+	if err := apijson.DecodeValue(raw8, &result.MatchingCriteria); err != nil {
+		return Model{}, fmt.Errorf("matching_criteria: %w", err)
 	}
-	raw9, exists9, err := apijson.GetPath(view, []string{"scopedId"})
+	raw9, exists9, err := apijson.GetPath(view, []string{"name"})
 	if err != nil {
-		return Model{}, fmt.Errorf("scoped_id: %w", err)
+		return Model{}, fmt.Errorf("name: %w", err)
 	}
 	if !exists9 {
 		raw9 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw9, &result.ScopedID); err != nil {
-		return Model{}, fmt.Errorf("scoped_id: %w", err)
+	if err := apijson.DecodeValue(raw9, &result.Name); err != nil {
+		return Model{}, fmt.Errorf("name: %w", err)
 	}
-	raw10, exists10, err := apijson.GetPath(view, []string{"teamId"})
+	raw10, exists10, err := apijson.GetPath(view, []string{"scopedId"})
 	if err != nil {
-		return Model{}, fmt.Errorf("workspace_id: %w", err)
+		return Model{}, fmt.Errorf("scoped_id: %w", err)
 	}
 	if !exists10 {
 		raw10 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw10, &result.WorkspaceID); err != nil {
+	if err := apijson.DecodeValue(raw10, &result.ScopedID); err != nil {
+		return Model{}, fmt.Errorf("scoped_id: %w", err)
+	}
+	raw11, exists11, err := apijson.GetPath(view, []string{"teamId"})
+	if err != nil {
+		return Model{}, fmt.Errorf("workspace_id: %w", err)
+	}
+	if !exists11 {
+		raw11 = json.RawMessage("null")
+	}
+	if err := apijson.DecodeValue(raw11, &result.WorkspaceID); err != nil {
 		return Model{}, fmt.Errorf("workspace_id: %w", err)
 	}
 	return result, nil

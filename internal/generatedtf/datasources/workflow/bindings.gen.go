@@ -79,65 +79,65 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw2, &result.Description); err != nil {
 		return Model{}, fmt.Errorf("description: %w", err)
 	}
-	raw3, exists3, err := apijson.GetPath(view, []string{"isEnabled"})
+	raw3, exists3, err := apijson.GetPath(view, []string{"name"})
 	if err != nil {
-		return Model{}, fmt.Errorf("is_enabled: %w", err)
+		return Model{}, fmt.Errorf("name: %w", err)
 	}
 	if !exists3 {
 		raw3 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw3, &result.IsEnabled); err != nil {
-		return Model{}, fmt.Errorf("is_enabled: %w", err)
-	}
-	raw4, exists4, err := apijson.GetPath(view, []string{"name"})
-	if err != nil {
+	if err := apijson.DecodeValue(raw3, &result.Name); err != nil {
 		return Model{}, fmt.Errorf("name: %w", err)
+	}
+	raw4, exists4, err := apijson.GetPath(view, []string{"package"})
+	if err != nil {
+		return Model{}, fmt.Errorf("package: %w", err)
 	}
 	if !exists4 {
 		raw4 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw4, &result.Name); err != nil {
-		return Model{}, fmt.Errorf("name: %w", err)
-	}
-	raw5, exists5, err := apijson.GetPath(view, []string{"package"})
-	if err != nil {
+	if err := apijson.DecodeValue(raw4, &result.Package); err != nil {
 		return Model{}, fmt.Errorf("package: %w", err)
+	}
+	raw5, exists5, err := apijson.GetPath(view, []string{"requireFormConfirmation"})
+	if err != nil {
+		return Model{}, fmt.Errorf("require_form_confirmation: %w", err)
 	}
 	if !exists5 {
 		raw5 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw5, &result.Package); err != nil {
-		return Model{}, fmt.Errorf("package: %w", err)
-	}
-	raw6, exists6, err := apijson.GetPath(view, []string{"requireFormConfirmation"})
-	if err != nil {
+	if err := apijson.DecodeValue(raw5, &result.RequireFormConfirmation); err != nil {
 		return Model{}, fmt.Errorf("require_form_confirmation: %w", err)
+	}
+	raw6, exists6, err := apijson.GetPath(view, []string{"serviceCatalogDescription"})
+	if err != nil {
+		return Model{}, fmt.Errorf("service_catalog_description: %w", err)
 	}
 	if !exists6 {
 		raw6 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw6, &result.RequireFormConfirmation); err != nil {
-		return Model{}, fmt.Errorf("require_form_confirmation: %w", err)
-	}
-	raw7, exists7, err := apijson.GetPath(view, []string{"serviceCatalogDescription"})
-	if err != nil {
+	if err := apijson.DecodeValue(raw6, &result.ServiceCatalogDescription); err != nil {
 		return Model{}, fmt.Errorf("service_catalog_description: %w", err)
+	}
+	raw7, exists7, err := apijson.GetPath(view, []string{"showInServiceCatalog"})
+	if err != nil {
+		return Model{}, fmt.Errorf("show_in_service_catalog: %w", err)
 	}
 	if !exists7 {
 		raw7 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw7, &result.ServiceCatalogDescription); err != nil {
-		return Model{}, fmt.Errorf("service_catalog_description: %w", err)
-	}
-	raw8, exists8, err := apijson.GetPath(view, []string{"showInServiceCatalog"})
-	if err != nil {
+	if err := apijson.DecodeValue(raw7, &result.ShowInServiceCatalog); err != nil {
 		return Model{}, fmt.Errorf("show_in_service_catalog: %w", err)
+	}
+	raw8, exists8, err := apijson.GetPath(data, []string{"data", "disabled"})
+	if err != nil {
+		return Model{}, fmt.Errorf("disabled: %w", err)
 	}
 	if !exists8 {
 		raw8 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw8, &result.ShowInServiceCatalog); err != nil {
-		return Model{}, fmt.Errorf("show_in_service_catalog: %w", err)
+	if err := apijson.DecodeValue(raw8, &result.Disabled); err != nil {
+		return Model{}, fmt.Errorf("disabled: %w", err)
 	}
 	raw9, exists9, err := apijson.GetPath(data, []string{"data", "id"})
 	if err != nil {
@@ -149,24 +149,34 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw9, &result.ID); err != nil {
 		return Model{}, fmt.Errorf("id: %w", err)
 	}
-	raw10, exists10, err := apijson.GetPath(data, []string{"data", "scopedId"})
+	raw10, exists10, err := apijson.GetPath(data, []string{"data", "isEnabled"})
 	if err != nil {
-		return Model{}, fmt.Errorf("scoped_id: %w", err)
+		return Model{}, fmt.Errorf("is_enabled: %w", err)
 	}
 	if !exists10 {
 		raw10 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw10, &result.ScopedID); err != nil {
-		return Model{}, fmt.Errorf("scoped_id: %w", err)
+	if err := apijson.DecodeValue(raw10, &result.IsEnabled); err != nil {
+		return Model{}, fmt.Errorf("is_enabled: %w", err)
 	}
-	raw11, exists11, err := apijson.GetPath(data, []string{"data", "teamId"})
+	raw11, exists11, err := apijson.GetPath(data, []string{"data", "scopedId"})
 	if err != nil {
-		return Model{}, fmt.Errorf("workspace_id: %w", err)
+		return Model{}, fmt.Errorf("scoped_id: %w", err)
 	}
 	if !exists11 {
 		raw11 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw11, &result.WorkspaceID); err != nil {
+	if err := apijson.DecodeValue(raw11, &result.ScopedID); err != nil {
+		return Model{}, fmt.Errorf("scoped_id: %w", err)
+	}
+	raw12, exists12, err := apijson.GetPath(data, []string{"data", "teamId"})
+	if err != nil {
+		return Model{}, fmt.Errorf("workspace_id: %w", err)
+	}
+	if !exists12 {
+		raw12 = json.RawMessage("null")
+	}
+	if err := apijson.DecodeValue(raw12, &result.WorkspaceID); err != nil {
 		return Model{}, fmt.Errorf("workspace_id: %w", err)
 	}
 	return result, nil

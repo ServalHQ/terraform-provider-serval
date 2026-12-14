@@ -10,6 +10,7 @@ type Model struct {
 	ApprovalProcedureID       types.String `tfsdk:"approval_procedure_id" json:"approval_procedure_id"`
 	Content                   types.String `tfsdk:"content" json:"content"`
 	Description               types.String `tfsdk:"description" json:"description"`
+	Disabled                  types.Bool   `tfsdk:"disabled" json:"disabled"`
 	ID                        types.String `tfsdk:"id" json:"id"`
 	IsEnabled                 types.Bool   `tfsdk:"is_enabled" json:"is_enabled"`
 	Name                      types.String `tfsdk:"name" json:"name"`

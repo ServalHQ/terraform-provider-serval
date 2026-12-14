@@ -21,13 +21,13 @@ and policies through HCL references. They exercise replacement, imports,
 default restoration, empty-value clearing and unordered relationships. Approval
 cases cover mixed approvers, one fallback, workflow references and canonical
 input validation. File-backed cases verify publishing on writes, draft-independent
-refresh, publication drift, unpublish/republish without replacing the ID, and
-failed-read state retention. All 17 known-ID reads have HTTP fixtures, including
+refresh, publication drift, republishing externally unpublished objects without
+replacing the ID, and failed-read state retention. All 17 known-ID reads have HTTP fixtures, including
 operational records, exact int64 values and both skill kinds. Managed skill cases
 cover explicit Catalyst creation, default help-desk creation, updates that omit
 the immutable kind, import without a configured kind, omitted-kind retention,
-unpublish/republish with the same ID, kind-change replacement plans and propagation
-of API errors for restricted Catalyst channel filters. The corresponding typed
+republishing externally unpublished objects with the same ID, kind-change
+replacement plans and propagation of API errors for restricted Catalyst channel filters. The corresponding typed
 skill API behavior must be deployed; these fixtures do not establish live support.
 
 List cases exercise all 15 generated list data sources through real Terraform
@@ -185,6 +185,17 @@ checks repeated plans and deletes its fixtures. Run `./scripts/test-acceptance
 live-drafts`; `live-all` includes this suite. The target must include the Catalyst
 accepted-read fix. Offline `TestTerraformDraft*` cases also exercise partial
 failures, read recovery and upgrade from state without a publication input.
+
+`TestAccLiveActivationLifecycle` uses the same setup for workflows and both skill
+kinds. It creates disabled objects, edits and publishes them while disabled,
+toggles activation, checks drift and imports, and verifies that omitting
+`disabled` preserves the live setting. It also checks version history to prove
+that saving changes to published content with `publish = false` creates an
+unpublished draft without changing existing published versions. Run
+`./scripts/test-acceptance live-activation`; `live-all` includes this suite. The
+target must support the public `disabled` field, and the credential needs workflow deployment and skill
+write permissions. Offline `TestTerraformActivation*` cases cover response
+failures and upgrade from state without an activation field.
 
 `TestAccLiveExternalIDLookupLinkedRole` uses the same native Terraform harness
 against an explicitly supplied dev-cloud deployment. Prepare a source app

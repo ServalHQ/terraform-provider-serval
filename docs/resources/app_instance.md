@@ -46,6 +46,7 @@ resource "serval_app_instance" "example_app_instance" {
 - `a2a_agent_card` (Attributes) The A2A agent card captured by the last discovery sync. Set only for
  custom apps connected as A2A agents whose card has been discovered —
  it describes the external agent's identity and advertised skills. (see [below for nested schema](#nestedatt--a2a_agent_card))
+- `connection_slug` (String) Distinguishes connections to the same service account across workspaces.
 - `custom_service_name` (String) The display name of the custom service (only set when service_type is custom_service_id).
 - `id` (String) The ID of the app instance.
 - `integration_ids` (Set of String) IDs of the integrations configured for this app instance.
