@@ -3,12 +3,70 @@ package apijson
 import (
 	"context"
 	"encoding/json"
+	"reflect"
 	"strings"
 	"testing"
 
 	"github.com/ServalHQ/terraform-provider-serval/internal/customfield"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
+
+func TestResponseDefaultsPreservePresentValuesAndAbsentParents(t *testing.T) {
+	projection := &ResponseProjection{Fields: map[string]*ResponseProjection{
+		"linked": {Fields: map[string]*ResponseProjection{
+			"external": {Default: json.RawMessage(`{"ids":[]}`), Fields: map[string]*ResponseProjection{
+				"ids": {Default: json.RawMessage(`[]`)},
+			}},
+		}},
+	}}
+	for _, tc := range []struct{ input, expected string }{
+		{`{}`, `{}`},
+		{`{"manual":{}}`, `{"manual":{}}`},
+		{`{"linked":null}`, `{"linked":null}`},
+		{`{"linked":{}}`, `{"linked":{"external":{"ids":[]}}}`},
+		{`{"linked":{"external":null}}`, `{"linked":{"external":{"ids":[]}}}`},
+		{`{"linked":{"external":{}}}`, `{"linked":{"external":{"ids":[]}}}`},
+		{`{"linked":{"external":{"ids":null}}}`, `{"linked":{"external":{"ids":[]}}}`},
+		{`{"linked":{"external":{"ids":["existing"]},"other":null}}`, `{"linked":{"external":{"ids":["existing"]},"other":null}}`},
+	} {
+		t.Run(tc.input, func(t *testing.T) {
+			raw, err := normalizeResponse(json.RawMessage(tc.input), projection)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var got, want any
+			if err := json.Unmarshal(raw, &got); err != nil {
+				t.Fatal(err)
+			}
+			if err := json.Unmarshal([]byte(tc.expected), &want); err != nil {
+				t.Fatal(err)
+			}
+			if !reflect.DeepEqual(got, want) {
+				t.Fatalf("response = %s, want %s", raw, tc.expected)
+			}
+		})
+	}
+}
+
+func TestResponseDefaultsRejectMalformedValues(t *testing.T) {
+	type settings struct {
+		IDs customfield.List[types.String] `tfsdk:"ids" json:"ids"`
+	}
+	projection := &ResponseProjection{Fields: map[string]*ResponseProjection{
+		"ids": {Default: json.RawMessage(`[]`)},
+	}}
+	var value customfield.NestedObject[settings]
+	if err := DecodeResponseValue(json.RawMessage(`{}`), &value, projection); err != nil {
+		t.Fatal(err)
+	}
+	before := value
+	for _, raw := range []string{`{"ids":"private-invalid-value"}`, `{"ids":false}`, `{"ids":{}}`, `"private-invalid-value"`, `[]`} {
+		err := DecodeResponseValue(json.RawMessage(raw), &value, projection)
+		if err == nil || strings.Contains(err.Error(), "private-invalid-value") || !value.Equal(before) {
+			t.Fatalf("malformed value changed state or leaked data: %v", err)
+		}
+	}
+}
 
 func TestDeclaredIntegerStringResponse(t *testing.T) {
 	projection := &ResponseProjection{IntegerString: true}

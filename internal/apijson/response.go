@@ -7,24 +7,30 @@ import (
 )
 
 type ResponseProjection struct {
+	Default              json.RawMessage
 	IntegerString        bool
 	Fields               map[string]*ResponseProjection
 	Element              *ResponseProjection
 	AdditionalProperties *ResponseProjection
 }
 
-// Quoted integers are accepted only where the public schema declares that wire form.
 func DecodeResponseValue(raw json.RawMessage, to any, projection *ResponseProjection) error {
 	normalized, err := normalizeResponse(raw, projection)
 	if err != nil {
-		return fmt.Errorf("apijson: response does not match its declared numeric representation")
+		return fmt.Errorf("apijson: response does not match its declared representation")
 	}
 	return DecodeValue(normalized, to)
 }
 
 func normalizeResponse(raw json.RawMessage, projection *ResponseProjection) (json.RawMessage, error) {
-	if projection == nil || bytes.Equal(bytes.TrimSpace(raw), []byte("null")) {
+	if projection == nil {
 		return raw, nil
+	}
+	if len(bytes.TrimSpace(raw)) == 0 || bytes.Equal(bytes.TrimSpace(raw), []byte("null")) {
+		if len(projection.Default) == 0 {
+			return raw, nil
+		}
+		raw = projection.Default
 	}
 	if projection.IntegerString {
 		trimmed := bytes.TrimSpace(raw)
@@ -60,6 +66,9 @@ func normalizeResponse(raw json.RawMessage, projection *ResponseProjection) (jso
 		}
 		return json.Marshal(elements)
 	}
+	if len(projection.Fields) == 0 && projection.AdditionalProperties == nil {
+		return raw, nil
+	}
 	var fields map[string]json.RawMessage
 	if err := json.Unmarshal(raw, &fields); err != nil {
 		return nil, err
@@ -70,6 +79,16 @@ func normalizeResponse(raw json.RawMessage, projection *ResponseProjection) (jso
 			child = projection.AdditionalProperties
 		}
 		value, err := normalizeResponse(field, child)
+		if err != nil {
+			return nil, err
+		}
+		fields[name] = value
+	}
+	for name, child := range projection.Fields {
+		if _, exists := fields[name]; exists || child == nil || len(child.Default) == 0 {
+			continue
+		}
+		value, err := normalizeResponse(nil, child)
 		if err != nil {
 			return nil, err
 		}

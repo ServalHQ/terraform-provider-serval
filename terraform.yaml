@@ -106,6 +106,12 @@ resources:
         provisioning_method:
           linked_roles:
             linked_role_ids: ["00000000-0000-4000-8000-000000000002"]
+            external_roles:
+              roles:
+                - source_app_instance_id: "00000000-0000-4000-8000-000000000003"
+                  resource_type: group
+                  external_resource_id: "00g-example-group"
+                  role_name: Member
     schema_version: 1
     state_upgrades:
       - from_version: 0
@@ -131,6 +137,22 @@ resources:
           linkedRoles:
             fields:
               linkedRoleIds: {mode: optional_computed, collection: set, default: [], reference: {resource_types: [app_resource_role]}}
+              externalRoles:
+                mode: optional_computed
+                default: {roles: []}
+                response_default: true
+                fields:
+                  roles:
+                    mode: optional_computed
+                    collection: set
+                    default: []
+                    response_default: true
+                    fields:
+                      sourceAppInstanceId: {mode: required, reference: {resource_types: [app_instance]}}
+                      resourceType: {mode: required}
+                      externalResourceId: {mode: required}
+                      roleName: {mode: required}
+                      resolvedRoleId: {reference: {resource_types: [app_resource_role]}}
               linkedServalGroups:
                 mode: optional_computed
                 default: {ids: []}

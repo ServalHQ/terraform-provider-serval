@@ -44,8 +44,19 @@ type ModelProvisioningMethodCustomWorkflow struct {
 	ProvisionWorkflowID   types.String `tfsdk:"provision_workflow_id" json:"provisionWorkflowId"`
 }
 type ModelProvisioningMethodLinkedRoles struct {
+	ExternalRoles      customfield.NestedObject[ModelProvisioningMethodLinkedRolesExternalRoles]      `tfsdk:"external_roles" json:"externalRoles"`
 	LinkedRoleIDs      customfield.Set[types.String]                                                  `tfsdk:"linked_role_ids" json:"linkedRoleIds"`
 	LinkedServalGroups customfield.NestedObject[ModelProvisioningMethodLinkedRolesLinkedServalGroups] `tfsdk:"linked_serval_groups" json:"linkedServalGroups"`
+}
+type ModelProvisioningMethodLinkedRolesExternalRoles struct {
+	Roles customfield.Set[customfield.NestedObject[ModelProvisioningMethodLinkedRolesExternalRolesRolesItem]] `tfsdk:"roles" json:"roles"`
+}
+type ModelProvisioningMethodLinkedRolesExternalRolesRolesItem struct {
+	ExternalResourceID  types.String `tfsdk:"external_resource_id" json:"externalResourceId"`
+	ResolvedRoleID      types.String `tfsdk:"resolved_role_id" json:"resolvedRoleId"`
+	ResourceType        types.String `tfsdk:"resource_type" json:"resourceType"`
+	RoleName            types.String `tfsdk:"role_name" json:"roleName"`
+	SourceAppInstanceID types.String `tfsdk:"source_app_instance_id" json:"sourceAppInstanceId"`
 }
 type ModelProvisioningMethodLinkedRolesLinkedServalGroups struct {
 	IDs customfield.Set[types.String] `tfsdk:"ids" json:"ids"`

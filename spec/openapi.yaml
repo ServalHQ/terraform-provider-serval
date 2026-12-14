@@ -4513,7 +4513,7 @@ paths:
       tags:
         - Alerts API
       summary: List Alerts
-      description: List a workspace's alerts, most recently seen first. An alert is one episode of a monitored condition from one event source. Filter by status and by event source. Paginate with page_token.
+      description: List a workspace's alerts. By default the most recently seen alerts appear first. Use order_by to sort by creation time and created_since to filter by when Serval first received an alert. Paginate with page_token.
       operationId: svrelay.publicv2.PublicAPIServiceV2.ListAlerts
       parameters:
         - name: teamId
@@ -4614,6 +4614,21 @@ paths:
           schema:
             type: string
             title: environment
+        - name: createdSince
+          in: query
+          schema:
+            type: string
+            examples:
+              - "2023-01-15T01:30:15.01Z"
+              - "2024-12-25T12:00:00Z"
+            format: date-time
+            description: |-
+              Include alerts first received by Serval at or after this time. Use RFC 3339 format, for example "2025-01-15T01:30:15Z".
+        - name: orderBy
+          in: query
+          schema:
+            title: order_by
+            $ref: '#/components/schemas/svevent.publicapi.ListAlertsRequest.Order'
       responses:
         "200":
           description: Success
@@ -6215,7 +6230,7 @@ paths:
       x-serval-authorization:
         version: 1
         cases:
-          - label: Default request
+          - label: No external prerequisites
             resource: team
             organizationKey:
               supported: true
@@ -6227,6 +6242,22 @@ paths:
                 - - apps:write
             oauth: true
             anonymous: false
+            condition: The request does not include non-empty external role references.
+          - label: Resolve external prerequisites
+            resource: team
+            organizationKey:
+              supported: true
+              permissionSets:
+                - - apps:sync
+                  - apps:write
+            teamKey:
+              supported: true
+              permissionSets:
+                - - apps:sync
+                  - apps:write
+            oauth: true
+            anonymous: false
+            condition: The request includes external role references. Source connections must belong to the role’s owning workspace, and the caller must be allowed to synchronize them.
       x-mint:
         content: |
           ## Authentication and permissions
@@ -6237,11 +6268,15 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | `apps:write` |
-          | Workspace-scoped API key | `apps:write` |
+          | Organization-scoped API key | **No external prerequisites:** `apps:write`<br/>**Resolve external prerequisites:** `apps:sync` + `apps:write` |
+          | Workspace-scoped API key | **No external prerequisites:** `apps:write`<br/>**Resolve external prerequisites:** `apps:sync` + `apps:write` |
           | User-based token (OAuth) | Supported, subject to permissions |
 
           Permissions joined by **+** are all required; **or** separates alternatives. Full-access keys still cannot call endpoints marked unsupported. Workspace keys must allow every workspace checked by the request. OAuth access depends on the user’s roles and resource access.
+
+          - **No external prerequisites:** The request does not include non-empty external role references.
+
+          - **Resolve external prerequisites:** The request includes external role references. Source connections must belong to the role’s owning workspace, and the caller must be allowed to synchronize them.
   /v2/app-resource-roles/batch:
     put:
       tags:
@@ -6267,7 +6302,7 @@ paths:
       x-serval-authorization:
         version: 1
         cases:
-          - label: Default request
+          - label: No external prerequisites
             resource: team
             organizationKey:
               supported: true
@@ -6279,6 +6314,22 @@ paths:
                 - - apps:write
             oauth: true
             anonymous: false
+            condition: The request does not include non-empty external role references.
+          - label: Resolve external prerequisites
+            resource: team
+            organizationKey:
+              supported: true
+              permissionSets:
+                - - apps:sync
+                  - apps:write
+            teamKey:
+              supported: true
+              permissionSets:
+                - - apps:sync
+                  - apps:write
+            oauth: true
+            anonymous: false
+            condition: The request includes external role references. Source connections must belong to the role’s owning workspace, and the caller must be allowed to synchronize them.
       x-mint:
         content: |
           ## Authentication and permissions
@@ -6289,11 +6340,15 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | `apps:write` |
-          | Workspace-scoped API key | `apps:write` |
+          | Organization-scoped API key | **No external prerequisites:** `apps:write`<br/>**Resolve external prerequisites:** `apps:sync` + `apps:write` |
+          | Workspace-scoped API key | **No external prerequisites:** `apps:write`<br/>**Resolve external prerequisites:** `apps:sync` + `apps:write` |
           | User-based token (OAuth) | Supported, subject to permissions |
 
           Permissions joined by **+** are all required; **or** separates alternatives. Full-access keys still cannot call endpoints marked unsupported. Workspace keys must allow every workspace checked by the request. OAuth access depends on the user’s roles and resource access.
+
+          - **No external prerequisites:** The request does not include non-empty external role references.
+
+          - **Resolve external prerequisites:** The request includes external role references. Source connections must belong to the role’s owning workspace, and the caller must be allowed to synchronize them.
   /v2/app-resource-roles/search:
     post:
       tags:
@@ -6502,7 +6557,7 @@ paths:
       x-serval-authorization:
         version: 1
         cases:
-          - label: Default request
+          - label: No external prerequisites
             resource: team
             organizationKey:
               supported: true
@@ -6514,6 +6569,22 @@ paths:
                 - - apps:write
             oauth: true
             anonymous: false
+            condition: The request does not include non-empty external role references.
+          - label: Resolve external prerequisites
+            resource: team
+            organizationKey:
+              supported: true
+              permissionSets:
+                - - apps:sync
+                  - apps:write
+            teamKey:
+              supported: true
+              permissionSets:
+                - - apps:sync
+                  - apps:write
+            oauth: true
+            anonymous: false
+            condition: The request includes external role references. Source connections must belong to the role’s owning workspace, and the caller must be allowed to synchronize them.
       x-mint:
         content: |
           ## Authentication and permissions
@@ -6524,11 +6595,15 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | `apps:write` |
-          | Workspace-scoped API key | `apps:write` |
+          | Organization-scoped API key | **No external prerequisites:** `apps:write`<br/>**Resolve external prerequisites:** `apps:sync` + `apps:write` |
+          | Workspace-scoped API key | **No external prerequisites:** `apps:write`<br/>**Resolve external prerequisites:** `apps:sync` + `apps:write` |
           | User-based token (OAuth) | Supported, subject to permissions |
 
           Permissions joined by **+** are all required; **or** separates alternatives. Full-access keys still cannot call endpoints marked unsupported. Workspace keys must allow every workspace checked by the request. OAuth access depends on the user’s roles and resource access.
+
+          - **No external prerequisites:** The request does not include non-empty external role references.
+
+          - **Resolve external prerequisites:** The request includes external role references. Source connections must belong to the role’s owning workspace, and the caller must be allowed to synchronize them.
     delete:
       tags:
         - App Resource Role API
@@ -8023,6 +8098,154 @@ paths:
       security:
         - BearerAuth: []
       x-hidden: true
+  /v2/teams/{team_id}/campaign-reports:
+    get:
+      tags:
+        - Campaign API
+      summary: List Campaign Reports
+      description: List campaign metadata and aggregate delivery counts for a workspace. Recurring and triggered runs have separate rows linked to their parent campaign. Counts belong to each row and reflect each recipient’s latest delivery attempt. Use nextPageToken as pageToken to read the next page.
+      operationId: svrelay.publicv2.PublicAPIServiceV2.ListCampaignReports
+      parameters:
+        - name: team_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: team_id
+            description: Workspace to report on.
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            title: page_size
+            format: int32
+        - name: pageToken
+          in: query
+          schema:
+            type: string
+            title: page_token
+        - name: includeArchived
+          in: query
+          schema:
+            type: boolean
+            title: include_archived
+            description: Include archived campaigns and runs. Defaults to false.
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/svhelp.publicapi.ListCampaignReportsResponse'
+      security:
+        - BearerAuth: []
+      x-serval-authorization:
+        version: 1
+        cases:
+          - label: Default request
+            resource: team
+            organizationKey:
+              supported: true
+              permissionSets:
+                - - campaign-reports:read
+            teamKey:
+              supported: true
+              permissionSets:
+                - - campaign-reports:read
+            oauth: false
+            anonymous: false
+            condition: Returns campaign and run summaries for the requested workspace.
+      x-mint:
+        content: |
+          ## Authentication and permissions
+
+          > **Token requirements:** **Organization-scoped API key** or **Workspace-scoped API key**.
+          >
+          > Send a bearer access token for one of these identities. The permissions and resource restrictions below also apply.
+
+          | Credential | Access requirements |
+          | --- | --- |
+          | Organization-scoped API key | `campaign-reports:read` |
+          | Workspace-scoped API key | `campaign-reports:read` |
+          | User-based token (OAuth) | Unsupported |
+
+          Permissions joined by **+** are all required; **or** separates alternatives. Full-access keys still cannot call endpoints marked unsupported. Workspace keys must allow every workspace checked by the request. OAuth access depends on the user’s roles and resource access.
+
+          - **Default request:** Returns campaign and run summaries for the requested workspace.
+  /v2/teams/{team_id}/campaign-reports/{campaign_id}/deliveries:
+    get:
+      tags:
+        - Campaign API
+      summary: List Campaign Deliveries
+      description: List recipient user IDs and successful send times for one campaign run. Use the run id from List Campaign Reports. A user appears once when their latest attempt succeeded, including successful retries. Pending sends, failures and confirmed bounces are excluded. Only recipients in the organization are returned. Follow nextPageToken as pageToken, even on an empty page. Refresh completed runs to pick up later delivery corrections.
+      operationId: svrelay.publicv2.PublicAPIServiceV2.ListCampaignDeliveries
+      parameters:
+        - name: team_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: team_id
+        - name: campaign_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: campaign_id
+            description: The run's id from ListCampaignReports.
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            title: page_size
+            format: int32
+        - name: pageToken
+          in: query
+          schema:
+            type: string
+            title: page_token
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/svhelp.publicapi.ListCampaignDeliveriesResponse'
+      security:
+        - BearerAuth: []
+      x-serval-authorization:
+        version: 1
+        cases:
+          - label: Default request
+            resource: team
+            organizationKey:
+              supported: true
+              permissionSets:
+                - - campaign-deliveries:read
+            teamKey:
+              supported: true
+              permissionSets:
+                - - campaign-deliveries:read
+            oauth: false
+            anonymous: false
+            condition: Returns successful recipient user IDs and send times for one run in the requested workspace.
+      x-mint:
+        content: |
+          ## Authentication and permissions
+
+          > **Token requirements:** **Organization-scoped API key** or **Workspace-scoped API key**.
+          >
+          > Send a bearer access token for one of these identities. The permissions and resource restrictions below also apply.
+
+          | Credential | Access requirements |
+          | --- | --- |
+          | Organization-scoped API key | `campaign-deliveries:read` |
+          | Workspace-scoped API key | `campaign-deliveries:read` |
+          | User-based token (OAuth) | Unsupported |
+
+          Permissions joined by **+** are all required; **or** separates alternatives. Full-access keys still cannot call endpoints marked unsupported. Workspace keys must allow every workspace checked by the request. OAuth access depends on the user’s roles and resource access.
+
+          - **Default request:** Returns successful recipient user IDs and send times for one run in the requested workspace.
   /v2/teams/{team_id}/campaigns:
     get:
       tags:
@@ -9952,6 +10175,16 @@ paths:
                   description: |-
                     Replaces the full set of granted actions; an empty list removes every
                      grant.
+                scopedId:
+                  type:
+                    - string
+                    - "null"
+                  title: scoped_id
+                teamId:
+                  type:
+                    - string
+                    - "null"
+                  title: team_id
               title: UpdateCustomRoleRequest
               required:
                 - name
@@ -10118,9 +10351,6 @@ paths:
           schema:
             type: string
             title: team_id
-            description: |-
-              The workspace that owns the role. A custom role can only be assigned on its
-               own workspace.
       requestBody:
         content:
           application/json:
@@ -10130,15 +10360,11 @@ paths:
                 name:
                   type: string
                   title: name
-                  description: Unique among the workspace's custom roles.
                 description:
                   type: string
                   title: description
                 baseRole:
                   title: base_role
-                  description: |-
-                    The built-in role the custom role extends. A member holding the custom
-                     role has everything the base role grants plus granted_actions.
                   $ref: '#/components/schemas/svauth.public.TeamUserRole'
                 grantedActions:
                   type: array
@@ -10149,6 +10375,11 @@ paths:
                     Action slugs the role grants on top of its base role. Only grantable
                      actions are accepted; an unknown or non-grantable slug rejects the
                      request.
+                scopedId:
+                  type:
+                    - string
+                    - "null"
+                  title: scoped_id
               title: CreateCustomRoleRequest
               required:
                 - name
@@ -13606,6 +13837,216 @@ paths:
           | User-based token (OAuth) | Supported, subject to permissions |
 
           Permissions joined by **+** are all required; **or** separates alternatives. Full-access keys still cannot call endpoints marked unsupported. Workspace keys must allow every workspace checked by the request. OAuth access depends on the user’s roles and resource access.
+  /v2/entity-record-loads:
+    post:
+      tags:
+        - Entity Record Load API
+      summary: Create Entity Record Load
+      description: Create an entity record load that stages rows into one table. Append rows in chunks, seal the load to dry-run them, then publish.
+      operationId: svrelay.publicv2.PublicAPIServiceV2.CreateEntityRecordLoad
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/svstore.publicapi.CreateEntityRecordLoadRequest'
+        required: true
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/svstore.publicapi.CreateEntityRecordLoadResponse'
+      security:
+        - BearerAuth: []
+      x-hidden: true
+  /v2/entity-record-loads/{load_id}:
+    get:
+      tags:
+        - Entity Record Load API
+      summary: Get Entity Record Load
+      description: Get an entity record load with its status and per-outcome counts.
+      operationId: svrelay.publicv2.PublicAPIServiceV2.GetEntityRecordLoad
+      parameters:
+        - name: load_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: load_id
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/svstore.publicapi.GetEntityRecordLoadResponse'
+      security:
+        - BearerAuth: []
+      x-hidden: true
+  /v2/entity-record-loads/{load_id}/discard:
+    post:
+      tags:
+        - Entity Record Load API
+      summary: Discard Entity Record Load
+      description: Discard an unpublished entity record load and its staged rows.
+      operationId: svrelay.publicv2.PublicAPIServiceV2.DiscardEntityRecordLoad
+      parameters:
+        - name: load_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: load_id
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/svstore.publicapi.DiscardEntityRecordLoadResponse'
+      security:
+        - BearerAuth: []
+      x-hidden: true
+  /v2/entity-record-loads/{load_id}/publish:
+    post:
+      tags:
+        - Entity Record Load API
+      summary: Publish Entity Record Load
+      description: Publish a READY entity record load into its table. Idempotent for a load already publishing or published.
+      operationId: svrelay.publicv2.PublicAPIServiceV2.PublishEntityRecordLoad
+      parameters:
+        - name: load_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: load_id
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/svstore.publicapi.PublishEntityRecordLoadResponse'
+      security:
+        - BearerAuth: []
+      x-hidden: true
+  /v2/entity-record-loads/{load_id}/rows:
+    get:
+      tags:
+        - Entity Record Load API
+      summary: List Entity Record Load Rows
+      description: List the rows of an entity record load with their dry-run or publish outcome, optionally filtered by outcome.
+      operationId: svrelay.publicv2.PublicAPIServiceV2.ListEntityRecordLoadRows
+      parameters:
+        - name: load_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: load_id
+        - name: outcome
+          in: query
+          schema:
+            oneOf:
+              - $ref: '#/components/schemas/svstore.EntityRecordLoadOutcome'
+              - type: "null"
+            title: outcome
+            description: Only rows with this outcome; unset returns every row.
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            title: page_size
+            format: int32
+            description: Default is 100, maximum is 1000.
+        - name: pageToken
+          in: query
+          schema:
+            type: string
+            title: page_token
+            description: Token for pagination. Leave empty for the first request.
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/svstore.publicapi.ListEntityRecordLoadRowsResponse'
+      security:
+        - BearerAuth: []
+      x-hidden: true
+    post:
+      tags:
+        - Entity Record Load API
+      summary: Append Entity Record Load Rows
+      description: Append up to 2000 rows to a staging entity record load. Re-sending a chunk index already appended is a no-op.
+      operationId: svrelay.publicv2.PublicAPIServiceV2.AppendEntityRecordLoadRows
+      parameters:
+        - name: load_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: load_id
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                chunkIndex:
+                  type: integer
+                  title: chunk_index
+                  format: int32
+                  description: |-
+                    Zero-based index of this chunk within the load. Re-sending a chunk
+                     index already appended is a no-op, so a retried call never duplicates
+                     rows.
+                rows:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/svstore.EntityRecordLoadRowInput'
+                  title: rows
+                  description: At most 2000 rows per call.
+              title: AppendEntityRecordLoadRowsRequest
+              additionalProperties: false
+        required: true
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/svstore.publicapi.AppendEntityRecordLoadRowsResponse'
+      security:
+        - BearerAuth: []
+      x-hidden: true
+  /v2/entity-record-loads/{load_id}/seal:
+    post:
+      tags:
+        - Entity Record Load API
+      summary: Seal Entity Record Load
+      description: End appending and start the dry run. Poll the load until its status is READY or FAILED.
+      operationId: svrelay.publicv2.PublicAPIServiceV2.SealEntityRecordLoad
+      parameters:
+        - name: load_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: load_id
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/svstore.publicapi.SealEntityRecordLoadResponse'
+      security:
+        - BearerAuth: []
+      x-hidden: true
   /v2/entity-type-fields:
     post:
       tags:
@@ -25538,6 +25979,17 @@ paths:
             oauth: true
             anonymous: false
             condition: Applies when the skill is a help desk skill.
+          - label: Help desk skill you can request from
+            resource: team
+            organizationKey:
+              supported: false
+              permissionSets: []
+            teamKey:
+              supported: false
+              permissionSets: []
+            oauth: true
+            anonymous: false
+            condition: Applies when the skill's team takes requests from you and the skill is a published, enabled help desk skill whose access profiles include you. Returns only the published version.
           - label: Catalyst skill
             resource: team
             organizationKey:
@@ -25561,13 +26013,15 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | **Help desk skill:** `skills:read`<br/>**Catalyst skill:** `catalyst-skills:read` |
-          | Workspace-scoped API key | **Help desk skill:** `skills:read`<br/>**Catalyst skill:** `catalyst-skills:read` |
+          | Organization-scoped API key | **Help desk skill:** `skills:read`<br/>**Help desk skill you can request from:** Unsupported<br/>**Catalyst skill:** `catalyst-skills:read` |
+          | Workspace-scoped API key | **Help desk skill:** `skills:read`<br/>**Help desk skill you can request from:** Unsupported<br/>**Catalyst skill:** `catalyst-skills:read` |
           | User-based token (OAuth) | Supported, subject to permissions |
 
           Permissions joined by **+** are all required; **or** separates alternatives. Full-access keys still cannot call endpoints marked unsupported. Workspace keys must allow every workspace checked by the request. OAuth access depends on the user’s roles and resource access.
 
           - **Help desk skill:** Applies when the skill is a help desk skill.
+
+          - **Help desk skill you can request from:** Applies when the skill's team takes requests from you and the skill is a published, enabled help desk skill whose access profiles include you. Returns only the published version.
 
           - **Catalyst skill:** Applies when the skill is a Catalyst skill. API keys cannot access personal workspaces.
     put:
@@ -28002,6 +28456,172 @@ paths:
       security:
         - BearerAuth: []
       x-hidden: true
+  /v2/teams/{team_id}/requester-workflows:
+    get:
+      tags:
+        - Ticket API
+      summary: Search Team Workflows
+      description: Search the workflows a team's help desk runs for the caller as its requester, with the JSON Schema each one's arguments must match. Run one with Run Team Workflow.
+      operationId: svrelay.publicv2.PublicAPIServiceV2.SearchTeamWorkflows
+      parameters:
+        - name: team_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: team_id
+            description: The team whose requester workflows to search.
+        - name: query
+          in: query
+          schema:
+            type: string
+            title: query
+            description: |-
+              Optional. Words that must each appear in a workflow's name or
+               description. When unset, every workflow the team runs for the caller is
+               listed, up to 50.
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/svhelp.publicapi.SearchTeamWorkflowsResponse'
+      x-serval-authorization:
+        version: 1
+        cases:
+          - label: Search the workflows you can run
+            resource: team
+            organizationKey:
+              supported: false
+              permissionSets: []
+            teamKey:
+              supported: false
+              permissionSets: []
+            oauth: true
+            anonymous: false
+        condition: Lists only the workflows the workspace's help desk runs for you as a requester.
+      x-mint:
+        content: |
+          ## Authentication and permissions
+
+          > **Token requirements:** **User-based token (OAuth)**.
+          >
+          > Send a bearer access token for one of these identities. The permissions and resource restrictions below also apply.
+
+          | Credential | Access requirements |
+          | --- | --- |
+          | Organization-scoped API key | Unsupported |
+          | Workspace-scoped API key | Unsupported |
+          | User-based token (OAuth) | Supported, subject to permissions |
+
+          Permissions joined by **+** are all required; **or** separates alternatives. Full-access keys still cannot call endpoints marked unsupported. Workspace keys must allow every workspace checked by the request. OAuth access depends on the user’s roles and resource access.
+
+          Lists only the workflows the workspace's help desk runs for you as a requester.
+  /v2/teams/{team_id}/workflows/{workflow_id}/ticket-runs:
+    post:
+      tags:
+        - Ticket API
+      summary: Run Team Workflow
+      description: Run a team's requester workflow for the caller on a ticket with that team. Without ticket_id, files the ticket.
+      operationId: svrelay.publicv2.PublicAPIServiceV2.RunTeamWorkflow
+      parameters:
+        - name: team_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: team_id
+            description: The team that owns the workflow.
+        - name: workflow_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: workflow_id
+            description: |-
+              The workflow to run. It must be one the team's help desk runs for its
+               requesters.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                arguments:
+                  type: string
+                  title: arguments
+                  description: The workflow's arguments, as a JSON object.
+                ticketId:
+                  type:
+                    - string
+                    - "null"
+                  title: ticket_id
+                  description: |-
+                    Optional. A ticket with the team that the caller requested, to run the
+                     workflow on. When unset, a ticket is filed with the team for the run.
+                ticketDescription:
+                  type:
+                    - string
+                    - "null"
+                  title: ticket_description
+                  description: |-
+                    Optional. What the requester asked for, in their words: the filed
+                     ticket's opening message. Defaults to the workflow's name.
+              title: RunTeamWorkflowRequest
+              additionalProperties: false
+        required: true
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/svhelp.publicapi.RunTeamWorkflowResponse'
+      x-serval-authorization:
+        version: 1
+        cases:
+          - label: File a ticket for the run
+            resource: team
+            organizationKey:
+              supported: false
+              permissionSets: []
+            teamKey:
+              supported: false
+              permissionSets: []
+            oauth: true
+            anonymous: false
+          - label: Run on your own ticket
+            resource: team
+            organizationKey:
+              supported: false
+              permissionSets: []
+            teamKey:
+              supported: false
+              permissionSets: []
+            oauth: true
+            anonymous: false
+            condition: With ticket_id, you must be the ticket's requester, and the ticket must belong to the requested workspace, be visible to you and not be archived, waiting or blocked by dependencies. Not available for system-created tickets or tickets restricted to their workspace.
+        condition: The workflow must be one the workspace's help desk runs for you as a requester.
+      x-mint:
+        content: |
+          ## Authentication and permissions
+
+          > **Token requirements:** **User-based token (OAuth)**.
+          >
+          > Send a bearer access token for one of these identities. The permissions and resource restrictions below also apply.
+
+          | Credential | Access requirements |
+          | --- | --- |
+          | Organization-scoped API key | Unsupported |
+          | Workspace-scoped API key | Unsupported |
+          | User-based token (OAuth) | Supported, subject to permissions |
+
+          Permissions joined by **+** are all required; **or** separates alternatives. Full-access keys still cannot call endpoints marked unsupported. Workspace keys must allow every workspace checked by the request. OAuth access depends on the user’s roles and resource access.
+
+          The workflow must be one the workspace's help desk runs for you as a requester.
+
+          - **Run on your own ticket:** With ticket_id, you must be the ticket's requester, and the ticket must belong to the requested workspace, be visible to you and not be archived, waiting or blocked by dependencies. Not available for system-created tickets or tickets restricted to their workspace.
   /v2/ticket-feedback:
     get:
       tags:
@@ -28661,13 +29281,6 @@ paths:
                   description: |-
                     Clears all ticket labels. Must not be combined with nonempty label_ids.
                      REST requests with label_ids: [] also clear labels without this flag.
-                cancelRunningWorkflows:
-                  type: boolean
-                  title: cancel_running_workflows
-                  description: |-
-                    Requests cancellation of existing pending work after entering Done or Canceled. Defaults to false.
-                     Granted access is preserved. The status stays updated if cancellation fails; some work may already be canceled.
-                     Same-status retries do not cancel work again.
               title: UpdateTicketRequest
               additionalProperties: false
         required: true
@@ -28695,7 +29308,6 @@ paths:
                 - - tickets:write
             oauth: true
             anonymous: false
-            condition: cancel_running_workflows is false or omitted.
           - label: Change assignee to Serval
             resource: team
             organizationKey:
@@ -28710,39 +29322,6 @@ paths:
                   - tickets:write
             oauth: true
             anonymous: false
-            condition: cancel_running_workflows is false or omitted.
-          - label: Close or cancel and cancel pending work
-            resource: team
-            organizationKey:
-              supported: true
-              permissionSets:
-                - - tickets:write
-                  - workflows:run
-            teamKey:
-              supported: true
-              permissionSets:
-                - - tickets:write
-                  - workflows:run
-            oauth: true
-            anonymous: false
-            condition: cancel_running_workflows is true. Requires permission to cancel workflows in the ticket’s workspace. The resulting ticket status must be Done or Canceled.
-          - label: Change assignee to Serval and cancel pending work
-            resource: team
-            organizationKey:
-              supported: true
-              permissionSets:
-                - - tickets:trigger-agent
-                  - tickets:write
-                  - workflows:run
-            teamKey:
-              supported: true
-              permissionSets:
-                - - tickets:trigger-agent
-                  - tickets:write
-                  - workflows:run
-            oauth: true
-            anonymous: false
-            condition: cancel_running_workflows is true. Requires permission to cancel workflows in the ticket’s workspace. The resulting ticket status must be Done or Canceled.
         condition: Changing the assignee to Serval requires an open, unarchived ticket and permission to trigger the agent on its workspace. Resending the current Serval assignee does not restart the agent or require trigger permission. OAuth callers changing the requester also need permission to set the ticket requester. For delegated user tokens, each changed ticket field requires edit access; a field-scoped role does not grant edit access to other fields. Resource and ticket-type restrictions still apply.
       x-mint:
         content: |
@@ -28754,21 +29333,13 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | **Other ticket updates:** `tickets:write`<br/>**Change assignee to Serval:** `tickets:trigger-agent` + `tickets:write`<br/>**Close or cancel and cancel pending work:** `tickets:write` + `workflows:run`<br/>**Change assignee to Serval and cancel pending work:** `tickets:trigger-agent` + `tickets:write` + `workflows:run` |
-          | Workspace-scoped API key | **Other ticket updates:** `tickets:write`<br/>**Change assignee to Serval:** `tickets:trigger-agent` + `tickets:write`<br/>**Close or cancel and cancel pending work:** `tickets:write` + `workflows:run`<br/>**Change assignee to Serval and cancel pending work:** `tickets:trigger-agent` + `tickets:write` + `workflows:run` |
+          | Organization-scoped API key | **Other ticket updates:** `tickets:write`<br/>**Change assignee to Serval:** `tickets:trigger-agent` + `tickets:write` |
+          | Workspace-scoped API key | **Other ticket updates:** `tickets:write`<br/>**Change assignee to Serval:** `tickets:trigger-agent` + `tickets:write` |
           | User-based token (OAuth) | Supported, subject to permissions |
 
           Permissions joined by **+** are all required; **or** separates alternatives. Full-access keys still cannot call endpoints marked unsupported. Workspace keys must allow every workspace checked by the request. OAuth access depends on the user’s roles and resource access.
 
           Changing the assignee to Serval requires an open, unarchived ticket and permission to trigger the agent on its workspace. Resending the current Serval assignee does not restart the agent or require trigger permission. OAuth callers changing the requester also need permission to set the ticket requester. For delegated user tokens, each changed ticket field requires edit access; a field-scoped role does not grant edit access to other fields. Resource and ticket-type restrictions still apply.
-
-          - **Other ticket updates:** cancel_running_workflows is false or omitted.
-
-          - **Change assignee to Serval:** cancel_running_workflows is false or omitted.
-
-          - **Close or cancel and cancel pending work:** cancel_running_workflows is true. Requires permission to cancel workflows in the ticket’s workspace. The resulting ticket status must be Done or Canceled.
-
-          - **Change assignee to Serval and cancel pending work:** cancel_running_workflows is true. Requires permission to cancel workflows in the ticket’s workspace. The resulting ticket status must be Done or Canceled.
     delete:
       tags:
         - Ticket API
@@ -28785,14 +29356,6 @@ paths:
             description: |-
               The ID of the ticket to delete. The owning workspace is resolved server-
                side; callers do not (and must not) supply it.
-        - name: cancelRunningWorkflows
-          in: query
-          schema:
-            type: boolean
-            title: cancel_running_workflows
-            description: |-
-              Requests cancellation of existing pending work after deletion. Defaults to false; granted access is preserved.
-               The ticket stays deleted if cancellation fails; some work may already be canceled.
       responses:
         "200":
           description: Success
@@ -28817,22 +29380,7 @@ paths:
                 - - tickets:admin
             oauth: false
             anonymous: false
-            condition: cancel_running_workflows is false or omitted. The workspace must enable hard-delete. A workspace manager cannot issue the tickets:admin permission; an organization admin can issue a restricted key with it.
-          - label: Permanently delete and cancel pending work
-            resource: team
-            organizationKey:
-              supported: true
-              permissionSets:
-                - - tickets:admin
-                  - workflows:run
-            teamKey:
-              supported: true
-              permissionSets:
-                - - tickets:admin
-                  - workflows:run
-            oauth: false
-            anonymous: false
-            condition: cancel_running_workflows is true. Requires permission to cancel workflows in the ticket’s workspace. The workspace must enable hard-delete. A workspace manager cannot issue the tickets:admin permission; an organization admin can issue a restricted key with it.
+            condition: The workspace must enable hard-delete. A workspace manager cannot issue the tickets:admin permission; an organization admin can issue a restricted key with it.
       x-mint:
         content: |
           ## Authentication and permissions
@@ -28843,15 +29391,13 @@ paths:
 
           | Credential | Access requirements |
           | --- | --- |
-          | Organization-scoped API key | **Permanently delete:** `tickets:admin`<br/>**Permanently delete and cancel pending work:** `tickets:admin` + `workflows:run` |
-          | Workspace-scoped API key | **Permanently delete:** `tickets:admin`<br/>**Permanently delete and cancel pending work:** `tickets:admin` + `workflows:run` |
+          | Organization-scoped API key | `tickets:admin` |
+          | Workspace-scoped API key | `tickets:admin` |
           | User-based token (OAuth) | Unsupported |
 
           Permissions joined by **+** are all required; **or** separates alternatives. Full-access keys still cannot call endpoints marked unsupported. Workspace keys must allow every workspace checked by the request. OAuth access depends on the user’s roles and resource access.
 
-          - **Permanently delete:** cancel_running_workflows is false or omitted. The workspace must enable hard-delete. A workspace manager cannot issue the tickets:admin permission; an organization admin can issue a restricted key with it.
-
-          - **Permanently delete and cancel pending work:** cancel_running_workflows is true. Requires permission to cancel workflows in the ticket’s workspace. The workspace must enable hard-delete. A workspace manager cannot issue the tickets:admin permission; an organization admin can issue a restricted key with it.
+          - **Permanently delete:** The workspace must enable hard-delete. A workspace manager cannot issue the tickets:admin permission; an organization admin can issue a restricted key with it.
   /v2/tickets/{id}/archive:
     post:
       tags:
@@ -29244,7 +29790,7 @@ paths:
       tags:
         - Ticket API
       summary: Grant Ticket Access
-      description: Give people or groups view or edit access to a ticket, or change their access level. Set role_id to also give them a custom role of the ticket's type, which unlocks the restricted fields that role covers.
+      description: Give people or groups basic view or edit access, a custom ticket role, or both. To assign only a custom role, set role_id and omit access. An explicit VIEW or EDIT access level also grants basic access independently of the custom role.
       operationId: svrelay.publicv2.PublicAPIServiceV2.GrantTicketAccess
       parameters:
         - name: ticket_id
@@ -29270,14 +29816,17 @@ paths:
                     type: string
                   title: group_ids
                 access:
+                  oneOf:
+                    - $ref: '#/components/schemas/svhelp.pubapimodels.TicketAccessLevel'
+                    - type: "null"
                   title: access
-                  $ref: '#/components/schemas/svhelp.pubapimodels.TicketAccessLevel'
+                  description: Omit when assigning only role_id. VIEW or EDIT also grants basic access.
                 roleId:
                   type:
                     - string
                     - "null"
                   title: role_id
-                  description: A custom role of the ticket's type to also give them.
+                  description: A custom role of the ticket's type. Required when access is omitted.
               title: GrantTicketAccessRequest
               additionalProperties: false
               description: Adds people and groups to a ticket, or changes their access level.
@@ -29354,6 +29903,84 @@ paths:
           - **Role grant with an API key:** When the request sets role_id.
 
           - **Role grant with user OAuth:** When the request sets role_id.
+  /v2/tickets/{ticket_id}/access/basic/revoke:
+    post:
+      tags:
+        - Ticket API
+      summary: Revoke Basic Ticket Access
+      description: Remove only basic view or edit grants for the specified people or groups. Their custom ticket roles and access inherited from the workspace or ticket type remain unchanged.
+      operationId: svrelay.publicv2.PublicAPIServiceV2.RevokeBasicTicketAccess
+      parameters:
+        - name: ticket_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: ticket_id
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userIds:
+                  type: array
+                  items:
+                    type: string
+                  title: user_ids
+                groupIds:
+                  type: array
+                  items:
+                    type: string
+                  title: group_ids
+                expectedAccess:
+                  oneOf:
+                    - $ref: '#/components/schemas/svhelp.pubapimodels.TicketAccessLevel'
+                    - type: "null"
+                  title: expected_access
+                  description: When set, remove only basic grants still at this level.
+              title: RevokeBasicTicketAccessRequest
+              additionalProperties: false
+        required: true
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/svhelp.publicapi.RevokeBasicTicketAccessResponse'
+      security:
+        - BearerAuth: []
+      x-serval-authorization:
+        version: 1
+        cases:
+          - label: Default request
+            resource: team
+            organizationKey:
+              supported: true
+              permissionSets:
+                - - tickets:write
+            teamKey:
+              supported: true
+              permissionSets:
+                - - tickets:write
+            oauth: true
+            anonymous: false
+      x-mint:
+        content: |
+          ## Authentication and permissions
+
+          > **Token requirements:** **User-based token (OAuth)** or **Organization-scoped API key** or **Workspace-scoped API key**.
+          >
+          > Send a bearer access token for one of these identities. The permissions and resource restrictions below also apply.
+
+          | Credential | Access requirements |
+          | --- | --- |
+          | Organization-scoped API key | `tickets:write` |
+          | Workspace-scoped API key | `tickets:write` |
+          | User-based token (OAuth) | Supported, subject to permissions |
+
+          Permissions joined by **+** are all required; **or** separates alternatives. Full-access keys still cannot call endpoints marked unsupported. Workspace keys must allow every workspace checked by the request. OAuth access depends on the user’s roles and resource access.
   /v2/tickets/{ticket_id}/access/revoke:
     post:
       tags:
@@ -30957,6 +31584,64 @@ paths:
           Permissions joined by **+** are all required; **or** separates alternatives. Full-access keys still cannot call endpoints marked unsupported. Workspace keys must allow every workspace checked by the request. OAuth access depends on the user’s roles and resource access.
 
           Requires visibility into the ticket and permission to trigger the agent on its workspace. The ticket must be open and unarchived; its current assignee is preserved.
+  /v2/tickets/{ticket_id}/work-intervals:
+    get:
+      tags:
+        - Ticket API
+      summary: List Ticket Work Intervals
+      description: List a ticket's work intervals, newest first. Supply an optional time range to return overlapping intervals and the seconds worked within it. Open intervals use the same cutoff across pages. Each interval includes its workspace when known. Ticket access grants are returned once per page when ticket sharing is available.
+      operationId: svrelay.publicv2.PublicAPIServiceV2.ListTicketWorkIntervals
+      parameters:
+        - name: ticket_id
+          in: path
+          required: true
+          schema:
+            type: string
+            title: ticket_id
+            description: Ticket whose work intervals to list.
+        - name: timeRange.start
+          in: query
+          schema:
+            type: string
+            examples:
+              - "2023-01-15T01:30:15.01Z"
+              - "2024-12-25T12:00:00Z"
+            format: date-time
+            description: |-
+              Use RFC 3339 format, for example "2025-01-15T01:30:15Z".
+        - name: timeRange.end
+          in: query
+          schema:
+            type: string
+            examples:
+              - "2023-01-15T01:30:15.01Z"
+              - "2024-12-25T12:00:00Z"
+            format: date-time
+            description: |-
+              Use RFC 3339 format, for example "2025-01-15T01:30:15Z".
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            title: page_size
+            format: int32
+            description: Defaults to 100. The maximum page size is 1000.
+        - name: pageToken
+          in: query
+          schema:
+            type: string
+            title: page_token
+            description: Continue with the same ticket and time range.
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/svhelp.publicapi.ListTicketWorkIntervalsResponse'
+      security:
+        - BearerAuth: []
+      x-hidden: true
   /v2/ticket-import-records/{record_id}:
     get:
       tags:
@@ -40064,14 +40749,10 @@ components:
         teamId:
           type: string
           title: team_id
-          description: |-
-            The workspace that owns the role. A custom role can only be assigned on its
-             own workspace.
           x-stainless-terraform-configurability: required
         name:
           type: string
           title: name
-          description: Unique among the workspace's custom roles.
           x-stainless-terraform-configurability: required
         description:
           type: string
@@ -40079,9 +40760,6 @@ components:
           x-stainless-terraform-configurability: optional
         baseRole:
           title: base_role
-          description: |-
-            The built-in role the custom role extends. A member holding the custom
-             role has everything the base role grants plus granted_actions.
           $ref: '#/components/schemas/svauth.public.TeamUserRole'
           x-stainless-terraform-configurability: required
         grantedActions:
@@ -40093,6 +40771,12 @@ components:
             Action slugs the role grants on top of its base role. Only grantable
              actions are accepted; an unknown or non-grantable slug rejects the
              request.
+          x-stainless-terraform-configurability: optional
+        scopedId:
+          type:
+            - string
+            - "null"
+          title: scoped_id
           x-stainless-terraform-configurability: optional
       title: CreateCustomRoleRequest
       required:
@@ -40565,6 +41249,11 @@ components:
           readOnly: true
           x-stainless-terraform-configurability: computed
           $ref: '#/components/schemas/google.protobuf.Timestamp'
+        scopedId:
+          type: string
+          title: scoped_id
+          readOnly: true
+          x-stainless-terraform-configurability: computed
       title: CustomRole
       additionalProperties: false
     svauth.public.DeleteCustomRoleRequest:
@@ -41757,6 +42446,18 @@ components:
           description: |-
             Replaces the full set of granted actions; an empty list removes every
              grant.
+          x-stainless-terraform-configurability: optional
+        scopedId:
+          type:
+            - string
+            - "null"
+          title: scoped_id
+          x-stainless-terraform-configurability: optional
+        teamId:
+          type:
+            - string
+            - "null"
+          title: team_id
           x-stainless-terraform-configurability: optional
       title: UpdateCustomRoleRequest
       required:
@@ -43016,6 +43717,23 @@ components:
           title: incident_open_refused
           description: Ticket creation refused the responder's request.
           x-stainless-terraform-configurability: computed_optional
+        worstSeverity:
+          oneOf:
+            - $ref: '#/components/schemas/svevent.publicapi.EventSeverity'
+            - type: "null"
+          title: worst_severity
+          description: |-
+            The most severe current severity among the group's unresolved alerts, or
+             among all its alerts when none are unresolved. Unset when the group has
+             no alerts.
+          x-stainless-terraform-configurability: optional
+        sourceIds:
+          type: array
+          items:
+            type: string
+          title: source_ids
+          description: The event sources of the group's alerts, the source with the most alerts first.
+          x-stainless-terraform-configurability: optional
       title: AlertGroup
       additionalProperties: false
       description: Related alerts Serval grouped together, usually one problem.
@@ -44029,10 +44747,26 @@ components:
           title: scope
           $ref: '#/components/schemas/svevent.publicapi.AlertScope'
           x-stainless-terraform-configurability: optional
+        createdSince:
+          title: created_since
+          description: Include alerts first received by Serval at or after this time.
+          $ref: '#/components/schemas/google.protobuf.Timestamp'
+          x-stainless-terraform-configurability: optional
+        orderBy:
+          title: order_by
+          $ref: '#/components/schemas/svevent.publicapi.ListAlertsRequest.Order'
+          x-stainless-terraform-configurability: optional
       title: ListAlertsRequest
       required:
         - teamId
       additionalProperties: false
+    svevent.publicapi.ListAlertsRequest.Order:
+      type: string
+      title: Order
+      enum:
+        - ORDER_UNSPECIFIED
+        - ORDER_CREATED_DESC
+        - ORDER_CREATED_ASC
     svevent.publicapi.ListAlertsResponse:
       type: object
       properties:
@@ -44041,7 +44775,6 @@ components:
           items:
             $ref: '#/components/schemas/svevent.publicapi.Alert'
           title: data
-          description: Most recently seen first.
           x-stainless-terraform-configurability: optional
         nextPageToken:
           type:
@@ -47879,6 +48612,51 @@ components:
           x-stainless-terraform-configurability: computed
       title: Entitlement
       additionalProperties: false
+    svflow.pubapimodels.ExternalRoleReference:
+      type: object
+      properties:
+        sourceAppInstanceId:
+          type: string
+          title: source_app_instance_id
+          description: The existing Serval connection authorized to read the external resource.
+          x-stainless-terraform-configurability: required
+        resourceType:
+          type: string
+          title: resource_type
+          x-stainless-terraform-configurability: required
+        externalResourceId:
+          type: string
+          title: external_resource_id
+          x-stainless-terraform-configurability: required
+        roleName:
+          type: string
+          title: role_name
+          description: Must name an entitlement declared by the connector, such as Member.
+          x-stainless-terraform-configurability: required
+        resolvedRoleId:
+          type: string
+          title: resolved_role_id
+          description: Canonical Serval role ID used by the existing linked-role provisioner.
+          readOnly: true
+          x-stainless-terraform-configurability: computed
+      title: ExternalRoleReference
+      required:
+        - sourceAppInstanceId
+        - resourceType
+        - externalResourceId
+        - roleName
+      additionalProperties: false
+    svflow.pubapimodels.ExternalRoles:
+      type: object
+      properties:
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/svflow.pubapimodels.ExternalRoleReference'
+          title: roles
+          x-stainless-terraform-configurability: optional
+      title: ExternalRoles
+      additionalProperties: false
     svflow.pubapimodels.Folder:
       type: object
       properties:
@@ -48805,6 +49583,14 @@ components:
             Locally managed Serval groups whose membership is manageable by the role's owning workspace.
              Omission preserves existing group links; a present empty wrapper clears them.
           $ref: '#/components/schemas/svflow.pubapimodels.LinkedServalGroups'
+          x-stainless-terraform-configurability: optional
+        externalRoles:
+          title: external_roles
+          description: |-
+            External prerequisites are fetched and resolved during role writes, before
+             the role is saved. In API requests, an absent wrapper preserves existing
+             references; a present empty wrapper clears them.
+          $ref: '#/components/schemas/svflow.pubapimodels.ExternalRoles'
           x-stainless-terraform-configurability: optional
       title: LinkedRolesProvisioning
       additionalProperties: false
@@ -58999,6 +59785,66 @@ components:
       description: |-
         A single typed filter condition. Each predicate represents one atomic
          filter (e.g. "requester includes Alice", "completion >= 50%").
+    svhelp.models.JourneyParticipantDetails:
+      type: object
+      properties:
+        requester:
+          title: requester
+          description: Each present row is shown when its value is available to this participant.
+          $ref: '#/components/schemas/svhelp.models.JourneyParticipantDetails.BuiltIn'
+          x-stainless-terraform-configurability: optional
+        manager:
+          title: manager
+          $ref: '#/components/schemas/svhelp.models.JourneyParticipantDetails.BuiltIn'
+          x-stainless-terraform-configurability: optional
+        startDate:
+          title: start_date
+          $ref: '#/components/schemas/svhelp.models.JourneyParticipantDetails.BuiltIn'
+          x-stainless-terraform-configurability: optional
+        customFieldIds:
+          type: array
+          items:
+            type: string
+          title: custom_field_ids
+          description: Journey custom field placement IDs, in display order.
+          x-stainless-terraform-configurability: optional
+      title: JourneyParticipantDetails
+      additionalProperties: false
+    svhelp.models.JourneyParticipantDetails.BuiltIn:
+      type: object
+      properties:
+        label:
+          type: string
+          title: label
+          description: Optional display label. An empty label uses the translated default.
+          x-stainless-terraform-configurability: optional
+      title: BuiltIn
+      additionalProperties: false
+    svhelp.models.JourneyParticipantPage:
+      type: object
+      properties:
+        showTaskCarousel:
+          type:
+            - boolean
+            - "null"
+          title: show_task_carousel
+          description: Show unfinished tasks in a carousel above the checklist. Defaults to true.
+          x-stainless-terraform-configurability: computed_optional
+        showViewTicket:
+          type:
+            - boolean
+            - "null"
+          title: show_view_ticket
+          description: Show the ticket shortcut on participant tasks when the viewer can open it. Defaults to true.
+          x-stainless-terraform-configurability: computed_optional
+        details:
+          title: details
+          description: Omit for the usual participant Details rows. An empty selection hides all rows.
+          $ref: '#/components/schemas/svhelp.models.JourneyParticipantDetails'
+          x-stainless-terraform-configurability: optional
+      title: JourneyParticipantPage
+      additionalProperties: false
+      description: Presentation settings fixed by the workflow when it creates a journey.
     svhelp.models.JourneySortField:
       type: string
       title: JourneySortField
@@ -59994,6 +60840,24 @@ components:
           title: feedback
           description: The answered feedback on the ticket.
           x-stainless-terraform-configurability: optional
+        originSourceType:
+          type:
+            - string
+            - "null"
+          title: origin_source_type
+          x-stainless-terraform-configurability: optional
+        originChannelId:
+          type:
+            - string
+            - "null"
+          title: origin_channel_id
+          x-stainless-terraform-configurability: optional
+        originChannelName:
+          type:
+            - string
+            - "null"
+          title: origin_channel_name
+          x-stainless-terraform-configurability: optional
       title: AnalyticsTicket
       additionalProperties: false
       description: |-
@@ -60504,6 +61368,21 @@ components:
           x-stainless-terraform-configurability: optional
       title: CustomVariablesEntry
       additionalProperties: false
+    svhelp.pubapimodels.CampaignDelivery:
+      type: object
+      properties:
+        userId:
+          type: string
+          title: user_id
+          description: Serval user ID. Matches requesterUserId on public ticket records.
+          x-stainless-terraform-configurability: optional
+        sentAt:
+          title: sent_at
+          description: Time Serval recorded the successful send.
+          $ref: '#/components/schemas/google.protobuf.Timestamp'
+          x-stainless-terraform-configurability: optional
+      title: CampaignDelivery
+      additionalProperties: false
     svhelp.pubapimodels.CampaignDeliveryChannel:
       type: string
       title: CampaignDeliveryChannel
@@ -60551,6 +61430,99 @@ components:
           x-stainless-terraform-configurability: optional
       title: CampaignFeedbackUpdate
       additionalProperties: false
+    svhelp.pubapimodels.CampaignReport:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          x-stainless-terraform-configurability: optional
+        teamId:
+          type: string
+          title: team_id
+          x-stainless-terraform-configurability: optional
+        name:
+          type: string
+          title: name
+          x-stainless-terraform-configurability: optional
+        parentCampaignId:
+          type:
+            - string
+            - "null"
+          title: parent_campaign_id
+          description: For a recurring or triggered run, the campaign template that spawned it.
+          x-stainless-terraform-configurability: optional
+        deliveryChannel:
+          title: delivery_channel
+          $ref: '#/components/schemas/svhelp.pubapimodels.CampaignDeliveryChannel'
+          x-stainless-terraform-configurability: optional
+        status:
+          title: status
+          $ref: '#/components/schemas/svhelp.models.CampaignInstanceStatus'
+          x-stainless-terraform-configurability: optional
+        schedule:
+          title: schedule
+          $ref: '#/components/schemas/svhelp.pubapimodels.CampaignSchedule'
+          x-stainless-terraform-configurability: optional
+        seriesSchedule:
+          title: series_schedule
+          $ref: '#/components/schemas/svhelp.pubapimodels.CampaignSeriesSchedule'
+          x-stainless-terraform-configurability: optional
+        startedAt:
+          title: started_at
+          description: First time this run started.
+          $ref: '#/components/schemas/google.protobuf.Timestamp'
+          x-stainless-terraform-configurability: optional
+        finishedAt:
+          title: finished_at
+          description: Most recent stop or finish, including a stop before a restart.
+          $ref: '#/components/schemas/google.protobuf.Timestamp'
+          x-stainless-terraform-configurability: optional
+        recipientCount:
+          type: integer
+          title: recipient_count
+          format: int32
+          description: Recipients with a delivery attempt. Equals pending_count + sent_count + failed_count.
+          x-stainless-terraform-configurability: optional
+        pendingCount:
+          type: integer
+          title: pending_count
+          format: int32
+          description: Pending attempts, plus rate-limited or interrupted deliveries until the run stops or finishes.
+          x-stainless-terraform-configurability: optional
+        sentCount:
+          type: integer
+          title: sent_count
+          format: int32
+          x-stainless-terraform-configurability: optional
+        failedCount:
+          type: integer
+          title: failed_count
+          format: int32
+          description: Latest failed attempts, excluding rate-limited or interrupted deliveries while the run is nonterminal.
+          x-stainless-terraform-configurability: optional
+        archivedAt:
+          title: archived_at
+          $ref: '#/components/schemas/google.protobuf.Timestamp'
+          x-stainless-terraform-configurability: optional
+        createdAt:
+          title: created_at
+          $ref: '#/components/schemas/google.protobuf.Timestamp'
+          x-stainless-terraform-configurability: optional
+        updatedAt:
+          title: updated_at
+          description: Last edit to this campaign instance. Delivery attempts update the counts independently.
+          $ref: '#/components/schemas/google.protobuf.Timestamp'
+          x-stainless-terraform-configurability: optional
+        campaignType:
+          title: campaign_type
+          $ref: '#/components/schemas/svhelp.pubapimodels.CampaignType'
+          x-stainless-terraform-configurability: optional
+      title: CampaignReport
+      additionalProperties: false
+      description: |-
+        One campaign or run. Each run has its own counts. A series template's counts
+         exclude its children. Counts use the latest delivery attempt per recipient.
     svhelp.pubapimodels.CampaignSchedule:
       type: object
       properties:
@@ -62746,6 +63718,30 @@ components:
              or the caller cannot view it. Mutation responses omit this field.
           readOnly: true
           x-stainless-terraform-configurability: computed
+        originSourceType:
+          type:
+            - string
+            - "null"
+          title: origin_source_type
+          description: External intake method that created the ticket (e.g. "email", "slack", "microsoft", "googlechat"). Absent when the ticket has no external origin.
+          readOnly: true
+          x-stainless-terraform-configurability: computed
+        originChannelId:
+          type:
+            - string
+            - "null"
+          title: origin_channel_id
+          description: connected_services id (chat) or email_intake_configs id (email) when applicable.
+          readOnly: true
+          x-stainless-terraform-configurability: computed
+        originChannelName:
+          type:
+            - string
+            - "null"
+          title: origin_channel_name
+          description: Display name of the intake channel or email inbox (e.g. "it-help", "Direct message", "help@acme.com").
+          readOnly: true
+          x-stainless-terraform-configurability: computed
       title: Ticket
       additionalProperties: false
     svhelp.pubapimodels.Ticket.DescriptionTranslationsEntry:
@@ -63256,6 +64252,48 @@ components:
           x-stainless-terraform-configurability: optional
       title: TicketTypePrioritySet
       additionalProperties: false
+    svhelp.pubapimodels.TicketWorkInterval:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          x-stainless-terraform-configurability: optional
+        ticketId:
+          type: string
+          title: ticket_id
+          x-stainless-terraform-configurability: optional
+        userId:
+          type: string
+          title: user_id
+          x-stainless-terraform-configurability: optional
+        startedAt:
+          title: started_at
+          $ref: '#/components/schemas/google.protobuf.Timestamp'
+          x-stainless-terraform-configurability: optional
+        endedAt:
+          oneOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+            - type: "null"
+          title: ended_at
+          description: Absent if the interval was still open at the response cutoff.
+          x-stainless-terraform-configurability: optional
+        trackedSeconds:
+          type: number
+          title: tracked_seconds
+          format: double
+          description: Seconds worked within the requested time range, or the entire interval when omitted.
+          x-stainless-terraform-configurability: optional
+        teamId:
+          type:
+            - string
+            - "null"
+          title: team_id
+          description: Workspace that owned the ticket when this work interval started. Omitted for intervals recorded before workspace attribution was available.
+          x-stainless-terraform-configurability: optional
+      title: TicketWorkInterval
+      additionalProperties: false
+      description: One interval of work recorded by a contributor on a ticket.
     svhelp.pubapimodels.Topic:
       type: object
       properties:
@@ -66283,6 +67321,11 @@ components:
           title: notify_task_assignee
           description: Whether to send the automatic assignment notification to the individual task assignee. Defaults to true. Explicit channel sync messages are sent independently.
           x-stainless-terraform-configurability: computed_optional
+        journeyParticipantPage:
+          title: journey_participant_page
+          description: Optional, journeys only. Participant page settings fixed at creation.
+          $ref: '#/components/schemas/svhelp.models.JourneyParticipantPage'
+          x-stainless-terraform-configurability: optional
       title: CreateTicketRequest
       additionalProperties: false
     svhelp.publicapi.CreateTicketRequest.DescriptionTranslationsEntry:
@@ -67065,13 +68108,6 @@ components:
     svhelp.publicapi.DeleteTicketRequest:
       type: object
       properties:
-        cancelRunningWorkflows:
-          type: boolean
-          title: cancel_running_workflows
-          description: |-
-            Requests cancellation of existing pending work after deletion. Defaults to false; granted access is preserved.
-             The ticket stays deleted if cancellation fails; some work may already be canceled.
-          x-stainless-terraform-configurability: computed_optional
         id:
           type: string
           title: id
@@ -68903,15 +69939,18 @@ components:
           title: group_ids
           x-stainless-terraform-configurability: optional
         access:
+          oneOf:
+            - $ref: '#/components/schemas/svhelp.pubapimodels.TicketAccessLevel'
+            - type: "null"
           title: access
-          $ref: '#/components/schemas/svhelp.pubapimodels.TicketAccessLevel'
+          description: Omit when assigning only role_id. VIEW or EDIT also grants basic access.
           x-stainless-terraform-configurability: optional
         roleId:
           type:
             - string
             - "null"
           title: role_id
-          description: A custom role of the ticket's type to also give them.
+          description: A custom role of the ticket's type. Required when access is omitted.
           x-stainless-terraform-configurability: optional
       title: GrantTicketAccessRequest
       additionalProperties: false
@@ -68924,7 +69963,9 @@ components:
           items:
             $ref: '#/components/schemas/svhelp.pubapimodels.TicketAccessGrant'
           title: data
-          description: Grants this call created or changed.
+          description: |-
+            Grants this call created or changed. Role-only requests return the recipients'
+             current access and roles; a computed access level does not create a basic grant.
           x-stainless-terraform-configurability: optional
       title: GrantTicketAccessResponse
       additionalProperties: false
@@ -69772,6 +70813,95 @@ components:
           $ref: '#/components/schemas/svhelp.pubapimodels.AssignmentRules'
           x-stainless-terraform-configurability: optional
       title: ListAssignmentRulesResponse
+      additionalProperties: false
+    svhelp.publicapi.ListCampaignDeliveriesRequest:
+      type: object
+      properties:
+        teamId:
+          type: string
+          title: team_id
+          x-stainless-terraform-configurability: optional
+        campaignId:
+          type: string
+          title: campaign_id
+          description: The run's id from ListCampaignReports.
+          x-stainless-terraform-configurability: optional
+        pageSize:
+          type:
+            - integer
+            - "null"
+          title: page_size
+          format: int32
+          x-stainless-terraform-configurability: optional
+        pageToken:
+          type:
+            - string
+            - "null"
+          title: page_token
+          x-stainless-terraform-configurability: optional
+      title: ListCampaignDeliveriesRequest
+      additionalProperties: false
+    svhelp.publicapi.ListCampaignDeliveriesResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/svhelp.pubapimodels.CampaignDelivery'
+          title: data
+          x-stainless-terraform-configurability: optional
+        nextPageToken:
+          type:
+            - string
+            - "null"
+          title: next_page_token
+          x-stainless-terraform-configurability: optional
+      title: ListCampaignDeliveriesResponse
+      additionalProperties: false
+    svhelp.publicapi.ListCampaignReportsRequest:
+      type: object
+      properties:
+        teamId:
+          type: string
+          title: team_id
+          description: Workspace to report on.
+          x-stainless-terraform-configurability: optional
+        pageSize:
+          type:
+            - integer
+            - "null"
+          title: page_size
+          format: int32
+          x-stainless-terraform-configurability: optional
+        pageToken:
+          type:
+            - string
+            - "null"
+          title: page_token
+          x-stainless-terraform-configurability: optional
+        includeArchived:
+          type: boolean
+          title: include_archived
+          description: Include archived campaigns and runs. Defaults to false.
+          x-stainless-terraform-configurability: computed_optional
+      title: ListCampaignReportsRequest
+      additionalProperties: false
+    svhelp.publicapi.ListCampaignReportsResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/svhelp.pubapimodels.CampaignReport'
+          title: data
+          x-stainless-terraform-configurability: optional
+        nextPageToken:
+          type:
+            - string
+            - "null"
+          title: next_page_token
+          x-stainless-terraform-configurability: optional
+      title: ListCampaignReportsResponse
       additionalProperties: false
     svhelp.publicapi.ListCampaignsRequest:
       type: object
@@ -72008,6 +73138,80 @@ components:
           title: data
           x-stainless-terraform-configurability: optional
       title: ListTicketTypesResponse
+      additionalProperties: false
+    svhelp.publicapi.ListTicketWorkIntervalsRequest:
+      type: object
+      properties:
+        ticketId:
+          type: string
+          title: ticket_id
+          description: Ticket whose work intervals to list.
+          x-stainless-terraform-configurability: required
+        timeRange:
+          title: time_range
+          description: Include intervals that overlap this range. Omit to read the ticket's full history.
+          $ref: '#/components/schemas/svhelp.publicapi.ListTicketWorkIntervalsRequest.TimeRange'
+          x-stainless-terraform-configurability: optional
+        pageSize:
+          type:
+            - integer
+            - "null"
+          title: page_size
+          format: int32
+          description: Defaults to 100. The maximum page size is 1000.
+          x-stainless-terraform-configurability: computed_optional
+        pageToken:
+          type:
+            - string
+            - "null"
+          title: page_token
+          description: Continue with the same ticket and time range.
+          x-stainless-terraform-configurability: optional
+      title: ListTicketWorkIntervalsRequest
+      required:
+        - ticketId
+      additionalProperties: false
+    svhelp.publicapi.ListTicketWorkIntervalsRequest.TimeRange:
+      type: object
+      properties:
+        start:
+          title: start
+          description: Inclusive start, required when a time range is supplied. Supports microsecond precision.
+          $ref: '#/components/schemas/google.protobuf.Timestamp'
+          x-stainless-terraform-configurability: optional
+        end:
+          title: end
+          description: Exclusive end, required when a time range is supplied. Supports microsecond precision.
+          $ref: '#/components/schemas/google.protobuf.Timestamp'
+          x-stainless-terraform-configurability: optional
+      title: TimeRange
+      additionalProperties: false
+    svhelp.publicapi.ListTicketWorkIntervalsResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/svhelp.pubapimodels.TicketWorkInterval'
+          title: data
+          x-stainless-terraform-configurability: optional
+        nextPageToken:
+          type:
+            - string
+            - "null"
+          title: next_page_token
+          x-stainless-terraform-configurability: optional
+        asOf:
+          title: as_of
+          description: Cutoff for open intervals, shared across pages.
+          $ref: '#/components/schemas/google.protobuf.Timestamp'
+          x-stainless-terraform-configurability: optional
+        access:
+          title: access
+          description: Current ticket access, including explicit grants. Absent when ticket sharing is unavailable.
+          $ref: '#/components/schemas/svhelp.pubapimodels.TicketAccess'
+          x-stainless-terraform-configurability: optional
+      title: ListTicketWorkIntervalsResponse
       additionalProperties: false
     svhelp.publicapi.ListTicketsRequest:
       type: object
@@ -74403,6 +75607,46 @@ components:
           x-stainless-terraform-configurability: optional
       title: RetrievedItems
       additionalProperties: false
+    svhelp.publicapi.RevokeBasicTicketAccessRequest:
+      type: object
+      properties:
+        ticketId:
+          type: string
+          title: ticket_id
+          x-stainless-terraform-configurability: optional
+        userIds:
+          type: array
+          items:
+            type: string
+          title: user_ids
+          x-stainless-terraform-configurability: optional
+        groupIds:
+          type: array
+          items:
+            type: string
+          title: group_ids
+          x-stainless-terraform-configurability: optional
+        expectedAccess:
+          oneOf:
+            - $ref: '#/components/schemas/svhelp.pubapimodels.TicketAccessLevel'
+            - type: "null"
+          title: expected_access
+          description: When set, remove only basic grants still at this level.
+          x-stainless-terraform-configurability: optional
+      title: RevokeBasicTicketAccessRequest
+      additionalProperties: false
+    svhelp.publicapi.RevokeBasicTicketAccessResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/svhelp.pubapimodels.TicketAccessGrant'
+          title: data
+          description: Basic grants removed by this call. Custom roles are unchanged.
+          x-stainless-terraform-configurability: optional
+      title: RevokeBasicTicketAccessResponse
+      additionalProperties: false
     svhelp.publicapi.RevokeTicketAccessRequest:
       type: object
       properties:
@@ -74511,6 +75755,55 @@ components:
           $ref: '#/components/schemas/svhelp.publicapi.SimulationResourceConfigOverride'
           x-stainless-terraform-configurability: optional
       title: RunHelpAgentSimulationRequest
+      additionalProperties: false
+    svhelp.publicapi.RunTeamWorkflowRequest:
+      type: object
+      properties:
+        teamId:
+          type: string
+          title: team_id
+          description: The team that owns the workflow.
+          x-stainless-terraform-configurability: optional
+        workflowId:
+          type: string
+          title: workflow_id
+          description: |-
+            The workflow to run. It must be one the team's help desk runs for its
+             requesters.
+          x-stainless-terraform-configurability: optional
+        arguments:
+          type: string
+          title: arguments
+          description: The workflow's arguments, as a JSON object.
+          x-stainless-terraform-configurability: optional
+        ticketId:
+          type:
+            - string
+            - "null"
+          title: ticket_id
+          description: |-
+            Optional. A ticket with the team that the caller requested, to run the
+             workflow on. When unset, a ticket is filed with the team for the run.
+          x-stainless-terraform-configurability: optional
+        ticketDescription:
+          type:
+            - string
+            - "null"
+          title: ticket_description
+          description: |-
+            Optional. What the requester asked for, in their words: the filed
+             ticket's opening message. Defaults to the workflow's name.
+          x-stainless-terraform-configurability: computed_optional
+      title: RunTeamWorkflowRequest
+      additionalProperties: false
+    svhelp.publicapi.RunTeamWorkflowResponse:
+      type: object
+      properties:
+        data:
+          title: data
+          $ref: '#/components/schemas/svhelp.publicapi.TeamWorkflowRun'
+          x-stainless-terraform-configurability: optional
+      title: RunTeamWorkflowResponse
       additionalProperties: false
     svhelp.publicapi.ScheduleHolidayWindowIdsUpdate:
       type: object
@@ -74676,6 +75969,42 @@ components:
           description: Pass as page_token to get the next page. Unset on the last page.
           x-stainless-terraform-configurability: optional
       title: SearchProjectsResponse
+      additionalProperties: false
+    svhelp.publicapi.SearchTeamWorkflowsRequest:
+      type: object
+      properties:
+        teamId:
+          type: string
+          title: team_id
+          description: The team whose requester workflows to search.
+          x-stainless-terraform-configurability: optional
+        query:
+          type:
+            - string
+            - "null"
+          title: query
+          description: |-
+            Optional. Words that must each appear in a workflow's name or
+             description. When unset, every workflow the team runs for the caller is
+             listed, up to 50.
+          x-stainless-terraform-configurability: optional
+      title: SearchTeamWorkflowsRequest
+      additionalProperties: false
+    svhelp.publicapi.SearchTeamWorkflowsResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/svhelp.publicapi.TeamWorkflow'
+          title: data
+          x-stainless-terraform-configurability: optional
+        truncated:
+          type: boolean
+          title: truncated
+          description: More than 50 workflows matched; a narrower query lists the rest.
+          x-stainless-terraform-configurability: computed_optional
+      title: SearchTeamWorkflowsResponse
       additionalProperties: false
     svhelp.publicapi.SearchTicketMessagesRequest:
       type: object
@@ -77443,6 +78772,94 @@ components:
           x-stainless-terraform-configurability: optional
       title: TeamFormSubmission
       additionalProperties: false
+    svhelp.publicapi.TeamWorkflow:
+      type: object
+      properties:
+        teamId:
+          type: string
+          title: team_id
+          x-stainless-terraform-configurability: optional
+        workflowId:
+          type: string
+          title: workflow_id
+          x-stainless-terraform-configurability: optional
+        name:
+          type: string
+          title: name
+          x-stainless-terraform-configurability: optional
+        description:
+          type: string
+          title: description
+          x-stainless-terraform-configurability: optional
+        inputSchema:
+          type:
+            - string
+            - "null"
+          title: input_schema
+          description: |-
+            The JSON Schema that Run Team Workflow's arguments must match. Unset
+             when the workflow's inputs cannot be written as JSON Schema.
+          x-stainless-terraform-configurability: optional
+      title: TeamWorkflow
+      additionalProperties: false
+      description: |-
+        A workflow a team's help desk runs for the caller as its requester, which
+         Run Team Workflow runs.
+    svhelp.publicapi.TeamWorkflowRun:
+      type: object
+      properties:
+        ticketId:
+          type: string
+          title: ticket_id
+          description: The ticket the workflow runs on.
+          x-stainless-terraform-configurability: optional
+        workflowCallId:
+          type: string
+          title: workflow_call_id
+          description: The workflow call tracking the run on that ticket.
+          x-stainless-terraform-configurability: optional
+        awaitingConfirmation:
+          type: boolean
+          title: awaiting_confirmation
+          description: |-
+            Whether the run waits for the requester to confirm its inputs on the
+             ticket before it starts.
+          x-stainless-terraform-configurability: computed_optional
+        status:
+          title: status
+          description: |-
+            Where the run stands when the call returns. A run that finishes within
+             a few seconds is already completed or failed.
+          $ref: '#/components/schemas/svhelp.publicapi.TeamWorkflowRun.Status'
+          x-stainless-terraform-configurability: optional
+        output:
+          type: string
+          title: output
+          description: What the run returned, once it completed or failed.
+          x-stainless-terraform-configurability: optional
+        ticketUrl:
+          type:
+            - string
+            - "null"
+          title: ticket_url
+          description: |-
+            The requester's link to the ticket. Unset when the team shows
+             requesters no link.
+          x-stainless-terraform-configurability: optional
+      title: TeamWorkflowRun
+      additionalProperties: false
+    svhelp.publicapi.TeamWorkflowRun.Status:
+      type: string
+      title: Status
+      enum:
+        - STATUS_UNSPECIFIED
+        - STATUS_AWAITING_CONFIRMATION
+        - STATUS_RUNNING
+        - STATUS_COMPLETED
+        - STATUS_FAILED
+        - STATUS_DENIED
+        - STATUS_CANCELED
+        - STATUS_AWAITING_APPROVAL
     svhelp.publicapi.TicketAgentTrigger:
       type: object
       properties:
@@ -81417,14 +82834,6 @@ components:
             Clears all ticket labels. Must not be combined with nonempty label_ids.
              REST requests with label_ids: [] also clear labels without this flag.
           x-stainless-terraform-configurability: computed_optional
-        cancelRunningWorkflows:
-          type: boolean
-          title: cancel_running_workflows
-          description: |-
-            Requests cancellation of existing pending work after entering Done or Canceled. Defaults to false.
-             Granted access is preserved. The status stays updated if cancellation fails; some work may already be canceled.
-             Same-status retries do not cancel work again.
-          x-stainless-terraform-configurability: computed_optional
       title: UpdateTicketRequest
       additionalProperties: false
     svhelp.publicapi.UpdateTicketRequest.DescriptionTranslationsEntry:
@@ -83684,6 +85093,34 @@ components:
           x-stainless-terraform-configurability: optional
       title: AgentResumedEvent
       additionalProperties: false
+    svlog.events.AgentRunAsUserChangedEvent:
+      type: object
+      properties:
+        agentConfig:
+          title: agent_config
+          $ref: '#/components/schemas/svlog.events.AgentConfig'
+          x-stainless-terraform-configurability: optional
+        runAsUser:
+          title: run_as_user
+          description: The user the agent now runs as.
+          $ref: '#/components/schemas/svlog.events.User'
+          x-stainless-terraform-configurability: optional
+        previousRunAsUser:
+          title: previous_run_as_user
+          description: |-
+            The user it ran as before; unset when the agent was just created, or
+             was deleted and is restored running as the same user.
+          $ref: '#/components/schemas/svlog.events.User'
+          x-stainless-terraform-configurability: optional
+        previousRunAsUserId:
+          type: string
+          title: previous_run_as_user_id
+          description: |-
+            The previous user's id again, as a plain value: it tells the two user
+             targets apart. Empty when the agent was just created or restored.
+          x-stainless-terraform-configurability: optional
+      title: AgentRunAsUserChangedEvent
+      additionalProperties: false
     svlog.events.AgentSessionTriggeredEvent:
       type: object
       properties:
@@ -83699,6 +85136,47 @@ components:
              instructions for this run. The text itself is the run's first message.
           x-stainless-terraform-configurability: computed_optional
       title: AgentSessionTriggeredEvent
+      additionalProperties: false
+    svlog.events.AgentWorkflowApprovalChangedEvent:
+      type: object
+      properties:
+        agentConfig:
+          title: agent_config
+          $ref: '#/components/schemas/svlog.events.AgentConfig'
+          x-stainless-terraform-configurability: optional
+        workflow:
+          title: workflow
+          description: The workflow the agent may, or may no longer, run without asking.
+          $ref: '#/components/schemas/svlog.events.Workflow'
+          x-stainless-terraform-configurability: optional
+        change:
+          type: string
+          title: change
+          description: |-
+            "added", "removed" or "renewed". Restoring a deleted agent reports
+             each approval it keeps as "added".
+          x-stainless-terraform-configurability: optional
+        workflowVersionId:
+          type: string
+          title: workflow_version_id
+          description: |-
+            The approved version and the SHA-256 of its code. Empty for "removed",
+             and when no version was recorded.
+          x-stainless-terraform-configurability: optional
+        contentSha256:
+          type: string
+          title: content_sha256
+          x-stainless-terraform-configurability: optional
+        previousWorkflowVersionId:
+          type: string
+          title: previous_workflow_version_id
+          description: What was approved before, for "renewed" and "removed" when known.
+          x-stainless-terraform-configurability: optional
+        previousContentSha256:
+          type: string
+          title: previous_content_sha256
+          x-stainless-terraform-configurability: optional
+      title: AgentWorkflowApprovalChangedEvent
       additionalProperties: false
     svlog.events.AlertCIMatchClearedEvent:
       type: object
@@ -83924,6 +85402,47 @@ components:
       title: ApiKeyRevokedEvent
       additionalProperties: false
       description: Emitted when an API key is revoked. Forward-declared.
+    svlog.events.ApiKeyTokenIssuedEvent:
+      type: object
+      properties:
+        apiKey:
+          title: api_key
+          $ref: '#/components/schemas/svlog.events.ApiKey'
+          x-stainless-terraform-configurability: optional
+        expiresInSeconds:
+          type:
+            - integer
+            - string
+          title: expires_in_seconds
+          format: int64
+          description: Lifetime of the issued access token.
+          x-stainless-terraform-configurability: optional
+      title: ApiKeyTokenIssuedEvent
+      additionalProperties: false
+      description: |-
+        api_key_token_issued: an API key's client ID and secret were exchanged for
+         an access token (POST /v2/auth/token, or HTTP Basic on the MCP endpoint).
+         The actor is the key and carries the issued token's session ID. The
+         envelope's context carries the client's IP address and user agent. The
+         secret and the token are never logged.
+    svlog.events.ApiKeyTokenRequestFailedEvent:
+      type: object
+      properties:
+        apiKey:
+          title: api_key
+          $ref: '#/components/schemas/svlog.events.ApiKey'
+          x-stainless-terraform-configurability: optional
+      title: ApiKeyTokenRequestFailedEvent
+      additionalProperties: false
+      description: |-
+        api_key_token_request_failed: a token request that named one of the
+         organization's API keys was refused. The envelope's Outcome carries the
+         reason_code: DENIED with api_key_revoked, api_key_expired or
+         api_key_wrong_type, or FAILURE with invalid_secret. A revoked, expired or
+         wrong-type key is refused before its secret is checked, so those rows do
+         not show that the caller held the secret; the actor is the system for that
+         reason. A request whose client ID matches no key belongs to no organization
+         and is not recorded. At most 10 rows are recorded per key in 15 minutes.
     svlog.events.AppInstance:
       type: object
       properties:
@@ -88544,6 +90063,39 @@ components:
         entitlement_deleted: an entitlement was deleted (soft-deleted). Emitted from
          the delete handler, which resolves the entitlement (and its team scope)
          before deletion so the audit event still carries the full identity.
+    svlog.events.EntitlementLinkedGroupsChangedEvent:
+      type: object
+      properties:
+        entitlement:
+          title: entitlement
+          $ref: '#/components/schemas/svlog.events.Entitlement'
+          x-stainless-terraform-configurability: optional
+        resource:
+          title: resource
+          $ref: '#/components/schemas/svlog.events.Resource'
+          x-stainless-terraform-configurability: optional
+        addedGroups:
+          type: array
+          items:
+            $ref: '#/components/schemas/svlog.events.Group'
+          title: added_groups
+          x-stainless-terraform-configurability: optional
+        removedGroups:
+          type: array
+          items:
+            $ref: '#/components/schemas/svlog.events.Group'
+          title: removed_groups
+          x-stainless-terraform-configurability: optional
+        appInstance:
+          title: app_instance
+          $ref: '#/components/schemas/svlog.events.AppInstance'
+          x-stainless-terraform-configurability: optional
+      title: EntitlementLinkedGroupsChangedEvent
+      additionalProperties: false
+      description: |-
+        entitlement_linked_groups_changed: the Serval groups whose members hold an
+         entitlement were edited. Emitted once per save, only when the set changed;
+         a replacement carries one group on each side.
     svlog.events.EntitlementRequestabilityChangedEvent:
       type: object
       properties:
@@ -89051,6 +90603,65 @@ components:
           x-stainless-terraform-configurability: optional
       title: EntityNormalizationRuleUpdatedEvent
       additionalProperties: false
+    svlog.events.EntityRecordLoad:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          x-stainless-terraform-configurability: optional
+        entityTypeId:
+          type: string
+          title: entity_type_id
+          x-stainless-terraform-configurability: optional
+      title: EntityRecordLoad
+      additionalProperties: false
+    svlog.events.EntityRecordLoadPublishedEvent:
+      type: object
+      properties:
+        entityType:
+          title: entity_type
+          $ref: '#/components/schemas/svlog.events.EntityType'
+          x-stainless-terraform-configurability: optional
+        recordLoad:
+          title: record_load
+          $ref: '#/components/schemas/svlog.events.EntityRecordLoad'
+          x-stainless-terraform-configurability: optional
+        source:
+          type: string
+          title: source
+          description: catalyst | csv_dialog | api
+          x-stainless-terraform-configurability: optional
+        rowCount:
+          type: integer
+          title: row_count
+          format: int32
+          x-stainless-terraform-configurability: optional
+        createCount:
+          type: integer
+          title: create_count
+          format: int32
+          x-stainless-terraform-configurability: optional
+        updateCount:
+          type: integer
+          title: update_count
+          format: int32
+          x-stainless-terraform-configurability: optional
+        unchangedCount:
+          type: integer
+          title: unchanged_count
+          format: int32
+          x-stainless-terraform-configurability: optional
+        failedCount:
+          type: integer
+          title: failed_count
+          format: int32
+          x-stainless-terraform-configurability: optional
+      title: EntityRecordLoadPublishedEvent
+      additionalProperties: false
+      description: |-
+        The table is the target: it is what the publish changes. The load names
+         the reviewed draft the rows came in through.
     svlog.events.EntitySchema:
       type: object
       properties:
@@ -89596,7 +91207,9 @@ components:
         - $ref: '#/components/schemas/svlog.events.EventType.AgentPaused'
         - $ref: '#/components/schemas/svlog.events.EventType.AgentPermissionModeChanged'
         - $ref: '#/components/schemas/svlog.events.EventType.AgentResumed'
+        - $ref: '#/components/schemas/svlog.events.EventType.AgentRunAsUserChanged'
         - $ref: '#/components/schemas/svlog.events.EventType.AgentSessionTriggered'
+        - $ref: '#/components/schemas/svlog.events.EventType.AgentWorkflowApprovalChanged'
         - $ref: '#/components/schemas/svlog.events.EventType.AlertCiMatchCleared'
         - $ref: '#/components/schemas/svlog.events.EventType.AlertCiMatchSet'
         - $ref: '#/components/schemas/svlog.events.EventType.AlertGroupIncidentRequested'
@@ -89604,6 +91217,8 @@ components:
         - $ref: '#/components/schemas/svlog.events.EventType.ApiKeyCreated'
         - $ref: '#/components/schemas/svlog.events.EventType.ApiKeyFederatedCredentialDeleted'
         - $ref: '#/components/schemas/svlog.events.EventType.ApiKeyRevoked'
+        - $ref: '#/components/schemas/svlog.events.EventType.ApiKeyTokenIssued'
+        - $ref: '#/components/schemas/svlog.events.EventType.ApiKeyTokenRequestFailed'
         - $ref: '#/components/schemas/svlog.events.EventType.AppInstanceAuthConfigChanged'
         - $ref: '#/components/schemas/svlog.events.EventType.AppInstanceAuthRefreshed'
         - $ref: '#/components/schemas/svlog.events.EventType.AppInstanceCreated'
@@ -89767,6 +91382,7 @@ components:
         - $ref: '#/components/schemas/svlog.events.EventType.EmbedAuthConfigUpdated'
         - $ref: '#/components/schemas/svlog.events.EventType.EntitlementCreated'
         - $ref: '#/components/schemas/svlog.events.EventType.EntitlementDeleted'
+        - $ref: '#/components/schemas/svlog.events.EventType.EntitlementLinkedGroupsChanged'
         - $ref: '#/components/schemas/svlog.events.EventType.EntitlementRequestabilityChanged'
         - $ref: '#/components/schemas/svlog.events.EventType.EntitlementUpdated'
         - $ref: '#/components/schemas/svlog.events.EventType.EntitlementUserRemoved'
@@ -89783,6 +91399,7 @@ components:
         - $ref: '#/components/schemas/svlog.events.EventType.EntityNormalizationRuleCreated'
         - $ref: '#/components/schemas/svlog.events.EventType.EntityNormalizationRuleDeleted'
         - $ref: '#/components/schemas/svlog.events.EventType.EntityNormalizationRuleUpdated'
+        - $ref: '#/components/schemas/svlog.events.EventType.EntityRecordLoadPublished'
         - $ref: '#/components/schemas/svlog.events.EventType.EntitySchemaCreated'
         - $ref: '#/components/schemas/svlog.events.EventType.EntitySchemaDeleted'
         - $ref: '#/components/schemas/svlog.events.EventType.EntitySchemaSharingChanged'
@@ -89851,6 +91468,7 @@ components:
         - $ref: '#/components/schemas/svlog.events.EventType.IncidentNoiseSuggestionKept'
         - $ref: '#/components/schemas/svlog.events.EventType.IncomingCiEnforcementDisabled'
         - $ref: '#/components/schemas/svlog.events.EventType.IncomingCiEnforcementEnabled'
+        - $ref: '#/components/schemas/svlog.events.EventType.KnowledgeApprovalScopeApproverGroupUpdated'
         - $ref: '#/components/schemas/svlog.events.EventType.KnowledgeApprovalScopeRuleUpdated'
         - $ref: '#/components/schemas/svlog.events.EventType.KnowledgeApprovalSettingsUpdated'
         - $ref: '#/components/schemas/svlog.events.EventType.KnowledgeBaseArchived'
@@ -91219,6 +92837,34 @@ components:
           x-stainless-terraform-configurability: optional
       title: JsonFieldChange
       additionalProperties: false
+    svlog.events.KnowledgeApprovalScopeApproverGroupUpdatedEvent:
+      type: object
+      properties:
+        team:
+          title: team
+          $ref: '#/components/schemas/svlog.events.Team'
+          x-stainless-terraform-configurability: optional
+        scopeType:
+          type: string
+          title: scope_type
+          description: '"knowledge_item" (a page, folder or base) or "knowledge_source".'
+          x-stainless-terraform-configurability: optional
+        scopeId:
+          type: string
+          title: scope_id
+          x-stainless-terraform-configurability: optional
+        approverGroupId:
+          type:
+            - string
+            - "null"
+          title: approver_group_id
+          description: Unset when the scope's group was cleared.
+          x-stainless-terraform-configurability: optional
+      title: KnowledgeApprovalScopeApproverGroupUpdatedEvent
+      additionalProperties: false
+      description: |-
+        The approver group on one knowledge item or source scope was set or cleared.
+         A cleared scope inherits the nearest group above it.
     svlog.events.KnowledgeApprovalScopeRuleUpdatedEvent:
       type: object
       properties:
@@ -94881,19 +96527,23 @@ components:
         tool:
           type: string
           title: tool
-          description: The usage tool that was called (e.g. "get_customer_usage").
+          description: |-
+            The usage tool: "get_customer_usage" (aggregate inventory) or
+             "get_customer_activity" (named-person daily activity).
           x-stainless-terraform-configurability: optional
       title: SupportUsageAccessedEvent
       additionalProperties: false
       description: |-
         support_usage_accessed: a Serval operator read this organization's usage
          inventory (org and team membership, connectors, deployed workflows, Skills,
-         Catalyst activity) through the internal support tools. A read, not a
+         Catalyst activity), or named-person daily activity via get_customer_activity,
+         through the internal support tools. A read, not a
          mutation — recorded for the same staff-transparency reason as the
          impersonation events: the customer can see when Serval staff looked at
          their data. Deliberately INFO (the producer default), not WARN like the
          impersonation events: those exercise a privilege inside the customer's
-         account, while this is a read of aggregate metadata (cf. ticket_viewed).
+         account, while this is a read (cf. ticket_viewed). The tool field distinguishes
+         aggregate usage inventory from sensitive named-person activity.
     svlog.events.SuspectAssessmentRecordedEvent:
       type: object
       properties:
@@ -103585,6 +105235,227 @@ components:
          groups) plus sorts. SearchEntities takes the same two lists inline; a saved
          view and an audit plan's scope each persist one (entity_queries). Consumers
          with no ordering reject sorts.
+    svstore.EntityRecordLoad:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          x-stainless-terraform-configurability: optional
+        teamId:
+          type: string
+          title: team_id
+          x-stainless-terraform-configurability: optional
+        entityTypeId:
+          type: string
+          title: entity_type_id
+          x-stainless-terraform-configurability: optional
+        source:
+          title: source
+          $ref: '#/components/schemas/svstore.EntityRecordLoadSource'
+          x-stainless-terraform-configurability: optional
+        status:
+          title: status
+          $ref: '#/components/schemas/svstore.EntityRecordLoadStatus'
+          x-stainless-terraform-configurability: optional
+        rowCount:
+          type: integer
+          title: row_count
+          format: int32
+          x-stainless-terraform-configurability: optional
+        createCount:
+          type:
+            - integer
+            - "null"
+          title: create_count
+          format: int32
+          description: |-
+            Counts are set once the load is READY (dry run) and again when
+             PUBLISHED; absent before that.
+          x-stainless-terraform-configurability: optional
+        updateCount:
+          type:
+            - integer
+            - "null"
+          title: update_count
+          format: int32
+          x-stainless-terraform-configurability: optional
+        unchangedCount:
+          type:
+            - integer
+            - "null"
+          title: unchanged_count
+          format: int32
+          x-stainless-terraform-configurability: optional
+        failedCount:
+          type:
+            - integer
+            - "null"
+          title: failed_count
+          format: int32
+          x-stainless-terraform-configurability: optional
+        failureMessage:
+          type: string
+          title: failure_message
+          description: Populated only when status is FAILED.
+          x-stainless-terraform-configurability: optional
+        fileName:
+          type: string
+          title: file_name
+          description: The uploaded file's name for CSV-dialog loads; empty otherwise.
+          x-stainless-terraform-configurability: optional
+        createdByUserId:
+          type: string
+          title: created_by_user_id
+          x-stainless-terraform-configurability: optional
+        createdAt:
+          title: created_at
+          $ref: '#/components/schemas/google.protobuf.Timestamp'
+          x-stainless-terraform-configurability: optional
+        sealedAt:
+          oneOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+            - type: "null"
+          title: sealed_at
+          x-stainless-terraform-configurability: optional
+        publishedAt:
+          oneOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+            - type: "null"
+          title: published_at
+          x-stainless-terraform-configurability: optional
+        externalEntitySchemaId:
+          type: string
+          title: external_entity_schema_id
+          description: |-
+            The external schema the load's rows are staged under; its mappings
+             decide how row values reach the table.
+          x-stainless-terraform-configurability: optional
+      title: EntityRecordLoad
+      additionalProperties: false
+    svstore.EntityRecordLoadCell:
+      type: object
+      properties:
+        fieldKey:
+          type: string
+          title: field_key
+          x-stainless-terraform-configurability: optional
+        before:
+          title: before
+          $ref: '#/components/schemas/google.protobuf.Value'
+          x-stainless-terraform-configurability: optional
+        after:
+          title: after
+          $ref: '#/components/schemas/google.protobuf.Value'
+          x-stainless-terraform-configurability: optional
+      title: EntityRecordLoadCell
+      additionalProperties: false
+    svstore.EntityRecordLoadOutcome:
+      type: string
+      title: EntityRecordLoadOutcome
+      enum:
+        - ENTITY_RECORD_LOAD_OUTCOME_UNSPECIFIED
+        - ENTITY_RECORD_LOAD_OUTCOME_CREATE
+        - ENTITY_RECORD_LOAD_OUTCOME_UPDATE
+        - ENTITY_RECORD_LOAD_OUTCOME_UNCHANGED
+        - ENTITY_RECORD_LOAD_OUTCOME_FAILED
+      description: Per-row outcome of the dry run or the publish.
+    svstore.EntityRecordLoadRow:
+      type: object
+      properties:
+        ordinal:
+          type:
+            - integer
+            - string
+          title: ordinal
+          format: int64
+          description: Zero-based position of the row in the load.
+          x-stainless-terraform-configurability: optional
+        externalId:
+          type: string
+          title: external_id
+          x-stainless-terraform-configurability: optional
+        outcome:
+          title: outcome
+          $ref: '#/components/schemas/svstore.EntityRecordLoadOutcome'
+          x-stainless-terraform-configurability: optional
+        reason:
+          type: string
+          title: reason
+          description: Why the row failed (e.g. reference_unresolved); empty otherwise.
+          x-stainless-terraform-configurability: optional
+        fieldKey:
+          type: string
+          title: field_key
+          description: The field the failure concerns, when one does.
+          x-stainless-terraform-configurability: optional
+        matchedEntityId:
+          type: string
+          title: matched_entity_id
+          description: The existing record an UPDATE or UNCHANGED outcome matched.
+          x-stainless-terraform-configurability: optional
+        values:
+          title: values
+          description: The row's values keyed by field key.
+          $ref: '#/components/schemas/google.protobuf.Struct'
+          x-stainless-terraform-configurability: optional
+        changed:
+          type: array
+          items:
+            $ref: '#/components/schemas/svstore.EntityRecordLoadCell'
+          title: changed
+          description: |-
+            The cells an UPDATE changes. Empty once the load's publish has started
+             writing: the matched record then holds what the row gave it.
+          x-stainless-terraform-configurability: optional
+      title: EntityRecordLoadRow
+      additionalProperties: false
+      description: One staged row with its dry-run or publish outcome.
+    svstore.EntityRecordLoadRowInput:
+      type: object
+      properties:
+        key:
+          type: string
+          title: key
+          x-stainless-terraform-configurability: optional
+        name:
+          type: string
+          title: name
+          x-stainless-terraform-configurability: optional
+        fieldValues:
+          type: array
+          items:
+            $ref: '#/components/schemas/svstore.EntityFieldValueInput'
+          title: field_values
+          x-stainless-terraform-configurability: optional
+      title: EntityRecordLoadRowInput
+      additionalProperties: false
+      description: |-
+        One row to append to a load. key and name are conveniences for the
+         table's key and name fields; a field_values entry for the same field wins.
+    svstore.EntityRecordLoadSource:
+      type: string
+      title: EntityRecordLoadSource
+      enum:
+        - ENTITY_RECORD_LOAD_SOURCE_UNSPECIFIED
+        - ENTITY_RECORD_LOAD_SOURCE_CATALYST
+        - ENTITY_RECORD_LOAD_SOURCE_CSV_DIALOG
+        - ENTITY_RECORD_LOAD_SOURCE_API
+    svstore.EntityRecordLoadStatus:
+      type: string
+      title: EntityRecordLoadStatus
+      enum:
+        - ENTITY_RECORD_LOAD_STATUS_UNSPECIFIED
+        - ENTITY_RECORD_LOAD_STATUS_STAGING
+        - ENTITY_RECORD_LOAD_STATUS_STAGED
+        - ENTITY_RECORD_LOAD_STATUS_PREVIEWING
+        - ENTITY_RECORD_LOAD_STATUS_READY
+        - ENTITY_RECORD_LOAD_STATUS_PUBLISHING
+        - ENTITY_RECORD_LOAD_STATUS_PUBLISHED
+        - ENTITY_RECORD_LOAD_STATUS_FAILED
+      description: |-
+        Mirrors entity_record_loads.status. staging → (staged) → previewing →
+         ready → publishing → published; failed is terminal from any state.
     svstore.EntityRefDisplayOptions:
       type: object
       properties:
@@ -105601,6 +107472,40 @@ components:
           x-stainless-terraform-configurability: optional
       title: AggregateEntitiesResponse
       additionalProperties: false
+    svstore.publicapi.AppendEntityRecordLoadRowsRequest:
+      type: object
+      properties:
+        loadId:
+          type: string
+          title: load_id
+          x-stainless-terraform-configurability: optional
+        chunkIndex:
+          type: integer
+          title: chunk_index
+          format: int32
+          description: |-
+            Zero-based index of this chunk within the load. Re-sending a chunk
+             index already appended is a no-op, so a retried call never duplicates
+             rows.
+          x-stainless-terraform-configurability: optional
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/svstore.EntityRecordLoadRowInput'
+          title: rows
+          description: At most 2000 rows per call.
+          x-stainless-terraform-configurability: optional
+      title: AppendEntityRecordLoadRowsRequest
+      additionalProperties: false
+    svstore.publicapi.AppendEntityRecordLoadRowsResponse:
+      type: object
+      properties:
+        data:
+          title: data
+          $ref: '#/components/schemas/svstore.EntityRecordLoad'
+          x-stainless-terraform-configurability: optional
+      title: AppendEntityRecordLoadRowsResponse
+      additionalProperties: false
     svstore.publicapi.ArchiveEntityRequest:
       type: object
       properties:
@@ -105868,6 +107773,34 @@ components:
           $ref: '#/components/schemas/svstore.IngestionConfig'
           x-stainless-terraform-configurability: optional
       title: CreateEntityIngestionConfigResponse
+      additionalProperties: false
+    svstore.publicapi.CreateEntityRecordLoadRequest:
+      type: object
+      properties:
+        teamId:
+          type: string
+          title: team_id
+          description: |-
+            The ID of the workspace the caller acts as. A key or worker bound to a
+             workspace acts as that workspace.
+          x-stainless-terraform-configurability: optional
+        entityTypeId:
+          type: string
+          title: entity_type_id
+          description: |-
+            The table the rows load into. A type the workspace cannot write reads
+             as a failed precondition.
+          x-stainless-terraform-configurability: optional
+      title: CreateEntityRecordLoadRequest
+      additionalProperties: false
+    svstore.publicapi.CreateEntityRecordLoadResponse:
+      type: object
+      properties:
+        data:
+          title: data
+          $ref: '#/components/schemas/svstore.EntityRecordLoad'
+          x-stainless-terraform-configurability: optional
+      title: CreateEntityRecordLoadResponse
       additionalProperties: false
     svstore.publicapi.CreateEntityRequest:
       type: object
@@ -106648,6 +108581,13 @@ components:
           type: boolean
           title: record_deleted
           x-stainless-terraform-configurability: computed_optional
+        params:
+          title: params
+          description: |-
+            What this record's own failure quotes, such as the value that did not
+             fit its field. The issue's params are those of its newest record only.
+          $ref: '#/components/schemas/svstore.publicapi.DatabaseIssueParams'
+          x-stainless-terraform-configurability: optional
       title: DatabasePublishingIssue
       additionalProperties: false
     svstore.publicapi.DatabaseRule:
@@ -107036,6 +108976,25 @@ components:
     svstore.publicapi.DeleteEntityTypeResponse:
       type: object
       title: DeleteEntityTypeResponse
+      additionalProperties: false
+    svstore.publicapi.DiscardEntityRecordLoadRequest:
+      type: object
+      properties:
+        loadId:
+          type: string
+          title: load_id
+          x-stainless-terraform-configurability: optional
+      title: DiscardEntityRecordLoadRequest
+      additionalProperties: false
+      description: Drops an unpublished load and its staged rows.
+    svstore.publicapi.DiscardEntityRecordLoadResponse:
+      type: object
+      properties:
+        data:
+          title: data
+          $ref: '#/components/schemas/svstore.EntityRecordLoad'
+          x-stainless-terraform-configurability: optional
+      title: DiscardEntityRecordLoadResponse
       additionalProperties: false
     svstore.publicapi.DismissDatabaseIssueRequest:
       type: object
@@ -107431,6 +109390,24 @@ components:
           description: Whether a deletion workflow is currently running.
           x-stainless-terraform-configurability: computed_optional
       title: GetEntityIngestionConfigSyncStatusResponse
+      additionalProperties: false
+    svstore.publicapi.GetEntityRecordLoadRequest:
+      type: object
+      properties:
+        loadId:
+          type: string
+          title: load_id
+          x-stainless-terraform-configurability: optional
+      title: GetEntityRecordLoadRequest
+      additionalProperties: false
+    svstore.publicapi.GetEntityRecordLoadResponse:
+      type: object
+      properties:
+        data:
+          title: data
+          $ref: '#/components/schemas/svstore.EntityRecordLoad'
+          x-stainless-terraform-configurability: optional
+      title: GetEntityRecordLoadResponse
       additionalProperties: false
     svstore.publicapi.GetEntityRequest:
       type: object
@@ -108137,6 +110114,55 @@ components:
           x-stainless-terraform-configurability: optional
       title: ListEntityIngestionRunsResponse
       additionalProperties: false
+    svstore.publicapi.ListEntityRecordLoadRowsRequest:
+      type: object
+      properties:
+        loadId:
+          type: string
+          title: load_id
+          x-stainless-terraform-configurability: optional
+        outcome:
+          oneOf:
+            - $ref: '#/components/schemas/svstore.EntityRecordLoadOutcome'
+            - type: "null"
+          title: outcome
+          description: Only rows with this outcome; unset returns every row.
+          x-stainless-terraform-configurability: optional
+        pageSize:
+          type:
+            - integer
+            - "null"
+          title: page_size
+          format: int32
+          description: Default is 100, maximum is 1000.
+          x-stainless-terraform-configurability: computed_optional
+        pageToken:
+          type:
+            - string
+            - "null"
+          title: page_token
+          description: Token for pagination. Leave empty for the first request.
+          x-stainless-terraform-configurability: optional
+      title: ListEntityRecordLoadRowsRequest
+      additionalProperties: false
+    svstore.publicapi.ListEntityRecordLoadRowsResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/svstore.EntityRecordLoadRow'
+          title: data
+          x-stainless-terraform-configurability: optional
+        nextPageToken:
+          type:
+            - string
+            - "null"
+          title: next_page_token
+          description: Token for retrieving the next page of results. Empty if no more results.
+          x-stainless-terraform-configurability: optional
+      title: ListEntityRecordLoadRowsResponse
+      additionalProperties: false
     svstore.publicapi.ListEntitySchemasRequest:
       type: object
       properties:
@@ -108634,6 +110660,27 @@ components:
         - VERDICT_REUSE_IDENTICAL
         - VERDICT_CONFLICT
         - VERDICT_RENAMED
+    svstore.publicapi.PublishEntityRecordLoadRequest:
+      type: object
+      properties:
+        loadId:
+          type: string
+          title: load_id
+          x-stainless-terraform-configurability: optional
+      title: PublishEntityRecordLoadRequest
+      additionalProperties: false
+      description: |-
+        Publishes a READY load. Idempotent: a load already publishing or
+         published is returned as it is.
+    svstore.publicapi.PublishEntityRecordLoadResponse:
+      type: object
+      properties:
+        data:
+          title: data
+          $ref: '#/components/schemas/svstore.EntityRecordLoad'
+          x-stainless-terraform-configurability: optional
+      title: PublishEntityRecordLoadResponse
+      additionalProperties: false
     svstore.publicapi.RevealEntityFieldValueRequest:
       type: object
       allOf:
@@ -108968,6 +111015,27 @@ components:
              in the same template) this field points at.
           x-stainless-terraform-configurability: optional
       title: FieldSummary
+      additionalProperties: false
+    svstore.publicapi.SealEntityRecordLoadRequest:
+      type: object
+      properties:
+        loadId:
+          type: string
+          title: load_id
+          x-stainless-terraform-configurability: optional
+      title: SealEntityRecordLoadRequest
+      additionalProperties: false
+      description: |-
+        Ends appending and starts the dry run; poll GetEntityRecordLoad until the
+         status is READY or FAILED.
+    svstore.publicapi.SealEntityRecordLoadResponse:
+      type: object
+      properties:
+        data:
+          title: data
+          $ref: '#/components/schemas/svstore.EntityRecordLoad'
+          x-stainless-terraform-configurability: optional
+      title: SealEntityRecordLoadResponse
       additionalProperties: false
     svstore.publicapi.SearchEntitiesRequest:
       type: object
@@ -111477,6 +113545,25 @@ components:
       required:
         - agentResumed
       additionalProperties: false
+    svlog.events.EventType.AgentRunAsUserChanged:
+      type: object
+      title: Agent Run As User Changed
+      properties:
+        agentRunAsUserChanged:
+          title: agent_run_as_user_changed
+          description: |-
+            The user an agent runs as was set to someone other than its creator,
+             or changed. Every run the agent starts acts with that user's
+             permissions.
+          $ref: '#/components/schemas/svlog.events.AgentRunAsUserChangedEvent'
+          x-stainless-terraform-configurability: optional
+      required:
+        - agentRunAsUserChanged
+      additionalProperties: false
+      description: |-
+        The user an agent runs as was set to someone other than its creator,
+         or changed. Every run the agent starts acts with that user's
+         permissions.
     svlog.events.EventType.AgentSessionTriggered:
       type: object
       title: Agent Session Triggered
@@ -111498,6 +113585,25 @@ components:
          manual run creates an agent session; installing pulls an agent from
          the marketplace. Supersede the legacy catalyst_scheduled_session_*
          and catalyst_agent_installed events (fields 85-87, now unemitted).
+    svlog.events.EventType.AgentWorkflowApprovalChanged:
+      type: object
+      title: Agent Workflow Approval Changed
+      properties:
+        agentWorkflowApprovalChanged:
+          title: agent_workflow_approval_changed
+          description: |-
+            A workflow was added to or removed from the list an agent may run
+             without asking, or its approval was renewed at a newer version. One
+             event per workflow.
+          $ref: '#/components/schemas/svlog.events.AgentWorkflowApprovalChangedEvent'
+          x-stainless-terraform-configurability: optional
+      required:
+        - agentWorkflowApprovalChanged
+      additionalProperties: false
+      description: |-
+        A workflow was added to or removed from the list an agent may run
+         without asking, or its approval was renewed at a newer version. One
+         event per workflow.
     svlog.events.EventType.AlertCiMatchCleared:
       type: object
       title: Alert Ci Match Cleared
@@ -111585,6 +113691,36 @@ components:
       required:
         - apiKeyRevoked
       additionalProperties: false
+    svlog.events.EventType.ApiKeyTokenIssued:
+      type: object
+      title: Api Key Token Issued
+      properties:
+        apiKeyTokenIssued:
+          title: api_key_token_issued
+          description: 'svauth: a public API key was exchanged for an access token.'
+          $ref: '#/components/schemas/svlog.events.ApiKeyTokenIssuedEvent'
+          x-stainless-terraform-configurability: optional
+      required:
+        - apiKeyTokenIssued
+      additionalProperties: false
+      description: 'svauth: a public API key was exchanged for an access token.'
+    svlog.events.EventType.ApiKeyTokenRequestFailed:
+      type: object
+      title: Api Key Token Request Failed
+      properties:
+        apiKeyTokenRequestFailed:
+          title: api_key_token_request_failed
+          description: |-
+            svauth: a token request that named one of the organization's API
+             keys was refused.
+          $ref: '#/components/schemas/svlog.events.ApiKeyTokenRequestFailedEvent'
+          x-stainless-terraform-configurability: optional
+      required:
+        - apiKeyTokenRequestFailed
+      additionalProperties: false
+      description: |-
+        svauth: a token request that named one of the organization's API
+         keys was refused.
     svlog.events.EventType.AppInstanceAuthConfigChanged:
       type: object
       title: App Instance Auth Config Changed
@@ -113668,6 +115804,17 @@ components:
       required:
         - entitlementDeleted
       additionalProperties: false
+    svlog.events.EventType.EntitlementLinkedGroupsChanged:
+      type: object
+      title: Entitlement Linked Groups Changed
+      properties:
+        entitlementLinkedGroupsChanged:
+          title: entitlement_linked_groups_changed
+          $ref: '#/components/schemas/svlog.events.EntitlementLinkedGroupsChangedEvent'
+          x-stainless-terraform-configurability: optional
+      required:
+        - entitlementLinkedGroupsChanged
+      additionalProperties: false
     svlog.events.EventType.EntitlementRequestabilityChanged:
       type: object
       title: Entitlement Requestability Changed
@@ -113906,6 +116053,25 @@ components:
       required:
         - entityNormalizationRuleUpdated
       additionalProperties: false
+    svlog.events.EventType.EntityRecordLoadPublished:
+      type: object
+      title: Entity Record Load Published
+      properties:
+        entityRecordLoadPublished:
+          title: entity_record_load_published
+          description: |-
+            A record load (Catalyst, the CSV dialog or the public API) was
+             published into a table. The counts are the dry run's verdicts for
+             the rows the publish writes.
+          $ref: '#/components/schemas/svlog.events.EntityRecordLoadPublishedEvent'
+          x-stainless-terraform-configurability: optional
+      required:
+        - entityRecordLoadPublished
+      additionalProperties: false
+      description: |-
+        A record load (Catalyst, the CSV dialog or the public API) was
+         published into a table. The counts are the dry run's verdicts for
+         the rows the publish writes.
     svlog.events.EventType.EntitySchemaCreated:
       type: object
       title: Entity Schema Created
@@ -114883,6 +117049,17 @@ components:
           x-stainless-terraform-configurability: optional
       required:
         - incomingCiEnforcementEnabled
+      additionalProperties: false
+    svlog.events.EventType.KnowledgeApprovalScopeApproverGroupUpdated:
+      type: object
+      title: Knowledge Approval Scope Approver Group Updated
+      properties:
+        knowledgeApprovalScopeApproverGroupUpdated:
+          title: knowledge_approval_scope_approver_group_updated
+          $ref: '#/components/schemas/svlog.events.KnowledgeApprovalScopeApproverGroupUpdatedEvent'
+          x-stainless-terraform-configurability: optional
+      required:
+        - knowledgeApprovalScopeApproverGroupUpdated
       additionalProperties: false
     svlog.events.EventType.KnowledgeApprovalScopeRuleUpdated:
       type: object
@@ -120073,6 +122250,7 @@ tags:
   - name: Entity API
   - name: Entity Field Mapping API
   - name: Entity Ingestion Config API
+  - name: Entity Record Load API
   - name: Entity Type API
   - name: Folder API
   - name: Forms

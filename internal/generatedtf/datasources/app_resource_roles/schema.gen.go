@@ -47,6 +47,23 @@ func Schema(ctx context.Context) schema.Schema {
 					Computed:            true,
 					MarkdownDescription: "Provisioning is handled by custom workflows for provision + deprovision."},
 				"linked_roles": schema.SingleNestedAttribute{Attributes: map[string]schema.Attribute{
+					"external_roles": schema.SingleNestedAttribute{Attributes: map[string]schema.Attribute{
+						"roles": schema.ListNestedAttribute{NestedObject: schema.NestedAttributeObject{Attributes: map[string]schema.Attribute{
+							"external_resource_id": schema.StringAttribute{Computed: true},
+							"resolved_role_id": schema.StringAttribute{Computed: true,
+								MarkdownDescription: "Canonical Serval role ID used by the existing linked-role provisioner."},
+							"resource_type": schema.StringAttribute{Computed: true},
+							"role_name": schema.StringAttribute{Computed: true,
+								MarkdownDescription: "Must name an entitlement declared by the connector, such as Member."},
+							"source_app_instance_id": schema.StringAttribute{Computed: true,
+								MarkdownDescription: "The existing Serval connection authorized to read the external resource."},
+						}, CustomType: customfield.NewNestedObjectType[ModelItemsItemProvisioningMethodLinkedRolesExternalRolesRolesItem](ctx)},
+							CustomType: customfield.NewListType[customfield.NestedObject[ModelItemsItemProvisioningMethodLinkedRolesExternalRolesRolesItem]](ctx),
+							Computed:   true},
+					},
+						CustomType:          customfield.NewNestedObjectType[ModelItemsItemProvisioningMethodLinkedRolesExternalRoles](ctx),
+						Computed:            true,
+						MarkdownDescription: "External prerequisites are fetched and resolved during role writes, before\n the role is saved. In API requests, an absent wrapper preserves existing\n references; a present empty wrapper clears them."},
 					"linked_role_ids": schema.ListAttribute{ElementType: types.StringType,
 						CustomType: customfield.NewListType[types.String](ctx),
 						Computed:   true},

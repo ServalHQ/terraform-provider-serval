@@ -50,7 +50,7 @@ func TestGeneratedOperations(t *testing.T) {
 		count      int
 		newClient  func(string, *http.Client, string) (any, error)
 	}{
-		{"papi", "openapi.yaml", 684, func(server string, client *http.Client, authorization string) (any, error) {
+		{"papi", "openapi.yaml", 697, func(server string, client *http.Client, authorization string) (any, error) {
 			return papi.NewClientWithResponses(server, papi.WithHTTPClient(client), papi.WithRequestEditorFn(func(_ context.Context, request *http.Request) error {
 				if authorization != "" {
 					request.Header.Set("Authorization", authorization)

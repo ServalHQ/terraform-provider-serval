@@ -1,7 +1,9 @@
 package tfgen
 
 import (
+	"encoding/json"
 	"fmt"
+	"strconv"
 	"strings"
 
 	"github.com/ServalHQ/terraform-provider-serval/internal/catalog"
@@ -9,10 +11,10 @@ import (
 )
 
 func renderResponseProjection(value *catalog.TerraformType, fields map[string]catalog.CompiledFieldOverride) (string, error) {
-	return responseProjection(value, fields, map[*openapi3.Schema]bool{})
+	return responseProjection(value, fields, nil, map[*openapi3.Schema]bool{})
 }
 
-func responseProjection(value *catalog.TerraformType, overrides map[string]catalog.CompiledFieldOverride, active map[*openapi3.Schema]bool) (string, error) {
+func responseProjection(value *catalog.TerraformType, overrides map[string]catalog.CompiledFieldOverride, defaultValue json.RawMessage, active map[*openapi3.Schema]bool) (string, error) {
 	if value == nil {
 		return "", fmt.Errorf("missing response type")
 	}
@@ -32,12 +34,15 @@ func responseProjection(value *catalog.TerraformType, overrides map[string]catal
 	if err != nil {
 		return "", err
 	}
-	if catalog.IntegerStringSchema(metadata) {
-		return "&apijson.ResponseProjection{IntegerString:true}", nil
-	}
 	var fields []string
+	if len(defaultValue) > 0 {
+		fields = append(fields, "Default:json.RawMessage("+strconv.Quote(string(defaultValue))+")")
+	}
+	if catalog.IntegerStringSchema(metadata) {
+		fields = append(fields, "IntegerString:true")
+	}
 	if value.Items != nil {
-		child, err := responseProjection(value.Items, overrides, active)
+		child, err := responseProjection(value.Items, overrides, nil, active)
 		if err != nil {
 			return "", err
 		}
@@ -46,7 +51,7 @@ func responseProjection(value *catalog.TerraformType, overrides map[string]catal
 		}
 	}
 	if value.AdditionalProperties != nil {
-		child, err := responseProjection(value.AdditionalProperties, overrides, active)
+		child, err := responseProjection(value.AdditionalProperties, overrides, nil, active)
 		if err != nil {
 			return "", err
 		}
@@ -56,10 +61,15 @@ func responseProjection(value *catalog.TerraformType, overrides map[string]catal
 	}
 	var properties []string
 	for _, property := range value.Properties {
-		if overrides[property.Name].Exclude {
+		override := overrides[property.Name]
+		if override.Exclude {
 			continue
 		}
-		child, err := responseProjection(property.Type, overrides[property.Name].Fields, active)
+		var childDefault json.RawMessage
+		if override.ResponseDefault {
+			childDefault = override.Default
+		}
+		child, err := responseProjection(property.Type, override.Fields, childDefault, active)
 		if err != nil {
 			return "", fmt.Errorf("%s: %w", property.Name, err)
 		}
