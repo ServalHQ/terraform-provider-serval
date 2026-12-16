@@ -369,7 +369,7 @@ func Update(ctx context.Context, client papi.ClientInterface, model Model, prese
 	if override, exists := presence["name"]; exists {
 		present3 = override
 	}
-	raw3, included3, err := apijson.EncodeInput(ctx, model.Name, present3, apijson.Presence{Omitted: "error", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{})
+	raw3, included3, err := apijson.EncodeInput(ctx, model.Name, present3, apijson.Presence{Omitted: "error", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Nullable: true})
 	if err != nil {
 		return nil, fmt.Errorf("name: %w", err)
 	}
@@ -383,7 +383,7 @@ func Update(ctx context.Context, client papi.ClientInterface, model Model, prese
 	if override, exists := presence["resource_type"]; exists {
 		present4 = override
 	}
-	raw4, included4, err := apijson.EncodeInput(ctx, model.ResourceType, present4, apijson.Presence{Omitted: "error", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{})
+	raw4, included4, err := apijson.EncodeInput(ctx, model.ResourceType, present4, apijson.Presence{Omitted: "error", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Nullable: true})
 	if err != nil {
 		return nil, fmt.Errorf("resource_type: %w", err)
 	}

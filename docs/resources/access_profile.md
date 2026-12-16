@@ -55,8 +55,6 @@ resource "serval_access_profile" "example_access_profile" {
  svflow.common.AccessProfileBuiltinProfileType (e.g. "team_members").
 - `created_at` (String) The timestamp when the access profile was created.
 - `id` (String) The ID of the access profile.
-- `is_group_access` (Boolean) Set when this profile stands for one group picked directly as an
- audience; its only criterion is that group.
 - `is_workspace_default` (Boolean) Whether this is the workspace's default access profile (server-managed).
 
 <a id="nestedatt--matching_criteria"></a>

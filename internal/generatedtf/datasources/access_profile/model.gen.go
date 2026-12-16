@@ -14,7 +14,6 @@ type Model struct {
 	CreatedAt          types.String                                    `tfsdk:"created_at" json:"created_at"`
 	Description        types.String                                    `tfsdk:"description" json:"description"`
 	ID                 types.String                                    `tfsdk:"id" json:"id"`
-	IsGroupAccess      types.Bool                                      `tfsdk:"is_group_access" json:"is_group_access"`
 	IsWorkspaceDefault types.Bool                                      `tfsdk:"is_workspace_default" json:"is_workspace_default"`
 	MatchingCriteria   customfield.NestedObject[ModelMatchingCriteria] `tfsdk:"matching_criteria" json:"matching_criteria"`
 	Name               types.String                                    `tfsdk:"name" json:"name"`
@@ -28,6 +27,7 @@ type ModelBirthright struct {
 	AccessBundleIDs  customfield.List[types.String]                                                  `tfsdk:"access_bundle_ids" json:"accessBundleIds"`
 	AppResourceRoles customfield.List[customfield.NestedObject[ModelBirthrightAppResourceRolesItem]] `tfsdk:"app_resource_roles" json:"appResourceRoles"`
 	Enabled          types.Bool                                                                      `tfsdk:"enabled" json:"enabled"`
+	ManualApply      types.Bool                                                                      `tfsdk:"manual_apply" json:"manualApply"`
 	MatchingCriteria customfield.NestedObject[ModelBirthrightMatchingCriteria]                       `tfsdk:"matching_criteria" json:"matchingCriteria"`
 	RemovalFailsafe  customfield.NestedObject[ModelBirthrightRemovalFailsafe]                        `tfsdk:"removal_failsafe" json:"removalFailsafe"`
 	UnmatchAction    types.String                                                                    `tfsdk:"unmatch_action" json:"unmatchAction"`

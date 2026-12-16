@@ -178,20 +178,21 @@ go test -mod=readonly ./internal/acceptance -run '^TestAccLiveCollectionDataSour
 ```
 
 `TestAccLiveActivationLifecycle` uses the same live URL/authentication variables
-and `SERVAL_TEST_WORKSPACE_ID` for workflows and both skill kinds. It creates
+and `SERVAL_TEST_WORKSPACE_ID` for workflows, forms and both skill kinds. It creates
 published, disabled objects, edits them while disabled, toggles activation,
-checks drift and ID-only imports, and verifies that omitting `disabled` preserves
-the live setting. It compares Terraform state with Get/List API responses,
+checks drift and ID-only imports, and verifies that omitting `disabled` (or
+`is_enabled` for forms) preserves the live setting. It compares Terraform state with Get/List API responses,
 verifies that a disabled workflow rejects a run, checks repeated plans and
 deletes its fixtures. Run `./scripts/test-acceptance live-activation`;
 `live-all` includes this suite. The target must support the public `disabled`
-field. The credential needs workflow read/write, deployment and run permissions,
-plus read/write permissions for both skill kinds. Add `workflows:activate` and
+fields and `isEnabled` on form creation. The credential needs workflow read/write, deployment and run permissions,
+plus read/write permissions for both skill kinds and `settings:read`/`settings:write`
+for forms. Add `workflows:activate` and
 `skills:activate` for workflow and Help Desk activation;
 `catalyst-skills:write` covers Catalyst activation.
 Offline `TestTerraformActivation*` cases cover malformed/read-failure recovery,
-partial-create identity retention and upgrade from state without an activation
-field. These tests do not run skill-selection conversations or browser UI flows.
+partial-create identity retention, upgrades from state without `disabled`, and
+existing form state with computed `is_enabled`. These tests do not run skill-selection conversations or browser UI flows.
 
 `TestAccLiveExternalIDLookupLinkedRole` uses the same native Terraform harness
 against an explicitly supplied dev-cloud deployment. Prepare a source app

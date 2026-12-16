@@ -36,7 +36,7 @@ func TestAccLiveActivationLifecycle(t *testing.T) {
 				if err != nil {
 					return err
 				}
-				if object.Data["disabled"] != !active || object.Data["content"] != activationContent(kind, prefix+revision) || object.Data["teamId"] != workspace {
+				if object.Data[kind.apiField()] != kind.value(active) || object.Data["content"] != activationContent(kind, prefix+revision) || object.Data["teamId"] != workspace {
 					return fmt.Errorf("%s live activation, workspace or saved content changed unexpectedly", kind.name)
 				}
 				if object.PublishedConfiguration.Data == nil || object.PublishedConfiguration.Data["content"] != activationContent(kind, prefix+revision) {
@@ -172,7 +172,7 @@ func liveActivationImportSteps(t *testing.T, client *apiclient.Client, ids map[s
 			if err != nil {
 				return err
 			}
-			if !reflect.DeepEqual(before, after) || len(states) != 1 || states[0].Attributes["disabled"] != "true" {
+			if !reflect.DeepEqual(before, after) || len(states) != 1 || states[0].Attributes[kind.field()] != fmt.Sprint(kind.value(false)) {
 				return fmt.Errorf("%s import changed snapshots or lost activation", kind.name)
 			}
 			return nil
@@ -183,16 +183,19 @@ func liveActivationImportSteps(t *testing.T, client *apiclient.Client, ids map[s
 
 func setLiveActivation(t *testing.T, client *apiclient.Client, ids map[string]string, disabled bool) {
 	t.Helper()
-	body, err := json.Marshal(map[string]any{"disabled": disabled})
-	if err != nil {
-		t.Fatal(err)
-	}
 	for _, kind := range activationKinds {
+		body, err := json.Marshal(map[string]any{kind.apiField(): kind.value(!disabled)})
+		if err != nil {
+			t.Fatal(err)
+		}
 		ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 		var response *http.Response
-		if kind.resource == "workflow" {
+		switch kind.resource {
+		case "workflow":
 			response, err = client.PAPI.SvrelayPublicv2PublicAPIServiceV2UpdateWorkflowWithBody(ctx, ids[kind.name], "application/json", bytes.NewReader(body))
-		} else {
+		case "form":
+			response, err = client.PAPI.SvrelayPublicv2PublicAPIServiceV2UpdateFormWithBody(ctx, ids[kind.name], "application/json", bytes.NewReader(body))
+		case "skill":
 			response, err = client.PAPI.SvrelayPublicv2PublicAPIServiceV2UpdateSkillWithBody(ctx, ids[kind.name], "application/json", bytes.NewReader(body))
 		}
 		checkLiveMutation(t, response, err)
@@ -257,6 +260,8 @@ func getLiveActivationObject(ctx context.Context, client *apiclient.Client, kind
 	switch kind.resource {
 	case "workflow":
 		return client.PAPI.SvrelayPublicv2PublicAPIServiceV2GetWorkflow(ctx, id, &papi.SvrelayPublicv2PublicAPIServiceV2GetWorkflowParams{IncludePublished: &includePublished})
+	case "form":
+		return client.PAPI.SvrelayPublicv2PublicAPIServiceV2GetForm(ctx, id, &papi.SvrelayPublicv2PublicAPIServiceV2GetFormParams{IncludePublished: &includePublished})
 	case "skill":
 		return client.PAPI.SvrelayPublicv2PublicAPIServiceV2GetSkill(ctx, id, &papi.SvrelayPublicv2PublicAPIServiceV2GetSkillParams{IncludePublished: &includePublished})
 	default:

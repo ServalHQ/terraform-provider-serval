@@ -36,6 +36,8 @@ func Schema(ctx context.Context) schema.Schema {
 				CustomType: customfield.NewListType[customfield.NestedObject[ModelBirthrightAppResourceRolesItem]](ctx),
 				Computed:   true},
 			"enabled": schema.BoolAttribute{Computed: true},
+			"manual_apply": schema.BoolAttribute{Computed: true,
+				MarkdownDescription: "When true, Serval does not grant or remove this profile's access on its\n own: each grant and removal is proposed and runs only once an admin\n approves it. Read only when the profile is created; afterwards an admin\n switches it on the profile, and a write keeps the stored setting."},
 			"matching_criteria": schema.SingleNestedAttribute{Attributes: map[string]schema.Attribute{
 				"attributes": schema.SingleNestedAttribute{Attributes: map[string]schema.Attribute{
 					"criteria": schema.ListNestedAttribute{NestedObject: schema.NestedAttributeObject{Attributes: map[string]schema.Attribute{
@@ -118,8 +120,6 @@ func Schema(ctx context.Context) schema.Schema {
 			MarkdownDescription: "A description of the access profile."},
 		"id": schema.StringAttribute{Required: true,
 			MarkdownDescription: "The ID of the access profile."},
-		"is_group_access": schema.BoolAttribute{Computed: true,
-			MarkdownDescription: "Set when this profile stands for one group picked directly as an\n audience; its only criterion is that group."},
 		"is_workspace_default": schema.BoolAttribute{Computed: true,
 			MarkdownDescription: "Whether this is the workspace's default access profile (server-managed)."},
 		"matching_criteria": schema.SingleNestedAttribute{Attributes: map[string]schema.Attribute{

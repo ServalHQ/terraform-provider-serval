@@ -107,7 +107,7 @@
     }
   },
   "workflow": {
-    "data": {"id": "00000000-0000-4000-8000-000000000006", "teamId": "00000000-0000-4000-8000-000000000010", "scopedId": "wf_abcdefghijklmnopqrstuv", "name": "Unpublished UI workflow edit", "content": "draft workflow content", "isPublished": true, "hasUnpublishedChanges": true},
+    "data": {"id": "00000000-0000-4000-8000-000000000006", "teamId": "00000000-0000-4000-8000-000000000010", "scopedId": "wf_abcdefghijklmnopqrstuv", "isEnabled": true, "disabled": false, "name": "Unpublished UI workflow edit", "content": "draft workflow content", "isPublished": true, "hasUnpublishedChanges": true},
     "publishedConfiguration": {"data": {
       "id": "00000000-0000-4000-8000-000000000006",
       "teamId": "00000000-0000-4000-8000-000000000010",
@@ -124,7 +124,7 @@
     }}
   },
   "form": {
-    "data": {"id": "00000000-0000-4000-8000-000000000007", "teamId": "00000000-0000-4000-8000-000000000010", "scopedId": "form_abcdefghijklmnopqrstuv", "name": "Unpublished UI form edit", "content": "draft form content", "isPublished": true, "hasUnpublishedChanges": true},
+    "data": {"id": "00000000-0000-4000-8000-000000000007", "teamId": "00000000-0000-4000-8000-000000000010", "scopedId": "form_abcdefghijklmnopqrstuv", "isEnabled": false, "name": "Unpublished UI form edit", "content": "draft form content", "isPublished": true, "hasUnpublishedChanges": true},
     "publishedConfiguration": {"data": {
       "id": "00000000-0000-4000-8000-000000000007",
       "teamId": "00000000-0000-4000-8000-000000000010",
@@ -137,7 +137,7 @@
     }}
   },
   "skill": {
-    "data": {"id": "00000000-0000-4000-8000-000000000008", "teamId": "00000000-0000-4000-8000-000000000010", "scopedId": "skill_abcdefghijklmnopqrstuv", "name": "Unpublished UI skill edit", "content": "draft skill content", "isPublished": true, "hasUnpublishedChanges": true},
+    "data": {"id": "00000000-0000-4000-8000-000000000008", "teamId": "00000000-0000-4000-8000-000000000010", "scopedId": "skill_abcdefghijklmnopqrstuv", "disabled": false, "name": "Unpublished UI skill edit", "content": "draft skill content", "isPublished": true, "hasUnpublishedChanges": true},
     "publishedConfiguration": {"data": {
       "id": "00000000-0000-4000-8000-000000000008",
       "teamId": "00000000-0000-4000-8000-000000000010",

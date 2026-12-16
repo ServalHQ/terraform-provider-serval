@@ -68,30 +68,44 @@ func Create(ctx context.Context, client papi.ClientInterface, model Model, prese
 			return nil, fmt.Errorf("%s", "body:isPublished: cannot encode API input")
 		}
 	}
-	present4 := !model.ScopedID.IsNull()
-	if override, exists := presence["scoped_id"]; exists {
+	present4 := !model.IsEnabled.IsNull()
+	if override, exists := presence["is_enabled"]; exists {
 		present4 = override
 	}
-	raw4, included4, err := apijson.EncodeInput(ctx, model.ScopedID, present4, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Nullable: true})
+	raw4, included4, err := apijson.EncodeInput(ctx, model.IsEnabled, present4, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Nullable: true})
+	if err != nil {
+		return nil, fmt.Errorf("is_enabled: %w", err)
+	}
+	if included4 {
+		body, err = apijson.SetPath(body, []string{"isEnabled"}, raw4)
+		if err != nil {
+			return nil, fmt.Errorf("%s", "is_enabled: cannot encode API input")
+		}
+	}
+	present5 := !model.ScopedID.IsNull()
+	if override, exists := presence["scoped_id"]; exists {
+		present5 = override
+	}
+	raw5, included5, err := apijson.EncodeInput(ctx, model.ScopedID, present5, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Nullable: true})
 	if err != nil {
 		return nil, fmt.Errorf("scoped_id: %w", err)
 	}
-	if included4 {
-		body, err = apijson.SetPath(body, []string{"scopedId"}, raw4)
+	if included5 {
+		body, err = apijson.SetPath(body, []string{"scopedId"}, raw5)
 		if err != nil {
 			return nil, fmt.Errorf("%s", "scoped_id: cannot encode API input")
 		}
 	}
-	present5 := !model.WorkspaceID.IsNull()
+	present6 := !model.WorkspaceID.IsNull()
 	if override, exists := presence["workspace_id"]; exists {
-		present5 = override
+		present6 = override
 	}
-	raw5, included5, err := apijson.EncodeInput(ctx, model.WorkspaceID, present5, apijson.Presence{Omitted: "error", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{})
+	raw6, included6, err := apijson.EncodeInput(ctx, model.WorkspaceID, present6, apijson.Presence{Omitted: "error", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{})
 	if err != nil {
 		return nil, fmt.Errorf("workspace_id: %w", err)
 	}
-	if included5 {
-		body, err = apijson.SetPath(body, []string{"teamId"}, raw5)
+	if included6 {
+		body, err = apijson.SetPath(body, []string{"teamId"}, raw6)
 		if err != nil {
 			return nil, fmt.Errorf("%s", "workspace_id: cannot encode API input")
 		}
@@ -246,45 +260,45 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw1, &result.Description); err != nil {
 		return Model{}, fmt.Errorf("description: %w", err)
 	}
-	raw2, exists2, err := apijson.GetPath(view, []string{"isEnabled"})
+	raw2, exists2, err := apijson.GetPath(view, []string{"name"})
 	if err != nil {
-		return Model{}, fmt.Errorf("is_enabled: %w", err)
+		return Model{}, fmt.Errorf("name: %w", err)
 	}
 	if !exists2 {
 		raw2 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw2, &result.IsEnabled); err != nil {
-		return Model{}, fmt.Errorf("is_enabled: %w", err)
-	}
-	raw3, exists3, err := apijson.GetPath(view, []string{"name"})
-	if err != nil {
+	if err := apijson.DecodeValue(raw2, &result.Name); err != nil {
 		return Model{}, fmt.Errorf("name: %w", err)
+	}
+	raw3, exists3, err := apijson.GetPath(view, []string{"workflowIds"})
+	if err != nil {
+		return Model{}, fmt.Errorf("workflow_ids: %w", err)
 	}
 	if !exists3 {
 		raw3 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw3, &result.Name); err != nil {
-		return Model{}, fmt.Errorf("name: %w", err)
-	}
-	raw4, exists4, err := apijson.GetPath(view, []string{"workflowIds"})
-	if err != nil {
+	if err := apijson.DecodeValue(raw3, &result.WorkflowIDs); err != nil {
 		return Model{}, fmt.Errorf("workflow_ids: %w", err)
+	}
+	raw4, exists4, err := apijson.GetPath(data, []string{"data", "id"})
+	if err != nil {
+		return Model{}, fmt.Errorf("id: %w", err)
 	}
 	if !exists4 {
 		raw4 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw4, &result.WorkflowIDs); err != nil {
-		return Model{}, fmt.Errorf("workflow_ids: %w", err)
-	}
-	raw5, exists5, err := apijson.GetPath(data, []string{"data", "id"})
-	if err != nil {
+	if err := apijson.DecodeValue(raw4, &result.ID); err != nil {
 		return Model{}, fmt.Errorf("id: %w", err)
+	}
+	raw5, exists5, err := apijson.GetPath(data, []string{"data", "isEnabled"})
+	if err != nil {
+		return Model{}, fmt.Errorf("is_enabled: %w", err)
 	}
 	if !exists5 {
 		raw5 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw5, &result.ID); err != nil {
-		return Model{}, fmt.Errorf("id: %w", err)
+	if err := apijson.DecodeValue(raw5, &result.IsEnabled); err != nil {
+		return Model{}, fmt.Errorf("is_enabled: %w", err)
 	}
 	raw6, exists6, err := apijson.GetPath(data, []string{"data", "scopedId"})
 	if err != nil {
@@ -378,6 +392,20 @@ func Update(ctx context.Context, client papi.ClientInterface, model Model, prese
 		err = json.Unmarshal(raw4, &path0)
 		if err != nil {
 			return nil, fmt.Errorf("%s", "id: cannot encode API input")
+		}
+	}
+	present5 := !model.IsEnabled.IsNull()
+	if override, exists := presence["is_enabled"]; exists {
+		present5 = override
+	}
+	raw5, included5, err := apijson.EncodeInput(ctx, model.IsEnabled, present5, apijson.Presence{Omitted: "omit", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Nullable: true})
+	if err != nil {
+		return nil, fmt.Errorf("is_enabled: %w", err)
+	}
+	if included5 {
+		body, err = apijson.SetPath(body, []string{"isEnabled"}, raw5)
+		if err != nil {
+			return nil, fmt.Errorf("%s", "is_enabled: cannot encode API input")
 		}
 	}
 	return client.SvrelayPublicv2PublicAPIServiceV2UpdateFormWithBody(ctx, path0, "application/json", bytes.NewReader(body))

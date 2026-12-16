@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/ServalHQ/terraform-provider-serval/internal/acceptance/testfixtures/legacy"
+	generatedform "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/form"
 	generatedskill "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/skill"
 	generatedworkflow "github.com/ServalHQ/terraform-provider-serval/internal/generatedtf/resources/workflow"
 	frameworkresource "github.com/hashicorp/terraform-plugin-framework/resource"
@@ -26,11 +27,33 @@ type activationKind struct {
 
 var activationKinds = []activationKind{
 	{name: "workflow", resource: "workflow", endpoint: "workflows"},
+	{name: "form", resource: "form", endpoint: "forms"},
 	{name: "helpdesk", resource: "skill", endpoint: "skills", skillType: "SKILL_TYPE_HELP_DESK"},
 	{name: "catalyst", resource: "skill", endpoint: "skills", skillType: "SKILL_TYPE_CATALYST"},
 }
 
 func (kind activationKind) address() string { return "serval_" + kind.resource + "." + kind.name }
+
+func (kind activationKind) field() string {
+	if kind.resource == "form" {
+		return "is_enabled"
+	}
+	return "disabled"
+}
+
+func (kind activationKind) apiField() string {
+	if kind.resource == "form" {
+		return "isEnabled"
+	}
+	return "disabled"
+}
+
+func (kind activationKind) value(enabled bool) bool {
+	if kind.resource == "form" {
+		return enabled
+	}
+	return !enabled
+}
 
 func TestTerraformActivationLifecycles(t *testing.T) {
 	terraformExecutable(t)
@@ -46,7 +69,7 @@ func TestTerraformActivationLifecycles(t *testing.T) {
 			defer fixture.mu.Unlock()
 			for _, kind := range activationKinds {
 				object := fixture.objects[kind.endpoint][ids[kind.name]]
-				if object == nil || object.ordinary["disabled"] != !active || object.ordinary["content"] != activationContent(kind, revision) {
+				if object == nil || object.ordinary[kind.apiField()] != kind.value(active) || object.ordinary["content"] != activationContent(kind, revision) {
 					return fmt.Errorf("%s live activation or saved content changed unexpectedly", kind.name)
 				}
 				if object.published == nil || object.published["content"] != activationContent(kind, revision) {
@@ -86,9 +109,9 @@ func TestTerraformActivationLifecycles(t *testing.T) {
 		resource.TestStep{PreConfig: func() {
 			fixture.mu.Lock()
 			defer fixture.mu.Unlock()
-			for _, endpoint := range []string{"workflows", "skills"} {
-				for _, object := range fixture.objects[endpoint] {
-					object.ordinary["disabled"] = "invalid boolean"
+			for _, kind := range activationKinds {
+				for _, object := range fixture.objects[kind.endpoint] {
+					object.ordinary[kind.apiField()] = "invalid boolean"
 				}
 			}
 		}, Config: config("Unmanaged edit", nil), PlanOnly: true, ExpectError: regexp.MustCompile(`(?i)(response|bool|decode)`)},
@@ -99,6 +122,32 @@ func TestTerraformActivationLifecycles(t *testing.T) {
 	defer fixture.mu.Unlock()
 	if len(fixture.unexpected) != 0 {
 		t.Fatalf("unexpected requests: %v", fixture.unexpected)
+	}
+}
+
+func TestTerraformActivationDataSourcesReadLiveStatus(t *testing.T) {
+	terraformExecutable(t)
+	fixture := newPublishedFixture(t)
+	configuration := providerConfig(fixture.server.URL, false)
+	var checks []resource.TestCheckFunc
+	for index, kind := range activationKinds {
+		id := fmt.Sprintf("00000000-0000-4000-8000-%012d", 400+index)
+		ordinary, _ := activationPriorState(kind, id, "Published content")
+		published := clonePublishedMap(ordinary)
+		ordinary["content"] = "Unpublished UI edit"
+		ordinary["disabled"], ordinary["isEnabled"] = true, false
+		fixture.objects[kind.endpoint][id] = &publishedObject{ordinary: ordinary, published: published}
+		configuration += fmt.Sprintf("\ndata %q %q { id = %q }\n", "serval_"+kind.resource, kind.name, id)
+		checks = append(checks,
+			resource.TestCheckResourceAttr("data."+kind.address(), kind.field(), fmt.Sprint(kind.value(false))),
+			resource.TestCheckResourceAttr("data."+kind.address(), "content", activationContent(kind, "Published content")),
+		)
+	}
+	resource.Test(t, resource.TestCase{IsUnitTest: true, ProtoV6ProviderFactories: factories(), Steps: []resource.TestStep{
+		{Config: configuration, Check: resource.ComposeTestCheckFunc(checks...), ConfigPlanChecks: emptyPlans()},
+	}})
+	if fixture.writeCount() != 0 {
+		t.Fatal("data source reads changed the resource")
 	}
 }
 
@@ -124,7 +173,7 @@ func TestTerraformActivationCreateFailureRetainsCleanupIdentity(t *testing.T) {
 				if len(fixture.writes) != 1 || fixture.writes[0].body["isPublished"] != true {
 					t.Fatal("partial create did not publish the content")
 				}
-				if fixture.writes[0].body["disabled"] != true {
+				if fixture.writes[0].body[kind.apiField()] != kind.value(false) {
 					t.Fatal("partial create did not retain disabled intent")
 				}
 			})
@@ -141,12 +190,17 @@ func TestTerraformActivationExistingState(t *testing.T) {
 			ordinary, prior := activationPriorState(kind, id, "Existing disabled")
 			ordinary["isEnabled"], ordinary["disabled"] = false, true
 			var priorSchema schema.Schema
-			if kind.resource == "workflow" {
+			switch kind.resource {
+			case "workflow":
 				priorSchema = generatedworkflow.Schema(context.Background())
 				priorSchema.Version = 1
 				priorSchema.Attributes["is_enabled"] = schema.BoolAttribute{Computed: true}
 				prior["is_enabled"] = false
-			} else {
+			case "form":
+				priorSchema = generatedform.Schema(context.Background())
+				priorSchema.Attributes["is_enabled"] = schema.BoolAttribute{Computed: true}
+				prior["is_enabled"] = false
+			case "skill":
 				priorSchema = generatedskill.Schema(context.Background())
 				delete(priorSchema.Attributes, "is_enabled")
 				delete(prior, "is_enabled")
@@ -163,7 +217,7 @@ func TestTerraformActivationExistingState(t *testing.T) {
 				{Config: configuration, ProtoV6ProviderFactories: legacyFactories(func() frameworkresource.Resource {
 					return legacy.NewStateResource(kind.resource, priorSchema, string(stateJSON))
 				})},
-				{Config: configuration, ProtoV6ProviderFactories: factories(), ConfigPlanChecks: activationEmptyPrePlan(), Check: resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(kind.address(), "id", id), resource.TestCheckResourceAttr(kind.address(), "disabled", "true"))},
+				{Config: configuration, ProtoV6ProviderFactories: factories(), ConfigPlanChecks: activationEmptyPrePlan(), Check: resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(kind.address(), "id", id), resource.TestCheckResourceAttr(kind.address(), kind.field(), fmt.Sprint(kind.value(false))))},
 			}})
 			if fixture.writeCount() != 0 {
 				t.Fatal("upgrading old state unexpectedly wrote the resource")
@@ -178,7 +232,7 @@ func activationResourceConfig(kind activationKind, workspace, revision string, d
 		fields += fmt.Sprintf("  skill_type = %q\n", kind.skillType)
 	}
 	if disabled != nil {
-		fields += fmt.Sprintf("  disabled = %t\n", *disabled)
+		fields += fmt.Sprintf("  %s = %t\n", kind.field(), kind.value(!*disabled))
 	}
 	return fmt.Sprintf("\nresource %q %q {\n  workspace_id = %q\n  name = %q\n  description = %q\n  content = %q\n%s}\n",
 		"serval_"+kind.resource, kind.name, workspace, activationName(kind, revision), activationName(kind, revision)+" description", activationContent(kind, revision), fields)
@@ -205,7 +259,7 @@ func activationStateCheck(ids map[string]string, revision string, enabled bool) 
 			if kind.resource == "workflow" && item.Primary.Attributes["is_enabled"] != fmt.Sprint(enabled) {
 				return fmt.Errorf("workflow is_enabled did not reflect the live activation flag")
 			}
-			for name, value := range map[string]string{"disabled": fmt.Sprint(!enabled), "content": activationContent(kind, revision)} {
+			for name, value := range map[string]string{kind.field(): fmt.Sprint(kind.value(enabled)), "content": activationContent(kind, revision)} {
 				if item.Primary.Attributes[name] != value {
 					return fmt.Errorf("%s %s: got %q, want %q", kind.name, name, item.Primary.Attributes[name], value)
 				}
@@ -231,7 +285,7 @@ func activationImportSteps(fixture *publishedFixture, enabled bool) []resource.T
 			id := state.RootModule().Resources[kind.address()].Primary.ID
 			return id, nil
 		}, ImportStateCheck: func(states []*terraform.InstanceState) error {
-			if fixture.writeCount() != before || len(states) != 1 || states[0].Attributes["disabled"] != fmt.Sprint(!enabled) {
+			if fixture.writeCount() != before || len(states) != 1 || states[0].Attributes[kind.field()] != fmt.Sprint(kind.value(enabled)) {
 				return fmt.Errorf("import wrote the object or lost its activation")
 			}
 			return nil
@@ -243,7 +297,7 @@ func activationImportSteps(fixture *publishedFixture, enabled bool) []resource.T
 func (f *publishedFixture) setActivation(enabled bool) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	for _, endpoint := range []string{"workflows", "skills"} {
+	for _, endpoint := range []string{"workflows", "forms", "skills"} {
 		for _, object := range f.objects[endpoint] {
 			object.ordinary["isEnabled"], object.ordinary["disabled"] = enabled, !enabled
 		}
@@ -257,8 +311,10 @@ func (f *publishedFixture) checkOmittedActivation(start int) error {
 		return fmt.Errorf("expected one content update per resource")
 	}
 	for _, write := range f.writes[start:] {
-		if _, exists := write.body["disabled"]; exists {
-			return fmt.Errorf("omitted disabled was sent in an API write")
+		for _, field := range []string{"disabled", "isEnabled"} {
+			if _, exists := write.body[field]; exists {
+				return fmt.Errorf("omitted %s was sent in an API write", field)
+			}
 		}
 	}
 	return nil
@@ -270,6 +326,8 @@ func activationContent(kind activationKind, revision string) string {
 	switch kind.resource {
 	case "workflow":
 		return fmt.Sprintf("import { workflow } from \"serval/core\";\nexport const main = workflow({ fn: async () => ({ message: %q }) });\n", revision)
+	case "form":
+		return fmt.Sprintf("import { view, field, Form } from \"serval/forms\";\nexport const main = view({ fn: () => { const [details, Details] = field.text(\"details\", { label: %q }); return <Form><Details required /></Form>; } });\n", revision)
 	default:
 		return "# " + revision + "\nAsk the requester for the device model before suggesting the documented steps.\n"
 	}
@@ -290,7 +348,7 @@ func (f *publishedFixture) writeCount() int {
 func (f *publishedFixture) setActivationReadFailure(missing, malformed bool) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	for _, endpoint := range []string{"workflows", "skills"} {
+	for _, endpoint := range []string{"workflows", "forms", "skills"} {
 		f.missingReadData[endpoint], f.malformedReadData[endpoint] = missing, malformed
 	}
 }
@@ -308,6 +366,9 @@ func activationPriorState(kind activationKind, id, revision string) (map[string]
 		ordinary["package"], state["package"] = "", ""
 		ordinary["approvalProcedureId"], state["approval_procedure_id"] = nil, nil
 		ordinary["isEnabled"], state["is_enabled"] = true, true
+	case "form":
+		ordinary["workflowIds"], state["workflow_ids"] = []any{}, []any{}
+		state["is_enabled"] = true
 	case "skill":
 		ordinary["skillType"], state["skill_type"] = kind.skillType, kind.skillType
 		ordinary["shouldAlwaysUse"], state["should_always_use"] = false, false

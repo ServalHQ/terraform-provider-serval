@@ -50,8 +50,6 @@ Read-Only:
 - `created_at` (String) The timestamp when the access profile was created.
 - `description` (String) A description of the access profile.
 - `id` (String) The ID of the access profile.
-- `is_group_access` (Boolean) Set when this profile stands for one group picked directly as an
- audience; its only criterion is that group.
 - `is_workspace_default` (Boolean) Whether this is the workspace's default access profile (server-managed).
 - `matching_criteria` (Attributes) The rules that determine which users this profile applies to. (see [below for nested schema](#nestedatt--items--matching_criteria))
 - `name` (String) The name of the access profile.
@@ -78,6 +76,10 @@ Read-Only:
 - `access_bundle_ids` (List of String)
 - `app_resource_roles` (Attributes List) (see [below for nested schema](#nestedatt--items--birthright--app_resource_roles))
 - `enabled` (Boolean)
+- `manual_apply` (Boolean) When true, Serval does not grant or remove this profile's access on its
+ own: each grant and removal is proposed and runs only once an admin
+ approves it. Read only when the profile is created; afterwards an admin
+ switches it on the profile, and a write keeps the stored setting.
 - `matching_criteria` (Attributes) Rules that determine which users an access profile applies to.
  Groups, current-workspace membership, and attribute condition groups combine with
  OR. Excluded groups are hard-deny and short-circuit regardless. (see [below for nested schema](#nestedatt--items--birthright--matching_criteria))

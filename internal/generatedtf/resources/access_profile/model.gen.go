@@ -14,7 +14,6 @@ type Model struct {
 	CreatedAt          types.String                                    `tfsdk:"created_at" json:"created_at"`
 	Description        types.String                                    `tfsdk:"description" json:"description"`
 	ID                 types.String                                    `tfsdk:"id" json:"id"`
-	IsGroupAccess      types.Bool                                      `tfsdk:"is_group_access" json:"is_group_access"`
 	IsWorkspaceDefault types.Bool                                      `tfsdk:"is_workspace_default" json:"is_workspace_default"`
 	MatchingCriteria   customfield.NestedObject[ModelMatchingCriteria] `tfsdk:"matching_criteria" json:"matching_criteria"`
 	Name               types.String                                    `tfsdk:"name" json:"name"`
