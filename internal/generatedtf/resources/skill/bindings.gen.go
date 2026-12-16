@@ -12,36 +12,18 @@ import (
 	"net/http"
 )
 
-func inputDefaults(model Model) (Model, error) {
-	if model.Publish.IsUnknown() {
-		return Model{}, fmt.Errorf("publish: value must be known")
-	}
-	if model.Publish.IsNull() {
-		if err := apijson.DecodeValue(json.RawMessage("true"), &model.Publish); err != nil {
-			return Model{}, err
-		}
-	}
-	return model, nil
-}
-
 func Create(ctx context.Context, client papi.ClientInterface, model Model, presence map[string]bool) (*http.Response, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
 	var err error
 	body := json.RawMessage("{}")
-	present0 := !model.Publish.IsNull()
-	if override, exists := presence["publish"]; exists {
-		present0 = override
-	}
-	raw0, included0, err := apijson.EncodeInput(ctx, model.Publish, present0, apijson.Presence{Omitted: "error", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Nullable: true})
-	if err != nil {
-		return nil, fmt.Errorf("publish: %w", err)
-	}
+	raw0 := json.RawMessage("true")
+	included0 := true
 	if included0 {
 		body, err = apijson.SetPath(body, []string{"isPublished"}, raw0)
 		if err != nil {
-			return nil, fmt.Errorf("%s", "publish: cannot encode API input")
+			return nil, fmt.Errorf("%s", "body:isPublished: cannot encode API input")
 		}
 	}
 	present1 := !model.ChannelFilter.IsNull()
@@ -161,11 +143,6 @@ func Create(ctx context.Context, client papi.ClientInterface, model Model, prese
 
 func DecodeCreate(data json.RawMessage, inputs Model) (Model, error) {
 	result := inputs
-	var err error
-	result, err = inputDefaults(result)
-	if err != nil {
-		return Model{}, err
-	}
 	view, err := apijson.ObjectView(data, []string{"data"}, false)
 	if err != nil {
 		return Model{}, err
@@ -317,18 +294,7 @@ func Read(ctx context.Context, client papi.ClientInterface, model Model, presenc
 
 func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	result := inputs
-	var err error
-	result, err = inputDefaults(result)
-	if err != nil {
-		return Model{}, err
-	}
-	responsePath := []string{"publishedConfiguration", "data"}
-	allowEmpty := true
-	if result.Publish.ValueBool() == false {
-		responsePath = []string{"data"}
-		allowEmpty = false
-	}
-	view, err := apijson.ObjectView(data, responsePath, allowEmpty)
+	view, err := apijson.ObjectView(data, []string{"publishedConfiguration", "data"}, true)
 	if err != nil {
 		return Model{}, err
 	}
@@ -452,18 +418,12 @@ func Update(ctx context.Context, client papi.ClientInterface, model Model, prese
 	var err error
 	body := json.RawMessage("{}")
 	var path0 string
-	present0 := !model.Publish.IsNull()
-	if override, exists := presence["publish"]; exists {
-		present0 = override
-	}
-	raw0, included0, err := apijson.EncodeInput(ctx, model.Publish, present0, apijson.Presence{Omitted: "error", Null: "reject", Empty: "send", ClearValue: json.RawMessage("")}, &apijson.Projection{Nullable: true})
-	if err != nil {
-		return nil, fmt.Errorf("publish: %w", err)
-	}
+	raw0 := json.RawMessage("true")
+	included0 := true
 	if included0 {
 		body, err = apijson.SetPath(body, []string{"isPublished"}, raw0)
 		if err != nil {
-			return nil, fmt.Errorf("%s", "publish: cannot encode API input")
+			return nil, fmt.Errorf("%s", "body:isPublished: cannot encode API input")
 		}
 	}
 	present1 := !model.ID.IsNull()
@@ -569,11 +529,6 @@ func Update(ctx context.Context, client papi.ClientInterface, model Model, prese
 
 func DecodeUpdate(data json.RawMessage, inputs Model) (Model, error) {
 	result := inputs
-	var err error
-	result, err = inputDefaults(result)
-	if err != nil {
-		return Model{}, err
-	}
 	view, err := apijson.ObjectView(data, []string{"data"}, false)
 	if err != nil {
 		return Model{}, err

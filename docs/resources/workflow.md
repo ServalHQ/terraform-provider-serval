@@ -25,7 +25,6 @@ EOT
   description  = "Return a greeting."
   disabled     = true
   name         = "Hello world"
-  publish      = false
   workspace_id = "00000000-0000-4000-8000-000000000001"
 }
 ```
@@ -48,14 +47,13 @@ EOT
  procedure from ListWorkflowApprovalProcedures. Populated on the
  single-workflow responses (Get/Create/Update); omitted from ListWorkflows
  responses.
-- `disabled` (Boolean) Disable new workflow runs without removing published content. Omit to preserve live activation on update; new workflows are enabled by default. Scoped keys need workflows:activate to manage activation. Requires API activation support. Older backends may ignore this field on updates.
+- `disabled` (Boolean) Whether new runs are disabled. This live setting is independent of publication.
 - `package` (String) The access package, by name, whose connections the workflow's runs use:
  the published version's package, or the only version's when never
  published. Empty for the workspace's default package. A move made with
  UpdateWorkflow shows here once it is published. Populated on the
  single-workflow responses (Get/Create/Update); omitted from ListWorkflows
  responses and when the workspace is off Integration Access.
-- `publish` (Boolean) Publish content after each create or update. Defaults to true. Set false to manage editable content without publishing; an existing publication remains live. This setting does not stage other live resource settings. Removing an explicit false restores true and publishes on the next apply.
 - `require_form_confirmation` (Boolean) Whether the workflow requires form confirmation.
 - `service_catalog_description` (String) Description shown at the top of the Service Catalog run form.
 - `show_in_service_catalog` (Boolean) Whether this workflow is listed in the Service Catalog.
@@ -75,5 +73,5 @@ The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/c
 
 ```shell
 # Generated from terraform.yaml. DO NOT EDIT.
-terraform import serval_workflow.example_workflow '00000000-0000-4000-8000-000000000001/false'
+terraform import serval_workflow.example_workflow '00000000-0000-4000-8000-000000000001'
 ```

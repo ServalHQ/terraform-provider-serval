@@ -159,7 +159,6 @@ type publishedFixture struct {
 	objects                             map[string]map[string]*publishedObject
 	creates, updates, deletes, statuses map[string]int
 	missingWrappers                     map[string]bool
-	allowDrafts                         bool
 	missingReadData, malformedReadData  map[string]bool
 	malformedCreates                    map[string]bool
 	failReadAfterCreate                 map[string]bool
@@ -227,8 +226,7 @@ func (f *publishedFixture) serveHTTP(w http.ResponseWriter, r *http.Request) {
 			f.reject(w, r, err.Error())
 			return
 		}
-		publish, hasPublish := body["isPublished"].(bool)
-		if !hasPublish || (!publish && !f.allowDrafts) {
+		if body["isPublished"] != true {
 			f.reject(w, r, "Terraform writes must publish")
 			return
 		}
@@ -315,11 +313,8 @@ func (f *publishedFixture) serveHTTP(w http.ResponseWriter, r *http.Request) {
 				object.ordinary["channelFilter"] = map[string]any{"channels": channels}
 			}
 		}
-		object.ordinary["isPublished"] = publish || object.published != nil
-		object.ordinary["hasUnpublishedChanges"] = !publish && object.published != nil
-		if publish {
-			object.published = clonePublishedMap(object.ordinary)
-		}
+		object.ordinary["isPublished"], object.ordinary["hasUnpublishedChanges"] = true, false
+		object.published = clonePublishedMap(object.ordinary)
 	case http.MethodDelete:
 		delete(f.objects[kind], id)
 		f.deletes[kind]++

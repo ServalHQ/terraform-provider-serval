@@ -177,30 +177,21 @@ and authorization failure recovery are covered by local HTTP fixture tests.
 go test -mod=readonly ./internal/acceptance -run '^TestAccLiveCollectionDataSources$' -count=1 -v -timeout=10m
 ```
 
-`TestAccLiveDraftLifecycle` uses the same live URL/authentication variables and
-`SERVAL_TEST_WORKSPACE_ID`. It manages a workflow, a form, a help-desk skill and
-a Catalyst skill through draft saves, publication and subsequent draft changes.
-It reads both PAPI views to verify publication isolation, imports draft state,
-checks repeated plans and deletes its fixtures. Run `./scripts/test-acceptance
-live-drafts`; `live-all` includes this suite. The target must include the Catalyst
-accepted-read fix. Offline `TestTerraformDraft*` cases also exercise partial
-failures, read recovery and upgrade from state without a publication input.
-
-`TestAccLiveActivationLifecycle` uses the same setup for workflows and both skill
-kinds. It creates disabled objects, edits and publishes them while disabled,
-toggles activation, checks drift and imports, and verifies that omitting
-`disabled` preserves the live setting. Workflow and Help Desk version-history
-checks prove that saving published content with `publish = false` creates a new
-unpublished draft while preserving published version IDs. The public history
-endpoint does not support Catalyst skills: their live checks compare current and
-published content, while backend database tests verify version identities. Run
-`./scripts/test-acceptance live-activation`; `live-all` includes this suite. The
-target must support the public `disabled` field. The credential needs workflow
-read/write, deployment and run permissions, plus read/write permissions for both
-skill kinds. Add `workflows:activate` and `skills:activate` for workflow and
-Help Desk activation; `catalyst-skills:write` covers Catalyst activation.
-Offline `TestTerraformActivation*` cases cover response
-failures and upgrade from state without an activation field.
+`TestAccLiveActivationLifecycle` uses the same live URL/authentication variables
+and `SERVAL_TEST_WORKSPACE_ID` for workflows and both skill kinds. It creates
+published, disabled objects, edits them while disabled, toggles activation,
+checks drift and ID-only imports, and verifies that omitting `disabled` preserves
+the live setting. It compares Terraform state with Get/List API responses,
+verifies that a disabled workflow rejects a run, checks repeated plans and
+deletes its fixtures. Run `./scripts/test-acceptance live-activation`;
+`live-all` includes this suite. The target must support the public `disabled`
+field. The credential needs workflow read/write, deployment and run permissions,
+plus read/write permissions for both skill kinds. Add `workflows:activate` and
+`skills:activate` for workflow and Help Desk activation;
+`catalyst-skills:write` covers Catalyst activation.
+Offline `TestTerraformActivation*` cases cover malformed/read-failure recovery,
+partial-create identity retention and upgrade from state without an activation
+field. These tests do not run skill-selection conversations or browser UI flows.
 
 `TestAccLiveExternalIDLookupLinkedRole` uses the same native Terraform harness
 against an explicitly supplied dev-cloud deployment. Prepare a source app

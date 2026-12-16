@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
+	"os"
 	"reflect"
 	"slices"
 	"strings"
@@ -19,126 +21,66 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
-// The public skill-version endpoint currently supports Help Desk skills only.
-var publicVersionKinds = []draftKind{draftKinds[0], draftKinds[2]}
-
 func TestAccLiveActivationLifecycle(t *testing.T) {
-	client, workspace := liveFileResourceClient(t)
-	for _, initiallyPublished := range []bool{false, true} {
-		t.Run(fmt.Sprintf("published=%t", initiallyPublished), func(t *testing.T) {
-			prefix := fmt.Sprintf("Terraform activation acceptance %d", time.Now().UnixNano())
-			disabled, enabled := true, false
-			configuration := func(revision string, publish bool, disabled *bool) string {
-				return activationConfig("terraform {\n required_providers {\n  serval = { source = \"ServalHQ/serval\" }\n }\n}\nprovider \"serval\" {}\n", workspace, prefix+revision, publish, disabled)
-			}
-			ids := map[string]string{}
-			check := func(revision string, publish, active bool, deployed string) resource.TestCheckFunc {
-				return resource.ComposeTestCheckFunc(activationStateCheck(ids, prefix+revision, publish, active), func(*terraform.State) error {
-					for _, kind := range activationKinds {
-						object, err := readLiveDraftObject(client, kind, ids[kind.name])
-						if err != nil {
-							return err
-						}
-						if object.Data["disabled"] != !active || object.Data["content"] != draftContent(kind, prefix+revision) || object.Data["teamId"] != workspace {
-							return fmt.Errorf("%s live activation, workspace or draft content changed unexpectedly", kind.name)
-						}
-						if deployed == "" && object.PublishedConfiguration.Data != nil || deployed != "" && (object.PublishedConfiguration.Data == nil || object.PublishedConfiguration.Data["content"] != draftContent(kind, prefix+deployed)) {
-							return fmt.Errorf("%s published content changed unexpectedly", kind.name)
-						}
-					}
-					return checkLiveSkillActivationLists(client, workspace, ids, !active)
-				})
-			}
-			publication := func(revision string) string {
-				if initiallyPublished {
-					return revision
+	client, workspace := liveActivationClient(t)
+	prefix := fmt.Sprintf("Terraform activation acceptance %d", time.Now().UnixNano())
+	disabled, enabled := true, false
+	configuration := func(revision string, disabled *bool) string {
+		return activationConfig("terraform {\n required_providers {\n  serval = { source = \"ServalHQ/serval\" }\n }\n}\nprovider \"serval\" {}\n", workspace, prefix+revision, disabled)
+	}
+	ids := map[string]string{}
+	check := func(revision string, active bool) resource.TestCheckFunc {
+		return resource.ComposeTestCheckFunc(activationStateCheck(ids, prefix+revision, active), func(*terraform.State) error {
+			for _, kind := range activationKinds {
+				object, err := readLiveActivationObject(client, kind, ids[kind.name])
+				if err != nil {
+					return err
 				}
-				return ""
-			}
-			var beforeDraft map[string][]liveFileVersion
-			var beforeDraftEdit map[string][]liveFileVersion
-			steps := []resource.TestStep{
-				{Config: configuration(" initial", initiallyPublished, &disabled), Check: check(" initial", initiallyPublished, false, publication(" initial")), ConfigPlanChecks: emptyPlans()},
-				{Config: configuration(" edited", initiallyPublished, &disabled), Check: check(" edited", initiallyPublished, false, publication(" edited")), ConfigPlanChecks: activationUpdatePlans()},
-				{Config: configuration(" edited", initiallyPublished, &enabled), Check: check(" edited", initiallyPublished, true, publication(" edited")), ConfigPlanChecks: activationUpdatePlans()},
-				{Config: configuration(" edited", initiallyPublished, &disabled), Check: check(" edited", initiallyPublished, false, publication(" edited")), ConfigPlanChecks: activationUpdatePlans()},
-				{Config: configuration(" published", true, &disabled), Check: resource.ComposeTestCheckFunc(check(" published", true, false, " published"), func(*terraform.State) error {
-					return checkDisabledWorkflowRun(client, ids["workflow"])
-				}), ConfigPlanChecks: activationUpdatePlans()},
-				{Config: configuration(" published", true, nil), Check: check(" published", true, false, " published"), ConfigPlanChecks: draftEmptyPrePlan()},
-				{PreConfig: func() { setLiveActivation(t, client, ids, false) }, Config: configuration(" published", true, nil), Check: check(" published", true, true, " published"), ConfigPlanChecks: draftEmptyPrePlan()},
-				{PreConfig: func() { setLiveActivation(t, client, ids, true) }, Config: configuration(" published", true, nil), Check: check(" published", true, false, " published"), ConfigPlanChecks: draftEmptyPrePlan()},
-				{PreConfig: func() {
-					var err error
-					beforeDraft, err = readLiveFileVersions(client, ids)
-					if err != nil {
-						t.Fatal(err)
-					}
-				}, Config: configuration(" later draft", false, &disabled), Check: resource.ComposeTestCheckFunc(check(" later draft", false, false, " published"), func(*terraform.State) error {
-					after, err := readLiveFileVersions(client, ids)
-					if err != nil {
-						return err
-					}
-					for _, kind := range publicVersionKinds {
-						previous, current := beforeDraft[kind.name], after[kind.name]
-						if len(current) <= len(previous) || len(current) == 0 || current[0].IsPublished || !strings.Contains(current[0].Content, prefix+" later draft") {
-							return fmt.Errorf("%s draft save did not add a newer unpublished version", kind.name)
-						}
-						if !reflect.DeepEqual(publishedFileVersions(previous), publishedFileVersions(current)) {
-							return fmt.Errorf("%s draft save changed published version identities", kind.name)
-						}
-						t.Logf("%s publish-to-draft versions: %d -> %d, newest ID changed: %t, published IDs retained", kind.name, len(previous), len(current), len(previous) > 0 && previous[0].ID != current[0].ID)
-					}
-					return nil
-				}), ConfigPlanChecks: activationUpdatePlans()},
-				{PreConfig: func() { setLiveActivation(t, client, ids, false) }, Config: configuration(" later draft", false, &disabled), Check: check(" later draft", false, false, " published"), ConfigPlanChecks: activationUpdatePlans()},
-				{Config: configuration(" later draft", false, nil), Check: check(" later draft", false, false, " published"), ConfigPlanChecks: draftEmptyPrePlan()},
-				{PreConfig: func() { setLiveActivation(t, client, ids, false) }, Config: configuration(" later draft", false, nil), Check: check(" later draft", false, true, " published"), ConfigPlanChecks: draftEmptyPrePlan()},
-				{PreConfig: func() {
-					var err error
-					beforeDraftEdit, err = readLiveFileVersions(client, ids)
-					if err != nil {
-						t.Fatal(err)
-					}
-				}, Config: configuration(" unmanaged edit", false, nil), Check: resource.ComposeTestCheckFunc(check(" unmanaged edit", false, true, " published"), func(*terraform.State) error {
-					after, err := readLiveFileVersions(client, ids)
-					if err != nil {
-						return err
-					}
-					for _, kind := range publicVersionKinds {
-						previous, current := beforeDraftEdit[kind.name], after[kind.name]
-						if len(previous) == 0 || len(current) == 0 || current[0].IsPublished || !strings.Contains(current[0].Content, prefix+" unmanaged edit") || !reflect.DeepEqual(publishedFileVersions(previous), publishedFileVersions(current)) {
-							return fmt.Errorf("%s later draft edit changed the publication or lost the saved draft", kind.name)
-						}
-						t.Logf("%s subsequent draft edit versions: %d -> %d, latest ID retained: %t", kind.name, len(previous), len(current), previous[0].ID == current[0].ID)
-					}
-					return nil
-				}), ConfigPlanChecks: activationUpdatePlans()},
-				{PreConfig: func() { setLiveActivation(t, client, ids, true) }, Config: configuration(" unmanaged edit", false, nil), Check: check(" unmanaged edit", false, false, " published"), ConfigPlanChecks: draftEmptyPrePlan()},
-			}
-			steps = slices.Insert(steps, 1, liveActivationImportSteps(t, client, ids, initiallyPublished)...)
-			steps = append(steps, liveActivationImportSteps(t, client, ids, false)...)
-			steps = append(steps, resource.TestStep{Config: configuration(" unmanaged edit", false, nil), PlanOnly: true})
-			resource.Test(t, resource.TestCase{ProtoV6ProviderFactories: factories(), Steps: steps, CheckDestroy: func(*terraform.State) error {
-				for _, kind := range activationKinds {
-					if ids[kind.name] == "" {
-						continue
-					}
-					ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
-					response, err := getLiveDraftObject(ctx, client, kind, ids[kind.name])
-					cancel()
-					if err != nil {
-						return err
-					}
-					response.Body.Close()
-					if response.StatusCode != http.StatusNotFound {
-						return fmt.Errorf("%s remains after Terraform destroy", kind.name)
-					}
+				if object.Data["disabled"] != !active || object.Data["content"] != activationContent(kind, prefix+revision) || object.Data["teamId"] != workspace {
+					return fmt.Errorf("%s live activation, workspace or saved content changed unexpectedly", kind.name)
 				}
-				return nil
-			}})
+				if object.PublishedConfiguration.Data == nil || object.PublishedConfiguration.Data["content"] != activationContent(kind, prefix+revision) {
+					return fmt.Errorf("%s content was not published", kind.name)
+				}
+			}
+			return checkLiveSkillActivationLists(client, workspace, ids, !active)
 		})
 	}
+	steps := []resource.TestStep{
+		{Config: configuration(" initial", &disabled), Check: check(" initial", false), ConfigPlanChecks: emptyPlans()},
+		{Config: configuration(" edited", &disabled), Check: resource.ComposeTestCheckFunc(check(" edited", false), func(*terraform.State) error {
+			return checkDisabledWorkflowRun(client, ids["workflow"])
+		}), ConfigPlanChecks: activationUpdatePlans()},
+		{Config: configuration(" edited", &enabled), Check: check(" edited", true), ConfigPlanChecks: activationUpdatePlans()},
+		{Config: configuration(" edited", &disabled), Check: check(" edited", false), ConfigPlanChecks: activationUpdatePlans()},
+		{PreConfig: func() { setLiveActivation(t, client, ids, false) }, Config: configuration(" edited", &disabled), Check: check(" edited", false), ConfigPlanChecks: activationUpdatePlans()},
+		{Config: configuration(" edited", nil), Check: check(" edited", false), ConfigPlanChecks: activationEmptyPrePlan()},
+		{Config: configuration(" unmanaged disabled edit", nil), Check: check(" unmanaged disabled edit", false), ConfigPlanChecks: activationUpdatePlans()},
+		{PreConfig: func() { setLiveActivation(t, client, ids, false) }, Config: configuration(" unmanaged disabled edit", nil), Check: check(" unmanaged disabled edit", true), ConfigPlanChecks: activationEmptyPrePlan()},
+		{Config: configuration(" unmanaged edit", nil), Check: check(" unmanaged edit", true), ConfigPlanChecks: activationUpdatePlans()},
+		{PreConfig: func() { setLiveActivation(t, client, ids, true) }, Config: configuration(" unmanaged edit", nil), Check: check(" unmanaged edit", false), ConfigPlanChecks: activationEmptyPrePlan()},
+	}
+	steps = slices.Insert(steps, 1, liveActivationImportSteps(t, client, ids)...)
+	steps = append(steps, liveActivationImportSteps(t, client, ids)...)
+	steps = append(steps, resource.TestStep{Config: configuration(" unmanaged edit", nil), PlanOnly: true})
+	resource.Test(t, resource.TestCase{ProtoV6ProviderFactories: factories(), Steps: steps, CheckDestroy: func(*terraform.State) error {
+		for _, kind := range activationKinds {
+			if ids[kind.name] == "" {
+				continue
+			}
+			ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+			response, err := getLiveActivationObject(ctx, client, kind, ids[kind.name])
+			cancel()
+			if err != nil {
+				return err
+			}
+			response.Body.Close()
+			if response.StatusCode != http.StatusNotFound {
+				return fmt.Errorf("%s remains after Terraform destroy", kind.name)
+			}
+		}
+		return nil
+	}})
 }
 
 func checkDisabledWorkflowRun(client *apiclient.Client, id string) error {
@@ -214,19 +156,19 @@ func checkLiveSkillActivationLists(client *apiclient.Client, workspace string, i
 	return nil
 }
 
-func liveActivationImportSteps(t *testing.T, client *apiclient.Client, ids map[string]string, publish bool) []resource.TestStep {
+func liveActivationImportSteps(t *testing.T, client *apiclient.Client, ids map[string]string) []resource.TestStep {
 	t.Helper()
 	var steps []resource.TestStep
 	for _, kind := range activationKinds {
-		var before *liveDraftObject
+		var before *liveActivationObject
 		steps = append(steps, resource.TestStep{PreConfig: func() {
 			var err error
-			before, err = readLiveDraftObject(client, kind, ids[kind.name])
+			before, err = readLiveActivationObject(client, kind, ids[kind.name])
 			if err != nil {
 				t.Fatal(err)
 			}
-		}, ResourceName: kind.address(), ImportState: true, ImportStateVerify: true, ImportStateIdFunc: func(*terraform.State) (string, error) { return activationImportID(ids[kind.name], publish), nil }, ImportStateCheck: func(states []*terraform.InstanceState) error {
-			after, err := readLiveDraftObject(client, kind, ids[kind.name])
+		}, ResourceName: kind.address(), ImportState: true, ImportStateVerify: true, ImportStateIdFunc: func(*terraform.State) (string, error) { return ids[kind.name], nil }, ImportStateCheck: func(states []*terraform.InstanceState) error {
+			after, err := readLiveActivationObject(client, kind, ids[kind.name])
 			if err != nil {
 				return err
 			}
@@ -237,13 +179,6 @@ func liveActivationImportSteps(t *testing.T, client *apiclient.Client, ids map[s
 		}})
 	}
 	return steps
-}
-
-func activationImportID(id string, publish bool) string {
-	if !publish {
-		return id + "/false"
-	}
-	return id
 }
 
 func setLiveActivation(t *testing.T, client *apiclient.Client, ids map[string]string, disabled bool) {
@@ -265,58 +200,66 @@ func setLiveActivation(t *testing.T, client *apiclient.Client, ids map[string]st
 	}
 }
 
-type liveFileVersion struct {
-	ID          string `json:"id"`
-	Content     string `json:"content"`
-	IsPublished bool   `json:"isPublished"`
+func liveActivationClient(t *testing.T) (*apiclient.Client, string) {
+	t.Helper()
+	if os.Getenv("SERVAL_TEST_LIVE") != "1" || os.Getenv("TF_ACC") != "1" {
+		t.Skip("live activation lifecycle tests require SERVAL_TEST_LIVE=1 and TF_ACC=1")
+	}
+	terraformExecutable(t)
+	baseURL := requiredLiveEnv(t, "SERVAL_TEST_BASE_URL")
+	parsed, err := url.Parse(baseURL)
+	if err != nil || parsed.Scheme != "https" || !strings.HasSuffix(parsed.Hostname(), ".devcloud.servaldev.com") {
+		t.Fatal("SERVAL_TEST_BASE_URL must explicitly target an HTTPS dev-cloud deployment")
+	}
+	workspace := requiredLiveEnv(t, "SERVAL_TEST_WORKSPACE_ID")
+	clientConfig := apiclient.Config{BaseURL: baseURL, BearerToken: os.Getenv("SERVAL_TEST_BEARER_TOKEN"), ClientID: os.Getenv("SERVAL_TEST_CLIENT_ID"), ClientSecret: os.Getenv("SERVAL_TEST_CLIENT_SECRET")}
+	client, err := apiclient.New(clientConfig)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("SERVAL_BASE_URL", baseURL)
+	t.Setenv("SERVAL_BEARER_TOKEN", clientConfig.BearerToken)
+	t.Setenv("SERVAL_CLIENT_ID", clientConfig.ClientID)
+	t.Setenv("SERVAL_CLIENT_SECRET", clientConfig.ClientSecret)
+	return client, workspace
 }
 
-func readLiveFileVersions(client *apiclient.Client, ids map[string]string) (map[string][]liveFileVersion, error) {
-	versions := make(map[string][]liveFileVersion)
-	includeDrafts := true
-	for _, kind := range publicVersionKinds {
-		ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
-		var response *http.Response
-		var err error
-		if kind.resource == "workflow" {
-			response, err = client.PAPI.SvrelayPublicv2PublicAPIServiceV2ListWorkflowVersions(ctx, ids[kind.name], &papi.SvrelayPublicv2PublicAPIServiceV2ListWorkflowVersionsParams{IncludeUnpublishedDrafts: &includeDrafts})
-		} else {
-			response, err = client.PAPI.SvrelayPublicv2PublicAPIServiceV2ListSkillVersions(ctx, ids[kind.name], &papi.SvrelayPublicv2PublicAPIServiceV2ListSkillVersionsParams{IncludeUnpublishedDrafts: &includeDrafts})
-		}
-		if err != nil {
-			cancel()
-			return nil, err
-		}
-		if err = apiclient.CheckResponse(response); err != nil {
-			body, _ := io.ReadAll(io.LimitReader(response.Body, 2048))
-			response.Body.Close()
-			cancel()
-			return nil, fmt.Errorf("list %s versions (%s): %w; response=%s", kind.name, response.Request.URL.Path, err, strings.TrimSpace(string(body)))
-		}
-		var envelope struct {
-			Data          []liveFileVersion `json:"data"`
-			NextPageToken string            `json:"nextPageToken"`
-		}
-		err = json.NewDecoder(response.Body).Decode(&envelope)
-		response.Body.Close()
-		cancel()
-		if err != nil {
-			return nil, err
-		}
-		if envelope.NextPageToken != "" {
-			return nil, fmt.Errorf("unexpectedly paginated test-owned version history")
-		}
-		versions[kind.name] = envelope.Data
-	}
-	return versions, nil
+type liveActivationObject struct {
+	Data                   map[string]any `json:"data"`
+	PublishedConfiguration *struct {
+		Data map[string]any `json:"data"`
+	} `json:"publishedConfiguration"`
 }
 
-func publishedFileVersions(versions []liveFileVersion) []liveFileVersion {
-	var published []liveFileVersion
-	for _, version := range versions {
-		if version.IsPublished {
-			published = append(published, version)
-		}
+func readLiveActivationObject(client *apiclient.Client, kind activationKind, id string) (*liveActivationObject, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer cancel()
+	response, err := getLiveActivationObject(ctx, client, kind, id)
+	if err != nil {
+		return nil, err
 	}
-	return published
+	defer response.Body.Close()
+	if err := apiclient.CheckResponse(response); err != nil {
+		return nil, err
+	}
+	var object liveActivationObject
+	if err := json.NewDecoder(response.Body).Decode(&object); err != nil {
+		return nil, err
+	}
+	if object.Data == nil || object.PublishedConfiguration == nil {
+		return nil, fmt.Errorf("live response is missing ordinary data or published view envelope")
+	}
+	return &object, nil
+}
+
+func getLiveActivationObject(ctx context.Context, client *apiclient.Client, kind activationKind, id string) (*http.Response, error) {
+	includePublished := true
+	switch kind.resource {
+	case "workflow":
+		return client.PAPI.SvrelayPublicv2PublicAPIServiceV2GetWorkflow(ctx, id, &papi.SvrelayPublicv2PublicAPIServiceV2GetWorkflowParams{IncludePublished: &includePublished})
+	case "skill":
+		return client.PAPI.SvrelayPublicv2PublicAPIServiceV2GetSkill(ctx, id, &papi.SvrelayPublicv2PublicAPIServiceV2GetSkillParams{IncludePublished: &includePublished})
+	default:
+		return nil, fmt.Errorf("unsupported test kind %q", kind.resource)
+	}
 }

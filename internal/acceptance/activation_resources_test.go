@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"regexp"
 	"slices"
-	"strings"
 	"testing"
 
 	"github.com/ServalHQ/terraform-provider-serval/internal/acceptance/testfixtures/legacy"
@@ -19,88 +18,117 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
-var activationKinds = []draftKind{draftKinds[0], draftKinds[2], draftKinds[3]}
+const activationWorkspace = "00000000-0000-4000-8000-000000000110"
+
+type activationKind struct {
+	name, resource, endpoint, skillType string
+}
+
+var activationKinds = []activationKind{
+	{name: "workflow", resource: "workflow", endpoint: "workflows"},
+	{name: "helpdesk", resource: "skill", endpoint: "skills", skillType: "SKILL_TYPE_HELP_DESK"},
+	{name: "catalyst", resource: "skill", endpoint: "skills", skillType: "SKILL_TYPE_CATALYST"},
+}
+
+func (kind activationKind) address() string { return "serval_" + kind.resource + "." + kind.name }
 
 func TestTerraformActivationLifecycles(t *testing.T) {
 	terraformExecutable(t)
-	for _, initiallyPublished := range []bool{false, true} {
-		t.Run(fmt.Sprintf("published=%t", initiallyPublished), func(t *testing.T) {
-			fixture := newPublishedFixture(t)
-			fixture.allowDrafts = true
-			disabled, enabled := true, false
-			config := func(revision string, publish bool, disabled *bool) string {
-				return activationConfig(providerConfig(fixture.server.URL, false), draftWorkspace, revision, publish, disabled)
-			}
-			ids := map[string]string{}
-			check := func(revision string, publish, active bool, deployed string) resource.TestCheckFunc {
-				return resource.ComposeTestCheckFunc(activationStateCheck(ids, revision, publish, active), func(*terraform.State) error {
-					fixture.mu.Lock()
-					defer fixture.mu.Unlock()
-					for _, kind := range activationKinds {
-						object := fixture.objects[kind.endpoint][ids[kind.name]]
-						if object.ordinary["disabled"] != !active || object.ordinary["content"] != draftContent(kind, revision) {
-							return fmt.Errorf("%s live activation or saved content changed unexpectedly", kind.name)
-						}
-						if deployed == "" && object.published != nil || deployed != "" && (object.published == nil || object.published["content"] != draftContent(kind, deployed)) {
-							return fmt.Errorf("%s publication changed unexpectedly", kind.name)
-						}
-					}
-					return nil
-				})
-			}
-			publication := func(revision string) string {
-				if initiallyPublished {
-					return revision
-				}
-				return ""
-			}
-			initial := config("Initial disabled", initiallyPublished, &disabled)
-			updated := config("Edited disabled", initiallyPublished, &disabled)
-			later := config("Later draft", false, &disabled)
-			unmanaged := config("Later draft", false, nil)
-			beforeOmittedWrite := 0
-			steps := []resource.TestStep{
-				{Config: initial, Check: check("Initial disabled", initiallyPublished, false, publication("Initial disabled")), ConfigPlanChecks: emptyPlans()},
-				{Config: updated, Check: check("Edited disabled", initiallyPublished, false, publication("Edited disabled")), ConfigPlanChecks: activationUpdatePlans()},
-				{Config: config("Edited disabled", initiallyPublished, &enabled), Check: check("Edited disabled", initiallyPublished, true, publication("Edited disabled")), ConfigPlanChecks: activationUpdatePlans()},
-				{Config: updated, Check: check("Edited disabled", initiallyPublished, false, publication("Edited disabled")), ConfigPlanChecks: activationUpdatePlans()},
-				{Config: config("Published disabled", true, &disabled), Check: check("Published disabled", true, false, "Published disabled"), ConfigPlanChecks: activationUpdatePlans()},
-				{Config: config("Published disabled", true, nil), Check: check("Published disabled", true, false, "Published disabled"), ConfigPlanChecks: draftEmptyPrePlan()},
-				{PreConfig: func() { fixture.setActivation(true) }, Config: config("Published disabled", true, nil), Check: check("Published disabled", true, true, "Published disabled"), ConfigPlanChecks: draftEmptyPrePlan()},
-				{PreConfig: func() { fixture.setActivation(false) }, Config: config("Published disabled", true, nil), Check: check("Published disabled", true, false, "Published disabled"), ConfigPlanChecks: draftEmptyPrePlan()},
-				{Config: later, Check: check("Later draft", false, false, "Published disabled"), ConfigPlanChecks: activationUpdatePlans()},
-				{PreConfig: func() { fixture.setActivation(true) }, Config: later, Check: check("Later draft", false, false, "Published disabled"), ConfigPlanChecks: activationUpdatePlans()},
-				{Config: unmanaged, Check: check("Later draft", false, false, "Published disabled"), ConfigPlanChecks: draftEmptyPrePlan()},
-				{PreConfig: func() { fixture.setActivation(true) }, Config: unmanaged, Check: check("Later draft", false, true, "Published disabled"), ConfigPlanChecks: draftEmptyPrePlan()},
-				{PreConfig: func() { beforeOmittedWrite = fixture.draftWriteCount() }, Config: config("Unmanaged edit", false, nil), Check: resource.ComposeTestCheckFunc(check("Unmanaged edit", false, true, "Published disabled"), func(*terraform.State) error {
-					return fixture.checkOmittedActivation(beforeOmittedWrite)
-				}), ConfigPlanChecks: activationUpdatePlans()},
-				{PreConfig: func() { fixture.setActivation(false) }, Config: config("Unmanaged edit", false, nil), Check: check("Unmanaged edit", false, false, "Published disabled"), ConfigPlanChecks: draftEmptyPrePlan()},
-			}
-			steps = slices.Insert(steps, 1, activationImportSteps(fixture, initiallyPublished, false)...)
-			steps = append(steps, activationImportSteps(fixture, false, false)...)
-			steps = append(steps,
-				resource.TestStep{Config: config("Unmanaged edit", false, nil), PlanOnly: true},
-				resource.TestStep{PreConfig: func() { fixture.setDraftReadFailure(true, false) }, Config: config("Unmanaged edit", false, nil), PlanOnly: true, ExpectError: regexp.MustCompile(`(?i)(response|object|data|decode)`)},
-				resource.TestStep{PreConfig: func() { fixture.setDraftReadFailure(false, false) }, Config: config("Unmanaged edit", false, nil), Check: check("Unmanaged edit", false, false, "Published disabled"), ConfigPlanChecks: draftEmptyPrePlan()},
-				resource.TestStep{PreConfig: func() {
-					fixture.mu.Lock()
-					defer fixture.mu.Unlock()
-					for _, endpoint := range []string{"workflows", "skills"} {
-						for _, object := range fixture.objects[endpoint] {
-							object.ordinary["disabled"] = "invalid boolean"
-						}
-					}
-				}, Config: config("Unmanaged edit", false, nil), PlanOnly: true, ExpectError: regexp.MustCompile(`(?i)(response|bool|decode)`)},
-				resource.TestStep{PreConfig: func() { fixture.setActivation(false) }, Config: config("Unmanaged edit", false, nil), Check: check("Unmanaged edit", false, false, "Published disabled"), ConfigPlanChecks: draftEmptyPrePlan()},
-			)
-			resource.Test(t, resource.TestCase{IsUnitTest: true, ProtoV6ProviderFactories: factories(), CheckDestroy: fixture.checkDestroyed, Steps: steps})
+	fixture := newPublishedFixture(t)
+	disabled, enabled := true, false
+	config := func(revision string, disabled *bool) string {
+		return activationConfig(providerConfig(fixture.server.URL, false), activationWorkspace, revision, disabled)
+	}
+	ids := map[string]string{}
+	check := func(revision string, active bool) resource.TestCheckFunc {
+		return resource.ComposeTestCheckFunc(activationStateCheck(ids, revision, active), func(*terraform.State) error {
 			fixture.mu.Lock()
 			defer fixture.mu.Unlock()
-			if len(fixture.unexpected) != 0 {
-				t.Fatalf("unexpected requests: %v", fixture.unexpected)
+			for _, kind := range activationKinds {
+				object := fixture.objects[kind.endpoint][ids[kind.name]]
+				if object == nil || object.ordinary["disabled"] != !active || object.ordinary["content"] != activationContent(kind, revision) {
+					return fmt.Errorf("%s live activation or saved content changed unexpectedly", kind.name)
+				}
+				if object.published == nil || object.published["content"] != activationContent(kind, revision) {
+					return fmt.Errorf("%s content was not published", kind.name)
+				}
 			}
+			return nil
 		})
+	}
+	initial := config("Initial disabled", &disabled)
+	updated := config("Edited disabled", &disabled)
+	unmanaged := config("Edited disabled", nil)
+	beforeOmittedWrite := 0
+	steps := []resource.TestStep{
+		{Config: initial, Check: check("Initial disabled", false), ConfigPlanChecks: emptyPlans()},
+		{Config: updated, Check: check("Edited disabled", false), ConfigPlanChecks: activationUpdatePlans()},
+		{Config: config("Edited disabled", &enabled), Check: check("Edited disabled", true), ConfigPlanChecks: activationUpdatePlans()},
+		{Config: updated, Check: check("Edited disabled", false), ConfigPlanChecks: activationUpdatePlans()},
+		{PreConfig: func() { fixture.setActivation(true) }, Config: updated, Check: check("Edited disabled", false), ConfigPlanChecks: activationUpdatePlans()},
+		{Config: unmanaged, Check: check("Edited disabled", false), ConfigPlanChecks: activationEmptyPrePlan()},
+		{PreConfig: func() { beforeOmittedWrite = fixture.writeCount() }, Config: config("Unmanaged disabled edit", nil), Check: resource.ComposeTestCheckFunc(check("Unmanaged disabled edit", false), func(*terraform.State) error {
+			return fixture.checkOmittedActivation(beforeOmittedWrite)
+		}), ConfigPlanChecks: activationUpdatePlans()},
+		{PreConfig: func() { fixture.setActivation(true) }, Config: config("Unmanaged disabled edit", nil), Check: check("Unmanaged disabled edit", true), ConfigPlanChecks: activationEmptyPrePlan()},
+		{PreConfig: func() { beforeOmittedWrite = fixture.writeCount() }, Config: config("Unmanaged edit", nil), Check: resource.ComposeTestCheckFunc(check("Unmanaged edit", true), func(*terraform.State) error {
+			return fixture.checkOmittedActivation(beforeOmittedWrite)
+		}), ConfigPlanChecks: activationUpdatePlans()},
+		{PreConfig: func() { fixture.setActivation(false) }, Config: config("Unmanaged edit", nil), Check: check("Unmanaged edit", false), ConfigPlanChecks: activationEmptyPrePlan()},
+	}
+	steps = slices.Insert(steps, 1, activationImportSteps(fixture, false)...)
+	steps = append(steps, activationImportSteps(fixture, false)...)
+	steps = append(steps,
+		resource.TestStep{Config: config("Unmanaged edit", nil), PlanOnly: true},
+		resource.TestStep{PreConfig: func() { fixture.setActivationReadFailure(true, false) }, Config: config("Unmanaged edit", nil), PlanOnly: true, ExpectError: regexp.MustCompile(`(?i)(response|object|data|decode)`)},
+		resource.TestStep{PreConfig: func() { fixture.setActivationReadFailure(false, true) }, Config: config("Unmanaged edit", nil), PlanOnly: true, ExpectError: regexp.MustCompile(`(?i)(response|object|data|decode)`)},
+		resource.TestStep{PreConfig: func() { fixture.setActivationReadFailure(false, false) }, Config: config("Unmanaged edit", nil), Check: check("Unmanaged edit", false), ConfigPlanChecks: activationEmptyPrePlan()},
+		resource.TestStep{PreConfig: func() {
+			fixture.mu.Lock()
+			defer fixture.mu.Unlock()
+			for _, endpoint := range []string{"workflows", "skills"} {
+				for _, object := range fixture.objects[endpoint] {
+					object.ordinary["disabled"] = "invalid boolean"
+				}
+			}
+		}, Config: config("Unmanaged edit", nil), PlanOnly: true, ExpectError: regexp.MustCompile(`(?i)(response|bool|decode)`)},
+		resource.TestStep{PreConfig: func() { fixture.setActivation(false) }, Config: config("Unmanaged edit", nil), Check: check("Unmanaged edit", false), ConfigPlanChecks: activationEmptyPrePlan()},
+	)
+	resource.Test(t, resource.TestCase{IsUnitTest: true, ProtoV6ProviderFactories: factories(), CheckDestroy: fixture.checkDestroyed, Steps: steps})
+	fixture.mu.Lock()
+	defer fixture.mu.Unlock()
+	if len(fixture.unexpected) != 0 {
+		t.Fatalf("unexpected requests: %v", fixture.unexpected)
+	}
+}
+
+func TestTerraformActivationCreateFailureRetainsCleanupIdentity(t *testing.T) {
+	terraformExecutable(t)
+	for _, kind := range activationKinds {
+		for _, failure := range []string{"malformed create", "read after create"} {
+			t.Run(kind.name+"/"+failure, func(t *testing.T) {
+				fixture := newPublishedFixture(t)
+				fixture.malformedCreates[kind.endpoint] = failure == "malformed create"
+				fixture.failReadAfterCreate[kind.endpoint] = failure == "read after create"
+				disabled := true
+				configuration := providerConfig(fixture.server.URL, false) + activationResourceConfig(kind, activationWorkspace, "Partial create", &disabled)
+				resource.Test(t, resource.TestCase{
+					IsUnitTest: true, ProtoV6ProviderFactories: factories(), CheckDestroy: fixture.checkDestroyed,
+					Steps: []resource.TestStep{{Config: configuration, ExpectError: regexp.MustCompile(`identity has been retained`)}},
+				})
+				fixture.mu.Lock()
+				defer fixture.mu.Unlock()
+				if fixture.creates[kind.endpoint] != 1 || fixture.deletes[kind.endpoint] != 1 || len(fixture.unexpected) != 0 {
+					t.Fatalf("partial disabled create leaked identity: create=%d delete=%d unexpected=%v", fixture.creates[kind.endpoint], fixture.deletes[kind.endpoint], fixture.unexpected)
+				}
+				if len(fixture.writes) != 1 || fixture.writes[0].body["isPublished"] != true {
+					t.Fatal("partial create did not publish the content")
+				}
+				if fixture.writes[0].body["disabled"] != true {
+					t.Fatal("partial create did not retain disabled intent")
+				}
+			})
+		}
 	}
 }
 
@@ -110,9 +138,8 @@ func TestTerraformActivationExistingState(t *testing.T) {
 		t.Run(kind.name, func(t *testing.T) {
 			fixture := newPublishedFixture(t)
 			id := "00000000-0000-4000-8000-000000000301"
-			ordinary, prior := draftPriorState(kind, id, "Existing disabled")
+			ordinary, prior := activationPriorState(kind, id, "Existing disabled")
 			ordinary["isEnabled"], ordinary["disabled"] = false, true
-			prior["publish"] = true
 			var priorSchema schema.Schema
 			if kind.resource == "workflow" {
 				priorSchema = generatedworkflow.Schema(context.Background())
@@ -131,36 +158,40 @@ func TestTerraformActivationExistingState(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			configuration := providerConfig(fixture.server.URL, false) + activationResourceConfig(kind, draftWorkspace, "Existing disabled", true, nil)
+			configuration := providerConfig(fixture.server.URL, false) + activationResourceConfig(kind, activationWorkspace, "Existing disabled", nil)
 			resource.Test(t, resource.TestCase{IsUnitTest: true, CheckDestroy: fixture.checkDestroyed, Steps: []resource.TestStep{
 				{Config: configuration, ProtoV6ProviderFactories: legacyFactories(func() frameworkresource.Resource {
 					return legacy.NewStateResource(kind.resource, priorSchema, string(stateJSON))
 				})},
-				{Config: configuration, ProtoV6ProviderFactories: factories(), ConfigPlanChecks: draftEmptyPrePlan(), Check: resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(kind.address(), "id", id), resource.TestCheckResourceAttr(kind.address(), "disabled", "true"))},
+				{Config: configuration, ProtoV6ProviderFactories: factories(), ConfigPlanChecks: activationEmptyPrePlan(), Check: resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(kind.address(), "id", id), resource.TestCheckResourceAttr(kind.address(), "disabled", "true"))},
 			}})
-			if fixture.draftWriteCount() != 0 {
+			if fixture.writeCount() != 0 {
 				t.Fatal("upgrading old state unexpectedly wrote the resource")
 			}
 		})
 	}
 }
 
-func activationResourceConfig(kind draftKind, workspace, revision string, publish bool, disabled *bool) string {
-	configuration := draftResourceConfig(kind, workspace, revision, &publish)
-	if disabled != nil {
-		configuration = strings.TrimSuffix(configuration, "}\n") + fmt.Sprintf("  disabled = %t\n}\n", *disabled)
+func activationResourceConfig(kind activationKind, workspace, revision string, disabled *bool) string {
+	fields := ""
+	if kind.skillType != "" {
+		fields += fmt.Sprintf("  skill_type = %q\n", kind.skillType)
 	}
-	return configuration
+	if disabled != nil {
+		fields += fmt.Sprintf("  disabled = %t\n", *disabled)
+	}
+	return fmt.Sprintf("\nresource %q %q {\n  workspace_id = %q\n  name = %q\n  description = %q\n  content = %q\n%s}\n",
+		"serval_"+kind.resource, kind.name, workspace, activationName(kind, revision), activationName(kind, revision)+" description", activationContent(kind, revision), fields)
 }
 
-func activationConfig(provider, workspace, revision string, publish bool, disabled *bool) string {
+func activationConfig(provider, workspace, revision string, disabled *bool) string {
 	for _, kind := range activationKinds {
-		provider += activationResourceConfig(kind, workspace, revision, publish, disabled)
+		provider += activationResourceConfig(kind, workspace, revision, disabled)
 	}
 	return provider
 }
 
-func activationStateCheck(ids map[string]string, revision string, publish, enabled bool) resource.TestCheckFunc {
+func activationStateCheck(ids map[string]string, revision string, enabled bool) resource.TestCheckFunc {
 	return func(state *terraform.State) error {
 		for _, kind := range activationKinds {
 			item := state.RootModule().Resources[kind.address()]
@@ -174,7 +205,7 @@ func activationStateCheck(ids map[string]string, revision string, publish, enabl
 			if kind.resource == "workflow" && item.Primary.Attributes["is_enabled"] != fmt.Sprint(enabled) {
 				return fmt.Errorf("workflow is_enabled did not reflect the live activation flag")
 			}
-			for name, value := range map[string]string{"publish": fmt.Sprint(publish), "disabled": fmt.Sprint(!enabled), "content": draftContent(kind, revision)} {
+			for name, value := range map[string]string{"disabled": fmt.Sprint(!enabled), "content": activationContent(kind, revision)} {
 				if item.Primary.Attributes[name] != value {
 					return fmt.Errorf("%s %s: got %q, want %q", kind.name, name, item.Primary.Attributes[name], value)
 				}
@@ -192,18 +223,15 @@ func activationUpdatePlans() resource.ConfigPlanChecks {
 	return checks
 }
 
-func activationImportSteps(fixture *publishedFixture, publish, enabled bool) []resource.TestStep {
+func activationImportSteps(fixture *publishedFixture, enabled bool) []resource.TestStep {
 	var steps []resource.TestStep
 	for _, kind := range activationKinds {
 		before := 0
-		steps = append(steps, resource.TestStep{PreConfig: func() { before = fixture.draftWriteCount() }, ResourceName: kind.address(), ImportState: true, ImportStateVerify: true, ImportStateIdFunc: func(state *terraform.State) (string, error) {
+		steps = append(steps, resource.TestStep{PreConfig: func() { before = fixture.writeCount() }, ResourceName: kind.address(), ImportState: true, ImportStateVerify: true, ImportStateIdFunc: func(state *terraform.State) (string, error) {
 			id := state.RootModule().Resources[kind.address()].Primary.ID
-			if !publish {
-				id += "/false"
-			}
 			return id, nil
 		}, ImportStateCheck: func(states []*terraform.InstanceState) error {
-			if fixture.draftWriteCount() != before || len(states) != 1 || states[0].Attributes["disabled"] != fmt.Sprint(!enabled) {
+			if fixture.writeCount() != before || len(states) != 1 || states[0].Attributes["disabled"] != fmt.Sprint(!enabled) {
 				return fmt.Errorf("import wrote the object or lost its activation")
 			}
 			return nil
@@ -234,4 +262,56 @@ func (f *publishedFixture) checkOmittedActivation(start int) error {
 		}
 	}
 	return nil
+}
+
+func activationName(kind activationKind, revision string) string { return revision + " " + kind.name }
+
+func activationContent(kind activationKind, revision string) string {
+	switch kind.resource {
+	case "workflow":
+		return fmt.Sprintf("import { workflow } from \"serval/core\";\nexport const main = workflow({ fn: async () => ({ message: %q }) });\n", revision)
+	default:
+		return "# " + revision + "\nAsk the requester for the device model before suggesting the documented steps.\n"
+	}
+}
+
+func activationEmptyPrePlan() resource.ConfigPlanChecks {
+	checks := emptyPlans()
+	checks.PreApply = []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()}
+	return checks
+}
+
+func (f *publishedFixture) writeCount() int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return len(f.writes)
+}
+
+func (f *publishedFixture) setActivationReadFailure(missing, malformed bool) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for _, endpoint := range []string{"workflows", "skills"} {
+		f.missingReadData[endpoint], f.malformedReadData[endpoint] = missing, malformed
+	}
+}
+
+func activationPriorState(kind activationKind, id, revision string) (map[string]any, map[string]any) {
+	ordinary := map[string]any{"id": id, "teamId": activationWorkspace, "name": activationName(kind, revision), "description": activationName(kind, revision) + " description", "content": activationContent(kind, revision), "isPublished": true, "isEnabled": true, "disabled": false, "hasUnpublishedChanges": false}
+	state := map[string]any{"id": id, "workspace_id": activationWorkspace, "name": ordinary["name"], "description": ordinary["description"], "content": ordinary["content"]}
+	ordinary["scopedId"], state["scoped_id"] = kind.resource+"_abcdefghijklmnopqrstuv", kind.resource+"_abcdefghijklmnopqrstuv"
+	switch kind.resource {
+	case "workflow":
+		for api, tf := range map[string]string{"requireFormConfirmation": "require_form_confirmation", "showInServiceCatalog": "show_in_service_catalog"} {
+			ordinary[api], state[tf] = false, false
+		}
+		ordinary["serviceCatalogDescription"], state["service_catalog_description"] = "", ""
+		ordinary["package"], state["package"] = "", ""
+		ordinary["approvalProcedureId"], state["approval_procedure_id"] = nil, nil
+		ordinary["isEnabled"], state["is_enabled"] = true, true
+	case "skill":
+		ordinary["skillType"], state["skill_type"] = kind.skillType, kind.skillType
+		ordinary["shouldAlwaysUse"], state["should_always_use"] = false, false
+		ordinary["channelFilter"], state["channel_filter"] = map[string]any{"channels": []any{}}, map[string]any{"channels": []any{}}
+	}
+	return ordinary, state
 }

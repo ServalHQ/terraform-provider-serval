@@ -39,8 +39,6 @@ type CompiledAttribute struct {
 	Reference          *Reference                       `json:"reference,omitempty"`
 	Artifact           *Artifact                        `json:"artifact,omitempty"`
 	Name               string                           `json:"name"`
-	Description        string                           `json:"description,omitempty"`
-	PreserveInput      bool                             `json:"preserve_input,omitempty"`
 	Mode               string                           `json:"mode"`
 	RequiresReplace    bool                             `json:"requires_replace,omitempty"`
 	UseStateForUnknown bool                             `json:"use_state_for_unknown,omitempty"`
@@ -110,20 +108,12 @@ type CompiledPresence struct {
 }
 
 type CompiledResponse struct {
-	Items    bool              `json:"items,omitempty"`
-	Status   string            `json:"status"`
-	Path     []string          `json:"path"`
-	NullView string            `json:"null_view,omitempty"`
-	PathWhen *ResponsePathWhen `json:"path_when,omitempty"`
-	Type     *TerraformType    `json:"type"`
-	Fields   []CompiledField   `json:"fields"`
-}
-
-type ResponsePathWhen struct {
-	Attribute string   `json:"attribute"`
-	Value     bool     `json:"value"`
-	Path      []string `json:"path"`
-	NullView  string   `json:"null_view,omitempty"`
+	Items    bool            `json:"items,omitempty"`
+	Status   string          `json:"status"`
+	Path     []string        `json:"path"`
+	NullView string          `json:"null_view,omitempty"`
+	Type     *TerraformType  `json:"type"`
+	Fields   []CompiledField `json:"fields"`
 }
 
 type CompiledField struct {
