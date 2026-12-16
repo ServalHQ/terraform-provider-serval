@@ -83,10 +83,38 @@ func TestTerraformActivationLifecycles(t *testing.T) {
 	updated := config("Edited disabled", &disabled)
 	unmanaged := config("Edited disabled", nil)
 	beforeOmittedWrite := 0
+	beforeManagedWrite := 0
+	checkManagedWrite := func(revision string, active bool) resource.TestCheckFunc {
+		return func(*terraform.State) error {
+			fixture.mu.Lock()
+			defer fixture.mu.Unlock()
+			writes := fixture.writes[beforeManagedWrite:]
+			if len(writes) != len(activationKinds) {
+				return fmt.Errorf("expected one managed update per resource, got %d", len(writes))
+			}
+			for _, kind := range activationKinds {
+				found := false
+				for _, write := range writes {
+					if write.body["name"] != activationName(kind, revision) {
+						continue
+					}
+					found = true
+					if write.body["content"] != activationContent(kind, revision) || write.body["isPublished"] != true || write.body[kind.apiField()] != kind.value(active) {
+						return fmt.Errorf("%s update did not publish configured content with managed activation", kind.name)
+					}
+				}
+				if !found {
+					return fmt.Errorf("%s update omitted configured content", kind.name)
+				}
+			}
+			return nil
+		}
+	}
 	steps := []resource.TestStep{
 		{Config: initial, Check: check("Initial disabled", false), ConfigPlanChecks: emptyPlans()},
-		{Config: updated, Check: check("Edited disabled", false), ConfigPlanChecks: activationUpdatePlans()},
-		{Config: config("Edited disabled", &enabled), Check: check("Edited disabled", true), ConfigPlanChecks: activationUpdatePlans()},
+		{PreConfig: func() { beforeManagedWrite = fixture.writeCount() }, Config: updated, Check: resource.ComposeTestCheckFunc(check("Edited disabled", false), checkManagedWrite("Edited disabled", false)), ConfigPlanChecks: activationUpdatePlans()},
+		{PreConfig: fixture.editDrafts, Config: updated, ConfigPlanChecks: activationEmptyPrePlan()},
+		{PreConfig: func() { beforeManagedWrite = fixture.writeCount() }, Config: config("Edited disabled", &enabled), Check: resource.ComposeTestCheckFunc(check("Edited disabled", true), checkManagedWrite("Edited disabled", true)), ConfigPlanChecks: activationUpdatePlans()},
 		{Config: updated, Check: check("Edited disabled", false), ConfigPlanChecks: activationUpdatePlans()},
 		{PreConfig: func() { fixture.setActivation(true) }, Config: updated, Check: check("Edited disabled", false), ConfigPlanChecks: activationUpdatePlans()},
 		{Config: unmanaged, Check: check("Edited disabled", false), ConfigPlanChecks: activationEmptyPrePlan()},
