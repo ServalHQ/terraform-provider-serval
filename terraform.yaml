@@ -49,6 +49,7 @@ resources:
       customServiceId: {requires_replace: true, reference: {resource_types: [custom_service]}}
       service: {requires_replace: true}
       externalServiceInstanceId: {requires_replace: true}
+      connectionSlug: {mode: computed, use_state_for_unknown: true}
       accessRequestsEnabled: {mode: optional_computed, default: true}
       defaultAccessPolicyId: {mode: optional_computed, reference: {resource_types: [access_policy]}}
       integrationIds: {collection: set}
@@ -366,6 +367,7 @@ resources:
   workflow:
     example:
       values:
+        disabled: true
         name: Hello world
         description: Return a greeting.
         workspace_id: "00000000-0000-4000-8000-000000000001"
@@ -382,6 +384,8 @@ resources:
         removals: [execution_scope, tag_ids, is_published, has_unpublished_changes]
     identity: {attribute: id, import: [id]}
     fields:
+      disabled: {mode: optional_computed}
+      isEnabled: {mode: computed}
       content: {artifact: {path_pattern: "workflow_content/{slug}/src/index.ts"}}
       approvalProcedureId: {reference: {resource_types: [approval_procedure]}}
       description: {mode: required}
@@ -425,7 +429,7 @@ resources:
           status: "200"
           path: [publishedConfiguration, data]
           null_view: empty
-          root_fields: {id: [data, id], workspace_id: [data, teamId], scoped_id: [data, scopedId]}
+          root_fields: {id: [data, id], workspace_id: [data, teamId], scoped_id: [data, scopedId], disabled: [data, disabled], is_enabled: [data, isEnabled]}
       update:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateWorkflow
         inputs:
@@ -455,6 +459,7 @@ resources:
   form:
     example:
       values:
+        is_enabled: false
         name: Request details
         workspace_id: "00000000-0000-4000-8000-000000000001"
         content: |
@@ -475,7 +480,7 @@ resources:
       hasUnpublishedChanges: {exclude: true}
       folderId: {exclude: true}
       scopedId: {mode: optional_computed, requires_replace: true}
-      isEnabled: {mode: computed}
+      isEnabled: {mode: optional_computed}
     operations:
       create:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.CreateForm
@@ -506,7 +511,7 @@ resources:
           status: "200"
           path: [publishedConfiguration, data]
           null_view: empty
-          root_fields: {id: [data, id], workspace_id: [data, teamId], scoped_id: [data, scopedId]}
+          root_fields: {id: [data, id], workspace_id: [data, teamId], scoped_id: [data, scopedId], is_enabled: [data, isEnabled]}
       update:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateForm
         inputs:
@@ -532,6 +537,7 @@ resources:
   skill:
     example:
       values:
+        disabled: true
         name: Troubleshoot a VPN connection
         skill_type: SKILL_TYPE_HELP_DESK
         description: Use when someone cannot connect to the company VPN.
@@ -542,6 +548,7 @@ resources:
           restarting the VPN client. Escalate persistent errors to the help desk.
     identity: {attribute: id, import: [id]}
     fields:
+      disabled: {mode: optional_computed}
       content: {artifact: {path_pattern: "skill_content/{slug}.md"}}
       shouldAlwaysUse: {mode: optional_computed, default: false}
       channelFilter:
@@ -576,7 +583,7 @@ resources:
           status: "200"
           path: [publishedConfiguration, data]
           null_view: empty
-          root_fields: {id: [data, id], workspace_id: [data, teamId], scoped_id: [data, scopedId], skill_type: [data, skillType]}
+          root_fields: {id: [data, id], workspace_id: [data, teamId], scoped_id: [data, scopedId], skill_type: [data, skillType], disabled: [data, disabled]}
       update:
         operation_id: svrelay.publicv2.PublicAPIServiceV2.UpdateSkill
         inputs:
@@ -761,6 +768,8 @@ resources:
         mode: optional_computed
         use_state_for_unknown: true
         fields:
+          removalFailsafe: {exclude: true}
+          manualApply: {exclude: true}
           enabled: {mode: optional_computed, require_configuration: true}
           unmatchAction: {mode: optional_computed, require_configuration: true, allowed_values: [ACCESS_PROFILE_UNMATCH_ACTION_REVOKE, ACCESS_PROFILE_UNMATCH_ACTION_KEEP]}
           accessBundleIds: {mode: optional_computed, collection: set, require_configuration: true}
@@ -1016,7 +1025,7 @@ data_sources:
         status: "200"
         path: [publishedConfiguration, data]
         null_view: empty
-        root_fields: {id: [data, id], workspace_id: [data, teamId], scoped_id: [data, scopedId]}
+        root_fields: {id: [data, id], workspace_id: [data, teamId], scoped_id: [data, scopedId], disabled: [data, disabled], is_enabled: [data, isEnabled]}
 
   form:
     lookup: {mode: id, attribute: id}
@@ -1035,7 +1044,7 @@ data_sources:
         status: "200"
         path: [publishedConfiguration, data]
         null_view: empty
-        root_fields: {id: [data, id], workspace_id: [data, teamId], scoped_id: [data, scopedId]}
+        root_fields: {id: [data, id], workspace_id: [data, teamId], scoped_id: [data, scopedId], is_enabled: [data, isEnabled]}
 
   skill:
     lookup: {mode: id, attribute: id}
@@ -1054,7 +1063,7 @@ data_sources:
         status: "200"
         path: [publishedConfiguration, data]
         null_view: empty
-        root_fields: {id: [data, id], workspace_id: [data, teamId], scoped_id: [data, scopedId]}
+        root_fields: {id: [data, id], workspace_id: [data, teamId], scoped_id: [data, scopedId], disabled: [data, disabled]}
 
   custom_service:
     lookup: {mode: id, attribute: id}

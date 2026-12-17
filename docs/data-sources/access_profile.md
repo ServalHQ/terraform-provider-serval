@@ -62,9 +62,14 @@ Read-Only:
 - `access_bundle_ids` (List of String)
 - `app_resource_roles` (Attributes List) (see [below for nested schema](#nestedatt--birthright--app_resource_roles))
 - `enabled` (Boolean)
+- `manual_apply` (Boolean) When true, Serval does not grant or remove this profile's access on its
+ own: each grant and removal is proposed and runs only once an admin
+ approves it. Read only when the profile is created; afterwards an admin
+ switches it on the profile, and a write keeps the stored setting.
 - `matching_criteria` (Attributes) Rules that determine which users an access profile applies to.
  Groups, current-workspace membership, and attribute condition groups combine with
  OR. Excluded groups are hard-deny and short-circuit regardless. (see [below for nested schema](#nestedatt--birthright--matching_criteria))
+- `removal_failsafe` (Attributes) Absent on a write keeps the profile's stored thresholds. (see [below for nested schema](#nestedatt--birthright--removal_failsafe))
 - `unmatch_action` (String) What a birthright profile does with a grant it no longer justifies.
 
 <a id="nestedatt--birthright--app_resource_roles"></a>
@@ -143,6 +148,14 @@ Read-Only:
 - `included_group_ids` (List of String) IDs of groups whose members are included in this profile.
 - `match_type` (String) The matching strategy (any = user in ANY group, all = user in ALL groups).
 
+
+
+<a id="nestedatt--birthright--removal_failsafe"></a>
+### Nested Schema for `birthright.removal_failsafe`
+
+Read-Only:
+
+- `max_loss_percent` (Number) 0 to 100. Default 20. Required when the message is set.
 
 
 

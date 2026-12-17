@@ -36,6 +36,8 @@ func Schema(ctx context.Context) schema.Schema {
 		"organization_id": schema.StringAttribute{Computed: true},
 		"scoped_id": schema.StringAttribute{Optional: true,
 			Computed: true},
+		"sync_source": schema.StringAttribute{Computed: true,
+			MarkdownDescription: "How Serval obtains the group's membership."},
 		"user_ids": schema.SetAttribute{ElementType: types.StringType,
 			CustomType: customfield.NewSetType[types.String](ctx),
 			Optional:   true,

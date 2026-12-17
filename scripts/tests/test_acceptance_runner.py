@@ -67,12 +67,33 @@ class AcceptanceRunnerTests(unittest.TestCase):
         ], suite="live")
         self.assertNotEqual(result.returncode, 0)
 
-    def test_both_live_suites_must_execute(self):
+    def test_all_live_suites_must_execute(self):
         result = self.run_suite([
             {"Action": "run", "Test": "TestAccLiveLifecycle"},
             {"Action": "pass", "Test": "TestAccLiveLifecycle"},
+            {"Action": "run", "Test": "TestAccLiveExternalIDLookupLinkedRole"},
+            {"Action": "pass", "Test": "TestAccLiveExternalIDLookupLinkedRole"},
         ], suite="live-all")
         self.assertNotEqual(result.returncode, 0)
+
+    def test_live_activation_must_execute(self):
+        result = self.run_suite([
+            {"Action": "run", "Test": "TestAccLiveActivationLifecycle"},
+            {"Action": "pass", "Test": "TestAccLiveActivationLifecycle"},
+        ], suite="live-activation")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_all_live_suites_includes_activation(self):
+        events = []
+        for name in ["TestAccLiveLifecycle", "TestAccLiveExternalIDLookupLinkedRole"]:
+            events.extend([{"Action": "run", "Test": name}, {"Action": "pass", "Test": name}])
+        self.assertNotEqual(self.run_suite(events, suite="live-all").returncode, 0)
+        events.extend([
+            {"Action": "run", "Test": "TestAccLiveActivationLifecycle"},
+            {"Action": "pass", "Test": "TestAccLiveActivationLifecycle"},
+        ])
+        result = self.run_suite(events, suite="live-all")
+        self.assertEqual(result.returncode, 0, result.stderr)
 
 
 if __name__ == "__main__":

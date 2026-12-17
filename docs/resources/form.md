@@ -25,6 +25,7 @@ export const main = view({
   },
 });
 EOT
+  is_enabled   = false
   name         = "Request details"
   workspace_id = "00000000-0000-4000-8000-000000000001"
 }
@@ -43,6 +44,8 @@ EOT
 ### Optional
 
 - `description` (String) A description of the form.
+- `is_enabled` (Boolean) Whether the form accepts new sessions. A form that is not enabled keeps
+ its versions and its published state; it just stops being fillable.
 - `scoped_id` (String) The copy-invariant scoped ID of the form (e.g. "form_..."), stable
  across cross-workspace copies. Set it explicitly at create time to push a
  form between teams or environments under one identity; resolve it back
@@ -51,8 +54,6 @@ EOT
 ### Read-Only
 
 - `id` (String) The ID of the form.
-- `is_enabled` (Boolean) Whether the form accepts new sessions. A form that is not enabled keeps
- its versions and its published state; it just stops being fillable.
 - `workflow_ids` (List of String) The IDs of the workflows this form's content references — the workflow
  its submit handler runs, plus any it queries for data. Extracted from
  the module source on every save, so they describe the same version of

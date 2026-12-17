@@ -22,13 +22,13 @@ use Create/Get/Delete and replace when their parent or target changes.
 | `app_resource_role` | Typed provisioning variants, including linked roles. Parent/configured scoped-ID changes replace. Removing a policy override restores inheritance. Owners are read-only. Reads exclude deleted previews. |
 | `access_policy` | Named `approval_procedure_id`, canonical default gates/duration, empty description clearing. Omitted recommended duration remains unmanaged; the API has no clear-to-null operation for it. |
 | `approval_procedure` | Named procedures, ordered steps, unordered approvers and one fallback. Use `ANY` for a single participant and `ALL` for multiple participants; the API canonicalizes single-participant `ALL` to `ANY`. |
-| `workflow` | Writes always publish; reads use published configuration. Named approval references support detach. Package omission remains unmanaged. |
+| `workflow` | Writes always publish; reads use published configuration. Optional `disabled` controls activation; omission preserves the live setting on update. Named approval references support detach. Package omission remains unmanaged. |
 | `form` | Writes always publish; reads use published configuration. Description can be cleared. Enabled state is computed because creation cannot configure it. |
-| `skill` | Help-desk and Catalyst skills use the same resource. Writes always publish; reads use published configuration. A configured kind change replaces the skill. Omitted kind defaults to help desk on creation and preserves an existing object's kind. |
+| `skill` | Help-desk and Catalyst skills use the same resource. Writes always publish; reads use published configuration. Optional `disabled` controls activation; omission preserves the live setting on update. A configured kind change replaces the skill. Omitted kind defaults to help desk on creation and preserves an existing object's kind. |
 | `custom_service` | Nonempty domain required by the API; workspace changes replace. |
 | `workspace` | Workspace terminology over the existing Team API. Omitted prefix uses server generation. |
 | `group` | Native organization and workspace-owned groups. Set `manager_workspace_id` to create in a workspace; changing it replaces the group. Omitted membership remains unmanaged; explicit empty membership clears it. ID-only reads/imports with workspace keys require ACL-aware group reads in PAPI. |
-| `access_profile` | Desired matching criteria replace existing criteria. Criteria explicitly supply condition groups and match values. Configured birthright/bundle settings require explicit nested values; omitted settings remain unmanaged. Inline grants are excluded. |
+| `access_profile` | Desired matching criteria replace existing criteria. Criteria explicitly supply condition groups and match values. Configured birthright/bundle settings require explicit nested values; omitted settings remain unmanaged. Birthright removal-failsafe thresholds remain unmanaged. Inline grants are excluded. |
 | `access_profile_grant` | Independent relationship with exactly one workflow, role, form or skill target. Knowledge-item grants remain read-only. |
 
 Folders/placements, tags, approval delegations, workspace memberships, managed

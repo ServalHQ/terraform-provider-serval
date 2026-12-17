@@ -10,6 +10,7 @@ import (
 type Model struct {
 	A2aAgentCard              customfield.NestedObject[ModelA2aAgentCard] `tfsdk:"a2a_agent_card" json:"a2a_agent_card"`
 	AccessRequestsEnabled     types.Bool                                  `tfsdk:"access_requests_enabled" json:"access_requests_enabled"`
+	ConnectionSlug            types.String                                `tfsdk:"connection_slug" json:"connection_slug"`
 	CustomServiceID           types.String                                `tfsdk:"custom_service_id" json:"custom_service_id"`
 	CustomServiceName         types.String                                `tfsdk:"custom_service_name" json:"custom_service_name"`
 	DefaultAccessPolicyID     types.String                                `tfsdk:"default_access_policy_id" json:"default_access_policy_id"`

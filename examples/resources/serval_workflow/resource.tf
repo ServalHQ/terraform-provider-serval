@@ -8,6 +8,7 @@ export const main = workflow({
 });
 EOT
   description  = "Return a greeting."
+  disabled     = true
   name         = "Hello world"
   workspace_id = "00000000-0000-4000-8000-000000000001"
 }

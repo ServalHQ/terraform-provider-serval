@@ -28,10 +28,12 @@ data "serval_skill" "example_skill" {
 
 ### Read-Only
 
+- `allow_agent_auto_edit` (Boolean) Whether the user's Personal Agent may automatically edit this Catalyst skill without asking for confirmation.
 - `channel_filter` (Attributes) The channels where the help desk agent can use the skill. Empty means
  every channel, including channels added later. (see [below for nested schema](#nestedatt--channel_filter))
 - `content` (String) How the help desk agent should handle a ticket when it uses the skill.
 - `description` (String) When the help desk agent should use the skill.
+- `disabled` (Boolean) Whether agent selection is disabled. This live setting is independent of publication.
 - `name` (String) The name of the skill.
 - `scoped_id` (String) The copy-invariant scoped ID of the skill (e.g. "skill_..."), stable
  across cross-workspace copies.

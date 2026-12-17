@@ -10,6 +10,7 @@ export const main = view({
   },
 });
 EOT
+  is_enabled   = false
   name         = "Request details"
   workspace_id = "00000000-0000-4000-8000-000000000001"
 }

@@ -193,14 +193,24 @@ func DecodeCreate(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw10, &result.ScopedID); err != nil {
 		return Model{}, fmt.Errorf("scoped_id: %w", err)
 	}
-	raw11, exists11, err := apijson.GetPath(view, []string{"userIds"})
+	raw11, exists11, err := apijson.GetPath(view, []string{"syncSource"})
 	if err != nil {
-		return Model{}, fmt.Errorf("user_ids: %w", err)
+		return Model{}, fmt.Errorf("sync_source: %w", err)
 	}
 	if !exists11 {
 		raw11 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw11, &result.UserIDs); err != nil {
+	if err := apijson.DecodeValue(raw11, &result.SyncSource); err != nil {
+		return Model{}, fmt.Errorf("sync_source: %w", err)
+	}
+	raw12, exists12, err := apijson.GetPath(view, []string{"userIds"})
+	if err != nil {
+		return Model{}, fmt.Errorf("user_ids: %w", err)
+	}
+	if !exists12 {
+		raw12 = json.RawMessage("null")
+	}
+	if err := apijson.DecodeValue(raw12, &result.UserIDs); err != nil {
 		return Model{}, fmt.Errorf("user_ids: %w", err)
 	}
 	return result, nil
@@ -346,14 +356,24 @@ func DecodeRead(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw10, &result.ScopedID); err != nil {
 		return Model{}, fmt.Errorf("scoped_id: %w", err)
 	}
-	raw11, exists11, err := apijson.GetPath(view, []string{"userIds"})
+	raw11, exists11, err := apijson.GetPath(view, []string{"syncSource"})
 	if err != nil {
-		return Model{}, fmt.Errorf("user_ids: %w", err)
+		return Model{}, fmt.Errorf("sync_source: %w", err)
 	}
 	if !exists11 {
 		raw11 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw11, &result.UserIDs); err != nil {
+	if err := apijson.DecodeValue(raw11, &result.SyncSource); err != nil {
+		return Model{}, fmt.Errorf("sync_source: %w", err)
+	}
+	raw12, exists12, err := apijson.GetPath(view, []string{"userIds"})
+	if err != nil {
+		return Model{}, fmt.Errorf("user_ids: %w", err)
+	}
+	if !exists12 {
+		raw12 = json.RawMessage("null")
+	}
+	if err := apijson.DecodeValue(raw12, &result.UserIDs); err != nil {
 		return Model{}, fmt.Errorf("user_ids: %w", err)
 	}
 	return result, nil
@@ -541,14 +561,24 @@ func DecodeUpdate(data json.RawMessage, inputs Model) (Model, error) {
 	if err := apijson.DecodeValue(raw10, &result.ScopedID); err != nil {
 		return Model{}, fmt.Errorf("scoped_id: %w", err)
 	}
-	raw11, exists11, err := apijson.GetPath(view, []string{"userIds"})
+	raw11, exists11, err := apijson.GetPath(view, []string{"syncSource"})
 	if err != nil {
-		return Model{}, fmt.Errorf("user_ids: %w", err)
+		return Model{}, fmt.Errorf("sync_source: %w", err)
 	}
 	if !exists11 {
 		raw11 = json.RawMessage("null")
 	}
-	if err := apijson.DecodeValue(raw11, &result.UserIDs); err != nil {
+	if err := apijson.DecodeValue(raw11, &result.SyncSource); err != nil {
+		return Model{}, fmt.Errorf("sync_source: %w", err)
+	}
+	raw12, exists12, err := apijson.GetPath(view, []string{"userIds"})
+	if err != nil {
+		return Model{}, fmt.Errorf("user_ids: %w", err)
+	}
+	if !exists12 {
+		raw12 = json.RawMessage("null")
+	}
+	if err := apijson.DecodeValue(raw12, &result.UserIDs); err != nil {
 		return Model{}, fmt.Errorf("user_ids: %w", err)
 	}
 	return result, nil

@@ -39,6 +39,7 @@ Read-Only:
  custom apps connected as A2A agents whose card has been discovered —
  it describes the external agent's identity and advertised skills. (see [below for nested schema](#nestedatt--items--a2a_agent_card))
 - `access_requests_enabled` (Boolean) Whether access requests are enabled for the app instance.
+- `connection_slug` (String) Distinguishes connections to the same service account across workspaces.
 - `custom_service_id` (String) The ID of the custom service (for custom apps).
 - `custom_service_name` (String) The display name of the custom service (only set when service_type is custom_service_id).
 - `default_access_policy_id` (String) The default access policy for the app instance.

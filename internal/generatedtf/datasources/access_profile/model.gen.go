@@ -27,7 +27,9 @@ type ModelBirthright struct {
 	AccessBundleIDs  customfield.List[types.String]                                                  `tfsdk:"access_bundle_ids" json:"accessBundleIds"`
 	AppResourceRoles customfield.List[customfield.NestedObject[ModelBirthrightAppResourceRolesItem]] `tfsdk:"app_resource_roles" json:"appResourceRoles"`
 	Enabled          types.Bool                                                                      `tfsdk:"enabled" json:"enabled"`
+	ManualApply      types.Bool                                                                      `tfsdk:"manual_apply" json:"manualApply"`
 	MatchingCriteria customfield.NestedObject[ModelBirthrightMatchingCriteria]                       `tfsdk:"matching_criteria" json:"matchingCriteria"`
+	RemovalFailsafe  customfield.NestedObject[ModelBirthrightRemovalFailsafe]                        `tfsdk:"removal_failsafe" json:"removalFailsafe"`
 	UnmatchAction    types.String                                                                    `tfsdk:"unmatch_action" json:"unmatchAction"`
 }
 type ModelBirthrightAppResourceRolesItem struct {
@@ -60,6 +62,9 @@ type ModelBirthrightMatchingCriteriaGroups struct {
 	ExcludedGroupIDs customfield.List[types.String] `tfsdk:"excluded_group_ids" json:"excludedGroupIds"`
 	IncludedGroupIDs customfield.List[types.String] `tfsdk:"included_group_ids" json:"includedGroupIds"`
 	MatchType        types.String                   `tfsdk:"match_type" json:"matchType"`
+}
+type ModelBirthrightRemovalFailsafe struct {
+	MaxLossPercent types.Int64 `tfsdk:"max_loss_percent" json:"maxLossPercent"`
 }
 type ModelMatchingCriteria struct {
 	Attributes       customfield.NestedObject[ModelMatchingCriteriaAttributes]       `tfsdk:"attributes" json:"attributes"`

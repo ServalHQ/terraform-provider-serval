@@ -16,6 +16,8 @@ import (
 func Schema(ctx context.Context) schema.Schema {
 	return schema.Schema{MarkdownDescription: "Reads Serval skills data.", Attributes: map[string]schema.Attribute{
 		"items": schema.ListNestedAttribute{NestedObject: schema.NestedAttributeObject{Attributes: map[string]schema.Attribute{
+			"allow_agent_auto_edit": schema.BoolAttribute{Computed: true,
+				MarkdownDescription: "Whether the user's Personal Agent may automatically edit this Catalyst skill without asking for confirmation."},
 			"channel_filter": schema.SingleNestedAttribute{Attributes: map[string]schema.Attribute{
 				"channels": schema.ListAttribute{ElementType: types.StringType,
 					CustomType: customfield.NewListType[types.String](ctx),
@@ -26,6 +28,8 @@ func Schema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The channels where the help desk agent can use the skill. Empty means\n every channel, including channels added later."},
 			"description": schema.StringAttribute{Computed: true,
 				MarkdownDescription: "When the help desk agent should use the skill."},
+			"disabled": schema.BoolAttribute{Computed: true,
+				MarkdownDescription: "Whether agent selection is disabled. This live setting is independent of publication."},
 			"has_unpublished_changes": schema.BoolAttribute{Computed: true,
 				MarkdownDescription: "Whether the skill has saved changes that are not yet published."},
 			"id": schema.StringAttribute{Computed: true,

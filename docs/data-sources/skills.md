@@ -41,9 +41,11 @@ data "serval_skills" "example_skills" {
 
 Read-Only:
 
+- `allow_agent_auto_edit` (Boolean) Whether the user's Personal Agent may automatically edit this Catalyst skill without asking for confirmation.
 - `channel_filter` (Attributes) The channels where the help desk agent can use the skill. Empty means
  every channel, including channels added later. (see [below for nested schema](#nestedatt--items--channel_filter))
 - `description` (String) When the help desk agent should use the skill.
+- `disabled` (Boolean) Whether agent selection is disabled. This live setting is independent of publication.
 - `has_unpublished_changes` (Boolean) Whether the skill has saved changes that are not yet published.
 - `id` (String) The ID of the skill.
 - `is_published` (Boolean) Whether the skill has ever been published.

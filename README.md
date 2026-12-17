@@ -45,3 +45,5 @@ referenced objects automatically.
 `./scripts/generate --check` verifies all generated output without changing it.
 See [contributing](CONTRIBUTING.md), [the catalog format](docs/catalog.md), and
 [documentation generation](docs/documentation-generation.md).
+
+For workflows, skills and forms, see [activation and published-content behavior](docs/guides/file-backed-activation.md).

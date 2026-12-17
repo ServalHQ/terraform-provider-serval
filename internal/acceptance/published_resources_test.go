@@ -159,6 +159,10 @@ type publishedFixture struct {
 	objects                             map[string]map[string]*publishedObject
 	creates, updates, deletes, statuses map[string]int
 	missingWrappers                     map[string]bool
+	missingReadData, malformedReadData  map[string]bool
+	malformedCreates                    map[string]bool
+	failReadAfterCreate                 map[string]bool
+	readFailuresRemaining               map[string]int
 	unexpected                          []string
 	writes                              []publishedWrite
 }
@@ -168,6 +172,8 @@ func newPublishedFixture(t *testing.T) *publishedFixture {
 	f := &publishedFixture{
 		objects: map[string]map[string]*publishedObject{"workflows": {}, "forms": {}, "skills": {}},
 		creates: map[string]int{}, updates: map[string]int{}, deletes: map[string]int{}, statuses: map[string]int{}, missingWrappers: map[string]bool{},
+		missingReadData: map[string]bool{}, malformedReadData: map[string]bool{}, malformedCreates: map[string]bool{},
+		failReadAfterCreate: map[string]bool{}, readFailuresRemaining: map[string]int{},
 	}
 	f.server = httptest.NewServer(http.HandlerFunc(f.serveHTTP))
 	t.Cleanup(f.server.Close)
@@ -203,6 +209,12 @@ func (f *publishedFixture) serveHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	switch r.Method {
 	case http.MethodGet:
+		if f.readFailuresRemaining[kind] > 0 {
+			f.readFailuresRemaining[kind]--
+			w.WriteHeader(http.StatusForbidden)
+			_, _ = w.Write([]byte(`{"message":"read temporarily forbidden"}`))
+			return
+		}
 		if status := f.statuses[kind]; status != 0 {
 			w.WriteHeader(status)
 			_, _ = w.Write([]byte(`{"message":"failed to load published configuration"}`))
@@ -261,7 +273,7 @@ func (f *publishedFixture) serveHTTP(w http.ResponseWriter, r *http.Request) {
 			}
 			f.nextID++
 			id = fmt.Sprintf("00000000-0000-4000-8000-%012d", f.nextID)
-			object = &publishedObject{ordinary: map[string]any{"id": id, "teamId": body["teamId"], "name": "", "description": "", "content": "", "isPublished": true, "hasUnpublishedChanges": false}}
+			object = &publishedObject{ordinary: map[string]any{"id": id, "teamId": body["teamId"], "name": "", "description": "", "content": "", "isPublished": true, "isEnabled": true, "disabled": false, "hasUnpublishedChanges": false}}
 			switch kind {
 			case "workflows":
 				object.ordinary["scopedId"], object.ordinary["requireFormConfirmation"], object.ordinary["showInServiceCatalog"], object.ordinary["serviceCatalogDescription"] = "wf_abcdefghijklmnopqrstuv", false, false, ""
@@ -275,10 +287,16 @@ func (f *publishedFixture) serveHTTP(w http.ResponseWriter, r *http.Request) {
 			}
 			f.objects[kind][id] = object
 			f.creates[kind]++
+			if f.failReadAfterCreate[kind] {
+				f.readFailuresRemaining[kind]++
+			}
 		} else {
 			f.updates[kind]++
 		}
 		copyCatalogFields(object.ordinary, body, "name", "description", "content")
+		if disabled, present := body["disabled"].(bool); present {
+			object.ordinary["disabled"], object.ordinary["isEnabled"] = disabled, !disabled
+		}
 		switch kind {
 		case "workflows":
 			copyCatalogFields(object.ordinary, body, "requireFormConfirmation", "showInServiceCatalog", "serviceCatalogDescription", "package")
@@ -307,6 +325,15 @@ func (f *publishedFixture) serveHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	envelope := map[string]any{"data": object.ordinary}
+	if r.Method == http.MethodPost && f.malformedCreates[kind] {
+		envelope["data"] = map[string]any{"id": id, "name": []any{"wrong shape"}}
+	}
+	if r.Method == http.MethodGet && f.missingReadData[kind] {
+		delete(envelope, "data")
+	}
+	if r.Method == http.MethodGet && f.malformedReadData[kind] {
+		envelope["data"] = []any{"wrong shape"}
+	}
 	if r.Method == http.MethodGet && !f.missingWrappers[kind] {
 		wrapper := map[string]any{}
 		if object.published != nil {

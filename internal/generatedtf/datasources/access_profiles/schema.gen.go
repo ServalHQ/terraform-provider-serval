@@ -37,6 +37,8 @@ func Schema(ctx context.Context) schema.Schema {
 					CustomType: customfield.NewListType[customfield.NestedObject[ModelItemsItemBirthrightAppResourceRolesItem]](ctx),
 					Computed:   true},
 				"enabled": schema.BoolAttribute{Computed: true},
+				"manual_apply": schema.BoolAttribute{Computed: true,
+					MarkdownDescription: "When true, Serval does not grant or remove this profile's access on its\n own: each grant and removal is proposed and runs only once an admin\n approves it. Read only when the profile is created; afterwards an admin\n switches it on the profile, and a write keeps the stored setting."},
 				"matching_criteria": schema.SingleNestedAttribute{Attributes: map[string]schema.Attribute{
 					"attributes": schema.SingleNestedAttribute{Attributes: map[string]schema.Attribute{
 						"criteria": schema.ListNestedAttribute{NestedObject: schema.NestedAttributeObject{Attributes: map[string]schema.Attribute{
@@ -97,6 +99,14 @@ func Schema(ctx context.Context) schema.Schema {
 					CustomType:          customfield.NewNestedObjectType[ModelItemsItemBirthrightMatchingCriteria](ctx),
 					Computed:            true,
 					MarkdownDescription: "Rules that determine which users an access profile applies to.\n Groups, current-workspace membership, and attribute condition groups combine with\n OR. Excluded groups are hard-deny and short-circuit regardless."},
+				"removal_failsafe": schema.SingleNestedAttribute{Attributes: map[string]schema.Attribute{
+					"max_loss_percent": schema.Int64Attribute{Computed: true,
+						MarkdownDescription: "0 to 100. Default 20. Required when the message is set.",
+						Validators:          []validator.Int64{int64validator.Between(-2147483648, 2147483647)}},
+				},
+					CustomType:          customfield.NewNestedObjectType[ModelItemsItemBirthrightRemovalFailsafe](ctx),
+					Computed:            true,
+					MarkdownDescription: "Absent on a write keeps the profile's stored thresholds."},
 				"unmatch_action": schema.StringAttribute{Computed: true,
 					MarkdownDescription: "What a birthright profile does with a grant it no longer justifies."},
 			},

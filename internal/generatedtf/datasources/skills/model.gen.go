@@ -13,8 +13,10 @@ type Model struct {
 	WorkspaceID types.String                                               `tfsdk:"workspace_id" json:"workspace_id"`
 }
 type ModelItemsItem struct {
+	AllowAgentAutoEdit    types.Bool                                            `tfsdk:"allow_agent_auto_edit" json:"allowAgentAutoEdit"`
 	ChannelFilter         customfield.NestedObject[ModelItemsItemChannelFilter] `tfsdk:"channel_filter" json:"channelFilter"`
 	Description           types.String                                          `tfsdk:"description" json:"description"`
+	Disabled              types.Bool                                            `tfsdk:"disabled" json:"disabled"`
 	HasUnpublishedChanges types.Bool                                            `tfsdk:"has_unpublished_changes" json:"hasUnpublishedChanges"`
 	ID                    types.String                                          `tfsdk:"id" json:"id"`
 	IsPublished           types.Bool                                            `tfsdk:"is_published" json:"isPublished"`

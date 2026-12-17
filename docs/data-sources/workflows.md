@@ -37,10 +37,11 @@ Read-Only:
 
 - `content` (String) The content/code of the workflow.
 - `description` (String) A description of the workflow.
+- `disabled` (Boolean) Whether new runs are disabled. This live setting is independent of publication.
 - `has_unpublished_changes` (Boolean) Whether there are unpublished changes to the workflow (computed by server).
 - `id` (String) The ID of the workflow.
 - `is_enabled` (Boolean) Whether the workflow is enabled. A disabled workflow keeps its published
- version but cannot be started. Publishing a workflow enables it.
+ version but cannot be started. Publishing preserves this setting.
 - `is_published` (Boolean) Whether the workflow is published. Set to true to publish the workflow.
 - `name` (String) The name of the workflow.
 - `require_form_confirmation` (Boolean) Whether the workflow requires form confirmation.

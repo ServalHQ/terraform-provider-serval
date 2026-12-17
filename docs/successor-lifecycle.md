@@ -171,7 +171,37 @@ Workflow, form and skill create/update calls always publish. Reads use the
 published configuration: UI draft edits do not cause drift, publishing different
 content does, and unpublishing an existing object retains its ID so the next
 apply republishes it. A missing published-view envelope is an API compatibility
-error. Both help-desk and Catalyst skills use `serval_skill`:
+error.
+
+Workflows and both skill kinds support `disabled = true` to prevent new workflow
+runs or subsequent skill selection while retaining published content. Existing
+runs or agent turns are not cancelled. Set `disabled = false` to enable the object.
+Publishing updated content preserves its disabled setting.
+
+```hcl
+resource "serval_workflow" "onboarding" {
+  workspace_id = var.workspace_id
+  name         = "Employee onboarding"
+  description  = "Prepare employee accounts."
+  content      = file("${path.module}/workflows/onboarding.ts")
+  disabled     = true
+}
+```
+
+`disabled` has no provider default. Omitting it on create uses the API's enabled
+default; omitting or removing it on update preserves the live setting. Configure
+it explicitly when Git must control activation. Reads and ID-only imports return
+the live setting. Workflow `is_enabled` remains a computed output. Forms have no
+configurable activation setting. There is no configurable publishing or draft mode.
+
+Use `disabled` only after activation support is fully deployed on the target API.
+Older backends can ignore the field on updates. Scoped keys need
+`workflows:activate` for workflows or `skills:activate` for Help Desk skills, in
+addition to read/write and publication permissions. Catalyst activation uses
+`catalyst-skills:write`. Terraform uses the typed create/update operation;
+it does not publish and then make a separate disable request.
+
+Both help-desk and Catalyst skills use `serval_skill`:
 
 ```hcl
 resource "serval_skill" "catalyst" {

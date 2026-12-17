@@ -19,5 +19,6 @@ type Model struct {
 	Name                     types.String                  `tfsdk:"name" json:"name"`
 	OrganizationID           types.String                  `tfsdk:"organization_id" json:"organization_id"`
 	ScopedID                 types.String                  `tfsdk:"scoped_id" json:"scoped_id"`
+	SyncSource               types.String                  `tfsdk:"sync_source" json:"sync_source"`
 	UserIDs                  customfield.Set[types.String] `tfsdk:"user_ids" json:"user_ids"`
 }

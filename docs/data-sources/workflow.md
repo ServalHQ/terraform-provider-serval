@@ -36,8 +36,9 @@ data "serval_workflow" "example_workflow" {
  responses.
 - `content` (String) The content/code of the workflow.
 - `description` (String) A description of the workflow.
+- `disabled` (Boolean) Whether new runs are disabled. This live setting is independent of publication.
 - `is_enabled` (Boolean) Whether the workflow is enabled. A disabled workflow keeps its published
- version but cannot be started. Publishing a workflow enables it.
+ version but cannot be started. Publishing preserves this setting.
 - `name` (String) The name of the workflow.
 - `package` (String) The access package, by name, whose connections the workflow's runs use:
  the published version's package, or the only version's when never
