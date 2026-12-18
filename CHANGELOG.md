@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.2.0 (2026-12-18)
+
+### Features
+
+- Enable or disable workflows and both Help Desk and Catalyst skills with `disabled`, and forms with `is_enabled`.
+- Read live activation during refresh, data-source reads and import. Omit the setting to leave activation unmanaged; configure it explicitly to correct activation drift.
+- Expose additional computed API attributes, including app-instance connection slugs, group sync sources and user status.
+
+### Usage
+
+These resources continue to manage published content. Every create or update publishes the configured content, including activation-only updates; it can replace a newer editable UI draft. Separate draft management is not included. See the [activation guide](https://registry.terraform.io/providers/ServalHQ/serval/1.2.0/docs/guides/file-backed-activation).
+
+Workflow activation requires `workflows:activate`; Help Desk skill activation requires `skills:activate`, alongside the existing read/write and publication permissions. Catalyst skills use `catalyst-skills:write`; forms use existing settings permissions. Explicit activation values require these permissions on subsequent content updates as well.
+
+Update the provider version constraint if necessary and run `terraform init -upgrade` to install this release.
+
 ## 1.1.0 (2026-12-14)
 
 This release adds on-demand external role resolution, independent owner assignments, and more collection data sources. The provider now exposes 14 managed resources and 32 data sources.
