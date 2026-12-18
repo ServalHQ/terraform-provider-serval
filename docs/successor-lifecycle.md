@@ -191,8 +191,9 @@ resource "serval_workflow" "onboarding" {
 `disabled` has no provider default. Omitting it on create uses the API's enabled
 default; omitting or removing it on update preserves the live setting. Configure
 it explicitly when Git must control activation. Reads and ID-only imports return
-the live setting. Workflow `is_enabled` remains a computed output. Forms have no
-configurable activation setting. There is no configurable publishing or draft mode.
+the live setting. Workflow `is_enabled` remains a computed output. Forms use
+configurable `is_enabled` with the same omission behavior. There is no configurable
+publishing or draft mode.
 
 Use `disabled` only after activation support is fully deployed on the target API.
 Older backends can ignore the field on updates. Scoped keys need
